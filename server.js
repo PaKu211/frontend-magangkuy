@@ -13,14 +13,17 @@ createServer(async (req, res) => {
   if (req.url.startsWith("/api/")) return api(req, res);
   const path = req.url.split("?")[0];
   const file = path === "/" ? "/index.html" : path;
-  if (/^\/(index\.html|assets\/[\w.-]+\.(js|css))$/.test(file)) {
+  if (/^\/(index\.html|assets\/[\w.-]+\.(js|css|woff2))$/.test(file)) {
     try {
       const data = await readFile(new URL("./dist" + file, import.meta.url));
       res.setHeader(
         "Content-Type",
-        { js: "text/javascript", html: "text/html", css: "text/css" }[
-          file.split(".").pop()
-        ] + "; charset=utf-8",
+        {
+          woff2: "font/woff2",
+          js: "text/javascript",
+          html: "text/html",
+          css: "text/css",
+        }[file.split(".").pop()] + "; charset=utf-8",
       );
       return res.end(data);
     } catch {}

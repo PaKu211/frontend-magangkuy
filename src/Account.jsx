@@ -6,14 +6,16 @@ import {
   LogOut,
   ArrowRight,
   Bell,
+  Eye,
+  EyeOff,
+  LockKeyhole,
+  Mail,
+  Compass,
+  Download,
 } from "lucide-react";
-import { Brand } from "./App";
+import Landscape from "./Landscape";
+import { Brand, initials } from "./App";
 const values = (e) => Object.fromEntries(new FormData(e.currentTarget));
-const benefits = [
-  ["Temukan yang cocok", "Jelajahi lowongan sesuai minat dan keahlianmu."],
-  ["Lamar lebih mudah", "Simpan CV dan gunakan kembali saat melamar."],
-  ["Pantau setiap langkah", "Lihat status lamaran tanpa kehilangan kabar."],
-];
 export function Auth({ page, act, busy }) {
   const action =
     page === "daftar"
@@ -34,42 +36,21 @@ export function Auth({ page, act, busy }) {
   }[action];
   return (
     <>
-      <div className="top bar">
-        <Brand href="#masuk" />
-        <div className="row">
-          {login ? (
-            <>
-              <small>Belum punya akun?</small>
-              <a href="#daftar">Daftar sekarang</a>
-            </>
-          ) : (
-            <a href="#masuk">Kembali ke login</a>
-          )}
-        </div>
-      </div>
       <div className="auth">
-        <section className="navy intro">
-          <strong className="eyebrow">Langkah awal kariermu</strong>
-          <h2>
-            Magang impian,
-            <br />
-            selangkah lebih dekat.
-          </h2>
-          <p>
-            Temukan peluang yang tepat dan kelola perjalanan magangmu dalam satu
-            tempat.
-          </p>
-          <div className="benefits">
-            {benefits.map(([name, text], i) => (
-              <div className="row" key={name}>
-                <b className="avatar">0{i + 1}</b>
-                <div>
-                  <strong>{name}</strong>
-                  <p>{text}</p>
-                </div>
-              </div>
-            ))}
+        <section className="intro">
+          <Brand href="#masuk" />
+          <div className="pitch">
+            <h2>
+              Magang impian,
+              <br />
+              <em>selangkah lebih dekat.</em>
+            </h2>
+            <p>
+              Jelajahi lowongan, kirim lamaran, dan pantau perkembangannya di
+              satu tempat.
+            </p>
           </div>
+          <Landscape />
         </section>
         <section className="panel authbox">
           <h1>{title}</h1>
@@ -77,7 +58,7 @@ export function Auth({ page, act, busy }) {
             {partner
               ? "Khusus pengelola PT Nusantara Digital."
               : login
-                ? "Masuk untuk melanjutkan perjalanan magangmu."
+                ? "Masuk untuk melanjutkan pencarian magangmu."
                 : "Gunakan data contoh untuk proyek latihan ini."}
           </p>
           <form
@@ -102,13 +83,16 @@ export function Auth({ page, act, busy }) {
             {!partner && (
               <label>
                 Email
-                <input
-                  type="email"
-                  name="email"
-                  placeholder="nama@email.com"
-                  autoComplete="username"
-                  required
-                />
+                <span className="with-icon">
+                  <Mail />
+                  <input
+                    type="email"
+                    name="email"
+                    placeholder="nama@email.com"
+                    autoComplete="username"
+                    required
+                  />
+                </span>
               </label>
             )}
             {action === "reset" && (
@@ -123,7 +107,8 @@ export function Auth({ page, act, busy }) {
                 : action === "reset"
                   ? "Kata sandi baru"
                   : "Kata sandi"}
-              <span className="password">
+              <span className="with-icon password">
+                <LockKeyhole />
                 <input
                   name={partner ? "key" : "password"}
                   type={show ? "text" : "password"}
@@ -138,9 +123,12 @@ export function Auth({ page, act, busy }) {
                 <button
                   className="link"
                   type="button"
+                  aria-label={
+                    show ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"
+                  }
                   onClick={() => toggle(!show)}
                 >
-                  {show ? "Sembunyikan" : "Tampilkan"}
+                  {show ? <EyeOff /> : <Eye />}
                 </button>
               </span>
             </label>
@@ -154,27 +142,34 @@ export function Auth({ page, act, busy }) {
               </div>
             )}
             <button className="primary" disabled={busy}>
-              {login || partner ? "Masuk" : title}
+              {busy ? "Mohon tunggu…" : login || partner ? "Masuk" : title}{" "}
+              {!busy && <ArrowRight />}
             </button>
           </form>
           {login && (
             <>
+              <div className="or">atau</div>
               <button
                 className="demo"
                 disabled={busy}
                 onClick={() => act("demo", {}, "jelajah")}
               >
-                Coba demo <ArrowRight />
+                <Compass /> Coba demo
               </button>
               <p className="center">
-                Baru di magangkuy? <a href="#daftar">Buat akun</a>
+                Belum punya akun? <a href="#daftar">Buat akun</a>
               </p>
             </>
           )}
-          <small className="line">
-            Simulasi kampus · Gunakan data contoh.{" "}
-            {login && <a href="#mitra">Portal mitra</a>}
-          </small>
+          {login ? (
+            <a className="partner-link" href="#mitra">
+              Masuk sebagai mitra <ArrowRight />
+            </a>
+          ) : (
+            <a className="partner-link" href="#masuk">
+              Kembali ke login
+            </a>
+          )}
         </section>
       </div>
     </>
@@ -182,6 +177,7 @@ export function Auth({ page, act, busy }) {
 }
 export function Files({ data, act, busy }) {
   const [err, setErr] = useState("");
+  const [removing, confirm] = useState(null);
   async function upload(e, kind) {
     const file = e.target.files[0];
     e.target.value = "";
@@ -220,29 +216,53 @@ export function Files({ data, act, busy }) {
                   className="link"
                   onClick={() => act("download", { id: file.id })}
                 >
-                  {file.name}
+                  {file.name} <Download />
                 </button>
                 <button
                   type="button"
                   aria-label={"Hapus " + title}
-                  onClick={() => act("remove", { kind })}
+                  onClick={() => confirm(kind)}
                 >
                   <Trash2 />
                 </button>
               </div>
             )}
-            <label className="upload">
-              <Upload />
-              {file ? "Ganti " : "Unggah "}
-              {title}
-              {kind === "portfolio" ? " (opsional)" : ""}
-              <input
-                type="file"
-                accept="application/pdf"
-                disabled={busy}
-                onChange={(e) => upload(e, kind)}
-              />
-            </label>
+            {removing === kind && file ? (
+              <div className="confirm">
+                <p>
+                  Hapus {title} dari profil? Lamaran yang sudah dikirim tetap
+                  menyimpan salinannya.
+                </p>
+                <div className="row">
+                  <button type="button" onClick={() => confirm(null)}>
+                    Batal
+                  </button>
+                  <button
+                    type="button"
+                    className="danger"
+                    onClick={async () => {
+                      await act("remove", { kind });
+                      confirm(null);
+                    }}
+                  >
+                    Hapus
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <label className="upload">
+                <Upload />
+                {file ? "Ganti " : "Unggah "}
+                {title}
+                {kind === "portfolio" ? " (opsional)" : ""}
+                <input
+                  type="file"
+                  accept="application/pdf"
+                  disabled={busy}
+                  onChange={(e) => upload(e, kind)}
+                />
+              </label>
+            )}
           </div>
         );
       })}
@@ -259,8 +279,8 @@ export function Profile(props) {
       <p>Kelola dokumen lamaran dan preferensi pengingatmu.</p>
       <div className="split reverse">
         <aside className="stack">
-          <div className="navy panel stack">
-            <b className="avatar big">{u.name.slice(0, 2).toUpperCase()}</b>
+          <div className="navy panel stack identity">
+            <b className="avatar big">{initials(u.name)}</b>
             <h2>{u.name}</h2>
             <p>{u.major}</p>
             <small>
@@ -270,7 +290,7 @@ export function Profile(props) {
           <a className="button" href="#jelajah">
             Lihat lowongan <ArrowRight />
           </a>
-          <button onClick={() => act("logout", {}, "masuk")}>
+          <button className="logout" onClick={() => act("logout", {}, "masuk")}>
             <LogOut />
             Keluar
           </button>
@@ -329,7 +349,7 @@ export function Partner({ data, act }) {
     <>
       <h1>Portal mitra</h1>
       <p>PT Nusantara Digital · Simulasi rekrutmen</p>
-      <div className="split">
+      <div className="split partner">
         <div className="panel stack">
           <h2>Lamaran masuk</h2>
           {!data.applications.length && <p>Belum ada lamaran.</p>}

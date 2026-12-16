@@ -1,15 +1,22 @@
 import { useState } from "react";
 import {
   ArrowRight,
-  ArrowUpRight,
+  CalendarDays,
+  Laptop,
+  Building2,
+  SlidersHorizontal,
+  ArrowDownWideNarrow,
+  BriefcaseBusiness,
+  X,
   Search,
-  Heart,
+  Bookmark,
   MapPin,
   CheckCircle2,
   Mail,
   ShieldCheck,
   Clock3,
 } from "lucide-react";
+import Landscape from "./Landscape";
 import { Files } from "./Account";
 import { Back } from "./App";
 const fmt = (d, time = false) =>
@@ -27,12 +34,22 @@ function relative(date, today) {
   return n ? n + " hari lalu" : "Hari ini";
 }
 const submitted = (data, j) => data.applications.some((a) => a.job === j.id);
-function Save({ data, job, act }) {
+function Save({ data, job, act, compact = false }) {
   const saved = data.saved.includes(job.id);
+  const label = saved ? "Hapus dari tersimpan" : "Simpan lowongan";
   return (
     <button
-      className={saved ? "saved" : ""}
+      type="button"
+      className={"save " + (saved ? "saved" : "")}
       aria-pressed={saved}
+      aria-label={
+        compact
+          ? label + " " + job.title
+          : saved
+            ? "Tersimpan, hapus dari daftar"
+            : "Simpan lowongan"
+      }
+      title={label}
       disabled={!saved && job.deadline < data.today}
       onClick={() =>
         act(
@@ -43,39 +60,115 @@ function Save({ data, job, act }) {
         )
       }
     >
-      <Heart size={16} fill={saved ? "currentColor" : "none"} />
-      {saved ? "Tersimpan" : "Simpan"}
+      <Bookmark fill={saved ? "currentColor" : "none"} />
+      {!compact && (saved ? "Tersimpan" : "Simpan lowongan")}
     </button>
+  );
+}
+const marks = [
+  <path d="M5 26V6h6l10 12V6h6v20h-6L11 14v12Z" />,
+  <path fillRule="evenodd" d="M2 27 13 5h6l11 22h-7l-7-15-4 9h5l3 6Z" />,
+  <g>
+    <rect x="4" y="17" width="6" height="11" rx="2" />
+    <rect x="13" y="10" width="6" height="18" rx="2" />
+    <rect x="22" y="4" width="6" height="24" rx="2" />
+  </g>,
+  <path d="M3 16 13 5l4 4-7 7 7 7-4 4Zm13 0L25 6l4 4-6 6 6 6-4 4Z" />,
+  <path d="M9 25a7 7 0 010-14 9 9 0 0117 2 6 6 0 01-1 12Z" />,
+  <path
+    d="M16 2 29 7v7q-1 10-13 16Q3 24 3 14V7Zm0 6v15q7-4 7-12Z"
+    fillRule="evenodd"
+  />,
+];
+function Mark({ job }) {
+  const i = job.owner === "mitra" ? 0 : (job.id - 1) % marks.length;
+  return (
+    <span aria-hidden="true" className={"mark mark" + i}>
+      <svg viewBox="0 0 32 32" fill="currentColor">
+        {job.id > 6 && job.owner !== "mitra" ? (
+          <text
+            x="16"
+            y="24"
+            textAnchor="middle"
+            fontSize="22"
+            fontWeight="800"
+          >
+            {job.company[0]}
+          </text>
+        ) : (
+          marks[i]
+        )}
+      </svg>
+    </span>
   );
 }
 function Company({ job }) {
   return (
-    <div className="row">
-      <b className="avatar">{job.company[0]}</b>
+    <div className="row company">
+      <Mark job={job} />
       <span>{job.company}</span>
     </div>
   );
 }
+function Deadline({ job, data }) {
+  const days = (Date.parse(job.deadline) - Date.parse(data.today)) / 86400000;
+  const label =
+    days < 0
+      ? "Ditutup"
+      : days === 0
+        ? "Terakhir hari ini"
+        : days === 1
+          ? "Terakhir besok"
+          : days + " hari lagi";
+  return (
+    <span
+      className={
+        "deadline " + (days < 0 ? "closed" : days <= 3 ? "urgent" : "")
+      }
+    >
+      <CalendarDays />
+      {fmt(job.deadline)}
+      <b>{label}</b>
+    </span>
+  );
+}
 function Card({ job, data, page, act }) {
-  const closed = job.deadline < data.today;
+  const applied = submitted(data, job);
   return (
     <article className="panel card">
-      <Company job={job} />
+      <header>
+        <Mark job={job} />
+        <div>
+          <strong>{job.company}</strong>
+          <small title={fmt(job.published)}>
+            {relative(job.published, data.today)}
+          </small>
+        </div>
+        <Save compact {...{ job, data, act }} />
+      </header>
       <h3>
         <a href={"#detail/" + job.id + "/" + page}>{job.title}</a>
       </h3>
-      <p>
-        {job.mode} · {job.city}
-      </p>
-      <small title={fmt(job.published)}>
-        Terbit {relative(job.published, data.today).toLowerCase()}
-        {submitted(data, job) && " · Sudah dilamar"}
-      </small>
-      <div className="bar">
-        <span className={"tag " + (closed ? "closed" : "")}>
-          {closed ? "Ditutup" : "Tenggat " + fmt(job.deadline)}
+      <div className="meta">
+        <span>
+          <MapPin />
+          {job.city}
         </span>
-        <Save {...{ job, data, act }} />
+        <span>
+          {job.mode === "On-site" ? <Building2 /> : <Laptop />}
+          {job.mode}
+        </span>
+      </div>
+      <div className="cardfoot">
+        {applied ? (
+          <span className="applied">
+            <CheckCircle2 />
+            Sudah dilamar
+          </span>
+        ) : (
+          <Deadline {...{ job, data }} />
+        )}
+        <ArrowRight />
       </div>
     </article>
   );
@@ -83,17 +176,42 @@ function Card({ job, data, page, act }) {
 export function Explore(props) {
   const { data, page, filter, filterBy } = props;
   const saved = page === "tersimpan";
-  const { q, field, mode } = filter;
-  const items = data.jobs.filter((j) =>
-    saved
-      ? data.saved.includes(j.id)
-      : (!mode || mode === j.mode) &&
-        (field === "Semua" || field === j.field) &&
-        [j.title, j.company, j.city, j.field, j.mode]
-          .join(" ")
-          .toLowerCase()
-          .includes(q.trim().toLowerCase()),
-  );
+  const { q, field, mode, order = "new" } = filter;
+  const [savedOrder, setOrder] = useState("deadline");
+  const sort = saved ? savedOrder : order;
+  const filtered = !saved && (q.trim() || mode || field !== "Semua");
+  const items = data.jobs
+    .filter((j) =>
+      saved
+        ? data.saved.includes(j.id)
+        : (!mode || mode === j.mode) &&
+          (field === "Semua" || field === j.field) &&
+          q
+            .toLowerCase()
+            .trim()
+            .split(/\s+/)
+            .every((term) =>
+              [
+                j.title,
+                j.company,
+                j.city,
+                j.city === "Tangerang Selatan" ? "Tangsel" : "",
+                j.field,
+                j.mode,
+              ]
+                .join(" ")
+                .toLowerCase()
+                .includes(term),
+            ),
+    )
+    .sort(
+      (a, b) =>
+        Number(a.deadline < data.today) - Number(b.deadline < data.today) ||
+        (sort === "deadline"
+          ? a.deadline.localeCompare(b.deadline)
+          : b.published.localeCompare(a.published)),
+    );
+  const reset = () => filterBy({ q: "", field: "Semua", mode: "" });
   return (
     <>
       {saved ? (
@@ -108,77 +226,105 @@ export function Explore(props) {
         </>
       ) : (
         <>
-          <section className="navy hero">
-            <div>
-              <span className="eyebrow">Portal magang mahasiswa ITTS</span>
+          <section className="hero">
+            <Landscape />
+            <div className="banner-text">
+              <span className="eyebrow">
+                <BriefcaseBusiness />
+                Portal magang ITTS
+              </span>
               <h1>
-                Mulai kariermu dari
-                <br /> peluang yang tepat.
+                Temukan magang
+                <br />
+                <em>yang cocok untukmu.</em>
               </h1>
-              <p>
-                Lowongan terpusat, informasi jelas, dan lamaran lebih mudah
-                dipantau.
-              </p>
             </div>
-            <div className="orbit">
-              <ArrowUpRight />
-            </div>
-          </section>
-          <form
-            className="panel search"
-            role="search"
-            onSubmit={(e) => {
-              e.preventDefault();
-              document.getElementById("results").focus();
-            }}
-          >
-            <Search />
-            <input
-              aria-label="Cari lowongan"
-              type="search"
-              placeholder="Cari posisi, perusahaan, atau lokasi"
-              value={q}
-              onChange={(e) => filterBy({ ...filter, q: e.target.value })}
-            />
-            <button className="primary">
-              Cari <ArrowRight />
-            </button>
-          </form>
-          <div className="filters">
-            {["Semua", ...new Set(data.jobs.map((j) => j.field))].map((f) => (
-              <button
-                key={f}
-                aria-pressed={field === f}
-                onClick={() => filterBy({ ...filter, field: f })}
-              >
-                {f}
-              </button>
-            ))}
-            <select
-              aria-label="Sistem kerja"
-              value={mode}
-              onChange={(e) => filterBy({ ...filter, mode: e.target.value })}
+            <form
+              className="search"
+              role="search"
+              onSubmit={(e) => {
+                e.preventDefault();
+                document.getElementById("results").focus();
+              }}
             >
-              <option value="">Semua sistem kerja</option>
-              <option>Remote</option>
-              <option>Hybrid</option>
-              <option>On-site</option>
-            </select>
+              <Search />
+              <input
+                aria-label="Cari lowongan"
+                type="search"
+                placeholder="Posisi, perusahaan, lokasi"
+                value={q}
+                onChange={(e) => filterBy({ ...filter, q: e.target.value })}
+              />
+              <button className="primary">
+                Cari <ArrowRight />
+              </button>
+            </form>
+          </section>
+          <div className="filters">
+            <div className="fields">
+              {["Semua", ...new Set(data.jobs.map((j) => j.field))].map((f) => (
+                <button
+                  key={f}
+                  aria-pressed={field === f}
+                  onClick={() => filterBy({ ...filter, field: f })}
+                >
+                  {f}
+                </button>
+              ))}
+            </div>
+            <label className="select">
+              <SlidersHorizontal />
+              <select
+                aria-label="Sistem kerja"
+                value={mode}
+                onChange={(e) => filterBy({ ...filter, mode: e.target.value })}
+              >
+                <option value="">Sistem kerja</option>
+                <option>Remote</option>
+                <option>Hybrid</option>
+                <option>On-site</option>
+              </select>
+            </label>
           </div>
         </>
       )}
       <div className="bar result">
-        <h2 id="results" tabIndex={-1}>
-          {saved
-            ? "Daftar saya"
-            : q || mode || field !== "Semua"
-              ? "Hasil pencarian"
-              : "Lowongan pilihan"}
-        </h2>
-        <small aria-live="polite">{items.length} lowongan</small>
+        <div className="row">
+          <h2 id="results" tabIndex={-1}>
+            {saved
+              ? "Daftar saya"
+              : filtered
+                ? "Hasil pencarian"
+                : "Lowongan magang"}
+          </h2>
+          <span className="total" aria-live="polite">
+            {items.length}
+          </span>
+          {filtered && (
+            <button className="link clear" onClick={reset}>
+              <X />
+              Reset
+            </button>
+          )}
+        </div>
+        <label className={"select sort " + (sort === "new" ? "recent" : "")}>
+          <ArrowDownWideNarrow />
+          <select
+            aria-label="Urutkan lowongan"
+            value={sort}
+            onChange={(e) =>
+              saved
+                ? setOrder(e.target.value)
+                : filterBy({ ...filter, order: e.target.value })
+            }
+          >
+            <option value="new">Terbaru</option>
+            <option value="deadline">Tenggat terdekat</option>
+          </select>
+        </label>
       </div>
       <small>
-        Simulasi kampus · Data lowongan dan perusahaan hanya contoh.
+        Simulasi kampus · Semua lowongan dan perusahaan merupakan contoh.
       </small>
       <section className="grid">
         {items.map((j) => (
@@ -186,20 +332,24 @@ export function Explore(props) {
         ))}
       </section>
       {!items.length && (
-        <div className="panel stack">
+        <div className="panel stack empty">
+          {saved ? <Bookmark /> : <Search />}
           <h3>
             {saved
               ? "Belum ada lowongan tersimpan"
               : "Tidak ada lowongan yang cocok"}
           </h3>
+          <p>
+            {saved
+              ? "Tekan ikon penanda pada lowongan yang ingin kamu lihat lagi."
+              : "Coba kata kunci lain atau hapus filter yang aktif."}
+          </p>
           {saved ? (
-            <a href="#jelajah">Jelajahi lowongan</a>
+            <a className="button primary" href="#jelajah">
+              Jelajahi lowongan
+            </a>
           ) : (
-            <button
-              onClick={() => filterBy({ q: "", field: "Semua", mode: "" })}
-            >
-              Hapus filter
-            </button>
+            <button onClick={reset}>Hapus filter</button>
           )}
         </div>
       )}
@@ -228,7 +378,7 @@ export function Detail(props) {
     <>
       <Back href={source || "jelajah"} label="Kembali ke lowongan" />
       <section className="navy detail row">
-        <b className="avatar big">{j.company[0]}</b>
+        <Mark job={j} />
         <div>
           <small>{j.company}</small>
           <h1>{j.title}</h1>
@@ -237,7 +387,7 @@ export function Detail(props) {
             {j.mode} · {j.city}
           </span>
         </div>
-        <span className="tag">Contoh mitra kampus</span>
+        <span className="tag">{j.field}</span>
       </section>
       <div className="split">
         <div className="stack">
@@ -268,7 +418,7 @@ export function Detail(props) {
             ))}
           </div>
         </div>
-        <aside className="stack">
+        <aside className="stack summary">
           <div className="panel stack">
             <h2>Ringkasan lowongan</h2>
             <div>
@@ -278,8 +428,10 @@ export function Detail(props) {
             <div className="tint">
               Batas pendaftaran<h3>{fmt(j.deadline)}</h3>
             </div>
-            <Apply {...props} />
-            <Save {...props} />
+            <div className="job-actions">
+              <Apply {...props} />
+              <Save {...props} />
+            </div>
           </div>
           <small className="warn">
             Simulasi rekrutmen. Hanya gunakan dokumen contoh.
@@ -301,9 +453,9 @@ export function Review(props) {
         label="Kembali ke detail lowongan"
       />
       <h1>Tinjau lamaran</h1>
-      <p>Pastikan informasi berikut sesuai sebelum mengirim.</p>
+      <p>Periksa posisi dan berkas yang akan kamu kirim.</p>
       <form
-        className="split"
+        className="split review"
         onSubmit={(e) => {
           e.preventDefault();
           act(
@@ -318,7 +470,17 @@ export function Review(props) {
           );
         }}
       >
-        <div className="stack">
+        <section className="panel stack position">
+          <Company job={job} />
+          <h2>{job.title}</h2>
+          <span>
+            {job.mode} · {job.city}
+          </span>
+          <div className="line">
+            <Deadline job={job} data={data} />
+          </div>
+        </section>
+        <div className="stack paperwork">
           <Files {...props} />
           <div className="panel stack">
             <h2>Persetujuan berbagi dokumen</h2>
@@ -335,12 +497,19 @@ export function Review(props) {
           </div>
         </div>
         <aside className="panel stack">
-          <Company job={job} />
-          <h2>{job.title}</h2>
-          <span>
-            {job.mode} · {job.city}
-          </span>
-          <span className="line">Batas pendaftaran · {fmt(job.deadline)}</span>
+          <h2>Ringkasan pengiriman</h2>
+          <div className="sender">
+            <span>Pelamar</span>
+            <strong>{data.user.name}</strong>
+          </div>
+          <div className="sender">
+            <span>Lampiran</span>
+            <strong>
+              {[data.user.cv, data.user.portfolio].filter(Boolean).length}{" "}
+              dokumen
+            </strong>
+          </div>
+
           {submitted(data, job) || job.deadline < data.today ? (
             <Apply {...props} />
           ) : (
@@ -353,7 +522,9 @@ export function Review(props) {
               </button>
               <small>
                 {data.user.cv
-                  ? "Lamaran akan dicatat di Riwayat lamaran."
+                  ? consent
+                    ? "Lamaran akan muncul di riwayat."
+                    : "Centang persetujuan untuk mengirim lamaran."
                   : "Unggah CV untuk melanjutkan."}
               </small>
             </>
@@ -411,9 +582,13 @@ export function History({ data }) {
       </div>
       <section className="panel history">
         {!list.length && (
-          <div className="stack">
-            <p>Belum ada lamaran yang dikirim.</p>
-            <a href="#jelajah">Cari lowongan</a>
+          <div className="stack empty">
+            <BriefcaseBusiness />
+            <h3>Belum ada lamaran</h3>
+            <p>Setelah kamu mengirim lamaran, statusnya akan muncul di sini.</p>
+            <a className="button primary" href="#jelajah">
+              Cari lowongan
+            </a>
           </div>
         )}
         {list.slice(0, all ? list.length : 2).map((a) => {
@@ -421,13 +596,15 @@ export function History({ data }) {
           return (
             <article key={a.id}>
               <a className="row" href={"#detail/" + j.id + "/lamaran"}>
-                <b className="avatar">{j.company[0]}</b>
+                <Mark job={j} />
                 <div>
                   <h3>{j.title}</h3>
                   <small>{j.company}</small>
                 </div>
               </a>
-              <span className="tag">{a.status}</span>
+              <span className="tag" data-status={a.status}>
+                {a.status}
+              </span>
               <small>{fmt(a.created, true)}</small>
             </article>
           );

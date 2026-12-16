@@ -2,7 +2,7 @@ import { useEffect, useState, useRef } from "react";
 import {
   Bell,
   Search,
-  Heart,
+  Bookmark,
   ClipboardList,
   UserRound,
   ArrowLeft,
@@ -30,14 +30,34 @@ async function request(action, payload) {
 }
 const routes = [
   ["jelajah", "Jelajah", Search],
-  ["tersimpan", "Tersimpan", Heart],
+  ["tersimpan", "Tersimpan", Bookmark],
   ["lamaran", "Lamaran", ClipboardList],
   ["profil", "Profil", UserRound],
 ];
+export const initials = (name) =>
+  name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((word) => word[0])
+    .join("")
+    .toUpperCase();
 export function Brand({ href = "#jelajah" }) {
   return (
     <a className="brand" href={href}>
-      <b>m</b>magangkuy
+      <svg viewBox="0 0 42 40" aria-hidden="true">
+        <rect width="42" height="40" rx="13" fill="#09675d" />
+        <path
+          d="M8 28 16 13 21 23 27 12 35 28"
+          fill="none"
+          stroke="#fff"
+          strokeWidth="4.3"
+          strokeLinejoin="round"
+          strokeLinecap="round"
+        />
+        <circle cx="28" cy="26" r="3.2" fill="#d6ef89" />
+      </svg>
+      magangkuy
     </a>
   );
 }
@@ -49,7 +69,7 @@ export function Back({ href, label }) {
     </a>
   );
 }
-export function Header({ data, page, act }) {
+export function Header({ data, page, act, source }) {
   const { user, notices } = data;
   const count = notices.filter((n) => !n.seen).length;
   return (
@@ -61,10 +81,19 @@ export function Header({ data, page, act }) {
             <a
               key={id}
               href={"#" + id}
-              aria-current={page === id ? "page" : undefined}
+              aria-current={
+                (page === "detail" || page === "tinjau"
+                  ? source || "jelajah"
+                  : page) === id
+                  ? "page"
+                  : undefined
+              }
             >
               <Icon size={19} />
               {title}
+              {id === "tersimpan" && data.saved.length > 0 && (
+                <span className="count">{data.saved.length}</span>
+              )}
             </a>
           ))}
         </nav>
@@ -87,9 +116,9 @@ export function Header({ data, page, act }) {
           <a
             className="avatar"
             href="#profil"
-            aria-label={user.name.slice(0, 2).toUpperCase() + ", buka profil"}
+            aria-label={initials(user.name) + ", buka profil"}
           >
-            {user.name.slice(0, 2).toUpperCase()}
+            {initials(user.name)}
           </a>
         </>
       )}
@@ -159,6 +188,7 @@ export default function App() {
   const [message, setMessage] = useState("");
   const [modal, open] = useState("");
   const [busy, setBusy] = useState(false);
+  const listPositions = useRef({});
   const [filter, filterBy] = useState({ q: "", field: "Semua", mode: "" });
   const version = useRef(0);
   const [key, id, source] = path.split("/");
@@ -176,11 +206,18 @@ export default function App() {
       setMessage("");
       setPath(route());
       setError("");
-      window.scrollTo(0, 0);
+      if (["jelajah", "tersimpan", "lamaran"].includes(key))
+        listPositions.current[key] = window.scrollY;
+      const target = route();
+      if (key === "detail" && source === target)
+        requestAnimationFrame(() =>
+          window.scrollTo(0, listPositions.current[target] || 0),
+        );
+      else window.scrollTo(0, 0);
     }
     window.addEventListener("hashchange", change);
     return () => window.removeEventListener("hashchange", change);
-  }, []);
+  }, [key, source]);
   useEffect(() => {
     document.title = (user ? page : "Akun") + " · Magangkuy";
     document.querySelector("main")?.focus({ preventScroll: true });
@@ -249,15 +286,15 @@ export default function App() {
   };
   const Screen = Object.hasOwn(screens, page) ? screens[page] : null;
   return (
-    <div className={"shell " + (!user ? "guest" : "")}>
+    <div className={"shell " + (!user ? "guest" : "page-" + page)}>
       {user && <Header {...props} />}
       <main tabIndex={-1} aria-busy={busy}>
         {!data ? (
           <p>Memuat Magangkuy…</p>
         ) : !user ? (
-          <Auth {...props} />
+          <Auth key={page} {...props} />
         ) : page === "notifikasi" ? (
-          <section className="panel stack">
+          <section className="panel stack inbox">
             <div className="bar">
               <h1>Notifikasi</h1>
               {data.notices.some((n) => !n.seen) && (
@@ -268,7 +305,8 @@ export default function App() {
               <p>Belum ada pengingat atau perubahan status.</p>
             )}
             {data.notices.map((n) => (
-              <div key={n.id} className="line">
+              <div key={n.id} className="line notice">
+                <Bell />
                 {!n.seen && <span className="tag">Baru</span>} {n.message}
               </div>
             ))}
@@ -293,7 +331,10 @@ export default function App() {
         />
       )}
       {(error || message) && (
-        <div className="toast" role={error ? "alert" : "status"}>
+        <div
+          className={error ? "toast error" : "toast"}
+          role={error ? "alert" : "status"}
+        >
           {error || message}
           <button
             aria-label="Tutup pesan"
