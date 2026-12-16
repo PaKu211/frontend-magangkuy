@@ -1,99 +1,311 @@
-import { useState } from 'react';
+import { useEffect, useState, useRef } from "react";
+import {
+  Bell,
+  Search,
+  Heart,
+  ClipboardList,
+  UserRound,
+  ArrowLeft,
+  LogOut,
+  X,
+} from "lucide-react";
+import { Auth, Profile, Partner } from "./Account";
+import { Explore, Detail, Review, Success, History } from "./Jobs";
 
-const footerLinks = [
-  { id: 'privasi', label: 'Kebijakan privasi', href: '#privasi' },
-  { id: 'bantuan', label: 'Bantuan', href: '#bantuan' },
+async function request(action, payload) {
+  const res = await fetch(
+    "/api/" + action,
+    payload
+      ? {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-Magangkuy": "1" },
+          body: JSON.stringify(payload),
+        }
+      : {},
+  );
+  const result = await res.json();
+  if (!res.ok)
+    throw Object.assign(new Error(result.error), { status: res.status });
+  return result;
+}
+const routes = [
+  ["jelajah", "Jelajah", Search],
+  ["tersimpan", "Tersimpan", Heart],
+  ["lamaran", "Lamaran", ClipboardList],
+  ["profil", "Profil", UserRound],
 ];
-
-export function Header({ brand, tagline }) {
+export function Brand({ href = "#jelajah" }) {
   return (
-    <header className="header">
-      <div className="brand">
-        <div className="logo" aria-hidden="true">m</div>
-        <span>{brand}</span>
-      </div>
-      <h1>{tagline}</h1>
+    <a className="brand" href={href}>
+      <b>m</b>magangkuy
+    </a>
+  );
+}
+export function Back({ href, label }) {
+  return (
+    <a className="back" href={"#" + href}>
+      <ArrowLeft size={17} />
+      {label}
+    </a>
+  );
+}
+export function Header({ data, page, act }) {
+  const { user, notices } = data;
+  const count = notices.filter((n) => !n.seen).length;
+  return (
+    <header className="top bar">
+      <Brand href={user.partner ? "#mitra" : "#jelajah"} />
+      {!user.partner && (
+        <nav>
+          {routes.map(([id, title, Icon]) => (
+            <a
+              key={id}
+              href={"#" + id}
+              aria-current={page === id ? "page" : undefined}
+            >
+              <Icon size={19} />
+              {title}
+            </a>
+          ))}
+        </nav>
+      )}
+      {user.partner ? (
+        <button onClick={() => act("logout", {}, "masuk")}>
+          <LogOut />
+          Keluar
+        </button>
+      ) : (
+        <>
+          <a
+            className="square"
+            href="#notifikasi"
+            aria-label={"Notifikasi, " + count + " belum dibaca"}
+          >
+            <Bell />
+            {count > 0 && <i>{count}</i>}
+          </a>
+          <a
+            className="avatar"
+            href="#profil"
+            aria-label={user.name.slice(0, 2).toUpperCase() + ", buka profil"}
+          >
+            {user.name.slice(0, 2).toUpperCase()}
+          </a>
+        </>
+      )}
     </header>
   );
 }
-
-export function LoginForm() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
-  const [remember, setRemember] = useState(false);
-  const [message, setMessage] = useState('');
-
-  function handleSubmit(event) {
-    event.preventDefault();
-    // Simulasi frontend, belum memanggil API autentikasi.
-    setMessage('Form login berhasil divalidasi. Backend belum tersedia.');
-  }
-
+function Footer({ open }) {
   return (
-    <main className="login">
-      <h2>Selamat datang kembali</h2>
-      <p className="subtitle">Masuk untuk melanjutkan perjalanan magangmu.</p>
-
-      <form onSubmit={handleSubmit}>
-        <div className="form-group">
-          <label htmlFor="email">Email</label>
-          <input id="email" type="email" placeholder="nama@email.com"
-            autoComplete="email" required value={email}
-            onChange={(event) => setEmail(event.target.value)} />
-        </div>
-        <div className="form-group">
-          <label htmlFor="password">Kata sandi</label>
-          <div className="password-box">
-            <input id="password" type={showPassword ? 'text' : 'password'}
-              placeholder="Masukkan kata sandi" autoComplete="current-password"
-              required value={password}
-              onChange={(event) => setPassword(event.target.value)} />
-            <button type="button" className="show-password"
-              onClick={() => setShowPassword((current) => !current)}
-              aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}>
-              {showPassword ? 'Sembunyikan' : 'Tampilkan'}
-            </button>
-          </div>
-        </div>
-        <div className="form-options">
-          <label className="remember">
-            <input type="checkbox" checked={remember}
-              onChange={(event) => setRemember(event.target.checked)} />
-            Ingat saya
-          </label>
-          <a href="#lupa-password">Lupa kata sandi?</a>
-        </div>
-        <button type="submit" className="btn-login">Masuk</button>
-        {message && <p role="status" className="form-message">{message}</p>}
-      </form>
-      <p className="register">Baru di magangkuy? <a href="#daftar">Buat akun</a></p>
-    </main>
-  );
-}
-
-export function Footer({ links }) {
-  return (
-    <footer className="footer">
-      <nav className="footer-links" aria-label="Tautan informasi">
-        {links.map((link, index) => (
-          <span key={link.id} className="footer-link-item">
-            {index > 0 && <span aria-hidden="true">·</span>}
-            <a href={link.href}>{link.label}</a>
-          </span>
+    <footer>
+      <span>© 2026 magangkuy</span>
+      <span>Portal magang mahasiswa ITTS</span>
+      <div className="row">
+        {["Kebijakan privasi", "Bantuan"].map((label) => (
+          <button className="link" key={label} onClick={() => open(label)}>
+            {label}
+          </button>
         ))}
-      </nav>
-      <p className="copyright">© 2026 magangkuy · Portal magang mahasiswa ITTS</p>
+      </div>
     </footer>
   );
 }
-
-export default function App() {
+function Modal({ title, close, code }) {
+  const ref = useRef();
+  useEffect(() => {
+    ref.current.showModal();
+  }, []);
   return (
-    <div className="container">
-      <Header brand="magangkuy" tagline={<>Magang impian,<br />selangkah lebih dekat.</>} />
-      <LoginForm />
-      <Footer links={footerLinks} />
+    <dialog ref={ref} onClose={close} aria-label={title}>
+      <div className="bar">
+        <h2>{title}</h2>
+        <button aria-label="Tutup" onClick={close}>
+          <X />
+        </button>
+      </div>
+      {code ? (
+        <>
+          <p>
+            Simpan kode ini untuk mengatur ulang kata sandi. Kode hanya
+            ditampilkan sekali.
+          </p>
+          <strong>{code}</strong>
+        </>
+      ) : title === "Bantuan" ? (
+        <p>
+          Pilih Coba demo atau buat akun. Cari posisi di Jelajah, simpan
+          lowongan, lalu unggah CV di Profil. Tinjau dokumen dan beri
+          persetujuan sebelum mengirim. Status ada di Lamaran. Gunakan kode
+          pemulihan dari pendaftaran jika lupa kata sandi.
+        </p>
+      ) : (
+        <p>
+          Ini proyek latihan. Gunakan data dan PDF contoh saja. Profil dan
+          berkas disimpan di server aplikasi. Mitra yang menerima lamaran dapat
+          membaca nama, email dan salinan berkas pada saat pengiriman. Mengganti
+          berkas profil tidak menarik salinan yang sudah dikirim. Pengingat
+          tampil di dalam aplikasi.
+        </p>
+      )}
+    </dialog>
+  );
+}
+const route = () => location.hash.slice(1) || "jelajah";
+export default function App() {
+  const [path, setPath] = useState(route);
+  const [data, setData] = useState(null);
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+  const [modal, open] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [filter, filterBy] = useState({ q: "", field: "Semua", mode: "" });
+  const version = useRef(0);
+  const [key, id, source] = path.split("/");
+  const user = data?.user;
+  const page = user?.partner
+    ? "mitra"
+    : user
+      ? ["masuk", "daftar", "pulih", "mitra"].includes(key)
+        ? "jelajah"
+        : key
+      : key;
+  const job = data?.jobs?.find((j) => j.id === Number(id));
+  useEffect(() => {
+    function change() {
+      setMessage("");
+      setPath(route());
+      setError("");
+      window.scrollTo(0, 0);
+    }
+    window.addEventListener("hashchange", change);
+    return () => window.removeEventListener("hashchange", change);
+  }, []);
+  useEffect(() => {
+    document.title = (user ? page : "Akun") + " · Magangkuy";
+    document.querySelector("main")?.focus({ preventScroll: true });
+  }, [path, !!user]);
+  useEffect(() => {
+    let active = true;
+    async function refresh() {
+      if (busy) return;
+      const v = version.current;
+      try {
+        const next = await request("state");
+        if (active && v === version.current) setData(next);
+      } catch {
+        if (active)
+          setError("Server tidak terhubung. Muat ulang untuk mencoba lagi.");
+      }
+    }
+    refresh();
+    const timer = setInterval(refresh, 30000);
+    return () => {
+      active = false;
+      clearInterval(timer);
+    };
+  }, [busy]);
+  useEffect(() => {
+    if (message) {
+      const t = setTimeout(() => setMessage(""), 3200);
+      return () => clearTimeout(t);
+    }
+  }, [message]);
+  async function act(action, payload = {}, next, notice) {
+    if (busy) return;
+    setError("");
+    setMessage("");
+    setBusy(true);
+    version.current++;
+    try {
+      const result = await request(action, payload);
+      if (result.url) {
+        location.assign(result.url);
+        return;
+      }
+      if (action === "logout") filterBy({ q: "", field: "Semua", mode: "" });
+      setData(result);
+      if (result.recovery) open({ code: result.recovery });
+      if (next) location.hash = next;
+      if (notice) setMessage(notice);
+      return true;
+    } catch (e) {
+      if (e.status === 401 && action !== "login") setData({ user: null });
+      setError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  const props = { data, act, job, page, filter, filterBy, source, busy };
+  const screens = {
+    jelajah: Explore,
+    tersimpan: Explore,
+    detail: Detail,
+    tinjau: Review,
+    berhasil: Success,
+    lamaran: History,
+    profil: Profile,
+    mitra: Partner,
+  };
+  const Screen = Object.hasOwn(screens, page) ? screens[page] : null;
+  return (
+    <div className={"shell " + (!user ? "guest" : "")}>
+      {user && <Header {...props} />}
+      <main tabIndex={-1} aria-busy={busy}>
+        {!data ? (
+          <p>Memuat Magangkuy…</p>
+        ) : !user ? (
+          <Auth {...props} />
+        ) : page === "notifikasi" ? (
+          <section className="panel stack">
+            <div className="bar">
+              <h1>Notifikasi</h1>
+              {data.notices.some((n) => !n.seen) && (
+                <button onClick={() => act("read")}>Tandai dibaca</button>
+              )}
+            </div>
+            {!data.notices.length && (
+              <p>Belum ada pengingat atau perubahan status.</p>
+            )}
+            {data.notices.map((n) => (
+              <div key={n.id} className="line">
+                {!n.seen && <span className="tag">Baru</span>} {n.message}
+              </div>
+            ))}
+            <Back href="jelajah" label="Kembali ke Jelajah" />
+          </section>
+        ) : !Screen ||
+          (["detail", "tinjau", "berhasil"].includes(page) && !job) ? (
+          <Back
+            href="jelajah"
+            label="Halaman tidak ditemukan. Kembali ke Jelajah"
+          />
+        ) : (
+          <Screen {...props} />
+        )}
+      </main>
+      <Footer open={open} />
+      {modal && (
+        <Modal
+          title={modal.code ? "Kode pemulihan" : modal}
+          code={modal.code}
+          close={() => open("")}
+        />
+      )}
+      {(error || message) && (
+        <div className="toast" role={error ? "alert" : "status"}>
+          {error || message}
+          <button
+            aria-label="Tutup pesan"
+            onClick={() => {
+              setError("");
+              setMessage("");
+            }}
+          >
+            <X />
+          </button>
+        </div>
+      )}
     </div>
   );
 }
