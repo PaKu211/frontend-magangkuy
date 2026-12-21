@@ -1,4 +1,4 @@
-import type { Job } from "@mk/contracts/catalog";
+import { type Job, keys, sorts } from "@mk/contracts/catalog";
 import { publicLink } from "@mk/contracts/imports";
 import { identifier } from "@mk/contracts/personal";
 import postgres from "postgres";
@@ -61,8 +61,31 @@ export function asJob(row: Listing): Job {
     },
   };
 }
-export async function databaseJobs(url: string, id?: string) {
-  if (id !== undefined && !identifier.safeParse(id).success) return [];
+type Search = {
+  ids: string[];
+  valid: boolean;
+  facets: Record<string, string[]>;
+  total: number;
+  asOf: string;
+};
+export async function databaseJobs(url: string, p: URLSearchParams, id?: string) {
+  const limit = Number(p.get("limit") ?? 20),
+    terms = p.get("q") ?? "",
+    sort = p.get("sort") ?? "newest",
+    cursor = p.get("cursor");
+  const filters = Object.fromEntries(keys.filter((k) => p.has(k)).map((k) => [k, p.getAll(k)]));
+  const refs = p.getAll("ref");
+  if (
+    !Number.isInteger(limit) ||
+    limit < 1 ||
+    limit > 50 ||
+    terms.length > 160 ||
+    !Object.hasOwn(sorts, sort) ||
+    p.size > 100 ||
+    refs.length > 50 ||
+    [...refs, ...(cursor !== null ? [cursor] : [])].some((x) => !identifier.safeParse(x).success)
+  )
+    throw new RangeError();
   const db = postgres(url, {
     max: 1,
     prepare: false,
@@ -71,16 +94,52 @@ export async function databaseJobs(url: string, id?: string) {
     fetch_types: false,
   });
   try {
-    const rows = await db<
-      Listing[]
-    >`select id,version,title,company,description,requirements,benefits,mode,city,
+    return await db.begin("isolation level repeatable read read only", async (tx) => {
+      const page =
+        id || refs.length
+          ? null
+          : (
+              await tx<
+                { data: Search }[]
+              >`select mk.search_catalog(${terms},${JSON.stringify(filters)}::text::jsonb,${sort},${cursor},${limit}) data`
+            )[0]?.data;
+      if (
+        !id &&
+        !refs.length &&
+        (!page?.valid ||
+          Object.entries(filters).some(([key, vals]) =>
+            vals.some((v) => !page.facets[key]?.includes(v)),
+          ))
+      )
+        throw new RangeError();
+      const ids = id
+        ? identifier.safeParse(id).success
+          ? [id]
+          : []
+        : refs.length
+          ? refs
+          : (page?.ids.slice(0, limit) ?? []);
+      const rows = ids.length
+        ? await tx<
+            Listing[]
+          >`select id,version,title,company,description,requirements,benefits,mode,city,
  duration_weeks as "durationWeeks",pay_type as "payType",pay_min::text as "payMin",
  pay_max::text as "payMax",pay_period as "payPeriod",channel,published_at as "publishedAt",
  closes_at as "closesAt",expired,field,to_json(skills) as skills,apply_url,
  to_char(statement_timestamp() at time zone 'Asia/Jakarta','YYYY-MM-DD') as as_of
- from mk.published_catalog ${id ? db`where id=${id}` : db``} limit 1001`;
-    if (rows.length > 1000) throw Error("Catalog exceeds pilot capacity");
-    return rows.map(asJob);
+ from mk.published_catalog where id in ${tx(ids)}`
+        : [];
+      const index = new Map(rows.map((r) => [r.id, asJob(r)]));
+      const items = ids.flatMap((key) => index.get(key.toLowerCase()) ?? []);
+      return {
+        items,
+        persistent: true,
+        total: page?.total ?? items.length,
+        asOf: page?.asOf ?? items[0]?.live?.asOf,
+        facets: page?.facets,
+        nextCursor: page && page.ids.length > limit ? ids.at(-1) : null,
+      };
+    });
   } finally {
     await db.end({ timeout: 1 });
   }

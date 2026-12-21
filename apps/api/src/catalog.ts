@@ -289,11 +289,20 @@ catalog.on("GET", ["/", "/:id"], async (c) => {
   const url = c.env.HYPERDRIVE?.connectionString ?? c.env.DATABASE_URL;
   try {
     if (!url) throw Error();
-    const source = await databaseJobs(url, id);
+    const page = await databaseJobs(
+      url,
+      new URLSearchParams(id ? "" : new URL(c.req.url).search),
+      id,
+    );
+    c.header("Cache-Control", "no-store");
+    if (!id) return c.json(page);
+    const source = page.items;
     const response = await createCatalog(source, true).request(path);
     response.headers.set("Cache-Control", "no-store");
     return response;
-  } catch {
+  } catch (error) {
+    if (error instanceof RangeError)
+      return c.json({ error: { code: "INVALID_QUERY" } }, 422, { "Cache-Control": "no-store" });
     return c.json({ error: { code: "CATALOG_UNAVAILABLE" } }, 503, { "Cache-Control": "no-store" });
   }
 });

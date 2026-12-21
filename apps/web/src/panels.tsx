@@ -156,11 +156,13 @@ export function flip(p: URLSearchParams, k: Facet, v: string) {
 export function Filters({
   jobs,
   base,
+  options,
   p,
   commit,
 }: {
   jobs: Job[];
   base: Job[];
+  options: Record<string, string[]> | undefined;
   p: URLSearchParams;
   commit: (next: URLSearchParams) => void;
 }) {
@@ -171,7 +173,7 @@ export function Filters({
         {keys.map((k) => (
           <fieldset key={k}>
             <legend>{facets[k]}</legend>
-            {[...new Set(jobs.map((j) => value(j, k)))].sort().map((v) => (
+            {(options?.[k] ?? [...new Set(jobs.map((j) => value(j, k)))].sort()).map((v) => (
               <label key={v}>
                 <input
                   type="checkbox"
@@ -196,7 +198,7 @@ export function Filters({
           Atur ulang
         </button>
         <button type="button" className="primary" onClick={() => commit(draft)}>
-          Tampilkan {filterJobs(base, draft).length} hasil
+          {options ? "Tampilkan hasil" : `Tampilkan ${filterJobs(base, draft).length} hasil`}
         </button>
       </div>
     </>

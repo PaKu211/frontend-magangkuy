@@ -43,6 +43,7 @@ it("M14.8 locks assignments, verifies MFA and revokes access on the next read", 
     await db.exec("insert into mk.users(display_name) values('A')");
     await db.exec(sql("fixtures/domain"));
     await db.exec(sql("009_recruiters"));
+    await db.exec(sql("011_portals"));
     await db.exec("update mk.memberships set role='campus_admin' where role='moderator'");
     const [ids] = (
       await db.query<Record<string, string>>(
@@ -86,7 +87,56 @@ it("M14.8 locks assignments, verifies MFA and revokes access on the next read", 
         )
       ).rows,
     ).toEqual([{ result: "granted" }, { result: "revoked" }]);
+    await login(ids.admin, true);
+    await assign(3, true);
+    expect((await db.query("select mk.staffing($1) as jobs", [ids.campus])).rows[0]).toMatchObject({
+      jobs: expect.any(Array),
+    });
+    await db.exec(
+      "update mk.partnerships set state='suspended';update mk.partnerships set state='verified';set role mk_runtime",
+    );
+    await login(ids.staff, true);
+    expect(await canRead()).toBe(false);
+    await expect(db.query("select mk.staffing($1)", [ids.campus])).rejects.toThrow();
+    await db.exec("reset role");
+    await db.exec(sql("rollback/011_portals"));
     await db.exec(sql("rollback/009_recruiters"));
+  } finally {
+    await db.close();
+  }
+}, 60000);
+
+it("F03 pages over 1000 rows, keeps global facets and rejects a stale cursor", async () => {
+  const db = new PGlite();
+  try {
+    await db.exec("create role mk_runtime nologin nobypassrls");
+    for (const file of [
+      "001_identity",
+      "002_profile",
+      "003_domain",
+      "fixtures/domain",
+      "007_catalog",
+      "008_catalog_metadata",
+      "010_catalog_search",
+    ])
+      await db.exec(sql(file));
+    await db.exec(`insert into mk.listings(campus_id,company_id,title,description,requirements,mode,channel,state,published_at,skills,city,closes_at)
+ select campus_id,company_id,'Extra '||i,'D','R','remote','internal','published',now(),array['Python'],'Bogor',now()+interval '1 day'
+ from mk.listings cross join generate_series(1,1005) i where title='open';set role mk_runtime`);
+    const read = async (cursor: string | null) =>
+      (
+        await db.query<{
+          data: { ids: string[]; total: number; facets: { city: string[] }; valid: boolean };
+        }>("select mk.search_catalog('PYthon extra','{\"mode\":[\"Remote\"]}','pay',$1,20) data", [
+          cursor,
+        ])
+      ).rows[0]?.data;
+    const first = await read(null);
+    expect(first?.total).toBe(1005);
+    expect(first?.facets.city).toContain("Bogor");
+    expect(first?.ids.length).toBe(21);
+    expect((await read(first?.ids[19] ?? null))?.ids[0]).toBe(first?.ids[20]);
+    expect((await read(crypto.randomUUID()))?.valid).toBe(false);
   } finally {
     await db.close();
   }

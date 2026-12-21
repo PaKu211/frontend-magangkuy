@@ -8,6 +8,7 @@ import {
 } from "@mk/contracts/partner";
 import { type Context, Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
+import { portalRead } from "./portal-store";
 import type { authenticate, Config, Identity } from "./session";
 
 // Load authorization, job, pinned rows and database time under the same locks.
@@ -27,7 +28,9 @@ export function partnerRoutes(verify: typeof authenticate, port?: PartnerPort) {
     onError: (c) =>
       c.json({ error: { code: "TOO_LARGE" } }, 413, { "Cache-Control": "private, no-store" }),
   });
-  function handle(action: "create" | "edit" | "submit" | "apply" | "move" | "list" | "history") {
+  function handle(
+    action: "assigned" | "create" | "edit" | "submit" | "apply" | "move" | "list" | "history",
+  ) {
     return async (c: Context<Env>) => {
       c.header("Cache-Control", "private, no-store");
       const fail = (
@@ -37,9 +40,10 @@ export function partnerRoutes(verify: typeof authenticate, port?: PartnerPort) {
       const token = c.req.header("Authorization")?.match(/^Bearer (\S+)$/i)?.[1];
       if (!token) return fail("SESSION_REQUIRED", 401);
       const env = c.env ?? {};
+      const url = env.HYPERDRIVE?.connectionString ?? env.DATABASE_URL;
       const { APP_ORIGIN: origin, CLERK_ISSUER: issuer } = env;
       if (
-        !port ||
+        (!port && (!url || (action !== "list" && action !== "assigned"))) ||
         env.PARTNER_ENABLED !== "true" ||
         env.AUTH_ENABLED !== "true" ||
         !origin ||
@@ -56,6 +60,13 @@ export function partnerRoutes(verify: typeof authenticate, port?: PartnerPort) {
       }
       const id = c.req.param("id") ?? "";
       try {
+        if (!port || action === "assigned") {
+          if (!url || (action !== "assigned" && action !== "list"))
+            return fail("PARTNER_UNAVAILABLE", 503);
+          return c.json(
+            await portalRead(url, identity, action === "list" ? "candidates" : "assigned", id),
+          );
+        }
         if (action === "list" || action === "history") {
           const items = await port.transaction(
             identity,
@@ -139,6 +150,7 @@ export function partnerRoutes(verify: typeof authenticate, port?: PartnerPort) {
   app.post("/partner/listings", limit, handle("create"));
   app.patch("/partner/listings/:id", limit, handle("edit"));
   app.post("/partner/listings/:id/submit", limit, handle("submit"));
+  app.get("/partner/assigned", handle("assigned"));
   app.get("/partner/listings/:id/candidates", handle("list"));
   app.post("/applications/internal", limit, handle("apply"));
   app.post("/applications/:id/events", limit, handle("move"));

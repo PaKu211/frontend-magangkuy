@@ -147,3 +147,41 @@ test("persistent catalogue filters by skill and keeps deadlines, amounts and lin
   await page.getByRole("link", { name: "Data Engineer" }).click();
   await expect(dialog.getByRole("link")).toHaveCount(0);
 });
+
+test("live pages load on request and retry without losing the first result", async ({
+  page,
+}, info) => {
+  const fixture = await (await page.request.get("/api/v1/listings")).json();
+  let attempts = 0;
+  await page.route("**/api/v1/listings?*", (route) => {
+    const q = new URL(route.request().url()).searchParams;
+    if (q.has("cursor") && ++attempts === 1) return route.fulfill({ status: 503 });
+    const more = q.has("cursor"),
+      filtered = q.has("q");
+    return route.fulfill({
+      json: {
+        persistent: true,
+        facets: { mode: ["Hybrid", "Remote"] },
+        total: filtered ? 1 : 2,
+        items: [fixture.items[more || filtered ? 1 : 0]],
+        nextCursor: more || filtered ? null : fixture.items[0].id,
+      },
+    });
+  });
+  await page.goto("/jelajah");
+  const next = page.getByRole("button", { name: "Muat lebih banyak" });
+  await expect(next).toBeVisible();
+  expect(attempts).toBe(0);
+  await next.scrollIntoViewIfNeeded();
+  await page.evaluate(() => document.fonts.ready);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.screenshot({ path: info.outputPath("paging.png"), fullPage: true });
+  await next.press("Enter");
+  await expect(page.getByRole("article")).toHaveCount(1);
+  await page.getByRole("button", { name: "Coba lagi" }).click();
+  await expect(page.getByRole("article")).toHaveCount(2);
+  await expect(page.locator("article h3 a").last()).toBeFocused();
+  await page.getByRole("searchbox").fill("Designer");
+  await expect(page.getByRole("article")).toHaveCount(1);
+  await expect(page.getByRole("article")).toContainText(fixture.items[1].title);
+});

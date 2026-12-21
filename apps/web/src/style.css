@@ -803,3 +803,36 @@ th .logo {
   overflow-wrap: anywhere;
   max-width: 100%;
 }
+.pageLoading {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 24px 0 60px;
+  font-size: 0.9rem;
+}
+.pageLoading button[type="button"] {
+  min-height: 46px;
+  padding: 10px 20px;
+}
+@media (max-width: 540px) {
+  .pageLoading {
+    flex-direction: column;
+  }
+  .pageLoading button[type="button"] {
+    width: 100%;
+  }
+  .catalogSource {
+    padding: 12px;
+    justify-content: center;
+    text-align: center;
+  }
+  .catalogSource button[type="button"] {
+    width: 100%;
+    min-height: 44px;
+    background: white;
+    border: 1px solid currentColor;
+    border-radius: 10px;
+  }
+}

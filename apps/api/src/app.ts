@@ -1,4 +1,5 @@
 import { health, healthPath, profileInput } from "@mk/contracts";
+import { monitor } from "@mk/contracts/monitor";
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { type CampusPort, campusRoutes } from "./campus";
@@ -20,6 +21,23 @@ export function createApp(
   campus?: CampusPort,
 ) {
   const app = new Hono<{ Bindings: Config }>();
+  app.onError((_error, c) =>
+    c.json({ error: { code: "INTERNAL_ERROR" } }, 500, { "Cache-Control": "no-store" }),
+  );
+  app.use("*", async (c, next) => {
+    await next();
+    if (c.res.status < 500) return;
+    const id = crypto.randomUUID().replaceAll("-", "");
+    c.header("X-Request-Id", id);
+    const reporting = monitor(c.env ?? {})?.("api_failure", id);
+    if (reporting) {
+      try {
+        c.executionCtx.waitUntil(reporting);
+      } catch {
+        await reporting;
+      }
+    }
+  });
   app.route("/api/v1/listings", catalog);
   app.get(healthPath, (c) =>
     c.json(health.parse({ status: "ok" }), 200, { "Cache-Control": "no-store" }),

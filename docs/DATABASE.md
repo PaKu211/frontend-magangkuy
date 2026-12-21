@@ -189,3 +189,9 @@ Setelah 007, migrasi 008_catalog_metadata.sql menambahkan field dan skills serta
 Setelah 008 jalankan 009_recruiters.sql di database uji. Fungsi mk.set_recruiter menerima UUID kampus, posisi, keanggotaan perekrut, versi yang dibaca, boolean pemberian akses dan alasan. Server tepercaya harus menetapkan app.user_id dan app.mfa secara lokal dalam transaksi berdasarkan sesi terverifikasi. Jangan menerima keduanya dari body atau memakai nilai lintas transaksi.
 
 Fungsi mengunci posisi, memvalidasi hak admin, merekam perubahan pada mk.assignments dan mk.audit_events, lalu mengembalikan versi posisi baru. Pencabutan mengisi revoked_at. Periksa mk.recruits lagi pada tiap pembacaan kandidat. Hentikan penulisan sebelum rollback/009_recruiters.sql. Rollback hanya menghapus fungsi, sehingga penugasan dan audit tetap ada. Cabut dahulu akses yang harus dihentikan.
+
+## 010 dan 011 · Pencarian dan portal
+
+Jalankan 010_catalog_search.sql setelah 009 lalu 011_portals.sql. Pencarian menggunakan view publik, filter berparameter, peringkat deterministik dan pembacaan halaman dalam transaksi repeatable read. Antarhalaman tidak berbagi snapshot. Agregasi facet dan peringkat masih memindai himpunan publik. Ukur EXPLAIN ANALYZE sebelum pilot.
+
+mk.staffing memisahkan tim seleksi dari data kandidat. Perubahan status akun, anggota, organisasi atau kemitraan dapat mencabut akses dan menghasilkan audit. Posisi terkait penugasan yang kehilangan kemitraan aktif ditangguhkan jika masih terbuka. Aktivasi ulang memerlukan tinjauan dan penugasan baru. Uji rollback dalam urutan 011 lalu 010 setelah mengembalikan aplikasi. Rollback mempertahankan audit, status dan pencabutan.

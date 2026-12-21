@@ -76,6 +76,8 @@ query -f fixtures/document_maintenance.sql
 query -f 007_catalog.sql
 query -f 008_catalog_metadata.sql
 query -f 009_recruiters.sql
+query -f 010_catalog_search.sql
+query -f 011_portals.sql
 query <<'SQL'
 BEGIN;
 SELECT id AS student FROM mk.users WHERE display_name='A' \gset
@@ -100,7 +102,9 @@ MK_TEST_LISTING=$(query -c "select id from mk.listings where title='open'")
 MK_TEST_DRAFT=$(query -c "select id from mk.listings where title='draft'")
 export MK_TEST_LISTING MK_TEST_DRAFT
 query -c "update mk.memberships set role='campus_admin' where role='moderator';
-insert into mk.identities(user_id,issuer,subject) select id,'https://identity.example.org','user_Admin' from mk.users where display_name='Moderator'"
+insert into mk.identities(user_id,issuer,subject) select id,'https://identity.example.org','user_Admin' from mk.users where display_name='Moderator';
+insert into mk.identities(user_id,issuer,subject) select id,'https://identity.example.org','user_Staff' from mk.users where display_name='Revoked';
+insert into mk.identities(user_id,issuer,subject) select id,'https://identity.example.org','user_Owner' from mk.users where display_name='A'"
 MK_TEST_CAMPUS=$(query -c "select campus_id from mk.listings where title='open'")
 MK_TEST_MEMBER=$(query -c "select m.id from mk.memberships m join mk.users u on m.user_id=u.id where u.display_name='Revoked'")
 MK_TEST_VERSION=$(query -c "select version from mk.listings where title='open'")
@@ -109,6 +113,8 @@ export MK_TEST_CAMPUS MK_TEST_MEMBER MK_TEST_VERSION
   cd ../..
   NODE_EXTRA_CA_CERTS="$dir/cluster/server.crt" pnpm exec vitest run tests/personal-pg.test.ts tests/documents-pg.test.ts --maxWorkers=1
 )
+query -f rollback/011_portals.sql -f 011_portals.sql -f rollback/011_portals.sql
+query -f rollback/010_catalog_search.sql -f 010_catalog_search.sql -f rollback/010_catalog_search.sql
 query -f rollback/009_recruiters.sql -f 009_recruiters.sql -f rollback/009_recruiters.sql
 query -f rollback/008_catalog_metadata.sql -f 008_catalog_metadata.sql -f rollback/008_catalog_metadata.sql
 query -f rollback/007_catalog.sql -f 007_catalog.sql -f rollback/007_catalog.sql

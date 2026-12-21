@@ -1,0 +1,79 @@
+import { expect, it } from "vitest";
+import { privateFiles, supabase } from "../apps/api/src/private-storage";
+
+const settings = {
+  DOCUMENT_STORAGE: "supabase",
+  SUPABASE_URL: "https://example.supabase.co",
+  SUPABASE_STORAGE_SECRET: `sb_secret_${crypto.randomUUID()}`,
+  SUPABASE_BUCKET: "demo",
+};
+const key = `private/${crypto.randomUUID()}`;
+it("F12 Supabase private storage contract rejects overwrite, public buckets and oversized responses", async () => {
+  let open = false,
+    stored = false;
+  const storage = supabase(settings, async (input, init) => {
+    const req = new Request(input, init);
+    expect(req.redirect).toBe("error");
+    expect(req.headers.get("apikey")).toBe(settings.SUPABASE_STORAGE_SECRET);
+    const path = new URL(req.url).pathname;
+    if (path.endsWith("/bucket/demo")) return Response.json({ public: open, id: "demo" });
+    if (req.method === "POST") {
+      expect(path).toBe(`/storage/v1/object/demo/${key}`);
+      expect(req.headers.get("x-upsert")).toBe("false");
+      if (stored) return new Response(null, { status: 409 });
+      stored = true;
+      return Response.json({});
+    }
+    if (req.method === "DELETE") {
+      expect(await req.json()).toEqual({ prefixes: [key] });
+      stored = false;
+      return Response.json([]);
+    }
+    expect(path).toBe(`/storage/v1/object/authenticated/demo/${key}`);
+    return stored
+      ? new Response("PDF", { headers: { "Content-Length": "3" } })
+      : new Response(null, { status: 404 });
+  });
+  if (!storage) throw Error();
+  expect(await storage.create(key, new Uint8Array(3))).toBe(true);
+  expect(await storage.create(key, new Uint8Array(3))).toBe(false);
+  expect((await storage.read(key, 3))?.size).toBe(3);
+  await expect(storage.read(key, 2)).rejects.toThrow();
+  await expect(storage.delete("../other")).rejects.toThrow();
+  open = true;
+  await expect(storage.read(key, 3)).rejects.toThrow();
+  open = false;
+  await storage.delete(key);
+  expect(await storage.read(key, 3)).toBeNull();
+  expect(
+    privateFiles({ ...settings, SUPABASE_URL: "https://example.supabase.co.example.org" }),
+  ).toBeUndefined();
+});
+
+import { createApp } from "../apps/api/src/app";
+import { monitor } from "../packages/contracts/monitor";
+
+it("only reports fixed codes, release, environment and opaque request ids", async () => {
+  const config = {
+    SENTRY_DSN: `https://${"a".repeat(32)}@o123.ingest.us.sentry.io/4`,
+    SENTRY_ENVIRONMENT: "demo",
+    SENTRY_RELEASE: "a123456",
+    SENTRY_SAMPLE_RATE: "1",
+  };
+  expect(monitor({ ...config, SENTRY_SAMPLE_RATE: "0" })).toBeUndefined();
+  let body = "";
+  const notify = monitor(config, async (input, init) => {
+    body = String(init?.body);
+    expect(String(input)).toBe("https://o123.ingest.us.sentry.io/api/4/envelope/");
+    return new Response();
+  });
+  await notify?.("api_failure", "Bearer secret-student");
+  expect(body).not.toContain("secret-student");
+  expect(JSON.parse(body.split("\n")[2] ?? "")).toMatchObject({
+    message: "api_failure",
+    environment: "demo",
+  });
+  const r = await createApp().request("/api/v1/listings", {}, { CATALOG_ENABLED: "true" });
+  expect(r.status).toBe(503);
+  expect(r.headers.get("x-request-id")).toMatch(/^[a-f0-9]{32}$/);
+});

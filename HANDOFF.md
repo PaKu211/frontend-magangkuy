@@ -162,3 +162,7 @@ Berikutnya sambungkan adapter kampus dan mitra menggunakan identitas terverifika
 ### M14.8 · Integrasi tulis PostgreSQL
 
 Basis c23f56a. PATCH penugasan dapat menggunakan assignment-store langsung melalui TLS saat CampusPort tidak dipasang. Jalankan pnpm test:postgres untuk alur HTTP ke SQL. Hanya verifier tepercaya yang boleh menetapkan identity.mfa. Verifier bawaan tidak menetapkannya. Antrean, portal akun dan sinkronisasi kandidat lintas sesi tetap memerlukan integrasi identitas dan pembacaan data kampus. Tidak ada perubahan pengaturan cloud.
+
+## M14.9 · Jalur data
+
+Basis 9347692. Lihat migrasi 010–011 dan docs/API.md. Katalog memuat 18 hasil per halaman. Jalur baca PostgreSQL untuk admin, perekrut dan mahasiswa memakai pemeriksaan sesi per permintaan. Jangan hubungkan identitas contoh ke akun. Supabase Storage dan Sentry hanya diuji dengan transport simulasi. Clerk, migrasi cloud, scanner nyata dan deployment tetap tertunda.

@@ -1,17 +1,19 @@
+import type { Monitoring } from "@mk/contracts/monitor";
 import { createRemoteJWKSet, type JWTVerifyGetKey, jwtVerify } from "jose";
 import type { FileBindings } from "./document-store";
-export type Config = FileBindings & {
-  AUTH_ENABLED?: string;
-  IMPORT_ENABLED?: string;
-  PARTNER_ENABLED?: string;
-  CAMPUS_ENABLED?: string;
-  PERSONAL_ENABLED?: string;
-  CATALOG_ENABLED?: string;
-  CLERK_ISSUER?: string;
-  APP_ORIGIN?: string;
-  DATABASE_URL?: string;
-  HYPERDRIVE?: { connectionString: string };
-};
+export type Config = Monitoring &
+  FileBindings & {
+    AUTH_ENABLED?: string;
+    IMPORT_ENABLED?: string;
+    PARTNER_ENABLED?: string;
+    CAMPUS_ENABLED?: string;
+    PERSONAL_ENABLED?: string;
+    CATALOG_ENABLED?: string;
+    CLERK_ISSUER?: string;
+    APP_ORIGIN?: string;
+    DATABASE_URL?: string;
+    HYPERDRIVE?: { connectionString: string };
+  };
 export type Identity = { issuer: string; subject: string; mfa?: true };
 let cache: { issuer: string; key: JWTVerifyGetKey } | undefined;
 export async function authenticate(

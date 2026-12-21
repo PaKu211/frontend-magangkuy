@@ -234,12 +234,40 @@ it("persists a verified campus assignment through HTTP and rejects stale revocat
   const v = Number(process.env.MK_TEST_VERSION);
   expect((await patch(api, v, true)).status).toBe(403);
   expect((await patch(verified, v, true, "user_A")).status).toBe(403);
+  const call = (path: string, user: string) =>
+    verified.request(
+      `/api/v1/${path}`,
+      { headers: { Authorization: `Bearer ${user}` } },
+      { ...env, CAMPUS_ENABLED: "true", PARTNER_ENABLED: "true" },
+    );
+  const staff = `campuses/${process.env.MK_TEST_CAMPUS}/staffing`;
+  const candidates = `partner/listings/${process.env.MK_TEST_LISTING}/candidates`;
+  expect((await call(staff, "user_Staff")).status).toBe(403);
+  expect(await (await call(staff, "user_Admin")).json()).toMatchObject({
+    staffing: expect.arrayContaining([
+      expect.objectContaining({ id: process.env.MK_TEST_LISTING }),
+    ]),
+  });
+  expect((await call(candidates, "user_Staff")).status).toBe(404);
   const granted = await patch(verified, v, true);
   expect(await granted.json()).toMatchObject({ status: "granted", version: v + 1 });
+  const list = (await (await call(candidates, "user_Staff")).json()) as {
+    items: { id: string; stage: string }[];
+  };
+  expect(list.items).toHaveLength(1);
+  expect(list.items[0]).not.toHaveProperty("owner_id");
+  expect(await (await call("applications", "user_Owner")).json()).toMatchObject({
+    items: [{ id: list.items[0]?.id, status: list.items[0]?.stage }],
+  });
+  expect(await (await call("partner/assigned", "user_Staff")).json()).toMatchObject({
+    items: [{ id: process.env.MK_TEST_LISTING }],
+  });
   expect((await patch(verified, v, false)).status).toBe(412);
   expect((await patch(verified, v + 1, true)).status).toBe(409);
   expect(await (await patch(verified, v + 1, false)).json()).toMatchObject({
     status: "revoked",
     version: v + 2,
   });
+  expect((await call(candidates, "user_Staff")).status).toBe(404);
+  expect(await (await call("partner/assigned", "user_Staff")).json()).toEqual({ items: [] });
 });

@@ -1,20 +1,13 @@
 import postgres from "postgres";
 import type { DocumentPort, Stored } from "./documents";
+import { privateFiles, type R2Files, type StorageConfig } from "./private-storage";
 import type { Config } from "./session";
 
 // Minimal bindings. No bucket credentials or public object URLs are sent to clients.
-export type FileBindings = {
+export type FileBindings = StorageConfig & {
   DOCUMENTS_ENABLED?: string;
   DOCUMENT_RATE_SECRET?: string;
-  PRIVATE_DOCUMENTS?: {
-    put(
-      key: string,
-      bytes: Uint8Array<ArrayBuffer>,
-      options: { onlyIf: Headers },
-    ): Promise<unknown>;
-    get(key: string): Promise<{ size: number; arrayBuffer(): Promise<ArrayBuffer> } | null>;
-    delete(key: string): Promise<void>;
-  };
+  PRIVATE_DOCUMENTS?: R2Files;
   PDF_SCANNER?: { fetch(request: Request): Promise<Response> };
 };
 type Tx = postgres.TransactionSql;
@@ -32,7 +25,7 @@ export async function checksum(data: Uint8Array) {
 export function configuredDocuments(env: Config): DocumentPort | undefined {
   const url = env.HYPERDRIVE?.connectionString ?? env.DATABASE_URL;
   const secret = env.DOCUMENT_RATE_SECRET;
-  const bucket = env.PRIVATE_DOCUMENTS,
+  const bucket = privateFiles(env),
     scanner = env.PDF_SCANNER,
     origin = env.APP_ORIGIN;
   if (
@@ -139,17 +132,11 @@ export function configuredDocuments(env: Config): DocumentPort | undefined {
       return transaction(async (tx) => {
         const [row] = await tx`select mk.lock_upload(${v.id},${bytes.length}) as id`;
         if (!row?.id) return false;
-        const result = await bucket.put(v.objectKey, new Uint8Array(bytes), {
-          onlyIf: new Headers({ "If-None-Match": "*" }),
-        });
-        return !!result;
+        return bucket.create(v.objectKey, new Uint8Array(bytes));
       });
     },
     async loadImmutable(key, max) {
-      const object = await bucket.get(key);
-      if (!object) return null;
-      if (object.size > max) throw Error("Object unavailable");
-      return new Uint8Array(await object.arrayBuffer());
+      return (await bucket.read(key, max))?.data ?? null;
     },
     async scan(data) {
       const result = await scanner.fetch(

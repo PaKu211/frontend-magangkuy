@@ -13,6 +13,7 @@
     "./campus": "./campus.ts",
     "./personal": "./personal.ts",
     "./local-model": "./local-model.ts",
+    "./monitor": "./monitor.ts",
     "./catalog": "./catalog.ts"
   },
   "dependencies": {

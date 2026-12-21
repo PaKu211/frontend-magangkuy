@@ -1,15 +1,23 @@
+import { type Monitoring, monitor } from "@mk/contracts/monitor";
 import postgres from "postgres";
+import { type StorageConfig, supabase } from "./private-storage";
 
-type Maintenance = {
-  DOCUMENT_CLEANUP_ENABLED?: string;
-  CLEANUP_DATABASE_URL?: string;
-  PRIVATE_DOCUMENTS?: { delete(key: string): Promise<void> };
-};
+type Maintenance = Monitoring &
+  StorageConfig & {
+    DOCUMENT_CLEANUP_ENABLED?: string;
+    CLEANUP_DATABASE_URL?: string;
+    PRIVATE_DOCUMENTS?: { delete(key: string): Promise<void> };
+  };
 
 // Scheduled-only entry point. The API Worker never receives maintenance credentials.
 export async function sweep(env: Maintenance) {
   if (env.DOCUMENT_CLEANUP_ENABLED !== "true") return 0;
-  const bucket = env.PRIVATE_DOCUMENTS;
+  const bucket =
+    env.DOCUMENT_STORAGE === "supabase"
+      ? supabase(env)
+      : env.DOCUMENT_STORAGE === undefined || env.DOCUMENT_STORAGE === "r2"
+        ? env.PRIVATE_DOCUMENTS
+        : undefined;
   if (!bucket || !env.CLEANUP_DATABASE_URL) throw Error("Missing maintenance bindings");
   const db = postgres(env.CLEANUP_DATABASE_URL, {
     max: 1,
@@ -42,6 +50,11 @@ export async function sweep(env: Maintenance) {
 }
 export default {
   async scheduled(_controller: unknown, env: Maintenance) {
-    await sweep(env);
+    try {
+      await sweep(env);
+    } catch {
+      await monitor(env)?.("cleanup_failure");
+      throw Error("Document maintenance failed");
+    }
   },
 };

@@ -1,3 +1,4 @@
+import { monitor } from "@mk/contracts/monitor";
 import { allowed } from "@mk/contracts/reminders";
 import { Bell, BellPlus, BriefcaseBusiness, Files, House } from "lucide-react";
 import { useReminders } from "./reminder-store";
@@ -28,7 +29,7 @@ import {
   Wallet,
   X,
 } from "lucide-react";
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
   Company,
@@ -65,6 +66,28 @@ function bookmarks(): string[] {
 }
 const toggle = (list: string[], id: string) =>
   list.includes(id) ? list.filter((v) => v !== id) : [...list, id];
+type Page = {
+  persistent?: boolean;
+  items: Job[];
+  nextCursor: string | null;
+  total?: number;
+  facets?: Record<string, string[]>;
+};
+async function readPage(params: URLSearchParams, signal: AbortSignal): Promise<Page> {
+  const r = await fetch(`/api/v1/listings?${params}`, { signal, cache: "no-store" });
+  if (!r.ok) {
+    if (r.status >= 500)
+      void report?.("catalog_failure", r.headers.get("x-request-id") ?? undefined);
+    throw Error();
+  }
+  return r.json();
+}
+function searchParams(query: string) {
+  const p = new URLSearchParams(query);
+  for (const k of [...p.keys()]) if (!["q", "sort", ...keys].includes(k)) p.delete(k);
+  p.set("limit", "18");
+  return p;
+}
 function App() {
   const [live, setLive] = useState(false);
   const [jobs, setJobs] = useState<Job[]>([]);
@@ -75,42 +98,88 @@ function App() {
   const [notice, notify] = useState<{ message: string; undo?: string } | null>(null);
   const [url, setUrl] = useState(() => new URL(location.href));
   const [panel, setPanel] = useState<"filters" | "compare" | null>(null);
+  const [page, setPage] = useState<Page | null>(null);
+  const [pending, setPending] = useState(false);
+  const [moreError, setMoreError] = useState(false);
+  const request = useRef<AbortController | null>(null);
+  const query =
+    live && (["/", "/jelajah"].includes(url.pathname) || url.pathname.startsWith("/lowongan/"))
+      ? url.search
+      : "";
+  const initialDetail = useRef(
+    location.pathname.startsWith("/lowongan/") ? location.pathname.slice(10) : "",
+  );
+  const pinned = useRef<string[]>([]);
+  pinned.current = [...saved, ...compared];
   useEffect(() => {
     const ctrl = new AbortController();
+    request.current = ctrl;
+    setPending(false);
+    setMoreError(false);
     async function load() {
       setStatus("loading");
-      const all: Job[] = [];
-      let persistent = false;
-      const seen = new Set<string>();
-      let cursor: string | null = null;
-      do {
-        const r = await fetch(
-          `/api/v1/listings?limit=50${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`,
-          { signal: ctrl.signal, cache: attempt > 0 ? "reload" : "default" },
-        );
-        if (!r.ok) throw Error();
-        const data: { persistent?: boolean; items: Job[]; nextCursor: string | null } =
-          await r.json();
-        persistent = !!data.persistent;
-        for (const row of data.items) {
-          if (seen.has(row.id)) throw Error();
-          seen.add(row.id);
-          all.push(row);
+      const data = await readPage(searchParams(query), ctrl.signal);
+      const all = new Map(data.items.map((j) => [j.id, j]));
+      if (data.persistent) {
+        const ids = [
+          ...new Set([
+            ...pinned.current,
+            ...readEntries()
+              .filter((x) => !x.external)
+              .map((x) => x.id),
+            initialDetail.current,
+          ]),
+        ].filter((id) => /^[a-f0-9-]{36}$/i.test(id) && !all.has(id));
+        for (let i = 0; i < ids.length; i += 50) {
+          const refs = new URLSearchParams();
+          for (const id of ids.slice(i, i + 50)) refs.append("ref", id);
+          const extra = await readPage(refs, ctrl.signal);
+          for (const j of extra.items) all.set(j.id, j);
         }
-        if (data.nextCursor && data.nextCursor === cursor) throw Error();
-        cursor = data.nextCursor;
-      } while (cursor);
-      if (!ctrl.signal.aborted) {
-        setLive(persistent);
-        setJobs(all);
-        setStatus("ready");
       }
+      if (ctrl.signal.aborted) return;
+      setLive(!!data.persistent);
+      setPage(data);
+      setJobs([...all.values()]);
+      setStatus("ready");
     }
-    load().catch(() => {
-      if (!ctrl.signal.aborted) setStatus("error");
-    });
-    return () => ctrl.abort();
-  }, [attempt]);
+    const timer = setTimeout(
+      () =>
+        load().catch(() => {
+          if (!ctrl.signal.aborted) setStatus("error");
+        }),
+      query && !attempt ? 250 : 0,
+    );
+    return () => {
+      clearTimeout(timer);
+      ctrl.abort();
+    };
+  }, [query, attempt]);
+  async function more() {
+    const signal = request.current?.signal;
+    if (!signal || signal.aborted || !page?.nextCursor || pending) return;
+    setPending(true);
+    setMoreError(false);
+    try {
+      const params = searchParams(query);
+      params.set("cursor", page.nextCursor);
+      const next = await readPage(params, signal);
+      if (signal.aborted) return;
+      if (!next.persistent || next.nextCursor === page.nextCursor) throw Error();
+      const added = next.items.filter((j) => !page.items.some((old) => old.id === j.id));
+      setPage({ ...next, items: [...page.items, ...added] });
+      setJobs((prev) => [...new Map([...prev, ...added].map((j) => [j.id, j])).values()]);
+      requestAnimationFrame(() =>
+        document
+          .querySelectorAll<HTMLAnchorElement>(".grid article h3 a")
+          [page.items.length]?.focus(),
+      );
+    } catch {
+      if (!signal.aborted) setMoreError(true);
+    } finally {
+      if (!signal.aborted) setPending(false);
+    }
+  }
   useEffect(() => {
     function pop() {
       setPanel(null);
@@ -147,7 +216,8 @@ function App() {
   const [saveError, setSaveError] = useState("");
   const collection = url.pathname === "/tersimpan";
   const base = collection ? jobs.filter((j) => saved.includes(j.id)) : jobs;
-  const results = filterJobs(base, p);
+  const remote = live && !collection && !!page?.facets;
+  const results = remote ? page.items : filterJobs(base, p);
   const detailId = url.pathname.startsWith("/lowongan/") ? url.pathname.slice(10) : null;
   const detail = jobs.find((j) => j.id === detailId);
   const filters = keys.flatMap((k) => p.getAll(k).map((v) => ({ k, v })));
@@ -348,7 +418,7 @@ function App() {
           <div className="heading">
             <h2 aria-live="polite">
               {status === "ready"
-                ? `${results.length} lowongan`
+                ? `${remote ? page.total : results.length} lowongan`
                 : status === "error"
                   ? "Katalog tidak tersedia"
                   : "Memuat…"}
@@ -414,7 +484,7 @@ function App() {
                               onClick={(e) => {
                                 if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
                                 e.preventDefault();
-                                go(href, false, true);
+                                go(href + (live ? url.search : ""), false, true);
                               }}
                             >
                               {j.title}
@@ -472,6 +542,23 @@ function App() {
                   );
                 })}
               </div>
+              {remote && (page.nextCursor || moreError) && (
+                <div className="pageLoading">
+                  <span role="status">
+                    {moreError
+                      ? "Halaman berikutnya gagal dimuat."
+                      : `${results.length} dari ${page.total} lowongan`}
+                  </span>
+                  <button className="primary" type="button" disabled={pending} onClick={more}>
+                    {pending ? "Memuat…" : moreError ? "Coba lagi" : "Muat lebih banyak"}
+                  </button>
+                  {moreError && (
+                    <button type="button" onClick={() => retry(attempt + 1)}>
+                      Mulai dari awal
+                    </button>
+                  )}
+                </div>
+              )}
               {!results.length && (
                 <div className="empty">
                   <p>
@@ -525,6 +612,7 @@ function App() {
         <Modal title="Filter lowongan" close={close}>
           <Filters
             jobs={jobs}
+            options={remote ? page.facets : undefined}
             base={base}
             p={p}
             commit={(next) => {
@@ -580,6 +668,21 @@ function App() {
       )}
     </>
   );
+}
+const report = monitor({
+  SENTRY_DSN: import.meta.env.VITE_SENTRY_DSN,
+  SENTRY_RELEASE: import.meta.env.VITE_SENTRY_RELEASE,
+  SENTRY_ENVIRONMENT: import.meta.env.VITE_SENTRY_ENVIRONMENT,
+  SENTRY_SAMPLE_RATE: import.meta.env.VITE_SENTRY_SAMPLE_RATE,
+});
+if (report) {
+  let remaining = 3;
+  window.addEventListener("error", () => {
+    if (remaining-- > 0) void report("ui_exception");
+  });
+  window.addEventListener("unhandledrejection", () => {
+    if (remaining-- > 0) void report("ui_rejection");
+  });
 }
 const root = document.getElementById("root");
 if (root)
