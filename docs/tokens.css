@@ -16,7 +16,7 @@
   --mk-success: #126341;
   --mk-info: #174ea6;
   --mk-font: "Plus Jakarta Sans Variable", system-ui, sans-serif;
-  --mk-text-sm: .875rem;
+  --mk-text-sm: 0.875rem;
   --mk-text-base: 1rem;
   --mk-text-title: clamp(1.75rem, 3vw, 2.25rem);
   --mk-s1: 4px;
@@ -35,5 +35,7 @@
   --mk-motion: 160ms;
 }
 @media (prefers-reduced-motion: reduce) {
-  :root { --mk-motion: 0ms; }
+  :root {
+    --mk-motion: 0ms;
+  }
 }

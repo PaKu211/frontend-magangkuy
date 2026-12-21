@@ -2,7 +2,7 @@
 
 ## Posisi terakhir
 
-Paket spesifikasi 1.0 siap untuk review. Arah produk disetujui pemilik. Detail syarat penerimaan dan kebijakan institusi masih berupa usulan. M0–M2 memiliki rancangan tertulis. Validasi pengguna, pemilihan hosting melalui pengujian dan layar lengkap belum selesai. M3 produk belum dimulai.
+Paket spesifikasi 1.0 siap untuk review. Arah produk disetujui pemilik. Detail syarat penerimaan dan kebijakan institusi masih berupa usulan. M0–M2 memiliki rancangan tertulis. Validasi pengguna, pemilihan hosting melalui pengujian dan layar lengkap belum selesai. M3 memiliki fondasi yang dapat dijalankan secara lokal.
 
 Baseline GitHub akademik pada 0c70f8a memuat perubahan tugas login React minggu 9. Prototipe lokal terpisah dalam konteks awal menggunakan React, Vite, Node dan SQLite dengan simulasi mitra. README prototipe mendeskripsikan bookmark, detail, unggah dan status. Keberadaan prototipe tidak membuktikan implementasi produksi. Kode prototipe dan riset mentah tidak termasuk paket dokumen.
 
@@ -15,7 +15,7 @@ Baseline GitHub akademik pada 0c70f8a memuat perubahan tugas login React minggu 
 
 ## Berikutnya
 
-Mulai FND-01 setelah memeriksa apakah repo produk terpisah sudah tersedia. Lanjut FND-02 untuk membuktikan build lokal dan health check tanpa akun. Secara independen siapkan pengujian lima tugas mahasiswa dan validasi apakah Beranda diperlukan sebagai tab kelima. Untuk data nyata, selesaikan persetujuan privasi, mitra, retensi dan penanggung jawab kampus.
+Lanjutkan M4 untuk autentikasi Clerk dan FND-04. Siapkan pengujian lima tugas mahasiswa dan validasi apakah Beranda diperlukan sebagai tab kelima. Untuk data nyata, selesaikan persetujuan privasi, mitra, retensi dan penanggung jawab kampus.
 
 ## Teks pembuka untuk agen baru
 
@@ -24,3 +24,11 @@ Mulai FND-01 setelah memeriksa apakah repo produk terpisah sudah tersedia. Lanju
 ## Format entri lanjutan
 
 Tanggal dan branch · tugas dan ID kebutuhan · perubahan serta alasan · file utama · perintah dan hasil nyata · yang belum diuji · keputusan terbuka beserta pemilik · risiko dan rollback · satu langkah berikut yang bisa langsung dikerjakan. Gunakan SHA commit sebelumnya atau tautan PR agar tidak membuat referensi ke commit yang belum terbentuk.
+
+## M3 · 21 Desember 2026 · branch magangkuy
+
+Basis dokumen 24b79cd. Branch produk memiliki root sendiri untuk menghindari pencampuran dengan file akademik. Target PR berikut adalah magangkuy. Prototipe SQLite tidak diimpor. Baca README untuk perintah. FND-01 dan FND-02 berjalan. FND-03 mencakup empat tabel dan RLS baca pada satu sesi PGlite yang dipakai ulang. Uji koneksi pool PostgreSQL jaringan masih diperlukan. FND-04 baru mencakup katalog sintetis dan bookmark sementara. Kembali setelah login dan persistensi menunggu M4–M5.
+
+Vitest lokal lulus untuk kontrak, rute dan isolasi. Playwright Chromium lokal lulus pada 320, 390, 768, 1440 px. Wrangler dry-run berhasil tanpa binding. Belum ada deploy atau koneksi data nyata. CI jarak jauh perlu diperiksa pada commit yang didorong. Rollback dengan kembali ke commit produk terakhir yang teruji. Jangan reset main.
+
+Langkah pertama M4 adalah menyediakan adapter sesi terverifikasi dan uji sesi palsu khusus tes, lalu menambahkan mapping issuer dan subject dengan hak minimal. Jangan memberi runtime umum akses bebas ke identities. Ganti bridge Vite untuk rute privat dan pastikan isolasi sesi sebelum menyimpan bookmark permanen.

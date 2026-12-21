@@ -1,86 +1,34 @@
+# Magangkuy
 
-# Magangkuy - Frontend Login Page
+Branch produk **magangkuy** · M3 Engineering Foundation. Pertahankan branch ini sebagai jalur pengembangan tersendiri. Target PR produk adalah magangkuy. Jangan gabungkan seluruh branch ini ke main karena main memuat tugas kuliah dan struktur kedua branch berbeda.
 
-Magangkuy adalah prototype portal magang mahasiswa yang dirancang untuk membantu mahasiswa menemukan peluang magang dan mengelola perjalanan magangnya.
+[Indeks spesifikasi](MAGANGKUY.md) · [Panduan agen](AGENTS.md) · [Progres](HANDOFF.md) · [Tahapan](docs/ROADMAP.md)
 
-Repository ini merupakan implementasi halaman Login Magangkuy berdasarkan wireframe yang dibuat menggunakan Figma.
+## Menjalankan lokal
 
-## Informasi Proyek
+Gunakan Node sesuai .node-version, pnpm 11.25.0 dan Python 3. Dari root branch produk, jalankan perintah berikut tanpa kredensial.
 
-- Nama: Magangkuy
-- Jenis: Website Frontend
-- Mata Kuliah: Pemrograman Frontend Website
-- Institusi: Institut Teknologi Tangerang Selatan (ITTS)
-- Teknologi: HTML5, CSS3, JavaScript
+~~~sh
+npm install -g pnpm@11.25.0
+pnpm install --frozen-lockfile
+pnpm dev
+~~~
 
-## Fitur
+Buka http://127.0.0.1:5173 lalu cari Bandung, simpan Product Designer, buka Tersimpan dan lepaskan bookmark. Data sintetis hanya dalam memori tab. Muat ulang untuk mereset. GET /api/v1/health harus menghasilkan hanya status ok. Bridge Vite untuk pemeriksaan publik ini tidak meneruskan body atau header. Ganti atau perluas bridge sebelum menguji API berautentikasi.
 
-1. Halaman login responsif untuk desktop dan Android.
-2. Form email dan kata sandi.
-3. Validasi input menggunakan HTML5.
-4. Fitur tampilkan dan sembunyikan kata sandi.
-5. Checkbox Ingat Saya.
-6. Tombol login interaktif.
-7. Navigasi pendaftaran dan bantuan.
-8. Footer informasi website.
+## Pemeriksaan
 
-## Struktur Proyek
+~~~sh
+pnpm exec playwright install chromium
+pnpm check
+pnpm worker:check
+~~~
 
-frontend-magangkuy/
-├── index.html
-├── style.css
-├── script.js
-└── README.md
+Gunakan CHROMIUM_PATH bila memakai biner Chromium lokal. Pada Linux baru tambahkan --with-deps saat memasang Chromium jika diperlukan. Perintah check menjalankan validasi dokumen, lint, Vitest, TypeScript, build Vite dan Playwright. Test browser memakai dist dari build. Bukti layar sintetis tersedia dalam test-results. Workflow GitHub hanya untuk push dan PR ke magangkuy. Tidak ada deploy otomatis.
 
-## Cara Menjalankan
+## Batas teknologi M3
 
-1. Clone repository:
-
-   git clone https://github.com/PaKu211/frontend-magangkuy.git
-
-2. Masuk ke folder proyek:
-
-   cd frontend-magangkuy
-
-3. Buka file `index.html` menggunakan browser.
-
-Website dapat dijalankan tanpa instalasi dependency tambahan.
-
-Alternatifnya, gunakan ekstensi Live Server pada Visual Studio Code untuk menjalankan website secara lokal.
-
-## Responsive Design
-
-Website menggunakan CSS Media Query agar tampilan dapat menyesuaikan berbagai ukuran layar.
-
-- Desktop: Layout dua kolom.
-- Tablet: Layout satu kolom.
-- Android: Layout satu kolom dengan ukuran elemen yang disesuaikan.
-
-## Interaktivitas JavaScript
-
-JavaScript digunakan untuk:
-
-- Menampilkan dan menyembunyikan kata sandi.
-- Memvalidasi form login.
-- Menampilkan pesan simulasi login.
-
-Proses autentikasi belum terhubung dengan backend atau database.
-
-## Desain Figma
-
-https://www.figma.com/design/46TY5tBEKQLVLMLKOnYMnJ/
-
-## Repository
-
-https://github.com/PaKu211/frontend-magangkuy
-
-## Demo
-
-https://paku211.github.io/frontend-magangkuy/
-
-## Catatan
-
-Proyek ini dibuat untuk memenuhi tugas mata kuliah Pemrograman Frontend Website.
-
-Website masih berupa implementasi frontend dan belum memiliki sistem autentikasi pengguna.
-
+- apps/web adalah React dan Vite. Tampilan memakai token lokal dan ilustrasi SVG. Dua tab tersedia, navigasi lengkap mengikuti milestone produk.
+- apps/api memuat entrypoint Hono. Wrangler membundel TypeScript sumber dan aset web setelah build. worker:check hanya dry-run. workers.dev dan URL preview dinonaktifkan. Belum ada route publik, domain, database atau binding cloud.
+- packages/contracts memuat kontrak Zod. packages/ui mengimpor token kanonis dari docs. packages/db berisi migrasi SQL pertama dan tes PostgreSQL tertanam melalui PGlite. Tes membuat role mk_runtime terbatas pada database sementara. Migrasi perlu role tersebut sebelum dijalankan dan tidak boleh diterapkan langsung ke produksi.
+- M4 perlu pemetaan identitas tepercaya, koneksi PostgreSQL sesungguhnya, uji pool dan kebijakan tulis sebelum akses akun. Tidak ada bypass autentikasi demo.
