@@ -1,6 +1,6 @@
 # Desain PostgreSQL · Model logis dan fisik
 
-Spesifikasi untuk migrasi Drizzle. Belum dijalankan pada database. Pisahkan skema domain dari tabel provider. Gunakan UUID sebagai id utama setiap entitas kecuali kunci gabungan yang dinyatakan eksplisit. Semua tabel mencatat created_at timestamptz default now(). Baris yang dapat berubah memiliki updated_at dan version integer mulai 1. Tanda ? berarti nullable, → berarti FK, U berarti unik. Teks status menggunakan CHECK atau tabel referensi. Nilai waktu berupa timestamptz kecuali disebut lain.
+Implementasi SQL berurutan di packages/db, diuji lokal pada PostgreSQL 17.12 dan PGlite. Lihat keputusan M14.2 di bagian akhir untuk perbedaan dari model awal. Pisahkan skema domain dari tabel provider. Gunakan UUID sebagai id utama setiap entitas kecuali kunci gabungan yang dinyatakan eksplisit. Semua tabel mencatat created_at timestamptz default now(). Baris yang dapat berubah memiliki updated_at dan version integer mulai 1. Tanda ? berarti nullable, → berarti FK, U berarti unik. Teks status menggunakan CHECK atau tabel referensi. Nilai waktu berupa timestamptz kecuali disebut lain.
 
 ~~~mermaid
 erDiagram
@@ -45,7 +45,7 @@ erDiagram
 | applications | owner_id → users, listing_id? → listings, kind, title_snapshot, company_snapshot, source_url?, closes_at?, status, submitted_at?, archived_at?, consent_version?, consent_at?, shared_profile? jsonb | Internal wajib listing, persetujuan, ringkasan bidang yang dibagikan dan waktu. Eksternal tanpa listing, profil bersama atau persetujuan berbagi. Simpan snapshot agar perubahan katalog tidak menulis ulang riwayat |
 | status_events | application_id → applications, seq int, from_status?, to_status, actor_id? → users, origin, occurred_at, reason_code? | U(application_id,seq), mulai 1, hanya tambah. origin self, partner, system. Transisi menurut SRS |
 | notes | application_id, owner_id, body text | FK gabungan ke applications(id,owner_id), 1–4.000 karakter. Privat |
-| reports | listing_id → listings, reporter_id → users, category, details?, state, reviewer_id? → users, resolution?, resolved_at? | open, investigating, resolved, dismissed. Batasi satu laporan terbuka per pelapor dan posisi |
+| reports | listing_id → listings, reporter_id → users, category, details?, state, reviewer_id? → users, resolution?, resolved_at? | open, investigating, resolved, dismissed. Satu laporan per pelapor dan posisi, termasuk setelah selesai sesuai M13 |
 | reviews | listing_id → listings, reviewer_id → users, listing_version int, decision, reason? | U(listing_id,listing_version), perubahan material membuat versi baru |
 
 ### Dokumen, jadwal dan operasi
@@ -99,7 +99,7 @@ COMMIT;
 ~~~sql
 ALTER TABLE notes ENABLE ROW LEVEL SECURITY;
 ALTER TABLE notes FORCE ROW LEVEL SECURITY;
-CREATE POLICY private_notes ON notes FOR ALL TO app_runtime
+CREATE POLICY private_notes ON notes FOR ALL TO mk_runtime
  USING (owner_id = nullif(current_setting('app.user_id',true),'')::uuid)
  WITH CHECK (owner_id = nullif(current_setting('app.user_id',true),'')::uuid);
 ~~~
@@ -119,4 +119,33 @@ Parameter $1 berada di prepared statement driver. Tanpa konteks akses ditolak. J
 
 Kunci listing lalu lamaran lalu versi berkas dalam urutan konsisten. Cek jam database setelah lock. Status baru, nomor urut, versi, histori dan outbox berada dalam commit yang sama. Dua pengiriman berbeda ke posisi sama menghasilkan satu baris dan satu konflik. Perubahan arsip tidak menambah peristiwa seleksi. Koreksi lewat peristiwa baru setelah prosedur disetujui.
 
-Urutan migrasi: identitas → organisasi → katalog → lamaran → dokumen → antrean → kebijakan dan grant. Bangun ulang dari nol pada PostgreSQL sementara dan uji upgrade dari rilis sebelumnya. Fixture minimal dua kampus, dua mitra, tiga mahasiswa, satu penugasan dicabut, satu posisi tutup, dua versi CV dummy. Jangan mengimpor akun atau kunci SQLite demo. Pindahkan hanya contoh sintetis melalui transformasi tervalidasi.
+Urutan migrasi dimulai dari identitas → organisasi → katalog → lamaran → dokumen → antrean → kebijakan dan grant. Bangun ulang dari nol pada PostgreSQL sementara dan uji upgrade dari rilis sebelumnya. Fixture minimal dua kampus, dua mitra, tiga mahasiswa, satu penugasan dicabut, satu posisi tutup, dua versi CV dummy. Jangan mengimpor akun atau kunci SQLite demo. Pindahkan hanya contoh sintetis melalui transformasi tervalidasi.
+
+## M14.2 · Implementasi dan batas akses
+
+Migrasi 003 menambahkan 21 tabel ke empat tabel awal. Seluruh 25 tabel memakai RLS. Migrasi 001 dan 002 tetap utuh. Kode mengikuti pola SQL yang sudah digunakan repositori. Belum ada generator Drizzle. PostgreSQL minimal 15 diperlukan untuk indeks unik NULLS NOT DISTINCT pada jadwal.
+
+### Pemasangan dan pemulihan
+
+1. Siapkan database uji kosong. Pisahkan pemilik migrasi dari role mk_runtime yang bukan superuser, bukan pemilik dan tidak memiliki BYPASSRLS atau hak mewarisi pemilik. Buat role mk_runtime NOLOGIN NOBYPASSRLS sebelum migrasi pertama. Jangan memberikan kredensial SQL kepada browser.
+2. Jalankan 001_identity.sql, 002_profile.sql dan 003_domain.sql dari packages/db sesuai urutan dengan psql -X -v ON_ERROR_STOP=1. Pada instalasi yang sudah memakai 002, ambil cadangan tervalidasi lalu jalankan 003 saja. Setiap berkas memiliki transaksi sendiri. Jangan memuat direktori fixtures atau rollback sebagai migrasi.
+3. Verifikasi jumlah tabel dan kebijakan menggunakan role runtime. Ulangi pengujian akses sebelum menyambungkan adapter. Aktifkan flag hanya setelah persyaratan layanan terpenuhi.
+4. Jika migrasi 003 gagal, transaksi dibatalkan. Jika perlu kembali ke kode lama setelah commit, hentikan penulisan dan gunakan kode 002 dengan tabel tambahan tetap ada. Untuk membatalkan skema pada database sementara, jalankan packages/db/rollback/003_domain.sql sebagai pemilik. Skrip menghapus data 21 tabel baru dan mempertahankan 001–002. Untuk data nyata, lakukan ekspor terverifikasi dan rekonsiliasi sebelum tindakan destruktif. Hindari DROP SCHEMA CASCADE.
+
+### Model kepercayaan
+
+API harus memverifikasi identitas dan mengikat app.user_id serta app.mfa memakai set_config dengan parameter ketiga true pada koneksi transaksi yang sama. Nilai berasal dari sesi yang diverifikasi server. Pengaturan PostgreSQL tersebut tidak mengautentikasi pemanggil. Jangan berikan akses SQL langsung ke pengguna. Pemilik migrasi dapat melewati RLS dan tidak boleh menjadi role aplikasi. Fungsi SECURITY DEFINER memakai search_path tetap dan objek berkualifikasi skema.
+
+| Operasi | Kontrak SQL |
+|---|---|
+| Profil | student_profiles memakai keanggotaan mahasiswa dan pasangan prodi–kampus. student_ref disiapkan sebagai bytea untuk ciphertext tanpa grant runtime. |
+| Katalog | Lowongan yang diterbitkan terlihat sesuai waktu publikasi. Jalur internal memerlukan pasangan kampus dan perusahaan terverifikasi serta aktif. Lowongan kedaluwarsa tetap dapat dibaca untuk riwayat. |
+| Pengajuan | mk.submit_internal(position_id, expected, policy_version, confirmed, versions) memerlukan akun mahasiswa aktif di kampus terkait. Server wajib memvalidasi versi kebijakan dan data yang ditampilkan sebelum memanggil. Fungsi mengunci posisi, memeriksa tenggat dan versi PDF siap termasuk satu CV, lalu mencatat snapshot, persetujuan, riwayat, lampiran dan outbox secara atomik. |
+| Riwayat | mk.advance(application, expected, destination) memeriksa pemilik atau penugasan, versi dan transisi. Arsip tidak mengubah riwayat. Penarikan mencabut lampiran. Versi usang menghasilkan SQLSTATE 40001, pelanggaran unik 23505, izin 42501 dan invarian 23514. |
+| Perekrut | mk.candidate_list(position_id) hanya mengembalikan id lamaran, nama, prodi, tahap, versi dan referensi berkas yang diizinkan. Periksa lagi izin saat mengunduh. Tidak ada akses ke object_key, arsip atau catatan. |
+| Pengaduan | mk.report_queue(campus) memerlukan MFA dan moderator atau admin aktif tanpa konflik perusahaan. Kolom pelapor disembunyikan. Teks bebas tetap harus diperiksa agar tidak mengandung identitas. |
+| Operasi | Tabel antrean, audit, kuota, keputusan, penugasan dan kunci permintaan tidak memberikan akses langsung kepada mk_runtime. Dokumen dan permintaan privasi hanya dapat dibaca melalui kolom terbatas. |
+
+### Pekerjaan adapter lanjutan
+
+Gunakan status kemitraan pending untuk belum terverifikasi. Keanggotaan menggunakan pending, active dan revoked sesuai 001. Keputusan penangguhan anggota memerlukan pemetaan eksplisit dari simulasi sebelum aktivasi. Gunakan transaksi terotorisasi untuk perubahan kemitraan, publikasi, audit, ekspor dan penghapusan. Peran pekerja serta operasi khusus untuk pemindai, antrean, kuota, idempotensi HTTP dan penyimpanan objek belum diaktifkan. Satu pengajuan unik tetap memerlukan pemetaan konflik dan replay oleh API. Jangan memindahkan isi sessionStorage atau identitas contoh ke database nyata.

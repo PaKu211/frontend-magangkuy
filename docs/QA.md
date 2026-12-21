@@ -84,3 +84,15 @@ Jalankan pnpm test, pnpm build dan pnpm test:e2e tests/campus.e2e.ts tests/partn
 | N08 | Chromium menjalankan 24 kasus di tiap lebar 320, 390, 768 dan 1440 px. Firefox dan WebKit masing-masing menjalankan 11 kasus inti di 390 px. Satu kasus lab terpisah. | Tim QA perlu menguji Android kelas bawah. WebKit di Linux tidak mewakili seluruh perilaku Safari di iOS. |
 
 Untuk melihat angka N02 dan N05, jalankan `pnpm exec vitest run tests/quality.test.ts packages/db/restore.test.ts --silent=false --reporter=verbose`. Waktu lokal dipengaruhi beban mesin. Persetujuan pilot masih menunggu bukti staging, validasi akses nyata, anggaran dan persetujuan kampus.
+
+## M14.2 · Pengujian PostgreSQL
+
+Jalankan pnpm test untuk seluruh Vitest atau pnpm exec vitest run packages/db/domain.test.ts packages/db/isolation.test.ts packages/db/restore.test.ts untuk fokus database. Fixture menggunakan dua kampus, dua perusahaan, tiga mahasiswa, perekrut aktif dan dicabut, moderator, lima lowongan serta dua versi CV per mahasiswa.
+
+- T01–02 dan N04 memeriksa upgrade identitas lama, prodi lintas kampus, RLS pada 25 tabel, tanpa konteks, pengguna nonaktif dan isolasi pemilik.
+- T05–12 memeriksa penghapusan bookmark bersama pengingatnya, status eksternal dan terminal, versi usang, arsip, catatan, privasi, ukuran PDF dan karantina.
+- T14–18 memeriksa cakupan penugasan, masa berlaku kemitraan, pengaduan ganda, MFA, konflik kepentingan, proyeksi kandidat dan pencabutan akses. Kegagalan buatan saat menulis outbox membatalkan pengajuan, riwayat dan perubahan jadwal.
+- N05 menjalankan latihan pemulihan dengan skema 003. Tes upgrade lain membatalkan 003 pada fixture berisi data, memeriksa identitas lama lalu menerapkan ulang migrasi.
+- N07 memakai pnpm test:postgres untuk menjalankan EXPLAIN ANALYZE dan dua sesi PostgreSQL. Penulis pertama menunggu bukti bahwa sesi kedua tertahan pada kunci. Setelah commit, sesi kedua harus gagal pada indeks one_submission. Jumlah lamaran, event, lampiran dan entri outbox harus masing-masing satu.
+
+Pada 21 Desember 2026, skenario tersebut lulus lokal dengan PostgreSQL 17.12 dan PGlite. Pengujian sesi native memakai loopback di port 55432 dengan data sementara dan autentikasi SCRAM. Belum mencakup pooler terkelola, sesi Clerk, storage privat atau penjadwal staging.
