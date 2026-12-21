@@ -24,7 +24,7 @@ import {
 import { type ReactNode, useEffect, useRef, useState } from "react";
 
 const icons = [Orbit, Layers, Boxes, Sprout, Sun, ShieldCheck];
-export function Logo({ j }: { j: Job }) {
+export function Logo({ j }: { j: Pick<Job, "logo"> }) {
   const Icon = icons[j.logo] ?? Orbit;
   return (
     <span className={`logo logo${j.logo}`}>

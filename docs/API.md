@@ -67,3 +67,9 @@ Tanggal terakhir pada UI adalah 30 Januari. Mengirim POST events dengan toStatus
 GET /api/v1/listings menerima q (maksimal 160 karakter), mode, city, field, durationWeeks, payType (paid, unpaid, unknown), verified (true, false), deadline (soon, later, closed, unknown), sort (newest, closing, pay), cursor dan limit 1–50. Ulangi nama parameter untuk OR, gabungkan jenis untuk AND. Pencarian semua kata mencakup keahlian. Lowongan ditutup di akhir hasil. Cursor snapshot menggunakan ID terakhir dari kueri yang sama. Respons items, total, nextCursor dan asOf. GET /api/v1/listings/{id} memberi data dan asOf atau 404. Filter tidak dikenal pada dimensi yang didukung memberi 422.
 
 Demo memuat seluruh snapshot kecil dan memakai fungsi filter bersama di browser dan API. Untuk katalog dinamis pindahkan filter dan paging ke kueri database dengan cursor waktu dan ID. GET/PUT/DELETE bookmark akun tetap menunggu autentikasi. Saat ini browser menyimpan ID sintetis saja di sessionStorage. Jangan memasukkan catatan atau data pribadi di URL.
+
+## M6 · Adapter lokal
+
+URL UI /lamaran dan /lamaran/{id} menggunakan snapshot katalog. Tidak ada endpoint mutasi anonim. packages/contracts/tracker.ts mendefinisikan Entry, Stage, Action, transitions, revise dan csv. apps/web/src/tab-store.ts mengelola pemuatan, pemeriksaan versi saat mutasi serta penyimpanan satu tab. ID entri contoh sama dengan ID lowongan sehingga pengulangan tidak menciptakan duplikat. Gunakan ID lamaran mandiri untuk sumber eksternal pada M7.
+
+Tiap peristiwa memiliki seq mulai 1, stage dan at UTC. UI menampilkan WIB. Catatan dan arsip memperbarui versi tanpa menambah peristiwa seleksi. Semua riwayat lokal berlabel Dicatat sendiri. CSV menetralkan awalan formula dan mengecualikan catatan. JSON schema 1 menyertakan isi catatan. Saat autentikasi kembali, gunakan otorisasi pemilik, versi server, reautentikasi ekspor dan transaksi sesuai SRS. Jangan mengunggah data sesi secara otomatis.

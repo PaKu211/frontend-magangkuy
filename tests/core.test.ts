@@ -91,3 +91,55 @@ it("paginates public positions without duplicates and supports deep links", asyn
   expect((await get("?deadline=closed")).total).toBe(1);
   expect((await get("?verified=true&durationWeeks=12&city=Bandung")).total).toBe(1);
 });
+
+import { jobs } from "../apps/api/src/catalog";
+import {
+  createEntry,
+  csv,
+  current,
+  revise,
+  type Stage,
+  transitions,
+} from "../packages/contracts/tracker";
+
+const firstJob = jobs[0];
+if (!firstJob) throw Error("catalog fixture missing");
+const time = "2026-12-21T05:00:00Z";
+const entry = createEntry(firstJob, time);
+it("enforces every stage transition and keeps original history immutable", () => {
+  for (const from of Object.keys(transitions) as Stage[]) {
+    const row = { ...entry, history: [{ seq: 1, stage: from, at: time }] };
+    for (const to of Object.keys(transitions) as Stage[]) {
+      const update = () => revise(row, 1, { type: "stage", stage: to }, time);
+      if (transitions[from].includes(to)) {
+        const next = update();
+        expect(current(next)).toBe(to);
+        expect(next.history.map((e) => e.seq)).toEqual([1, 2]);
+        expect(next.version).toBe(2);
+      } else expect(update).toThrow();
+      expect(current(row)).toBe(from);
+    }
+  }
+  expect(transitions.accepted).toEqual([]);
+  expect(transitions.preparing).toEqual(["submitted"]);
+});
+it("rejects stale versions, backdating and writes to archived entries", () => {
+  const note = { type: "note" as const, id: "test", body: "Pribadi" };
+  expect(() => revise(entry, 0, note, time)).toThrow();
+  expect(() => revise(entry, 1, { type: "stage", stage: "submitted" }, "2020-01-01")).toThrow();
+  expect(() => revise(entry, 1, { ...note, body: " " }, time)).toThrow();
+  expect(() => revise(entry, 1, { ...note, body: "x".repeat(4001) }, time)).toThrow();
+  const saved = revise(entry, 1, note, time);
+  const archived = revise(saved, 2, { type: "archive", archived: true }, time);
+  expect(() => revise(archived, 3, note, time)).toThrow();
+  const active = revise(archived, 3, { type: "archive", archived: false }, time);
+  expect(active.notes).toEqual(saved.notes);
+  expect(active.history).toEqual(entry.history);
+});
+it("quotes spreadsheet formulas and omits personal notes from CSV", () => {
+  const row = revise(entry, 1, { type: "note", body: "do not export", id: "test" }, time);
+  const result = csv([{ ...row, title: "  =SUM(1,2)", company: 'Studio "Test"' }]);
+  expect(result).toContain("'  =SUM(1,2)");
+  expect(result).toContain('Studio ""Test""');
+  expect(result).not.toContain("do not export");
+});

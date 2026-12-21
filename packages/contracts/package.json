@@ -4,6 +4,7 @@
   "type": "module",
   "exports": {
     ".": "./index.ts",
+    "./tracker": "./tracker.ts",
     "./catalog": "./catalog.ts"
   },
   "dependencies": {

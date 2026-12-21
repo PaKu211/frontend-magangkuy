@@ -46,3 +46,9 @@ Pilihan awal jangka panjang adalah Supabase PostgreSQL dengan anggaran institusi
 Basis 7142204. Jalur publik F03–F04 dengan API katalog dan detail sintetis, filter URL, pengurutan, perbandingan dua atau tiga lowongan dan penanganan gagal muat. F05 menggunakan sessionStorage sesuai penundaan akun. Uji browser di 320, 390, 768 dan 1440 px mencakup reload, undo, kembali, perbandingan, filter dan retry. Lihat README dan docs/API.md. CI menyimpan gambar katalog, filter, detail dan perbandingan. Rollback ke basis M4 bila perlu, tanpa migrasi.
 
 Clerk tetap ditunda. Sebelum data nyata, ganti snapshot dengan sumber terkurasi, waktu server WIB dan izin akun untuk bookmark. M6 dapat dimulai dari mesin status, catatan dan histori dengan fixture sintetis tanpa login. Jangan memperlakukan simpan atau klik tautan sebagai pengiriman lamaran.
+
+## M6 · Application Management lokal · 21 Desember 2026
+
+Basis 62dc18d. F07, F09 dan ekspor lokal F11 tersedia di /lamaran untuk simulasi tanpa akun. Model domain dan aturan transisi di packages/contracts/tracker.ts. UI dimuat terpisah saat menu Lamaran dibuka. Uji domain di tests/core.test.ts dan browser di tests/tracker.e2e.ts meliputi konflik versi, arsip, CRUD catatan, tahap akhir, unduh CSV/JSON dan penghapusan data tab. Rollback ke M5 tidak memerlukan migrasi server.
+
+Clerk tetap ditunda. Pengguna tanpa akun tidak mendapat akses server privat. F11 terkait akun, autentikasi ulang, isolasi lintas pengguna dan pelacakan resmi mitra menunggu M4 dan modul terkait. Data hanya contoh. M7 berikutnya adalah input eksternal manual, ID mandiri, waktu kirim opsional sesuai tahap, deteksi duplikasi dan validasi sumber HTTPS. Jaga pemisahan dari bookmark, publikasi dan pengiriman resmi.
