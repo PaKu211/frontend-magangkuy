@@ -6,6 +6,7 @@ import { catalog } from "./catalog";
 import { type DocumentPort, documentRoutes } from "./documents";
 import { type ImportBudget, importRoutes } from "./imports";
 import { type PartnerPort, partnerRoutes } from "./partner";
+import { personalRoutes } from "./personal";
 import { profile } from "./profile";
 import { authenticate, type Config } from "./session";
 
@@ -78,6 +79,7 @@ export function createApp(
   });
   app.route("/api/v1", documentRoutes(verify, documents));
   app.route("/api/v1/imports", importRoutes(verify, budget));
+  app.route("/api/v1", personalRoutes(verify, !!partners));
   app.route("/api/v1", partnerRoutes(verify, partners));
   app.route("/api/v1", campusRoutes(verify, campus));
   app.notFound((c) => c.json({ error: { code: "NOT_FOUND" } }, 404));

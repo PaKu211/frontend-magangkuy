@@ -6,6 +6,7 @@ const env = loadEnv("development", import.meta.dirname, [
   "IMPORT_ENABLED",
   "PARTNER_ENABLED",
   "CAMPUS_ENABLED",
+  "PERSONAL_ENABLED",
   "APP_ORIGIN",
   "CLERK_ISSUER",
   "DATABASE_URL",
@@ -26,7 +27,9 @@ const bridge: Connect.NextHandleFunction = async (req, res, next) => {
         size >
         (req.url.split("?")[0] === "/api/v1/imports/preview"
           ? 50000
-          : req.url.startsWith("/api/v1/partner/")
+          : /^\/api\/v1\/(partner\/|applications\/external|applications\/[^/]+\/notes|notes\/)/.test(
+                req.url,
+              )
             ? 32000
             : 4096)
       ) {

@@ -149,3 +149,11 @@ API harus memverifikasi identitas dan mengikat app.user_id serta app.mfa memakai
 ### Pekerjaan adapter lanjutan
 
 Gunakan status kemitraan pending untuk belum terverifikasi. Keanggotaan menggunakan pending, active dan revoked sesuai 001. Keputusan penangguhan anggota memerlukan pemetaan eksplisit dari simulasi sebelum aktivasi. Gunakan transaksi terotorisasi untuk perubahan kemitraan, publikasi, audit, ekspor dan penghapusan. Peran pekerja serta operasi khusus untuk pemindai, antrean, kuota, idempotensi HTTP dan penyimpanan objek belum diaktifkan. Satu pengajuan unik tetap memerlukan pemetaan konflik dan replay oleh API. Jangan memindahkan isi sessionStorage atau identitas contoh ke database nyata.
+
+## M14.3 · Migrasi 004 dan adapter akun
+
+Terapkan packages/db/004_personal.sql sebagai pemilik skema setelah 003. Tidak ada perubahan pada identitas atau penyedia login. Migrasi menambahkan source_zone dan deadline_precision yang boleh kosong untuk data lama, indeks halaman, pemeliharaan waktu peristiwa eksternal dan pembaruan versi lamaran saat catatan berubah. Hak runtime untuk request_keys tetap melalui fungsi terbatas. Gunakan login nonpemilik yang mewarisi mk_runtime tanpa BYPASSRLS.
+
+Setiap permintaan membuka transaksi, menyelesaikan identitas dan mengikat app.user_id secara lokal. mk.actor menolak akun nonaktif. POST personal memakai kunci transaksi per pemilik dan menyimpan digest input tervalidasi, jenis operasi, kunci, id hasil dan versi awal tanpa badan mentah. Tanda terima tetap berlaku sampai pembersihan terjadwal setelah masa minimal 24 jam. Pekerja pembersihan belum aktif. Pencocokan duplikat memeriksa metadata lamaran eksternal milik pengguna termasuk arsip. Ukur kembali biaya pemindaian per akun sebelum skala besar.
+
+Rollback aplikasi dilakukan dengan mematikan PERSONAL_ENABLED dan mempertahankan skema tambahan. Untuk pengujian sementara, packages/db/rollback/004_personal.sql menghapus fungsi, indeks dan kolom baru sebelum rollback 003. Baris lamaran dipertahankan, tetapi presisi tanggal, zona dan versi tanda terima akan hilang. Jangan menjalankan rollback skema pada data nyata tanpa ekspor tervalidasi dan rekonsiliasi tanda terima terlebih dahulu.

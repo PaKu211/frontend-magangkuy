@@ -1,0 +1,177 @@
+import { expect, it } from "vitest";
+import { createApp } from "../apps/api/src/app";
+
+const issuer = "https://identity.example.org";
+const api = createApp(async (subject) => ({ issuer, subject }));
+const env = {
+  AUTH_ENABLED: "true",
+  PERSONAL_ENABLED: "true",
+  CLERK_ISSUER: issuer,
+  APP_ORIGIN: "https://example.org",
+  DATABASE_URL: `postgres://mk_test_api:${process.env.MK_TEST_PASSWORD}@127.0.0.1:55432/postgres`,
+};
+const uuid = () => crypto.randomUUID();
+function request(
+  path: string,
+  method = "GET",
+  data?: unknown,
+  user = "user_A",
+  key = uuid(),
+  version = 1,
+) {
+  return api.request(
+    `/api/v1/${path}`,
+    {
+      method,
+      headers: {
+        Authorization: `Bearer ${user}`,
+        "Content-Type": "application/json",
+        "Idempotency-Key": key,
+        "If-Match": `"${version}"`,
+      },
+      ...(data ? { body: JSON.stringify(data) } : {}),
+    },
+    env,
+  );
+}
+async function read(path: string, user = "user_A") {
+  const r = await request(path, "GET", undefined, user);
+  expect(r.status).toBe(200);
+  return (await r.json()) as {
+    data: { title: string; notes: unknown[]; submittedAt: string };
+    items: unknown[];
+    nextCursor: string | null;
+    version: number;
+  };
+}
+it.runIf(process.env.MK_TEST_PASSWORD)(
+  "F05 account bookmarks persist across connections, reject drafts and isolate owners",
+  async () => {
+    const id = process.env.MK_TEST_LISTING;
+    const path = `me/bookmarks/${id}`;
+    for (let i = 0; i < 2; i++) expect((await request(path, "PUT")).status).toBe(204);
+    expect((await read("me/bookmarks")).items).toMatchObject([{ id }]);
+    expect((await read("me/bookmarks", "user_B")).items).toEqual([]);
+    expect((await request(`me/bookmarks/${process.env.MK_TEST_DRAFT}`, "PUT")).status).toBe(404);
+    for (let i = 0; i < 2; i++) expect((await request(path, "DELETE")).status).toBe(204);
+    expect((await read("me/bookmarks")).items).toEqual([]);
+  },
+  30000,
+);
+
+it.runIf(process.env.MK_TEST_PASSWORD)(
+  "F06–09 replays writes, serializes updates, and denies cross-account access",
+  async () => {
+    const body = {
+      title: "Design",
+      company: "Studio",
+      status: "preparing",
+      sourceUrl: "https://example.org/job?utm_source=test",
+    };
+    const create = "applications/external";
+    const key = uuid();
+    const send = () => request(create, "POST", body, "user_A", key);
+    const [r1, r2] = await Promise.all([send(), send()]);
+    expect([r1.status, r2.status]).toEqual([201, 201]);
+    expect(await r1.json()).toEqual(await r2.json());
+    const path = r1.headers.get("location")?.slice(8) ?? "";
+    expect(path).toMatch(/^applications\//);
+    expect((await request(create, "POST", { ...body, title: "Other" }, "user_A", key)).status).toBe(
+      409,
+    );
+    expect(
+      (
+        await request(create, "POST", {
+          ...body,
+          title: "Other",
+          sourceUrl: "https://example.org/job",
+        })
+      ).status,
+    ).toBe(409);
+    expect((await read("applications")).items).toHaveLength(1);
+    expect((await request(path, "GET", undefined, "user_B")).status).toBe(404);
+    expect((await request(path, "PATCH", { archived: true }, "user_B")).status).toBe(404);
+    expect((await request(`${path}/events`, "GET", undefined, "user_B")).status).toBe(404);
+    expect((await request(`${path}/notes`, "POST", { body: "Private" }, "user_B")).status).toBe(
+      404,
+    );
+    const notes = await request(`${path}/notes`, "POST", { body: "Private" });
+    expect(notes.status).toBe(201);
+    const note = notes.headers.get("location")?.slice(8) ?? "";
+    expect((await request(note, "PATCH", { body: "edit" }, "user_B")).status).toBe(404);
+    expect((await request(note, "PATCH", { body: "updated" })).status).toBe(200);
+    expect((await read(path)).data.notes).toMatchObject([{ body: "updated", version: 2 }]);
+    expect((await request(note, "DELETE")).status).toBe(412);
+    expect((await request(note, "DELETE", undefined, "user_A", uuid(), 2)).status).toBe(204);
+    const events = `${path}/events`;
+    const sent = { toStatus: "submitted", occurredAt: "2026-01-20T10:00:00+07:00" };
+    const eventKey = uuid();
+    expect((await read(path)).version).toBe(4);
+    const stage = () => request(events, "POST", sent, "user_A", eventKey, 4);
+    expect((await stage()).headers.get("etag")).toBe('"5"');
+    expect((await stage()).status).toBe(200);
+    expect((await read(path)).data.submittedAt).toBe("2026-01-20T03:00:00.000Z");
+    expect(
+      (await request(events, "POST", { toStatus: "accepted" }, "user_A", uuid(), 5)).status,
+    ).toBe(409);
+    expect(
+      (
+        await request(
+          events,
+          "POST",
+          { toStatus: "interview", occurredAt: "2025-12-01T00:00:00Z" },
+          "user_A",
+          uuid(),
+          5,
+        )
+      ).status,
+    ).toBe(422);
+    const archive = () => request(path, "PATCH", { archived: true }, "user_A", uuid(), 5);
+    expect((await Promise.all([archive(), archive()])).map((r) => r.status).sort()).toEqual([
+      200, 412,
+    ]);
+    expect((await read(events)).items).toHaveLength(2);
+    expect(
+      (await read("applications?archived=true&kind=external&status=submitted")).items,
+    ).toHaveLength(1);
+    expect((await read("applications?archived=false")).items).toHaveLength(0);
+    expect((await send()).headers.get("etag")).toBe('"1"');
+    expect((await request(create, "POST", { ...body, confirmDuplicate: true })).status).toBe(201);
+    const first = await read("applications?limit=1");
+    expect(first.nextCursor).toBeTruthy();
+    const second = await read(`applications?limit=1&cursor=${first.nextCursor}`);
+    expect(second.items).toHaveLength(1);
+    expect(second.items).not.toEqual(first.items);
+    expect(second.nextCursor).toBeNull();
+  },
+  30000,
+);
+
+it.runIf(process.env.MK_TEST_PASSWORD)(
+  "F06 persists submitted dates and deadline precision for an independent owner",
+  async () => {
+    const data = {
+      title: "Design",
+      company: "Studio",
+      status: "submitted",
+      submittedAt: "2026-01-01T00:00:00+07:00",
+      closesAt: "2027-01-31T00:00:00+07:00",
+      sourceZone: "Asia/Jakarta",
+      precision: "date",
+    };
+    const r = await request("applications/external", "POST", data, "user_B");
+    expect(r.status).toBe(201);
+    const path = r.headers.get("location")?.slice(8) ?? "";
+    expect((await read(path, "user_B")).data).toMatchObject({
+      submittedAt: "2025-12-31T17:00:00.000Z",
+      precision: "date",
+      sourceZone: "Asia/Jakarta",
+      closesAt: "2027-01-30T17:00:00.000Z",
+    });
+    expect((await read(`${path}/events`, "user_B")).items).toMatchObject([
+      { toStatus: "submitted", occurredAt: "2025-12-31T17:00:00.000Z" },
+    ]);
+    expect((await request(path)).status).toBe(404);
+  },
+  30000,
+);

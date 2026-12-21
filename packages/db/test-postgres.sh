@@ -17,7 +17,10 @@ export PGPASSFILE="$dir/.pgpass"
 openssl rand -hex 32 > "$dir/pass"
 printf '%s:%s:*:%s:%s\n' "$PGHOST" "$PGPORT" "$PGUSER" "$(cat "$dir/pass")" > "$PGPASSFILE"
 initdb -D "$dir/cluster" -U "$PGUSER" -A scram-sha-256 --pwfile="$dir/pass" --no-locale -E UTF8 >/dev/null
-pg_ctl -D "$dir/cluster" -l "$dir/log" -o "-k '' -h 127.0.0.1 -p $PGPORT" start
+openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj "/CN=localhost" \
+  -addext "subjectAltName=DNS:localhost,IP:127.0.0.1" \
+  -keyout "$dir/cluster/server.key" -out "$dir/cluster/server.crt" 2>/dev/null
+pg_ctl -D "$dir/cluster" -l "$dir/log" -o "-k '' -h 127.0.0.1 -p $PGPORT -c ssl=on" start
 query() { psql -X -w -Atq -v ON_ERROR_STOP=1 "$@"; }
 query -c 'CREATE ROLE mk_runtime NOLOGIN NOBYPASSRLS' -f 001_identity.sql -f 002_profile.sql \
   -c "INSERT INTO mk.users(display_name) VALUES ('A')" -f 003_domain.sql -f fixtures/domain.sql
@@ -54,6 +57,24 @@ fi
 wait "$first"
 grep -q 'one_submission' "$dir/conflict" || { cat "$dir/conflict" >&2; exit 1; }
 [[ $(query -c 'SELECT (SELECT count(*) FROM mk.applications),(SELECT count(*) FROM mk.status_events),(SELECT count(*) FROM mk.attachments),(SELECT count(*) FROM mk.outbox)') = '1|1|1|1' ]]
+query -f 004_personal.sql
+MK_TEST_PASSWORD=$(openssl rand -hex 24)
+export MK_TEST_PASSWORD
+query <<'SQL'
+\getenv password MK_TEST_PASSWORD
+CREATE ROLE mk_test_api LOGIN PASSWORD :'password' IN ROLE mk_runtime;
+SQL
+MK_TEST_LISTING=$(query -c "select id from mk.listings where title='open'")
+MK_TEST_DRAFT=$(query -c "select id from mk.listings where title='draft'")
+export MK_TEST_LISTING MK_TEST_DRAFT
+(
+  cd ../..
+  NODE_EXTRA_CA_CERTS="$dir/cluster/server.crt" pnpm exec vitest run tests/personal-pg.test.ts
+)
+query -f rollback/004_personal.sql -f 004_personal.sql
+[[ $(query -c "select count(*) from mk.applications where kind='external'") -gt 0 ]]
+echo "OK: personal API rollback and upgrade preserved applications."
+query -f rollback/004_personal.sql
 query -f rollback/003_domain.sql -f 003_domain.sql
-[[ $(query -c 'SELECT count(*) FROM mk.users') == 7 ]]
+[[ $(query -c 'SELECT count(*) FROM mk.users') == 9 ]]
 echo "OK: two sessions, one submission, event, attachment and outbox row. Rollback and upgrade passed."
