@@ -1,0 +1,39 @@
+# Menjalankan demo dan merencanakan perpindahan
+
+## Apa yang perlu dibuktikan di depan kampus?
+
+Mulai dengan satu skenario. Pilih posisi, tunjukkan proses persetujuan, lalu cabut penugasan dan periksa lagi daftar kandidat. Sebutkan sumber data pada setiap langkah. Jalur simulasi di browser cocok untuk menjelaskan produk. Hasil tes SQL menjelaskan integritas penyimpanan. Bukti bahwa satu layanan sehat tidak membuktikan rantai lengkap dari browser sampai database.
+
+### Demo berbiaya rendah
+
+Frontend React dan API Hono disiapkan untuk Cloudflare Workers. Supabase menyediakan PostgreSQL dan bucket privat pada satu proyek demo. Kami menunda R2 karena kendala metode pembayaran dan mempertahankan implementasinya agar pilihan itu tetap terbuka. Appwrite Free adalah alternatif yang perlu diuji jika batas atau biaya Supabase berubah. Menggandakan setiap PDF ke beberapa penyedia saat demo akan menambah biaya, permukaan akses dan beban penghapusan.
+
+Baca [konfigurasi staging](../../wrangler.staging.jsonc) dan [runbook](../OPERATIONS.md). Cari nama rahasia yang tidak ada di Git. DATABASE_URL dipakai backend untuk koneksi berhak minimum. SUPABASE_STORAGE_SECRET hanya boleh di server dan memiliki kewenangan tinggi. Pengguna tidak memerlukan login kedua di Supabase. Clerk tetap pilihan identitas utama, dengan integrasi ditunda. Sesi palsu hanya digunakan oleh tes. Ketiadaan pemindai harus membuat jalur dokumen berhenti.
+
+## Latihan data
+
+Jalankan di proyek demo berisi data sintetis sebagai pengelola yang sah. Kueri berikut hanya membaca.
+
+~~~sql
+select count(*) from mk.published_catalog;
+select mk.search_catalog('SQL', '{}'::jsonb, 'newest', null, 18)->>'total';
+select public, file_size_limit, allowed_mime_types
+from storage.buckets where id = 'magangkuy-private';
+~~~
+
+Sesudah seed awal, harapkan 24 posisi, empat hasil SQL dan bucket privat untuk PDF maksimal 5242880 byte. Angka dapat berubah ketika posisi ditarik. Periksa [seed](../../packages/db/staging/demo.sql) dan [view](../../packages/db/008_catalog_metadata.sql). Apa alasan total posisi lebih besar satu? Perhatikan syarat publikasi dan status draf. Lanjutkan dengan [tes database](../../packages/db/catalog.test.ts). RLS tanpa kebijakan pada tabel internal berarti klien biasa tidak mendapat akses baris melalui kebijakan tersebut. Periksa juga GRANT, hak pemilik dan fungsi dengan hak pembuat.
+
+## Membaca sinyal gangguan
+
+Jika katalog gagal, buka status permintaan dan korelasikan X-Request-Id dengan request_id saat kedua kejadian tersampel. [Monitor](../../packages/contracts/monitor.ts) memilih kode galat terbatas, nama lingkungan, waktu dan SHA rilis. Kode itu sengaja mengabaikan pesan galat asli, alamat halaman, isi CV, token dan nama. Jangan menambahkan objek request untuk mempermudah debugging. Endpoint ingest browser tetap menerima koneksi jaringan sehingga konfigurasi IP dan retensi perlu ditinjau.
+
+Sentry dipilih untuk galat aplikasi dan perbandingan rilis. Mulai dengan kejadian buatan di staging. Pastikan kuota pelajar sebelum mengatur sampling dan alarm regresi. Tambahkan metrik performa tanpa identitas jika ada kebutuhan terukur. Distributed tracing perlu aturan propagasi hanya ke origin yang dipercaya. Source map privat baru berguna bila keputusan pengiriman stack trace sudah ditinjau. Session Replay tetap mati. Untuk membuktikan siapa yang mencabut akses, gunakan audit database. Untuk gangguan jaringan, periksa metrik infrastruktur. Untuk kehilangan data, uji restore.
+
+## Dari demo ke pilot
+
+1. Catat pengeluaran bulanan database, egress, ukuran semua revisi, jumlah pemindaian, operasi penyimpanan, eksekusi Worker dan kejadian Sentry. Ulangi perhitungan tanpa subsidi mahasiswa.
+2. Sebelum pilot, sepakati pengendali data, masa retensi, hak penghapusan, petugas pemulihan, respons insiden, lokasi data dan anggaran. Jalankan uji beban dan pulihkan database serta PDF pada lingkungan terisolasi. Ukur kehilangan data dan waktu pemulihan.
+3. Jika kampus menawarkan VPS, hitung juga biaya patch, rotasi kunci, backup dan piket. Jika Azure memberi dukungan institusional, cocokkan wilayah, operasional dan biaya setelah kredit berakhir. Pilihan lain adalah Workers berbayar atau kombinasi backend kampus dengan layanan terkelola.
+4. Sebelum beralih, uji aplikasi Hono di runtime tujuan. Ganti pemicu cron, binding pemindai, Hyperdrive dan waitUntil dengan implementasi setara. Migrasikan salinan objek, cocokkan checksum, latih rollback, lalu jadwalkan perpindahan.
+
+Batas verifikasi M14.9 tercatat di [HANDOFF](../../HANDOFF.md). Uji staging lapisan data, pengujian adapter dengan respons simulasi dan deploy produksi adalah tiga tingkat bukti berbeda.

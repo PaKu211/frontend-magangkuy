@@ -16,7 +16,7 @@
     "test:postgres": "bash packages/db/test-postgres.sh",
     "test:e2e": "playwright test",
     "check": "python3 tools/check_docs.py && python3 -B tools/test_cost.py && pnpm lint && pnpm test && pnpm build && pnpm test:e2e",
-    "worker:check": "wrangler deploy --dry-run && wrangler deploy --dry-run --config wrangler.maintenance.jsonc"
+    "worker:check": "wrangler deploy --dry-run && wrangler deploy --dry-run --config wrangler.maintenance.jsonc && wrangler deploy --dry-run --config wrangler.staging.jsonc"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.3.0",

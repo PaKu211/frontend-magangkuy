@@ -195,3 +195,7 @@ Fungsi mengunci posisi, memvalidasi hak admin, merekam perubahan pada mk.assignm
 Jalankan 010_catalog_search.sql setelah 009 lalu 011_portals.sql. Pencarian menggunakan view publik, filter berparameter, peringkat deterministik dan pembacaan halaman dalam transaksi repeatable read. Antarhalaman tidak berbagi snapshot. Agregasi facet dan peringkat masih memindai himpunan publik. Ukur EXPLAIN ANALYZE sebelum pilot.
 
 mk.staffing memisahkan tim seleksi dari data kandidat. Perubahan status akun, anggota, organisasi atau kemitraan dapat mencabut akses dan menghasilkan audit. Posisi terkait penugasan yang kehilangan kemitraan aktif ditangguhkan jika masih terbuka. Aktivasi ulang memerlukan tinjauan dan penugasan baru. Uji rollback dalam urutan 011 lalu 010 setelah mengembalikan aplikasi. Rollback mempertahankan audit, status dan pencabutan.
+
+## 012 · Evaluasi identitas per kueri
+
+012_identity_plan.sql membungkus pembacaan app.user_id dalam subkueri skalar pada self dan edit_self. PostgreSQL dapat menghitung identitas sekali per pernyataan. Pemeriksaan id dan status aktif tetap berlaku pada USING dan WITH CHECK. Batalkan 012 sebelum 011 untuk kembali ke ekspresi lama. Evaluasi indeks foreign key dengan beban pilot sebelum menambah biaya tulis.

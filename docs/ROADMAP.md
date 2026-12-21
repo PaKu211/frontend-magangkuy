@@ -31,3 +31,7 @@ Satu perubahan kecil yang bisa diuji per PR. Tabel menunjukkan dependensi dan bu
 4. FND-04. Implementasikan satu alur vertikal dari katalog fixture ke bookmark dan kembali setelah login. Pisahkan adapter pengujian dari build produksi. Lampirkan bukti mobile dan desktop.
 
 Sejak PR #5, gunakan main sebagai dasar pengembangan dan target PR produk.
+
+## M14.9 · Kesiapan integrasi
+
+Katalog berpaginasi, proyeksi portal, pencabutan akses, pilihan storage privat, pelaporan galat terbatas dan konfigurasi staging tersedia di main. Lihat HANDOFF.md untuk batas verifikasi. Pilot tetap menunggu keputusan institusi. Aktivasi autentikasi, verifikasi koneksi Worker, pemindai dan Sentry, uji beban dan latihan pemulihan staging mendahului pengolahan data mahasiswa.

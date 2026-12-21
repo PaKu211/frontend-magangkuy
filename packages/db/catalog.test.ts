@@ -141,3 +141,34 @@ it("F03 pages over 1000 rows, keeps global facets and rejects a stale cursor", a
     await db.close();
   }
 }, 60000);
+
+it("rehearses the staging schema with synthetic data and closed runtime roles", async () => {
+  const db = new PGlite();
+  try {
+    for (const file of [
+      "staging/000_roles",
+      "001_identity",
+      "002_profile",
+      "003_domain",
+      "004_personal",
+      "005_documents",
+      "006_document_maintenance",
+      "007_catalog",
+      "008_catalog_metadata",
+      "009_recruiters",
+      "010_catalog_search",
+      "011_portals",
+      "012_identity_plan",
+      "staging/demo",
+    ])
+      await db.exec(sql(file));
+    await db.exec("set role mk_runtime");
+    expect((await db.query("select count(*)::int n from mk.published_catalog")).rows).toEqual([
+      { n: 24 },
+    ]);
+    expect((await db.query("select count(*)::int n from mk.users")).rows).toEqual([{ n: 0 }]);
+    await expect(db.query("select mk.claim_document_cleanup()")).rejects.toThrow();
+  } finally {
+    await db.close();
+  }
+}, 60000);

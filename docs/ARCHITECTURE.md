@@ -101,3 +101,15 @@ Setiap transfer memakai memori Worker, operasi R2 dan koneksi DB. Kunci baris di
 Penghitung lokal tiap Worker akan terpisah antarinstans. Gunakan UPSERT PostgreSQL di transaksi pemetaan akun agar kuota dibagi tanpa layanan tambahan. Sumber disimpan sebagai HMAC untuk menghindari penyimpanan IP mentah. Uji kontensi pada jaringan kampus dan pembatasan trafik di edge.
 
 Pisahkan Worker terjadwal dan role database agar API tidak bisa meminta daftar penghapusan lintas pengguna. Dasar penghapusan adalah metadata, status dan relasi lampiran. Pemindaian berdasarkan usia semua objek bucket berisiko menghapus CV aktif. Konsekuensinya, objek tanpa metadata memerlukan pemeriksaan manual. Untuk membalik keputusan, hentikan pemicu, matikan fitur dokumen dan pertahankan antrean sampai pengganti siap.
+
+## ADR-09 · Infrastruktur demo portabel · M14.9
+
+React dan Vite tetap menyusun antarmuka. Hono menerima HTTP di Workers. Seluruh aturan akses berada di backend dan PostgreSQL. Satu skema mk privat menyimpan data aplikasi. Supabase menjadi target hosting demo tanpa memindahkan pengguna ke Supabase Auth. Koneksi langsung PostgreSQL dengan TLS dan Hyperdrive adalah dua pilihan transport. Identitas Clerk tetap ditunda. Fungsi verifikasi harus memeriksa bukti MFA sebelum memberikan kemampuan admin. Frontend tidak berwenang menetapkan peran.
+
+Prioritas penyimpanan demo beralih dari R2 ke Supabase Storage karena aktivasi pembayaran R2 terkendala. PRIVATE_DOCUMENTS tetap mendukung R2. private-storage.ts memilih satu penyedia untuk seluruh lingkungan. Satu versi memiliki satu kunci privat dan satu digest di PostgreSQL. Adaptor Supabase hanya menghubungi origin terkonfigurasi, memeriksa bucket privat dan memakai unggahan tanpa upsert. Biayanya bertambah satu pembacaan metadata bucket per operasi. Jangan melonggarkan karantina ketika pemindai gagal. Jangan mencampur penyedia pada Worker API dan pembersih. Untuk pindah, hentikan penulisan dan pembersihan, salin objek, cocokkan ukuran serta digest, uji unduhan dan pencabutan, lalu alihkan keduanya. Pertahankan sumber sampai rekonsiliasi. Appwrite Storage, Azure Blob dan MinIO masih opsi.
+
+Sentry menerima kode tetap dan metadata rilis melalui transport envelope minimal. Pilihan ini menghindari pengumpulan konteks otomatis, dengan konsekuensi diagnosis lebih terbatas. Catatan audit keputusan tetap di PostgreSQL. Matikan pengiriman dengan sampling nol. Cron, binding pemindai dan waitUntil terikat pada Workers. Migrasi ke VPS memerlukan pemicu terjadwal, pengganti binding, penyimpanan rahasia, penanganan tugas latar dan uji TLS ulang. Jangan memindahkan aturan domain ke pemicu infrastruktur.
+
+## Batas penerapan
+
+Demo memakai data sintetis. Pilot memerlukan persetujuan kampus, kebijakan akses dan retensi, uji pemulihan serta penanggung jawab insiden. Evaluasi Azure, VPS kampus, Cloudflare berbayar atau hibrida berdasarkan biaya operasi termasuk waktu admin, dukungan, lokasi data, backup dan hasil pengujian. Keputusan produksi menunggu bukti pilot.

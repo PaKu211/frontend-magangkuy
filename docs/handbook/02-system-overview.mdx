@@ -1,0 +1,26 @@
+# Dari pencarian sampai keputusan seleksi
+
+Bayangkan kamu mendemonstrasikan MagangKuy kepada dosen. Seorang mahasiswa ingin melihat lowongan yang valid. Dosen ingin menentukan siapa yang boleh melihat kandidat. Perekrut ingin memproses pengajuan tanpa membaca catatan pribadi. Satu layar tidak dapat menjawab ketiga kebutuhan itu sekaligus.
+
+## Ikuti satu lowongan
+
+1. Saat membuka /jelajah, React meminta halaman pertama. Hono memilih data contoh atau PostgreSQL sesuai konfigurasi server. Kegagalan database dalam mode persisten menghasilkan pesan galat. Mengganti diam-diam dengan data contoh akan membuat dosen mengira lowongan fiktif benar-benar ditawarkan.
+2. PostgreSQL menyaring lewat mk.published_catalog. Perusahaan dan kampus harus aktif, kemitraan berlaku dan waktu publikasi sudah tiba. Posisi lewat tenggat boleh terlihat dengan keterangan ditutup. Draf tidak boleh terlihat.
+3. Menekan Simpan hanya memilih posisi. Pengajuan internal memiliki identitas pemilik, persetujuan dan versi dokumen tertentu. Mengubah CV utama setelah pengajuan tidak boleh mengganti apa yang sudah disetujui.
+4. Admin yang lolos pemeriksaan MFA menugaskan perekrut untuk satu posisi. API berikutnya memeriksa hak baca lagi. Setelah pencabutan, permintaan kandidat menghasilkan 404. Salinan yang sudah terbaca tidak bisa ditarik dari ingatan pengguna.
+
+## Bedakan tiga sumber data
+
+| Tampilan | Sumber | Latihan |
+|---|---|---|
+| /mitra, /kampus, /simulasi-internal | Data contoh per tab | Buat posisi, terbitkan, lamar, tugaskan, lalu cabut |
+| /jelajah | Contoh atau view PostgreSQL | Cari SQL lalu periksa keterangan sumber |
+| /akun/mahasiswa dan /akun/mitra | API sesi | Tanpa autentikasi, periksa bahwa data contoh tidak muncul otomatis |
+
+Eksperimen pertama bisa dilakukan tanpa cloud. Untuk eksperimen kedua, buka Network dan lihat items, total, facets dan nextCursor. Pada mode persisten, prediksi apa yang terjadi ketika permintaan kedua gagal. Hasil pertama harus tetap bisa dibaca. Coba lagi harus meminta halaman yang sama.
+
+## Cara membuktikan jawaban
+
+Buka [komponen utama](../../apps/web/src/main.tsx), lalu [rute katalog](../../apps/api/src/catalog.ts), [adapter SQL](../../apps/api/src/catalog-store.ts) dan [migrasi pencarian](../../packages/db/010_catalog_search.sql). Bandingkan dengan [tes browser](../../tests/web.e2e.ts). Tes browser menyuntikkan respons sintetis. Tes [PostgreSQL](../../tests/personal-pg.test.ts) memakai Hono dengan database sementara. Keduanya belum membuktikan koneksi Worker staging.
+
+Lanjut ke [arsitektur](./03-architecture.mdx).

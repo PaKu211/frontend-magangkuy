@@ -128,3 +128,9 @@ Gunakan hasil workflow main pada SHA terbaru. Keberhasilan satu PR tidak mencaku
 ## M14.7 dan M14.8
 
 Jalankan pnpm test, pnpm test:postgres dan pnpm test:e2e. Bandingkan katalog PostgreSQL dengan UUID bookmark pada cluster sementara. Uji respons sintetis di browser untuk filter keahlian, nominal, tautan dan tenggat WIB. Pada lebar 320, 390, 768 dan 1440 piksel, buat posisi baru, terbitkan di kampus, lamar dengan persetujuan dan pastikan perekrut belum melihat kandidat. Tugaskan perekrut menggunakan keyboard, periksa kandidat, cabut dan pastikan kandidat menghilang. Periksa konflik versi, MFA dan batas organisasi di tes kontrak. Tes personal-pg mengirim PATCH melalui HTTP dalam proses ke PostgreSQL TLS sementara dengan verifier sintetis. Periksa grant, konflik, versi lama, cabut, akses tanpa MFA dan akun tanpa peran admin.
+
+## M14.9 · Bukti dan batas
+
+Uji pnpm test mencakup lebih dari 1.000 hasil, penanda usang, aktivasi ulang kemitraan, simulasi REST penyimpanan privat dan bentuk envelope Sentry. pnpm test:postgres menguji PostgreSQL TLS sementara dengan identitas sintetis lintas permintaan untuk administrator, mahasiswa dan mitra. pnpm test:e2e menguji pemuatan bertahap, kegagalan halaman kedua, fokus keyboard, penugasan serta hilangnya kandidat ketika akses dicabut. Rute akun diuji dengan intersepsi respons dan sesi sintetis di Playwright saja. Periksa tampilan 320, 390, 768 dan 1440 piksel.
+
+Uji staging terpisah harus mencakup Worker ke database melalui role terbatas, autentikasi, tiket privat dan pemindai asli, pemulihan, aksesibilitas perangkat fisik, 10.000 posisi dengan 50 klien selama 15 menit dan kuota layanan. Uji lokal tidak memenuhi syarat pilot tersebut.

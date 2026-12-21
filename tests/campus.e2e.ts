@@ -127,3 +127,60 @@ test("published position receives a candidate only after explicit recruiter assi
   await expect(page.getByText("Dara Contoh")).toBeVisible();
   await expect(page.getByText("Alya Contoh")).toHaveCount(0);
 });
+
+test("account refresh removes revoked candidates and never falls back to lab data", async ({
+  page,
+}, info) => {
+  await page.goto("/akun/mahasiswa");
+  await expect(page.getByRole("alert")).toContainText("Sesi akun belum tersedia");
+  await page.addInitScript(() => {
+    window.magangkuySession = async () => "synthetic";
+  });
+  let enabled = false;
+  const id = "a0000000-0000-4000-8000-000000000001";
+  await page.route("**/api/v1/**", (route) => {
+    const req = route.request();
+    if (req.headers().authorization !== "Bearer synthetic") return route.fulfill({ status: 401 });
+    if (req.url().endsWith("/staffing"))
+      return route.fulfill({
+        json: {
+          staffing: [
+            {
+              id,
+              title: "Analis Produk",
+              company: "Studio Karsa",
+              state: "published",
+              version: 1,
+              team: [
+                { id: "1", name: "Nara Contoh", enabled },
+                { id: "2", name: "Bagas Contoh", enabled: false },
+              ],
+            },
+          ],
+        },
+      });
+    if (req.url().endsWith("/assignments") && req.method() === "PATCH") {
+      enabled = req.postDataJSON().grant && req.headers()["if-match"] === '"1"';
+      return route.fulfill({ json: { version: 2 } });
+    }
+    if (req.url().endsWith("/candidates") && enabled)
+      return route.fulfill({ json: { items: [{ id, name: "Alya Contoh", stage: "submitted" }] } });
+    return route.fulfill({ status: 404 });
+  });
+  await page.goto(`/akun/kampus/${id}`);
+  const assign = page.getByRole("button", { name: "Tugaskan" }).first();
+  await expect(assign).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.screenshot({ path: info.outputPath("portal.png"), fullPage: true });
+  await assign.press("Enter");
+  await page.getByLabel("Alasan keputusan").fill("Rotasi tim");
+  await page.getByRole("button", { name: "Simpan keputusan" }).press("Enter");
+  await expect(page.getByText("Memiliki akses")).toBeVisible();
+  await page.goto(`/akun/mitra/${id}`);
+  await expect(page.getByText("Alya Contoh")).toBeVisible();
+  enabled = false;
+  await page.getByRole("button", { name: "Perbarui" }).click();
+  await expect(page.getByRole("alert")).toContainText("Akses tidak tersedia");
+  await expect(page.getByText("Alya Contoh")).toHaveCount(0);
+});

@@ -17,6 +17,7 @@ const routes = [
   "/mitra",
   "/simulasi-internal",
   "/kampus",
+  "/akun/mahasiswa",
 ];
 test("N03 accessible names, semantics, contrast and reflow", async ({ page }) => {
   test.setTimeout(90000);

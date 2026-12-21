@@ -47,6 +47,7 @@ import {
 import "./style.css";
 import "./tracker.css";
 
+const Account = lazy(() => import("./account"));
 const Campus = lazy(() => import("./campus"));
 const Partner = lazy(() => import("./partner"));
 const Documents = lazy(() => import("./documents"));
@@ -687,7 +688,11 @@ if (report) {
 const root = document.getElementById("root");
 if (root)
   createRoot(root).render(
-    ["/kampus", "/mitra", "/simulasi-internal"].includes(location.pathname) ? (
+    location.pathname.startsWith("/akun/") ? (
+      <Suspense fallback={<p role="status">Memuat ruang akun…</p>}>
+        <Account />
+      </Suspense>
+    ) : ["/kampus", "/mitra", "/simulasi-internal"].includes(location.pathname) ? (
       <Suspense fallback={<p role="status">Memuat ruang simulasi…</p>}>
         {location.pathname === "/kampus" ? (
           <Campus />

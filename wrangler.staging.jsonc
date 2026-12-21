@@ -1,0 +1,25 @@
+{
+  "name": "magangkuy-staging",
+  "main": "apps/api/src/index.ts",
+  "compatibility_date": "2026-01-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": {
+    "directory": "apps/web/dist",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api", "/api/*"]
+  },
+  "vars": {
+    "CATALOG_ENABLED": "true",
+    "AUTH_ENABLED": "false",
+    "DOCUMENT_STORAGE": "supabase",
+    "SUPABASE_BUCKET": "magangkuy-private",
+    "DOCUMENTS_ENABLED": "false",
+    "PARTNER_ENABLED": "false",
+    "PERSONAL_ENABLED": "false",
+    "CAMPUS_ENABLED": "false",
+    "SENTRY_ENVIRONMENT": "staging",
+    "SENTRY_SAMPLE_RATE": "0"
+  }
+}

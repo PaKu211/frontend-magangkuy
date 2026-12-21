@@ -42,6 +42,7 @@ it("N05 restores an isolated database and private PDFs, replays deletion and che
         "009_recruiters",
         "010_catalog_search",
         "011_portals",
+        "012_identity_plan",
       ])
         await source.exec(readFileSync(new URL(`./${name}.sql`, import.meta.url), "utf8"));
       await source.exec(`INSERT INTO mk.users(display_name) VALUES ('A'),('B'),('Removed');

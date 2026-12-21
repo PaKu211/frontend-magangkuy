@@ -166,3 +166,19 @@ Basis c23f56a. PATCH penugasan dapat menggunakan assignment-store langsung melal
 ## M14.9 · Jalur data
 
 Basis 9347692. Lihat migrasi 010–011 dan docs/API.md. Katalog memuat 18 hasil per halaman. Jalur baca PostgreSQL untuk admin, perekrut dan mahasiswa memakai pemeriksaan sesi per permintaan. Jangan hubungkan identitas contoh ke akun. Supabase Storage dan Sentry hanya diuji dengan transport simulasi. Clerk, migrasi cloud, scanner nyata dan deployment tetap tertunda.
+
+### M14.9 · Staging dan ruangan akun
+
+Basis b1d043d. Perubahan kedua menambah antarmuka akun, berkas bootstrap staging, dry-run Worker staging, bukti layar dan bab 02, 03 serta 11 di docs/handbook. Hak sesi diambil melalui window.magangkuySession, yang hanya dipasang oleh pengujian saat ini. Jangan menyimpan token di URL atau sessionStorage.
+
+| Komponen | Tingkat bukti |
+|---|---|
+| PostgreSQL Supabase | Staging magangkuy-demo di Singapura, bootstrap role dan migrasi 001–012 diterapkan, seed 25 posisi, 24 terlihat, 4 hasil SQL, 6 di halaman kedua |
+| Storage | Bucket magangkuy-private privat, PDF saja, 5 MiB, kosong. Transport diuji dengan respons sintetis. Belum ada transfer nyata |
+| Hak dan audit | Skema mk tertutup untuk anon dan authenticated. Runtime tidak memiliki hak langsung ke identities, perubahan assignments atau penghapusan audit. Sebelas tabel internal memakai RLS tanpa kebijakan langsung. Akses layanan melalui jalur terbatas |
+| Portal akun | Baca mahasiswa, tim kampus, kandidat dan tulis penugasan diuji terpisah antara browser dan HTTP PostgreSQL. CRUD lowongan serta pengajuan dari UI simulasi tetap lokal |
+| Workers dan Sentry | Konfigurasi Worker diuji tanpa deploy. Pengiriman envelope diuji memakai transport tiruan. Belum ada penerimaan Sentry, bukti MFA nyata atau pemindai produksi |
+
+Berikutnya siapkan login PostgreSQL aplikasi terpisah melalui pengelola rahasia, batasi ingress staging, uji Worker lewat TLS, integrasikan penyedia identitas setelah diizinkan serta lakukan uji storage dan observabilitas sintetis. Jangan menjalankan ulang bootstrap, seed atau membuat proyek duplikat. Tidak ada data mahasiswa sungguhan. Lihat docs/OPERATIONS.md untuk penghentian fitur dan pemulihan.
+
+Pemeriksaan staging menemukan 28 dari 28 tabel mk ber-RLS. Migrasi 012 sudah terpasang dan ekspresi self serta edit_self diverifikasi lewat pg_policies. Laporan performa pertama setelah migrasi masih mencantumkan dua auth_rls_initplan. Tunggu pemindaian baru dan periksa EXPLAIN dengan role runtime. Tinjau 23 foreign key tanpa indeks khusus dan 17 indeks belum terpakai memakai beban representatif sebelum mengubah indeks.

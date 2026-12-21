@@ -1,0 +1,26 @@
+# Mengapa batas sistem ditempatkan di sini
+
+## Produk menentukan arsitektur
+
+Satu tim kecil perlu mengubah antarmuka dan aturan kampus dengan cepat. React dan Vite mengelola antarmuka. Hono menyatukan rute HTTP. PostgreSQL menyediakan transaksi, hubungan antartabel, pemeriksaan versi dan kebijakan akses. Memecah setiap fitur menjadi layanan sendiri sekarang akan menambah pekerjaan deployment dan koordinasi transaksi.
+
+Pikirkan keputusan admin yang bersamaan. Dua admin membaca posisi versi 7. Admin pertama mencabut akses dan posisi menjadi versi 8. Permintaan kedua membawa If-Match versi 7. PostgreSQL menolak perubahan itu. UI meminta daftar terbaru agar keputusan yang sudah dibuat tidak tertimpa. Telusuri [komponen akun](../../apps/web/src/account.tsx), [rute kampus](../../apps/api/src/campus.ts) dan [fungsi transaksi](../../packages/db/009_recruiters.sql).
+
+## Empat pertanyaan yang sering tercampur
+
+- Siapa yang masuk? Clerk direncanakan memverifikasi identitas. Integrasi aktif ditunda. Backend memeriksa tanda tangan, penerbit, waktu dan asal sesi.
+- Siapa pemilik data? Pasangan issuer dan subject dipetakan ke UUID pengguna lokal sehingga catatan tidak bergantung pada email.
+- Apa wewenangnya? Keanggotaan institusi, MFA dan penugasan menentukan izin pada saat permintaan. Mengganti alamat halaman tidak menambahkan hak.
+- Apa yang boleh dibaca? mk.candidate_list mengambil profil bersama, status dan metadata lampiran yang diizinkan. Catatan pribadi tetap berada di jalur pemilik.
+
+Baca [migrasi portal](../../packages/db/011_portals.sql). Mengapa pemeriksaan status aktif saja kurang? Jika kemitraan sempat ditangguhkan lalu dipulihkan, penugasan lama bisa hidup lagi. Trigger mengakhiri penugasan dan menyimpan audit. Penugasan yang sudah dicabut memerlukan keputusan baru.
+
+## Data, kode dan kompromi
+
+Katalog lama mengirim semua baris untuk difilter browser. Pencarian sekarang mengirim 18 hasil dan penanda. SQL menghitung peringkat dan opsi filter untuk seluruh data publik. Beban jaringan turun, namun perhitungan database masih bisa mahal. Ukur rencana kueri dan latensi sebelum menambah indeks. Bandingkan pengurutan waktu dengan nominal dan periksa posisi bernilai kosong.
+
+Penyimpanan memisahkan aturan dokumen dari protokol penyedia. PostgreSQL menyimpan ukuran, versi, digest dan status. [DocumentPort](../../apps/api/src/documents.ts) mengatur alur. [Adapter](../../apps/api/src/private-storage.ts) membuat objek baru tanpa menimpa, membaca dengan batas byte dan menghapus. Lakukan eksperimen mental saat penulisan objek berhasil tetapi konfirmasi gagal. Objek tetap dalam karantina. Pekerja pemeliharaan dapat menghapusnya setelah masa tunggu. Menghapus baris database lebih dulu tanpa pelacakan dapat meninggalkan objek tertagih.
+
+## Belajar mengambil alih kode
+
+Sebelum mengikuti saran agen, nyatakan invariant dengan bahasamu sendiri. Contohnya, perekrut yang kehilangan tugas harus ditolak pada permintaan berikutnya. Baca tes negatif, prediksi hasil ketika kondisi dihapus, kemudian jalankan tes di salinan lokal. Periksa diff dan bukti pemulihan. Jangan menyalin data kampus ke prompt. Rujuk [QA](../QA.md) dan [catatan keputusan](../ARCHITECTURE.md). Batas bab ini adalah implementasi M14.9 dengan identitas pengujian.

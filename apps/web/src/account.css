@@ -1,0 +1,118 @@
+.account .wrap {
+  max-width: 920px;
+}
+.account header .wrap,
+.account section,
+.accountRow,
+.accountTools,
+.account header span,
+.account a,
+.account button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.account header .wrap,
+.account section,
+.accountTools {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.account header .wrap {
+  min-height: 68px;
+  padding-block: 12px;
+}
+.account main {
+  padding: 24px 0 84px;
+}
+.account main > a {
+  width: fit-content;
+  min-height: 44px;
+}
+.account section {
+  margin: 16px 0;
+  background: var(--tint);
+  padding: clamp(18px, 4vw, 36px);
+  border-radius: 20px;
+}
+.account h1 {
+  font-size: clamp(1.4rem, 4vw, 2rem);
+  letter-spacing: -0.04em;
+}
+.account h2 {
+  font-size: 1.1rem;
+}
+.account p,
+.account header span {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.account button,
+.account input,
+.account article a {
+  min-height: 44px;
+  border: 1px solid var(--line);
+  padding: 9px 16px;
+  border-radius: 12px;
+  background: white;
+  color: var(--green);
+  justify-content: center;
+  font-weight: 650;
+}
+.account button.primary {
+  background: var(--green);
+  color: white;
+}
+.account input {
+  width: min(100%, 340px);
+}
+.accountTools {
+  margin: 22px 0;
+}
+.account article {
+  background: white;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  margin: 14px 0;
+  display: block;
+}
+.accountRow {
+  padding: 10px 0;
+}
+.accountRow > div {
+  flex: 1;
+  min-width: 0;
+}
+.accountRow + .accountRow {
+  border-top: 1px solid var(--line);
+}
+.accountRow strong,
+.accountTools strong {
+  color: var(--green);
+  font-size: 0.9rem;
+}
+.account form label,
+.account form input {
+  display: block;
+  width: 100%;
+  margin: 12px 0;
+}
+@media (max-width: 540px) {
+  .accountRow {
+    flex-wrap: wrap;
+  }
+  .accountRow button,
+  .account article a,
+  .account input,
+  .account section button {
+    width: 100%;
+  }
+  .accountRow strong {
+    flex-basis: 100%;
+  }
+  .account header span {
+    font-size: 0.78rem;
+    gap: 5px;
+  }
+}

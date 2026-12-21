@@ -2,7 +2,7 @@
 
 [Pratinjau desktop](docs/screens/live-catalog-1440.png) · [Pratinjau ponsel](docs/screens/live-catalog-390.png)
 
-Branch utama Magangkuy adalah **main** · M14.8 Penugasan perekrut. Mulai perubahan dari main terbaru dan arahkan pull request produk ke main. Versi tugas React sebelum integrasi tersedia di [0c70f8a](https://github.com/PaKu211/frontend-magangkuy/tree/0c70f8afc423640598e17bdcef75edd9dda7348b).
+Branch utama Magangkuy adalah **main** · M14.9 Integrasi data dan kesiapan demo. Mulai perubahan dari main terbaru dan arahkan pull request produk ke main. Versi tugas React sebelum integrasi tersedia di [0c70f8a](https://github.com/PaKu211/frontend-magangkuy/tree/0c70f8afc423640598e17bdcef75edd9dda7348b).
 
 [Indeks spesifikasi](MAGANGKUY.md) · [Panduan agen](AGENTS.md) · [Progres](HANDOFF.md) · [Tahapan](docs/ROADMAP.md)
 
@@ -174,3 +174,14 @@ PR #6–#9 sudah tergabung di main. Gunakan Node sesuai .node-version dan Python
 Di satu tab simulasi, buka /kampus → Perekrut. Cari posisi terbit, pilih Tugaskan untuk Nara dan isi alasan. Buka Portal mitra → Kandidat untuk memeriksa hasilnya. Kembali ke Perekrut, cabut akses lalu periksa lagi. Bagas bisa ditugaskan secara terpisah. Identitas mitra simulasi tetap Nara. Data simulasi tersimpan per tab dan terpisah dari katalog PostgreSQL.
 
 [Tampilan ponsel kecil](docs/screens/recruiters-320.png) · [Ponsel](docs/screens/recruiters-390.png) · [Tablet](docs/screens/recruiters-768.png) · [Desktop](docs/screens/recruiters-1440.png)
+
+## M14.9 · Integrasi data dan kesiapan demo
+
+[Handbook](docs/handbook/README.mdx) · [Arsitektur](docs/ARCHITECTURE.md) · [Runbook staging](docs/OPERATIONS.md)
+
+Jalankan pnpm dev untuk mencoba simulasi lokal. Di /jelajah, katalog persisten memuat 18 posisi per halaman saat CATALOG_ENABLED aktif dengan koneksi PostgreSQL. Mode contoh tetap menjadi bawaan lokal. /akun/mahasiswa menampilkan lamaran akun, /akun/mitra menampilkan penugasan dan /akun/kampus/{uuid} mengelola perekrut. Tanpa sesi, layar akun menawarkan tautan terpisah ke simulasi. Clerk ditunda. Tidak ada token demo yang diterima API produksi.
+
+Pratinjau dari tes browser dengan data sintetis
+
+- Katalog [ponsel](docs/screens/paging-390.png) dan [desktop](docs/screens/paging-1440.png)
+- Ruang akun [ponsel](docs/screens/portal-390.png) dan [desktop](docs/screens/portal-1440.png)

@@ -78,6 +78,7 @@ query -f 008_catalog_metadata.sql
 query -f 009_recruiters.sql
 query -f 010_catalog_search.sql
 query -f 011_portals.sql
+query -f 012_identity_plan.sql
 query <<'SQL'
 BEGIN;
 SELECT id AS student FROM mk.users WHERE display_name='A' \gset
@@ -113,6 +114,7 @@ export MK_TEST_CAMPUS MK_TEST_MEMBER MK_TEST_VERSION
   cd ../..
   NODE_EXTRA_CA_CERTS="$dir/cluster/server.crt" pnpm exec vitest run tests/personal-pg.test.ts tests/documents-pg.test.ts --maxWorkers=1
 )
+query -f rollback/012_identity_plan.sql -f 012_identity_plan.sql -f rollback/012_identity_plan.sql
 query -f rollback/011_portals.sql -f 011_portals.sql -f rollback/011_portals.sql
 query -f rollback/010_catalog_search.sql -f 010_catalog_search.sql -f rollback/010_catalog_search.sql
 query -f rollback/009_recruiters.sql -f 009_recruiters.sql -f rollback/009_recruiters.sql
