@@ -18,20 +18,29 @@ async function read(path, expected = 200) {
 assert.equal((await read("health")).status, "ok");
 await read("documents", 404);
 const first = await read("listings?limit=18");
-assert.equal(first.persistent, true);
-assert.equal(first.total, 24);
-assert.equal(first.items.length, 18);
-assert.ok(first.nextCursor);
-const second = await read(`listings?limit=18&cursor=${encodeURIComponent(first.nextCursor)}`);
-assert.equal(second.items.length, 6);
-assert.equal(new Set([...first.items, ...second.items].map((x) => x.id)).size, 24);
+const fixture = process.argv[2] === "--fixture";
+assert.equal(first.persistent, !fixture);
+if (fixture) {
+  assert.equal(first.total, 12);
+  assert.equal(first.items.length, 12);
+  assert.equal(first.nextCursor, null);
+  assert.equal((await read("listings?q=React")).total, 1);
+} else {
+  assert.equal(first.total, 24);
+  assert.equal(first.items.length, 18);
+  assert.ok(first.nextCursor);
+  const second = await read(`listings?limit=18&cursor=${encodeURIComponent(first.nextCursor)}`);
+  assert.equal(second.items.length, 6);
+  assert.equal(new Set([...first.items, ...second.items].map((x) => x.id)).size, 24);
+}
 assert.equal(
   (await read(`listings/${encodeURIComponent(first.items[0].id)}`)).data.id,
   first.items[0].id,
 );
-for (let i = 0; i < 7; i++) assert.equal((await read("listings?limit=18")).persistent, true);
+for (let i = 0; i < 7; i++) assert.equal((await read("listings?limit=18")).persistent, !fixture);
 samples.sort((a, b) => a - b);
 console.log({
+  fixture,
   requests: 12,
   bytes,
   catalogSamples: samples.length,

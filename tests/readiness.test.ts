@@ -88,3 +88,13 @@ it("demo has only health and public catalog, even if account flags leak in", asy
   expect((await demo.request("/api/v1/applications", {}, env)).status).toBe(404);
   expect((await demo.request("/api/v1/documents", { method: "POST" }, env)).status).toBe(405);
 });
+
+it("serves example jobs only in explicit fixture mode and keeps private routes closed", async () => {
+  const env = { DEMO_SOURCE: "fixture", CATALOG_ENABLED: "false" };
+  const get = (path: string) => demo.request(`/api/v1/${path}`, {}, env);
+  expect(await (await get("listings")).json()).toMatchObject({ total: 12, persistent: false });
+  expect((await get("documents")).status).toBe(404);
+  expect(
+    (await demo.request("/api/v1/listings", {}, { ...env, CATALOG_ENABLED: "true" })).status,
+  ).toBe(503);
+});

@@ -45,3 +45,7 @@ Mulai dari tujuan mahasiswa yang ingin tahu apakah lamarannya tercatat saat jari
 Sekarang ikuti jalur API lengkap di [portal-store](../../apps/api/src/portal-store.ts). Identitas hasil verifikasi dipetakan menjadi pengguna aplikasi di dalam transaksi. [Migrasi 013](../../packages/db/013_internal_requests.sql) mencatat kunci permintaan bersama hasilnya. Jika respons pertama hilang, klien dapat mengirim ulang kunci dan isi yang sama. Versi melindungi perubahan bersamaan, sedangkan penugasan menentukan perekrut yang boleh bertindak. Tanda terima lama tidak menjamin status terkini.
 
 Baca [uji integrasi](../../tests/personal-pg.test.ts) dan cari dua pengiriman dengan kunci sama. Periksa jumlah peristiwa setelah keputusan perekrut. Kemudian bedakan bukti transaksi PostgreSQL ini dari bukti login Clerk dan koneksi Worker ke layanan eksternal. Keduanya memerlukan pengujian tersendiri.
+
+## Menguji sumber data
+
+Pada deploy simulasi, cari React dan buka Frontend Developer. Periksa label Data contoh. Di API, persistent bernilai false. Bandingkan dengan kueri database yang mengembalikan 24 lowongan terbit. Perbedaan itu menunjukkan mengapa halaman yang berhasil dimuat belum membuktikan jalur data. Jalankan tools/check-demo.mjs tanpa argumen untuk memeriksa mode persisten. Skrip harus gagal pada simulasi. Alasan pemisahan mode ini adalah agar gangguan koneksi tetap terlihat saat tim menguji integrasi.

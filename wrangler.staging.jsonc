@@ -11,7 +11,8 @@
     "run_worker_first": ["/api", "/api/*"]
   },
   "vars": {
-    "CATALOG_ENABLED": "true",
+    "DEMO_SOURCE": "fixture",
+    "CATALOG_ENABLED": "false",
     "AUTH_ENABLED": "false",
     "DOCUMENT_STORAGE": "supabase",
     "SUPABASE_BUCKET": "magangkuy-private",

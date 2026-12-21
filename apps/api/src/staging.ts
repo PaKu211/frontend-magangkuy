@@ -4,7 +4,7 @@ import { Hono } from "hono";
 import { catalog } from "./catalog";
 import type { Config } from "./session";
 
-const demo = new Hono<{ Bindings: Config }>();
+const demo = new Hono<{ Bindings: Config & { DEMO_SOURCE?: string } }>();
 demo.use("*", async (c, next) => {
   c.header("Cache-Control", "no-store");
   c.header("X-Robots-Tag", "noindex, nofollow");
@@ -12,7 +12,11 @@ demo.use("*", async (c, next) => {
   if (!["GET", "HEAD"].includes(c.req.method))
     return c.json({ error: { code: "DEMO_READ_ONLY" } }, 405);
   if (c.req.url.length > 4096) return c.json({ error: { code: "QUERY_TOO_LONG" } }, 414);
-  if (c.req.path !== healthPath && c.env?.CATALOG_ENABLED !== "true")
+  if (
+    c.req.path !== healthPath &&
+    c.env?.CATALOG_ENABLED !== "true" &&
+    !(c.env?.DEMO_SOURCE === "fixture" && c.env?.CATALOG_ENABLED === "false")
+  )
     return c.json({ error: { code: "CATALOG_UNAVAILABLE" } }, 503);
   await next();
 });
