@@ -1,9 +1,15 @@
 import { inspect, type Kind, kinds, limit, type Version } from "@mk/contracts/documents";
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
+import { checksum, configuredDocuments } from "./document-store";
 import type { authenticate, Config, Identity } from "./session";
 
-export type Stored = Version & { owner: string; documentId: string; objectKey: string };
+export type Stored = Version & {
+  owner: string;
+  documentId: string;
+  objectKey: string;
+  digest: string | null;
+};
 type Reservation = {
   owner: string;
   documentId: string | null;
@@ -12,7 +18,7 @@ type Reservation = {
   key: string;
 };
 export type Grant = { owner: string; versionId: string; expires: number };
-// No default adapter. A deployment must supply all ports together.
+// A deployment must supply all bindings together.
 // reserve must atomically allocate a revision, enforce ownership/idempotency
 // and issue a write-once, size-bound URL to a private quarantine object.
 export interface DocumentPort {
@@ -20,11 +26,18 @@ export interface DocumentPort {
   list(owner: string): Promise<Stored[]>;
   reserve(input: Reservation): Promise<{ version: Stored; uploadUrl: string } | null | "conflict">;
   find(id: string): Promise<Stored | null>;
-  loadImmutable(key: string, maxBytes: number): Promise<Uint8Array>;
+  loadImmutable(key: string, maxBytes: number): Promise<Uint8Array | null>;
+  writeOnce?(v: Stored, bytes: Uint8Array): Promise<boolean>;
+  retire?(id: string): Promise<"missing" | "removed" | "pinned">;
   scan(data: Uint8Array): Promise<boolean>;
   // Compare and set: only the original quarantine version may be finalized.
-  finish(id: string, objectKey: string, state: "blocked" | "ready"): Promise<boolean>;
-  issue(grant: Grant): Promise<string>;
+  finish(
+    id: string,
+    objectKey: string,
+    state: "blocked" | "ready",
+    digest: string,
+  ): Promise<boolean>;
+  issue(grant: Grant): Promise<string | null>;
   resolve(token: string): Promise<Grant | null>;
 }
 function dto(v: Stored) {
@@ -33,7 +46,17 @@ function dto(v: Stored) {
 }
 export function documentRoutes(verify: typeof authenticate, port?: DocumentPort) {
   const app = new Hono<{ Bindings: Config; Variables: { owner: string; store: DocumentPort } }>();
-  for (const prefix of ["documents", "document-versions", "document-downloads"]) {
+  app.onError((_, c) =>
+    c.json({ error: { code: "DOCUMENTS_UNAVAILABLE" } }, 503, {
+      "Cache-Control": "private, no-store",
+    }),
+  );
+  for (const prefix of [
+    "documents",
+    "document-versions",
+    "document-downloads",
+    "document-uploads",
+  ]) {
     app.use(`/${prefix}/*`, async (c, next) => {
       c.header("Cache-Control", "private, no-store");
       const token = c.req.header("Authorization")?.match(/^Bearer (\S+)$/i)?.[1];
@@ -41,7 +64,8 @@ export function documentRoutes(verify: typeof authenticate, port?: DocumentPort)
       const config = c.env ?? {};
       const issuer = config.CLERK_ISSUER,
         origin = config.APP_ORIGIN;
-      if (!port || config.AUTH_ENABLED !== "true" || !issuer?.startsWith("https://") || !origin)
+      const store = port ?? configuredDocuments(config);
+      if (!store || config.AUTH_ENABLED !== "true" || !issuer?.startsWith("https://") || !origin)
         return c.json({ error: { code: "DOCUMENTS_UNAVAILABLE" } }, 503);
       if (c.req.header("Origin") && c.req.header("Origin") !== origin)
         return c.json({ error: { code: "FORBIDDEN" } }, 403);
@@ -51,15 +75,18 @@ export function documentRoutes(verify: typeof authenticate, port?: DocumentPort)
       } catch {
         return c.json({ error: { code: "INVALID_SESSION" } }, 401);
       }
-      const owner = await port.owner(identity);
+      const owner = await store.owner(identity);
       if (!owner) return c.json({ error: { code: "FORBIDDEN" } }, 403);
       c.set("owner", owner);
-      c.set("store", port);
+      c.set("store", store);
       await next();
     });
     app.use(
       `/${prefix}/*`,
-      bodyLimit({ maxSize: 4096, onError: (c) => c.json({ error: { code: "TOO_LARGE" } }, 413) }),
+      bodyLimit({
+        maxSize: prefix === "document-uploads" ? limit : 4096,
+        onError: (c) => c.json({ error: { code: "TOO_LARGE" } }, 413),
+      }),
     );
   }
   app.get("/documents", async (c) => {
@@ -104,15 +131,36 @@ export function documentRoutes(verify: typeof authenticate, port?: DocumentPort)
       return c.notFound();
     return c.json({ version: dto(result.version), uploadUrl: result.uploadUrl }, 201);
   });
+  app.put("/document-uploads/:id", async (c) => {
+    const s = c.get("store");
+    if (!s.writeOnce) return c.notFound();
+    if (c.req.header("Content-Type")?.split(";")[0] !== "application/pdf")
+      return c.json({ error: { code: "PDF_REQUIRED" } }, 415);
+    const v = await s.find(c.req.param("id"));
+    if (!v || v.owner !== c.get("owner")) return c.notFound();
+    const bytes = new Uint8Array(await c.req.arrayBuffer());
+    if (bytes.length !== v.size || bytes.length > limit)
+      return c.json({ error: { code: "INVALID_SIZE" } }, 422);
+    if (v.state !== "quarantine" || !(await s.writeOnce(v, bytes)))
+      return c.json({ error: { code: "CONFLICT" } }, 409);
+    return c.body(null, 204);
+  });
+  app.delete("/document-versions/:id", async (c) => {
+    const result = await c.get("store").retire?.(c.req.param("id"));
+    if (result === "pinned") return c.json({ error: { code: "VERSION_PINNED" } }, 409);
+    return result === "removed" ? c.body(null, 204) : c.notFound();
+  });
   app.post("/document-versions/:id/confirm", async (c) => {
     const s = c.get("store"),
       v = await s.find(c.req.param("id"));
     if (!v || v.owner !== c.get("owner") || v.state === "purged") return c.notFound();
     if (v.state !== "quarantine") return c.json(dto(v));
     const bytes = await s.loadImmutable(v.objectKey, limit);
+    if (!bytes) return c.json({ error: { code: "UPLOAD_REQUIRED" } }, 409);
+    const digest = await checksum(bytes);
     const checked = await inspect(v, bytes, (data) => s.scan(data));
     const state = checked.state === "ready" ? "ready" : "blocked";
-    if (!(await s.finish(v.id, v.objectKey, state)))
+    if (!(await s.finish(v.id, v.objectKey, state, digest)))
       return c.json({ error: { code: "CONFLICT" } }, 409);
     return c.json(dto({ ...v, state }));
   });
@@ -122,6 +170,7 @@ export function documentRoutes(verify: typeof authenticate, port?: DocumentPort)
     if (!v || v.owner !== c.get("owner") || v.state !== "ready") return c.notFound();
     const expires = Date.now() + 60000;
     const token = await s.issue({ owner: v.owner, versionId: v.id, expires });
+    if (!token) return c.notFound();
     return c.json({
       url: `/api/v1/document-downloads/${encodeURIComponent(token)}`,
       expiresAt: new Date(expires).toISOString(),
@@ -134,7 +183,14 @@ export function documentRoutes(verify: typeof authenticate, port?: DocumentPort)
     const v = await s.find(g.versionId);
     if (!v || v.owner !== g.owner || v.state !== "ready") return c.notFound();
     const bytes = await s.loadImmutable(v.objectKey, limit);
-    if (bytes.length !== v.size || Date.now() >= g.expires) return c.notFound();
+    if (
+      !bytes ||
+      bytes.length !== v.size ||
+      v.digest !== (await checksum(bytes)) ||
+      (await s.find(g.versionId))?.state !== "ready" ||
+      Date.now() >= g.expires
+    )
+      return c.notFound();
     return c.body(new Uint8Array(bytes), 200, {
       "Content-Type": "application/pdf",
       "X-Content-Type-Options": "nosniff",

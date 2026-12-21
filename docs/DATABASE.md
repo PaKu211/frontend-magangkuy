@@ -157,3 +157,11 @@ Terapkan packages/db/004_personal.sql sebagai pemilik skema setelah 003. Tidak a
 Setiap permintaan membuka transaksi, menyelesaikan identitas dan mengikat app.user_id secara lokal. mk.actor menolak akun nonaktif. POST personal memakai kunci transaksi per pemilik dan menyimpan digest input tervalidasi, jenis operasi, kunci, id hasil dan versi awal tanpa badan mentah. Tanda terima tetap berlaku sampai pembersihan terjadwal setelah masa minimal 24 jam. Pekerja pembersihan belum aktif. Pencocokan duplikat memeriksa metadata lamaran eksternal milik pengguna termasuk arsip. Ukur kembali biaya pemindaian per akun sebelum skala besar.
 
 Rollback aplikasi dilakukan dengan mematikan PERSONAL_ENABLED dan mempertahankan skema tambahan. Untuk pengujian sementara, packages/db/rollback/004_personal.sql menghapus fungsi, indeks dan kolom baru sebelum rollback 003. Baris lamaran dipertahankan, tetapi presisi tanggal, zona dan versi tanda terima akan hilang. Jangan menjalankan rollback skema pada data nyata tanpa ekspor tervalidasi dan rekonsiliasi tanda terima terlebih dahulu.
+
+## M14.4 · Migrasi 005_documents.sql
+
+Setelah 004, cadangkan database dan inventaris objek privat, lalu jalankan 005 dengan pemilik skema. Migrasi menambah content_digest, indeks, download_grants dengan RLS serta fungsi khusus mk_runtime. Fungsi SECURITY DEFINER memakai search_path tetap dan membatasi operasi ke mk.actor(). Koneksi API mengatur identitas lokal transaksi. Jangan memberikan role runtime kepada browser. Versi lama tanpa digest tidak mendapat tiket. Pindai ulang dan verifikasi sebelum migrasi konten lama.
+
+Reservasi diserialkan per pemilik. Nomor revisi tetap terpakai setelah penghapusan. Hanya hash tiket tersimpan. Tiket habis dibersihkan ketika pemilik meminta tiket baru. Audit mencatat reservasi, hasil pindai, penukaran dan pencabutan tanpa isi PDF. Rekonsiliasi objek yang masih tersisa setelah pencabutan diperlukan jika R2 gagal.
+
+Rollback layanan dengan menonaktifkan DOCUMENTS_ENABLED dan mengembalikan Worker sebelumnya. Pertahankan skema dan objek. Skrip rollback/005_documents.sql hanya untuk database sekali pakai karena menghapus digest dan tiket. Jalankan sebelum rollback 004. Uji lokal memeriksa versi lama serta pemasangan ulang.

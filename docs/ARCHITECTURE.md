@@ -89,3 +89,9 @@ Lokal memakai PostgreSQL sementara, identitas tiruan khusus pengujian dan email 
 Autentikasi ditunda dan anggaran provider belum dipastikan. Jalankan aturan label, tanggal dan tautan di browser. Jika pengguna memilih bantuan tambahan, klasifikasikan baris tanpa label dengan multinomial Naive Bayes dari contoh sintetis di local-model.ts. Hanya baris utuh yang lolos ambang selisih skor log 0,65 dan pemeriksaan bentuk boleh mengisi posisi atau perusahaan kosong. Konflik menghasilkan peringatan. Model tidak membuat nilai baru, membuka URL, menyimpan teks atau menghubungi layanan eksternal. Kehadiran beberapa lowongan dalam satu teks dapat menghasilkan pasangan keliru. Gunakan satu pengumuman per impor.
 
 Pilihan lokal menghindari biaya inferensi eksternal dan tetap berfungsi saat layanan akun mati. Kosakata terbatas dan akurasi pada pengumuman nyata belum diketahui. Batas kuota ADR-05 berlaku untuk layanan server. Jangan hubungkan penyedia eksternal tanpa evaluasi privasi, anggaran, validasi keluaran dan uji ulang T13. Untuk rollback lepaskan ImportStart dan rute preview, atau kembali ke M10. Tidak ada perubahan skema.
+
+## ADR-07 · Dokumen privat M14.4 · 21 Desember 2026
+
+Untuk menjaga kepemilikan versi dan mencabut akses, Worker memeriksa sesi pada setiap operasi. PostgreSQL mengatur revisi dan tiket. Binding R2 privat menyimpan PDF dengan syarat objek belum ada. Binding layanan terpisah memindai PDF. URL bucket langsung menyulitkan pemeriksaan ulang sesi. Miniflare hanya dipakai untuk tes lokal.
+
+Setiap transfer memakai memori Worker, operasi R2 dan koneksi DB. Kunci baris dipertahankan selama PUT untuk mencegah balapan dengan penghapusan. Uji kapasitas, biaya, batas waktu dan pemulihan objek yatim sebelum aktivasi. Untuk mengganti penyedia, matikan DOCUMENTS_ENABLED, salin dan cocokkan digest, kemudian ganti adapter DocumentPort. Pertahankan objek lama sampai verifikasi selesai.

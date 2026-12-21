@@ -26,6 +26,9 @@ importers:
       axe-core:
         specifier: 4.10.3
         version: 4.10.3
+      miniflare:
+        specifier: 5.20261216.0
+        version: 5.20261216.0(@types/node@24.19.5)
       typescript:
         specifier: ~5.9.3
         version: 5.9.3

@@ -122,3 +122,11 @@ Basis 54fc7d9 dari PR #6. Branch feat/m14-3-personal-api bergantung pada 003. Ti
 Lokal lulus 44 tes Vitest, tiga skenario tambahan dengan PostgreSQL 17.12 lewat TLS, dua penulis bersamaan, rollback, lint, typecheck, build dan Worker dry-run. Tes browser tidak diulang lokal. Untuk rollback layanan, nonaktifkan PERSONAL_ENABLED. Risiko rollback skema ada di docs/DATABASE.md.
 
 Selanjutnya hubungkan katalog database dan UI akun setelah sesi tersedia. Jangan menyamakan ID contoh dengan ID produksi atau memindahkan isi tab otomatis. Edit metadata eksternal, agregasi dashboard, adapter dokumen, pengingat, pembersihan request_keys dan layanan mitra tetap pekerjaan lanjutan. M14.1 menunggu akses Clerk. Jalur internal dan pilot tetap nonaktif.
+
+## M14.4 · Dokumen privat · 21 Desember 2026
+
+Branch feat/m14-4-private-documents berangkat dari 5d9d882 PR #7. Urutan tinjau #6, #7, lalu M14.4 ke magangkuy. Lihat apps/api/src/document-store.ts, documents.ts, migrasi 005, ADR-07 dan tests/documents-pg.test.ts. Reservasi, unggah sekali, revisi, karantina, tiket unduh dan pencabutan tersedia di API. UI tetap simulasi. DOCUMENTS_ENABLED mati secara default.
+
+Lokal lulus 44 tes Vitest dan empat tes integrasi PostgreSQL TLS dengan uji rollback. Lint, typecheck, build dan Worker dry-run lulus. R2 diemulasi Miniflare, identitas dan pemindai sintetis. Browser tidak diuji ulang lokal. Tidak ada deploy. Untuk rollback matikan flag dan pertahankan skema.
+
+Berikutnya siapkan rekonsiliasi objek yatim dan pembatasan laju. Setelah akses tersedia, uji Clerk, bucket privat dan pemindai terisolasi di staging sebelum menyambungkan UI akun. Katalog persisten dan akses perekrut masih terpisah.

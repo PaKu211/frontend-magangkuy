@@ -106,13 +106,13 @@ Mode akun kelak memerlukan transaksi di server, otorisasi ulang saat membuka tar
 
 UI /dokumen memanggil generator PDF contoh lokal. Kunci mk:sample-docs:v1 hanya berisi metadata sintetis. Pemeriksaan browser membandingkan seluruh byte dengan keluaran generator setelah validasi ukuran, MIME, ekstensi, awalan dan penutup. Ini tidak menggantikan pemindai malware. Hanya referensi ID, jenis dan revisi yang masuk ke lampiran simulasi katalog. Ekspor JSON memuat referensi tersebut, tanpa PDF.
 
-Rute berikut memakai prefix /api/v1, otorisasi pemilik dan respons private, no-store. Tanpa sesi hasilnya 401. Bila autentikasi atau DocumentPort tidak tersedia, hasilnya 503 dengan token. Entry point aplikasi belum memasang adapter. Pengujian menyuntikkan identitas dan penyimpanan sintetis.
+Rute berikut memakai prefix /api/v1, otorisasi pemilik dan respons private, no-store. Tanpa sesi hasilnya 401. Bila autentikasi atau DocumentPort tidak tersedia, hasilnya 503 dengan token. Adapter M14.4 dibuat per permintaan bila seluruh binding tersedia.
 
 - GET /documents mengembalikan metadata pemilik tanpa objectKey. POST /documents/uploads dan POST /documents/{doc}/versions membutuhkan Idempotency-Key, kind, bytes 1–5242880 dan mediaType application/pdf. Adapter wajib memeriksa kepemilikan sebelum reservasi, mengalokasikan revisi atomik, menangani replay dan menerbitkan URL HTTPS terbatas sekali tulis untuk objek karantina yang tidak bisa ditimpa.
 - POST /document-versions/{id}/confirm memakai objectKey dari reservasi server. Ukuran aktual harus cocok. Hanya hasil pindai positif yang menghasilkan ready. Kegagalan scanner menghasilkan blocked. Finalisasi bersyarat mencegah penimpaan hasil lain.
 - POST /document-versions/{id}/access hanya untuk pemilik versi ready. GET /document-downloads/{token} memeriksa ulang sesi, pemilik, status dan kedaluwarsa 60 detik. Akses lintas pemilik, versi dicabut atau izin kedaluwarsa menghasilkan 404. Jangan catat token atau URL bertanda tangan di log. Akses perekrut menunggu pengajuan internal dan pemeriksaan penugasan.
 
-Sebelum aktivasi, implementasikan DocumentPort dengan pemetaan identitas server, transaksi PostgreSQL dan RLS, penyimpanan privat, pemindai terisolasi, audit, batas laju dan pembersihan objek. Uji ulang T12 dengan layanan staging. Tidak ada jalur unggah anonim atau akses bucket publik.
+Sebelum aktivasi, siapkan pemindai terisolasi, batas laju, penyamaran URL di log, retensi dan pembersihan objek. Uji ulang T12 dengan layanan staging. Tidak ada jalur unggah anonim atau akses bucket publik.
 
 ## F13 · Pratinjau impor M11
 
@@ -185,3 +185,13 @@ Daftar bookmark dan lamaran memakai limit 1–50, default 20. Teruskan nextCurso
 Setiap POST di atas memerlukan Idempotency-Key berupa UUID. Replay memeriksa kembali pemilik dan mengembalikan tanda terima awal. Mengubah isi atau versi pada kunci yang sama menghasilkan 409. POST pembuatan mengembalikan 201 dengan Location dan ETag. Transisi berhasil mengembalikan 200. Objek asing dan tidak ada menghasilkan 404. If-Match berupa versi dalam tanda kutip. Versi hilang menghasilkan 428 dan versi usang 412. Batas JSON untuk pembuatan eksternal dan catatan adalah 32.000 byte.
 
 Rute personal memeriksa riwayat dan perubahan tahap terlebih dahulu saat aktif. Bila adapter mitra terpasang dan PARTNER_ENABLED aktif, permintaan untuk objek yang tidak ditemukan pada jalur personal diteruskan ke pemeriksaan akses mitra. Tanpa PERSONAL_ENABLED, jalur lama tetap berlaku.
+
+## M14.4 · Implementasi F12
+
+Semua rute M10 memerlukan Bearer aktif, termasuk URL unggah dan unduh. Origin browser harus cocok dengan APP_ORIGIN HTTPS. Adapter memerlukan AUTH_ENABLED=true, DOCUMENTS_ENABLED=true, CLERK_ISSUER, koneksi PostgreSQL melalui TLS, PRIVATE_DOCUMENTS (R2 privat) dan PDF_SCANNER (binding layanan internal). Konfigurasi atau penyimpanan tidak tersedia menghasilkan 503.
+
+1. Reservasi dengan JSON dan Idempotency-Key sepanjang 16–100 karakter alfanumerik, tanda hubung atau garis bawah. Respons 201 berisi version dan uploadUrl. Replay identik selama karantina aktif mengembalikan reservasi yang sama. Perubahan payload atau reservasi kedaluwarsa menghasilkan 409. Untuk versi baru gunakan kunci baru.
+2. PUT /api/v1/document-uploads/{id} dengan application/pdf dan byte mentah persis sesuai reservasi dalam 15 menit. Sukses 204, tipe salah 415, ukuran berbeda 422, di atas 5 MiB 413, penulisan ulang 409. URL hanya menunjuk API.
+3. Konfirmasi sebelum unggah menghasilkan 409. Server memeriksa ukuran serta penanda awal dan akhir PDF. Pemindai menerima POST /v1/scan berisi PDF melalui binding privat. Hanya HTTP 200 application/json dengan clean bernilai boolean true meloloskan berkas. Kesalahan atau timeout 10 detik memblokir versi. Unggah revisi baru untuk mencoba lagi.
+4. Tiket unduh sekali pakai dikonsumsi sebelum pembacaan objek. Minta tiket baru jika transfer gagal. Server memeriksa panjang, SHA-256, status dan masa berlaku sebelum mengirim lampiran.
+5. DELETE /api/v1/document-versions/{id} menolak versi terlampir dengan 409 VERSION_PINNED. Akses dan tiket dicabut sebelum menghapus objek. Ulangi DELETE yang menghasilkan 503 sampai berhasil 204. ID milik akun lain menghasilkan 404.

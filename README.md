@@ -154,3 +154,9 @@ Bookmark, lamaran eksternal, arsip, riwayat dan catatan memiliki adapter persist
 Mode akun nonaktif secara default. Untuk lingkungan akun, terapkan migrasi 001–004 dan gunakan kredensial runtime dengan TLS terverifikasi. Server memerlukan AUTH_ENABLED=true, PERSONAL_ENABLED=true, APP_ORIGIN, CLERK_ISSUER serta DATABASE_URL atau binding HYPERDRIVE. Jangan memasukkan rahasia ke variabel frontend. Lihat [kontrak API](docs/API.md) dan [prosedur migrasi](docs/DATABASE.md).
 
 UI masih menggunakan data contoh per tab. ID katalog simulasi tidak otomatis tersedia di PostgreSQL. Menyalakan flag server tidak mengunggah data browser dan tidak mengaktifkan antarmuka login.
+
+## M14.4 · Dokumen privat dan versi CV
+
+API menyimpan metadata versi di PostgreSQL dan PDF di bucket R2 privat. Jalankan `pnpm test:postgres` untuk menguji reservasi, unggah, karantina, tiket unduh dan penghapusan dengan Miniflare lokal. Identitas dan pemindai disimulasikan dalam tes. UI Dokumen masih memakai PDF contoh.
+
+Fitur nonaktif secara default. Setelah migrasi 001–005, server membutuhkan konfigurasi autentikasi dan database seperti M14.3, DOCUMENTS_ENABLED=true serta binding PRIVATE_DOCUMENTS dan PDF_SCANNER. Flag PERSONAL_ENABLED terpisah. Lihat [syarat aktivasi](docs/API.md) sebelum uji staging.

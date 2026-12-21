@@ -58,6 +58,20 @@ wait "$first"
 grep -q 'one_submission' "$dir/conflict" || { cat "$dir/conflict" >&2; exit 1; }
 [[ $(query -c 'SELECT (SELECT count(*) FROM mk.applications),(SELECT count(*) FROM mk.status_events),(SELECT count(*) FROM mk.attachments),(SELECT count(*) FROM mk.outbox)') = '1|1|1|1' ]]
 query -f 004_personal.sql
+query -f 005_documents.sql
+query <<'SQL'
+BEGIN;
+SELECT id AS student FROM mk.users WHERE display_name='A' \gset
+SET LOCAL ROLE mk_runtime;
+SELECT set_config('app.user_id',:'student',true);
+DO $$
+BEGIN
+  PERFORM mk.retire_document(id) FROM mk.file_metadata(NULL) WHERE "objectKey"='private-A1';
+  RAISE EXCEPTION 'attached version was not protected';
+EXCEPTION WHEN foreign_key_violation THEN NULL;
+END $$;
+ROLLBACK;
+SQL
 MK_TEST_PASSWORD=$(openssl rand -hex 24)
 export MK_TEST_PASSWORD
 query <<'SQL'
@@ -69,8 +83,11 @@ MK_TEST_DRAFT=$(query -c "select id from mk.listings where title='draft'")
 export MK_TEST_LISTING MK_TEST_DRAFT
 (
   cd ../..
-  NODE_EXTRA_CA_CERTS="$dir/cluster/server.crt" pnpm exec vitest run tests/personal-pg.test.ts
+  NODE_EXTRA_CA_CERTS="$dir/cluster/server.crt" pnpm exec vitest run tests/personal-pg.test.ts tests/documents-pg.test.ts --maxWorkers=1
 )
+query -f rollback/005_documents.sql
+[[ $(query -c "select count(*) from mk.document_versions where object_key='private-A1' and scan_state='ready'") == 1 ]]
+query -f 005_documents.sql -f rollback/005_documents.sql
 query -f rollback/004_personal.sql -f 004_personal.sql
 [[ $(query -c "select count(*) from mk.applications where kind='external'") -gt 0 ]]
 echo "OK: personal API rollback and upgrade preserved applications."
