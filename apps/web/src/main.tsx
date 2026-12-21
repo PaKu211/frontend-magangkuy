@@ -1,5 +1,6 @@
 import { monitor } from "@mk/contracts/monitor";
 import { allowed } from "@mk/contracts/reminders";
+import { current, stages } from "@mk/contracts/tracker";
 import { Bell, BellPlus, BriefcaseBusiness, Files, House } from "lucide-react";
 import { useReminders } from "./reminder-store";
 import { readEntries, track } from "./tab-store";
@@ -102,6 +103,7 @@ function App() {
   const [page, setPage] = useState<Page | null>(null);
   const [pending, setPending] = useState(false);
   const [moreError, setMoreError] = useState(false);
+  const focusAfterLoad = useRef<string | undefined>(undefined);
   const request = useRef<AbortController | null>(null);
   const query =
     live && (["/", "/jelajah"].includes(url.pathname) || url.pathname.startsWith("/lowongan/"))
@@ -116,6 +118,7 @@ function App() {
   useEffect(() => {
     const ctrl = new AbortController();
     request.current = ctrl;
+    focusAfterLoad.current = undefined;
     setPending(false);
     setMoreError(false);
     setStatus("loading");
@@ -171,11 +174,7 @@ function App() {
       const added = next.items.filter((j) => !page.items.some((old) => old.id === j.id));
       setPage({ ...next, items: [...page.items, ...added] });
       setJobs((prev) => [...new Map([...prev, ...added].map((j) => [j.id, j])).values()]);
-      requestAnimationFrame(() =>
-        document
-          .querySelectorAll<HTMLAnchorElement>(".grid article h3 a")
-          [page.items.length]?.focus(),
-      );
+      focusAfterLoad.current = added[0]?.id;
     } catch {
       if (!signal.aborted) setMoreError(true);
     } finally {
@@ -222,6 +221,21 @@ function App() {
   const results = remote ? page.items : filterJobs(base, p);
   const detailId = url.pathname.startsWith("/lowongan/") ? url.pathname.slice(10) : null;
   const detail = jobs.find((j) => j.id === detailId);
+  const entries = new Map(readEntries().map((row) => [row.id, row]));
+  const section = home
+    ? "Beranda"
+    : docs
+      ? "Dokumen"
+      : tracking
+        ? "Lamaran"
+        : alerts
+          ? "Notifikasi"
+          : collection
+            ? "Tersimpan"
+            : "Jelajah";
+  useEffect(() => {
+    document.title = `${detail?.title ?? section} · Magangkuy`;
+  }, [detail?.title, section]);
   const filters = keys.flatMap((k) => p.getAll(k).map((v) => ({ k, v })));
   const q = p.get("q") ?? "";
   function go(path: string, replace = false, fromList = false) {
@@ -229,7 +243,8 @@ function App() {
     if (replace) history.replaceState(null, "", next);
     else history.pushState({ fromList }, "", next);
     setUrl(next);
-    if (!replace || path.startsWith("/lamaran/")) window.scrollTo(0, 0);
+    if (!path.startsWith("/lowongan/") && (!replace || path.startsWith("/lamaran/")))
+      window.scrollTo(0, 0);
     setPanel(null);
   }
   function params(next: URLSearchParams) {
@@ -368,7 +383,7 @@ function App() {
             <p>
               {collection
                 ? "Pilihanmu tersimpan selama tab ini terbuka."
-                : "Temukan posisi yang sesuai dengan minat dan jadwal kuliahmu."}
+                : "Simpan pilihanmu, bandingkan fasilitas, lalu siapkan lamaran."}
             </p>
             <div className="search">
               <Search />
@@ -376,7 +391,7 @@ function App() {
                 maxLength={160}
                 type="search"
                 aria-label="Cari lowongan"
-                placeholder="Cari lowongan"
+                placeholder="Posisi, keahlian, atau kota"
                 value={q}
                 onChange={(e) => change("q", e.target.value)}
               />
@@ -398,6 +413,15 @@ function App() {
                 {m}
               </button>
             ))}
+            {live && !p.has("deadline") && (
+              <button
+                type="button"
+                aria-label="Tutup dalam 7 hari"
+                onClick={() => change("deadline", "soon")}
+              >
+                <Clock3 />≤ 7 hari
+              </button>
+            )}
             {filters
               .filter((f) => f.k !== "mode")
               .map(({ k, v }) => (
@@ -442,7 +466,7 @@ function App() {
           </div>
           {live ? (
             <div className="catalogSource">
-              <span>Katalog mitra · Waktu Indonesia Barat</span>
+              <span>Katalog mitra · WIB</span>
               <button
                 type="button"
                 disabled={status === "loading"}
@@ -475,6 +499,7 @@ function App() {
                 {results.map((j) => {
                   const href = `/lowongan/${j.id}`;
                   const picked = compared.includes(j.id);
+                  const entry = entries.get(j.id);
                   return (
                     <article key={j.id}>
                       <div className="identity">
@@ -482,6 +507,12 @@ function App() {
                         <div>
                           <h3>
                             <a
+                              ref={(link) => {
+                                if (link && focusAfterLoad.current === j.id) {
+                                  focusAfterLoad.current = undefined;
+                                  link.focus();
+                                }
+                              }}
                               href={href}
                               onClick={(e) => {
                                 if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
@@ -531,6 +562,16 @@ function App() {
                           {picked ? "Dipilih" : "Bandingkan"}
                         </button>
                       </div>
+                      {entry && (
+                        <button
+                          className="resumeJob"
+                          type="button"
+                          onClick={() => go(`/lamaran/${j.id}`)}
+                        >
+                          {entry.archived ? "Arsip" : stages[current(entry)]} · Lihat lamaran{" "}
+                          <ArrowRight />
+                        </button>
+                      )}
                       {collection &&
                         center.list.some(
                           (t) => t.key === `job:${j.id}` && allowed(t, "apply", Date.now()),
@@ -583,7 +624,16 @@ function App() {
               )}
             </>
           )}
-          <footer>Magangkuy · Pilihan tersimpan di tab ini saja.</footer>
+          <footer>
+            Magangkuy · Pilihan tersimpan di tab ini saja.
+            {import.meta.env.MODE === "demo" && (
+              <div className="roleLinks">
+                <a href="/mitra">Portal mitra</a>
+                <a href="/kampus">Portal kampus</a>
+                <a href="/simulasi-internal">Simulasi perekrutan</a>
+              </div>
+            )}
+          </footer>
         </main>
       )}
       <div className="srAlert" role="status">
@@ -652,9 +702,11 @@ function App() {
                     }
                   }}
                 >
-                  {readEntries().some((r) => r.id === detail.id)
+                  {entries.has(detail.id)
                     ? "Lihat lamaran"
-                    : "Catat lamaran"}
+                    : detail.live?.channel === "internal" && !detail.live.expired
+                      ? "Siapkan lamaran"
+                      : "Catat lamaran"}
                 </button>
                 <Save
                   j={detail}
@@ -689,11 +741,7 @@ if (report) {
 if (import.meta.env.MODE === "demo") {
   const banner = document.createElement("aside");
   banner.className = "demoBanner";
-  banner.textContent = "Demo kampus · Data contoh. Jangan masukkan identitas atau dokumen asli.";
-  const link = document.createElement("a");
-  link.href = "/simulasi-internal";
-  link.textContent = "Coba alur magang";
-  banner.append(link);
+  banner.textContent = "Data contoh · Gunakan hanya identitas dan PDF fiktif.";
   document.body.prepend(banner);
 }
 const root = document.getElementById("root");

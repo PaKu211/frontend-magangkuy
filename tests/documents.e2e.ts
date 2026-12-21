@@ -91,3 +91,24 @@ test("pin a ready version and retain it after a revision", async ({ page }, info
   await expect(btn(page, "CV · v1")).toBeVisible();
   await fits(page);
 });
+
+test("prepare a sample CV from the listing, resume the same record after reload", async ({
+  page,
+}) => {
+  const writes: string[] = [];
+  page.on("request", (r) => {
+    if (r.method() !== "GET") writes.push(r.url());
+  });
+  await page.goto("/jelajah");
+  await page.getByRole("link", { name: "Frontend Developer" }).press("Enter");
+  await btn(page, "Catat lamaran").press("Enter");
+  await btn(page, "Buat dan lampirkan CV contoh").press("Enter");
+  await expect(page.locator(".docPins")).toContainText("CV · v1");
+  await fits(page);
+  await btn(page, "Jelajah").click();
+  await page.reload();
+  await btn(page, "Persiapan · Lihat lamaran").press("Enter");
+  await expect(page.locator(".docPins")).toContainText("CV · v1");
+  await expect(page.locator(".record .stage")).toHaveText("Persiapan");
+  expect(writes).toEqual([]);
+});

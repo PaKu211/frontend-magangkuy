@@ -245,8 +245,12 @@ it.runIf(process.env.MK_TEST_PASSWORD)(
       SUPABASE_BUCKET: "demo",
       SUPABASE_STORAGE_SECRET: `sb_secret_${crypto.randomUUID()}`,
       DATABASE_URL: `postgres://mk_test_api:${process.env.MK_TEST_PASSWORD}@127.0.0.1:${process.env.PGPORT}/postgres`,
-      PDF_SCANNER: { fetch: async () => Response.json({ clean: true }) },
+      PDF_SCANNER: {
+        fetch: async () =>
+          scannerOnline ? Response.json({ clean: true }) : new Response(null, { status: 503 }),
+      },
     };
+    let scannerOnline = true;
     let stored: ArrayBuffer | null = null,
       offline = true;
     const transport: typeof fetch = async (input, init) => {
@@ -254,7 +258,13 @@ it.runIf(process.env.MK_TEST_PASSWORD)(
         path = new URL(req.url).pathname;
       if (req.headers.get("apikey") !== env.SUPABASE_STORAGE_SECRET)
         throw Error("Missing credential");
-      if (path === "/storage/v1/bucket/demo") return Response.json({ id: "demo", public: false });
+      if (path === "/storage/v1/bucket/demo")
+        return Response.json({
+          file_size_limit: 5242880,
+          allowed_mime_types: ["application/pdf"],
+          id: "demo",
+          public: false,
+        });
       if (req.method === "POST") {
         if (stored) return new Response(null, { status: 409 });
         stored = await req.arrayBuffer();
@@ -300,7 +310,17 @@ it.runIf(process.env.MK_TEST_PASSWORD)(
       expect((await send(`${path}/access`)).status).toBe(404);
       expect(await (await send(`${path}/confirm`)).json()).toMatchObject({ state: "ready" });
       expect((await send(`${path}/access`, "POST", undefined, "user_Applicant")).status).toBe(404);
-      const ticket = (await (await send(`${path}/access`)).json()) as { url: string };
+      const issue = async () => (await (await send(`${path}/access`)).json()) as { url: string };
+      const backup = (stored as ArrayBuffer | null)?.slice(0);
+      if (!backup) throw Error("Missing snapshot");
+      stored = backup.slice(0);
+      new Uint8Array(stored)[1] = 0;
+      const damaged = await issue();
+      expect((await send(damaged.url, "GET")).status).toBe(404);
+      stored = backup;
+      expect((await send(damaged.url, "GET")).status).toBe(404);
+      const ticket = await issue();
+      expect((await send(ticket.url, "GET", undefined, "user_Applicant")).status).toBe(404);
       expect(new Uint8Array(await (await send(ticket.url, "GET")).arrayBuffer())).toEqual(bytes);
       expect((await send(ticket.url, "GET")).status).toBe(404);
       expect((await send(path, "DELETE")).status).toBe(503);
@@ -313,6 +333,20 @@ it.runIf(process.env.MK_TEST_PASSWORD)(
           CLEANUP_DATABASE_URL: env.DATABASE_URL.replace("mk_test_api", "mk_test_cleanup"),
         }),
       ).toBe(1);
+      expect(stored).toBeNull();
+      scannerOnline = false;
+      const blocked = (await (
+        await send(
+          "/api/v1/documents/uploads",
+          "POST",
+          JSON.stringify({ kind: "cv", mediaType: "application/pdf", bytes: bytes.length }),
+        )
+      ).json()) as typeof info;
+      const base = `/api/v1/document-versions/${blocked.version.id}`;
+      expect((await send(blocked.uploadUrl, "PUT", bytes)).status).toBe(204);
+      expect(await (await send(`${base}/confirm`)).json()).toMatchObject({ state: "blocked" });
+      expect((await send(`${base}/access`)).status).toBe(404);
+      expect((await send(base, "DELETE")).status).toBe(204);
       expect(stored).toBeNull();
     } finally {
       vi.unstubAllGlobals();

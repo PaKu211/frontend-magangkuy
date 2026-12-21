@@ -2,7 +2,9 @@
 
 [Pratinjau desktop](docs/screens/live-catalog-1440.png) · [Pratinjau ponsel](docs/screens/live-catalog-390.png)
 
-Branch utama Magangkuy adalah **main** · M14.10 Integrasi staging terbatas. Mulai perubahan dari main terbaru dan arahkan pull request produk ke main. Versi tugas React sebelum integrasi tersedia di [0c70f8a](https://github.com/PaKu211/frontend-magangkuy/tree/0c70f8afc423640598e17bdcef75edd9dda7348b).
+Branch utama Magangkuy adalah **main** · M14.11 Demo Hardening & Private Data Integration. Mulai perubahan dari main terbaru dan arahkan pull request produk ke main. Versi tugas React sebelum integrasi tersedia di [0c70f8a](https://github.com/PaKu211/frontend-magangkuy/tree/0c70f8afc423640598e17bdcef75edd9dda7348b).
+
+[Buka Magangkuy staging](https://magangkuy-staging.mlar.workers.dev/beranda) · Pilih posisi terbuka, siapkan lamaran, buat CV contoh dan pantau tahapnya. Gunakan data fiktif. Pilihan hanya tersimpan di tab ini dan tidak dikirim ke perusahaan.
 
 [Indeks spesifikasi](MAGANGKUY.md) · [Panduan agen](AGENTS.md) · [Progres](HANDOFF.md) · [Tahapan](docs/ROADMAP.md)
 

@@ -122,6 +122,19 @@ export MK_TEST_OTHER MK_TEST_CV
   cd ../..
   NODE_EXTRA_CA_CERTS="$dir/cluster/server.crt" pnpm exec vitest run tests/personal-pg.test.ts tests/documents-pg.test.ts --maxWorkers=1
 )
+# Restore a consistent snapshot into an independent database before rollback.
+pg_dump -Fc --file="$dir/snapshot" postgres
+createdb mk_recovery
+pg_restore --exit-on-error -d mk_recovery "$dir/snapshot"
+manifest="SELECT id,owner_id,scan_state,byte_size,encode(content_digest,'hex') FROM mk.document_versions ORDER BY id"
+query -c "$manifest" > "$dir/source"
+query -d mk_recovery -c "$manifest" > "$dir/restored"
+test -s "$dir/source" && cmp "$dir/source" "$dir/restored"
+echo "Restored document manifest verified"
+query -d mk_recovery -f staging/demo.sql -f staging/014_demo_briefs.sql
+[[ $(query -d mk_recovery -c "SELECT count(DISTINCT description) FROM mk.published_catalog WHERE company='Studio Karsa Demo'") = 24 ]]
+sed "s/undo constant boolean := false/undo constant boolean := true/" staging/014_demo_briefs.sql | query -d mk_recovery
+[[ $(query -d mk_recovery -c "SELECT count(*) FROM mk.published_catalog WHERE company='Studio Karsa Demo' AND benefits IS NULL AND title LIKE '% · Tim %'") = 24 ]]
 query -f rollback/013_internal_requests.sql -f 013_internal_requests.sql -f rollback/013_internal_requests.sql
 query -f rollback/012_identity_plan.sql -f 012_identity_plan.sql -f rollback/012_identity_plan.sql
 query -f rollback/011_portals.sql -f 011_portals.sql -f rollback/011_portals.sql

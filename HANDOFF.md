@@ -4,7 +4,7 @@
 
 **Katalog staging sudah terhubung ke Supabase. Fitur akun dan dokumen privat belum dibuka untuk publik.** Lanjutkan dari main terbaru di PaKu211/frontend-magangkuy. Branch magangkuy dan arahan lama untuk mengaktifkan Clerk adalah riwayat. Pertahankan berkas tugas kuliah dan pekerjaan agen lain.
 
-- [Demo kampus](https://magangkuy-staging.mlar.workers.dev/jelajah) · [kode aplikasi terakhir yang diuji](https://github.com/PaKu211/frontend-magangkuy/commit/371154990c1a32320f394c7aeb04f1cca95a901f) · [CI M14.10](https://github.com/PaKu211/frontend-magangkuy/actions/runs/50806897490)
+- [Demo kampus](https://magangkuy-staging.mlar.workers.dev/jelajah) · [acuan sebelum M14.11](https://github.com/PaKu211/frontend-magangkuy/commit/371154990c1a32320f394c7aeb04f1cca95a901f) · [CI M14.10](https://github.com/PaKu211/frontend-magangkuy/actions/runs/50806897490)
 - Baca [panduan agen](AGENTS.md), [indeks](MAGANGKUY.md), [roadmap](docs/ROADMAP.md), [operasi](docs/OPERATIONS.md), [QA](docs/QA.md) dan [handbook infrastruktur](docs/handbook/11-infrastructure.mdx). Periksa HEAD, status Git, perubahan setelah commit acuan dan konfigurasi layanan sebelum menulis kode.
 
 ### Konteks dan keputusan pemilik
@@ -29,12 +29,18 @@ Koneksi PostgreSQL langsung dan pooler menghasilkan 503. Pemilik menyetujui RPC 
 
 Fungsi SECURITY DEFINER public.magangkuy_demo_catalog() dapat dipanggil langsung oleh anon dan memakai kuota di luar Worker. Jangan pindahkan fungsi ini ke database institusi. Untuk menutup akses, nonaktifkan alamat publik dan cabut EXECUTE dari anon sesuai [prosedur operasi](docs/OPERATIONS.md). Konfigurasi wrangler.staging.jsonc mematikan workers.dev secara bawaan, sedangkan alamat demo diaktifkan terpisah. Periksa kembali setelah deploy. Jangan mengulang bootstrap, seed, atau migrasi yang telah diterapkan.
 
-## Usulan berikutnya · M14.11 Demo Hardening & Private Data Integration
+## M14.11 · Demo Hardening & Private Data Integration
 
-1. **Mulai dari F12.** Audit apps/api/src/private-storage.ts, document-store.ts, document-maintenance.ts dan tests/documents-pg.test.ts. Periksa bucket, kebijakan akses, secret server dan ketersediaan pemindai tanpa menampilkan nilainya. Susun analisis kesenjangan sebelum mengubah kode. Pertahankan Worker publik khusus baca.
-2. Siapkan uji integrasi privat yang bisa diulang menggunakan PDF sintetis dan dua aktor uji terisolasi. Buktikan unggah tanpa timpa, karantina, penolakan saat pemindai gagal, validasi digest, penolakan lintas akun, unduhan sekali pakai, penghapusan dan pembersihan sisa objek. Catat bagian yang memakai simulasi. Jika kredensial atau pemindai belum tersedia, pertahankan fitur mati dan lanjutkan pekerjaan independen.
-3. Verifikasi kesiapan Sentry dan kuota. Uji galat sintetis, pemisahan lingkungan, korelasi request ID dan penyaringan data sensitif. Session Replay tetap mati. Lanjutkan uji UI responsif, keyboard, beban terbatas dan latihan pemulihan database serta objek di lingkungan terisolasi.
-4. Sebelum pilot, pemilik dan kampus perlu menyepakati privasi, retensi, penghapusan, penanggung jawab insiden, anggaran dan pemulihan. Tandai masing-masing hasil sebagai implementasi, uji lokal, uji integrasi atau validasi staging. Produksi belum disetujui.
+**Status 21 Desember 2026.** Perjalanan mahasiswa dan pengerasan staging tersedia. Integrasi privat langsung belum lolos verifikasi. Mulai dari [Beranda](https://magangkuy-staging.mlar.workers.dev/beranda) untuk membuka posisi, menyiapkan lamaran, membuat CV contoh dan melanjutkan dari kartu katalog. Catatan Persiapan berbeda dari pengajuan resmi. Penyimpanan contoh tetap per tab. Tidak ada identitas baru, produksi, paket berbayar atau data mahasiswa.
+
+**Audit sebelum perubahan.** Baseline e791cb9. Ditemukan 24 posisi dengan deskripsi identik, tanpa fasilitas. Adapter hanya memeriksa nama dan privasi bucket serta menerima respons penghapusan kosong. Worker khusus baca belum memberi ID korelasi saat gagal. Supabase aktif dengan bucket privat kosong khusus PDF 5 MiB dan tanpa kebijakan storage.objects. Cloudflare hanya memiliki secret publishable untuk katalog, tanpa pemindai, kredensial Storage dan DSN. Kuota Sentry belum dapat diperiksa.
+
+**Hasil.** [Pembaruan data khusus staging](packages/db/staging/014_demo_briefs.sql) sudah diterapkan. Ada 24 deskripsi unik versi 2 dan empat posisi berkeahlian SQL. Jangan ulangi seed atau pembaruan ini. [Kontrak](docs/API.md), [operasi](docs/OPERATIONS.md), [QA](docs/QA.md) dan [handbook](docs/handbook/11-infrastructure.mdx) menjelaskan korelasi galat, perilaku adapter, latihan pemulihan, prosedur rollback serta batas bukti.
+
+- PostgreSQL 17 sementara lulus 8 tes termasuk dua aktor, karantina, pemindai gagal, perubahan digest, pemulihan objek di memori, tiket sekali pakai dan pembersihan ulang. pg_dump dan pg_restore ke database kedua mempertahankan manifest dokumen. Uji perubahan konten dan rollback lulus. Transport Storage, pemindai, identitas dan ingest Sentry disimulasikan.
+- Uji awal staging setelah perubahan konten dan UI berhasil pada 390 dan 1440 piksel. Dua putaran masing-masing 12 permintaan serial lulus. Median delapan pembacaan katalog 310 dan 302 ms, maksimum 11.373 dan 7.465 ms dari runner melalui proksi. Belum ada pengukuran kapasitas pilot. Fokus saat memuat ulang halaman kedua kemudian diperbaiki dan diuji ulang di WebKit.
+- Versi akhir staging 0dd6cea2-52c5-4193-ad12-35577ac3e3dc lulus 12 permintaan serial berikutnya (median 306 ms, maksimum 4.120 ms) dan alur lampiran pada 390 dan 1440 piksel. pnpm check lulus dengan 60 tes unit atau integrasi, 151 tes browser termasuk WebKit, pemeriksaan dokumen, biaya, lint dan build. Tiga dry-run Worker lulus. Hasil lokal tidak menggantikan CI pada commit main.
+- Tindak lanjut privat memerlukan runner dengan secret server, pemindai PDF nyata, serta pemeriksaan paket, ingest dan retensi Sentry. Probe Storage sengaja dilewati tanpa kredensial. Jangan membuka rute akun atau dokumen. Sepakati retensi, penghapusan, privasi, biaya, respons insiden dan pemulihan sebelum pilot.
 
 ### Pemeriksaan untuk agen berikut
 

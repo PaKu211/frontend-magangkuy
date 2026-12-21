@@ -755,7 +755,7 @@ th .logo {
   }
   .hero {
     background-image:
-      linear-gradient(to bottom, transparent 44px, var(--tint) 80px), url(/journey.svg);
+      linear-gradient(to bottom, transparent 36px, var(--tint) 68px), url(/journey.svg);
     background-size:
       100% 82px,
       175px auto;
@@ -791,17 +791,36 @@ th .logo {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  flex-wrap: wrap;
-  padding-block: 6px;
+  margin: 0 0 8px;
+  padding: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.8rem;
 }
-.liveSource a[href] {
+.catalogSource button[type="button"] {
+  padding: 0 4px;
+  font-size: inherit;
+}
+.liveSource a[href],
+.roleLinks a[href] {
+  overflow-wrap: anywhere;
+  max-width: 100%;
   display: inline-flex;
   align-items: center;
   min-height: 44px;
   text-decoration: underline;
-  font-weight: 700;
-  overflow-wrap: anywhere;
-  max-width: 100%;
+}
+.roleLinks {
+  display: flex;
+  justify-content: center;
+  gap: 6px 20px;
+  flex-wrap: wrap;
+  color: var(--green);
+}
+.resumeJob {
+  margin: 6px 0;
+  background: var(--tint);
+  justify-content: space-between;
 }
 .pageLoading {
   display: flex;
@@ -823,36 +842,33 @@ th .logo {
   .pageLoading button[type="button"] {
     width: 100%;
   }
-  .catalogSource {
-    padding: 12px;
-    justify-content: center;
-    text-align: center;
-  }
-  .catalogSource button[type="button"] {
-    width: 100%;
-    min-height: 44px;
-    background: white;
-    border: 1px solid currentColor;
-    border-radius: 10px;
-  }
 }
 .demoBanner {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 4px 20px;
-  padding: 8px 16px;
+  padding: 7px 10px;
   text-align: center;
   color: white;
   background: var(--green);
-  font-size: 0.875rem;
+  font-size: 0.78rem;
 }
-aside.demoBanner a[href] {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  color: inherit;
-  text-decoration: underline;
-  font-weight: 700;
+@media (max-width: 420px) {
+  .quick button {
+    padding: 0 9px;
+    gap: 4px;
+  }
+  .quick button svg {
+    width: 15px;
+  }
+}
+@media (max-width: 360px) {
+  .quick button {
+    padding: 0 7px;
+    font-size: 0.75rem;
+  }
+  .quick button[aria-label="Tutup dalam 7 hari"] svg {
+    display: none;
+  }
+  .hero {
+    background-image:
+      linear-gradient(to bottom, transparent 26px, var(--tint) 57px), url(/journey.svg);
+  }
 }

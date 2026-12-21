@@ -245,7 +245,10 @@ export function Details({ j }: { j: Job }) {
           {j.live.expired ? (
             <p>Pendaftaran sudah ditutup.</p>
           ) : j.live.channel === "internal" ? (
-            <p>Pengiriman internal belum diaktifkan.</p>
+            <p>
+              Siapkan CV dan atur pengingat di Lamaran. Catatan hanya tersimpan di tab ini dan tidak
+              dikirim ke perusahaan.
+            </p>
           ) : j.live.url ? (
             <a href={j.live.url} target="_blank" rel="noopener noreferrer">
               Buka pendaftaran di {new URL(j.live.url).hostname} ↗

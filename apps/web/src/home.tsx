@@ -1,4 +1,4 @@
-import type { Job } from "@mk/contracts/catalog";
+import { days, type Job } from "@mk/contracts/catalog";
 import { dashboard, nextMidnight, type Task } from "@mk/contracts/dashboard";
 import { kinds } from "@mk/contracts/reminders";
 import { stages } from "@mk/contracts/tracker";
@@ -17,7 +17,7 @@ import {
   Send,
 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { date } from "./panels";
+import { Due, date, Logo } from "./panels";
 import type { Center } from "./reminder-store";
 import { readEntries, temporary } from "./tab-store";
 import "./home.css";
@@ -105,6 +105,7 @@ export default function Home({
     saved,
     now,
   );
+  const highlights = jobs.filter((j) => (days(j) ?? 0) >= 0).slice(0, 3);
   const total = overdue.length + today.length + upcoming.length;
   const day = new Date(now).toLocaleDateString("id-ID", {
     weekday: "long",
@@ -153,6 +154,46 @@ export default function Home({
           )}
         </div>
       </section>
+      {empty && (
+        <section className="homeCard highlights">
+          <h2>
+            <Compass />
+            Lowongan terbaru
+          </h2>
+          {status === "loading" ? (
+            <p role="status">Memuat lowongan…</p>
+          ) : status === "error" ? (
+            <div role="alert">
+              Katalog belum tersedia.{" "}
+              <button type="button" onClick={retry}>
+                Coba lagi
+              </button>
+            </div>
+          ) : highlights.length ? (
+            <div className="highlightsGrid">
+              {highlights.map((j) => (
+                <button
+                  type="button"
+                  key={j.id}
+                  onClick={() => go(`/lowongan/${j.id}`, false, true)}
+                >
+                  <Logo j={j} />
+                  <span className="roleName">
+                    <strong>{j.title}</strong>
+                    <small>
+                      {j.city} · {j.mode}
+                    </small>
+                    <Due j={j} />
+                  </span>
+                  <ChevronRight />
+                </button>
+              ))}
+            </div>
+          ) : (
+            <p>Belum ada lowongan terbuka di halaman pertama.</p>
+          )}
+        </section>
+      )}
       {(center.pending.length > 0 || center.unread > 0) && (
         <section className="mySchedule homeCard">
           <h2>

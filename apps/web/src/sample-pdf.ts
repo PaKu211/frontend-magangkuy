@@ -1,4 +1,4 @@
-import { type Kind, kinds } from "@mk/contracts/documents";
+import { inspect, type Kind, kinds, type Version } from "@mk/contracts/documents";
 
 // Deterministic ASCII-only training files. Never render a user-supplied PDF.
 const copy: Record<Kind, string[]> = {
@@ -63,4 +63,13 @@ export function download(kind: Kind, revision: number) {
   a.download = `contoh-${kind}-v${revision}.pdf`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+
+export function inspectSample(draft: Version, data: Uint8Array) {
+  const expected = samplePdf(draft.kind, draft.revision);
+  return inspect(
+    draft,
+    data,
+    async (bytes) => bytes.length === expected.length && expected.every((b, i) => bytes[i] === b),
+  );
 }

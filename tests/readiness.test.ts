@@ -1,4 +1,4 @@
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import { privateFiles, supabase } from "../apps/api/src/private-storage";
 
 const settings = {
@@ -16,7 +16,13 @@ it("F12 Supabase private storage contract rejects overwrite, public buckets and 
     expect(req.redirect).toBe("manual");
     expect(req.headers.get("apikey")).toBe(settings.SUPABASE_STORAGE_SECRET);
     const path = new URL(req.url).pathname;
-    if (path.endsWith("/bucket/demo")) return Response.json({ public: open, id: "demo" });
+    if (path.endsWith("/bucket/demo"))
+      return Response.json({
+        file_size_limit: 5242880,
+        allowed_mime_types: ["application/pdf"],
+        id: "demo",
+        public: open,
+      });
     if (req.method === "POST") {
       expect(path).toBe(`/storage/v1/object/demo/${key}`);
       expect(req.headers.get("x-upsert")).toBe("false");
@@ -97,4 +103,56 @@ it("serves example jobs only in explicit fixture mode and keeps private routes c
   expect(
     (await demo.request("/api/v1/listings", {}, { ...env, CATALOG_ENABLED: "true" })).status,
   ).toBe(503);
+});
+
+it("does not acknowledge ambiguous removal or operate with relaxed bucket restrictions", async () => {
+  let relaxed = true;
+  const files = supabase(settings, async (input, init) => {
+    if (String(input).endsWith("bucket/demo"))
+      return Response.json({
+        id: "demo",
+        public: false,
+        file_size_limit: 5242880,
+        allowed_mime_types: relaxed ? null : ["application/pdf"],
+      });
+    return init?.method === "DELETE" ? Response.json([]) : new Response(null, { status: 200 });
+  });
+  await expect(files?.create(key, new Uint8Array(2))).rejects.toThrow();
+  relaxed = false;
+  await expect(files?.delete(key)).rejects.toThrow();
+});
+it("correlates a staging outage without forwarding request contents or mixing environments", async () => {
+  const sent: string[] = [];
+  vi.stubGlobal("fetch", async (_url: string, init: RequestInit) => {
+    sent.push(String(init.body));
+    return new Response(null, { status: 429 });
+  });
+  try {
+    const probe = (environment: string) =>
+      demo.request(
+        "/api/v1/listings?q=private-query",
+        { headers: { Authorization: "Bearer sensitive", "X-Request-Id": "unsafe" } },
+        {
+          SENTRY_ENVIRONMENT: environment,
+          SENTRY_RELEASE: "a123456",
+          SENTRY_SAMPLE_RATE: "1",
+          SENTRY_DSN: `https://${"a".repeat(32)}@o123.ingest.us.sentry.io/4`,
+        },
+      );
+    await probe("production");
+    await probe("demo");
+    const r = await probe("staging");
+    expect(r.status).toBe(503);
+    const id = r.headers.get("x-request-id");
+    expect(id).toMatch(/^[a-f0-9]{32}$/);
+    expect(sent).toHaveLength(1);
+    expect(sent[0]).not.toMatch(/sensitive|unsafe|private-query|replay|authorization/i);
+    expect(JSON.parse(sent[0]?.split("\n")[2] ?? "")).toMatchObject({
+      environment: "staging",
+      message: "catalog_failure",
+      tags: { request_id: id },
+    });
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });

@@ -596,3 +596,13 @@ button.danger:hover {
     font-size: 0.68rem;
   }
 }
+.prepareCv {
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--tint);
+}
+.prepareCv button.primary {
+  margin-top: 10px;
+  background: var(--green);
+  color: white;
+}

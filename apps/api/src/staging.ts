@@ -1,5 +1,6 @@
 // Public synthetic demo. Private endpoints and account verifiers are not in this bundle.
 import { health, healthPath } from "@mk/contracts";
+import { monitor } from "@mk/contracts/monitor";
 import { Hono } from "hono";
 import { catalog, createCatalog } from "./catalog";
 import { asJob } from "./catalog-store";
@@ -12,6 +13,21 @@ const demo = new Hono<{
     DEMO_PUBLISHABLE_KEY?: string;
   };
 }>();
+demo.use("*", async (c, next) => {
+  await next();
+  if (c.res.status < 500) return;
+  const id = crypto.randomUUID().replaceAll("-", "");
+  c.header("X-Request-Id", id);
+  if (c.env?.SENTRY_ENVIRONMENT !== "staging") return;
+  const report = monitor(c.env)?.("catalog_failure", id);
+  if (report) {
+    try {
+      c.executionCtx.waitUntil(report);
+    } catch {
+      await report;
+    }
+  }
+});
 demo.use("*", async (c, next) => {
   c.header("Cache-Control", "no-store");
   c.header("X-Robots-Tag", "noindex, nofollow");

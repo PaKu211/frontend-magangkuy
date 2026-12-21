@@ -1,6 +1,5 @@
 import {
   begin,
-  inspect,
   type Kind,
   kinds,
   nextRevision,
@@ -27,7 +26,7 @@ import {
 import { useState } from "react";
 import { readDocs, saveDocs } from "./doc-store";
 import { date, Modal } from "./panels";
-import { download, samplePdf } from "./sample-pdf";
+import { download, inspectSample, samplePdf } from "./sample-pdf";
 import { readEntries } from "./tab-store";
 import "./documents.css";
 
@@ -70,13 +69,7 @@ function Upload({
       const v = begin(rows, kind, file.size);
       setName(`${file.name} · ${size(v.size)}`);
       const data = new Uint8Array(await file.arrayBuffer());
-      const expected = samplePdf(kind, revision);
-      const result = await inspect(
-        v,
-        data,
-        async (bytes) =>
-          bytes.length === expected.length && expected.every((b, i) => bytes[i] === b),
-      );
+      const result = await inspectSample(v, data);
       if (result.state !== "ready")
         throw Error("Berkas diblokir. Pilih PDF contoh untuk jenis dan versi ini.");
       const latest = readDocs();

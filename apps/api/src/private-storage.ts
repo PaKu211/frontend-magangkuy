@@ -42,8 +42,21 @@ export function supabase(env: StorageConfig, transport = fetch): Files | undefin
     if (!/^private\/[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(key)) unavailable();
     const response = await call(`bucket/${bucket}`);
     if (!response.ok) unavailable();
-    const info = (await response.json()) as { id: string; public: boolean };
-    if (info.id !== bucket || info.public !== false) unavailable();
+    const info = (await response.json()) as {
+      id: string;
+      public: boolean;
+      file_size_limit: number;
+      allowed_mime_types: unknown;
+    };
+    if (
+      info.id !== bucket ||
+      info.public !== false ||
+      info.file_size_limit !== 5242880 ||
+      !Array.isArray(info.allowed_mime_types) ||
+      info.allowed_mime_types.length !== 1 ||
+      info.allowed_mime_types[0] !== "application/pdf"
+    )
+      unavailable();
     return `${bucket}/${key}`;
   }
   return {
@@ -88,7 +101,13 @@ export function supabase(env: StorageConfig, transport = fetch): Files | undefin
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ prefixes: [key] }),
       });
-      if (!r.ok || !Array.isArray(await r.json())) unavailable();
+      if (!r.ok) unavailable();
+      const removed: unknown = await r.json();
+      if (!Array.isArray(removed)) unavailable();
+      if (removed.length === 1 && removed[0]?.name === key) return;
+      // Empty results can also mean the object was invisible to DELETE.
+      const check = await call(`object/authenticated/${bucket}/${key}`, { method: "HEAD" });
+      if (check.status !== 404) unavailable();
     },
   };
 }

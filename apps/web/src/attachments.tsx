@@ -1,10 +1,10 @@
-import { type Kind, kinds, type Pin, pin } from "@mk/contracts/documents";
+import { begin, type Kind, kinds, nextRevision, type Pin, pin } from "@mk/contracts/documents";
 import { current, type Entry } from "@mk/contracts/tracker";
 import { Download, Paperclip } from "lucide-react";
 import { useState } from "react";
-import { readDocs } from "./doc-store";
+import { readDocs, saveDocs } from "./doc-store";
 import { Modal } from "./panels";
-import { download } from "./sample-pdf";
+import { download, inspectSample, samplePdf } from "./sample-pdf";
 
 export function Attachments({
   row,
@@ -15,6 +15,7 @@ export function Attachments({
   save: (pins: Pin[]) => boolean;
   manage: () => void;
 }) {
+  const [busy, setBusy] = useState(false);
   const [open, setOpen] = useState(false);
   const [pins, set] = useState(row.attachments ?? []);
   const [error, fail] = useState("");
@@ -22,6 +23,24 @@ export function Attachments({
   const ready = readDocs().filter((v) => v.state === "ready");
   const editable = !row.archived && current(row) === "preparing";
   if (!editable && !row.attachments?.length) return null;
+  async function prepare() {
+    setBusy(true);
+    fail("");
+    try {
+      const rows = readDocs();
+      const bytes = samplePdf("cv", nextRevision(rows, "cv"));
+      const draft = begin(rows, "cv", bytes.length);
+      const readyCv = await inspectSample(draft, bytes);
+      const latest = readDocs();
+      if (readyCv.state !== "ready" || nextRevision(latest, "cv") !== draft.revision) throw Error();
+      saveDocs([readyCv, ...latest]);
+      save([...(row.attachments ?? []), pin(readyCv)]);
+    } catch {
+      fail("CV belum terpasang. Periksa penyimpanan tab dan coba lagi.");
+    } finally {
+      setBusy(false);
+    }
+  }
   return (
     <section className="docPins">
       <h3>
@@ -39,6 +58,20 @@ export function Attachments({
           {kinds[p.kind]} · v{p.revision}
         </button>
       ))}
+      {editable &&
+        !row.attachments?.some((p) => p.kind === "cv") &&
+        !ready.some((p) => p.kind === "cv") && (
+          <div className="prepareCv">
+            <p>
+              Buat CV fiktif untuk posisi ini. Kamu bisa meninjau PDF sebelum mengubah tahap. Tidak
+              ada berkas yang dikirim.
+            </p>
+            <button className="primary" type="button" disabled={busy} onClick={prepare}>
+              Buat dan lampirkan CV contoh
+            </button>
+          </div>
+        )}
+      {!open && error && <p role="alert">{error}</p>}
       {editable && (
         <button
           type="button"

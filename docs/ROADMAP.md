@@ -39,3 +39,7 @@ Katalog berpaginasi, proyeksi portal, pencabutan akses, pilihan storage privat, 
 ## M14.10 · Integrasi staging terbatas
 
 Worker khusus katalog, peran pembaca, transaksi pengajuan internal dan pengujian pemulihan dokumen tersedia untuk evaluasi. Tutup tahap setelah verifikasi lintas layanan, pengamatan galat sintetis, uji pemulihan dan evaluasi beban. Status aktual ada di HANDOFF.md.
+
+## M14.11 · Demo Hardening & Private Data Integration
+
+Katalog staging, perjalanan mahasiswa per tab, pemeriksaan bucket, korelasi galat, pengujian dua aktor dan pemulihan lokal tersedia. Integrasi privat langsung tetap tertahan hingga tersedia runner dengan kredensial Storage, pemindai dan pengaturan Sentry terverifikasi. Clerk tetap ditunda. Lihat [QA](QA.md) dan [operasi](OPERATIONS.md) untuk cara mengulang pengujian. Pilot menunggu keputusan privasi, retensi, penghapusan, tanggung jawab insiden, anggaran dan pemulihan.

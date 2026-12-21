@@ -338,3 +338,34 @@
 .portalLinks a:hover {
   text-decoration: underline;
 }
+.highlights {
+  margin-top: 22px;
+}
+.highlightsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+.highlights .highlightsGrid button {
+  padding: 16px 12px;
+  text-align: left;
+  justify-content: flex-start;
+  background: var(--mk-canvas);
+  gap: 12px;
+}
+.highlights .highlightsGrid button:hover {
+  background: var(--tint);
+}
+.highlightsGrid .roleName {
+  flex: 1;
+}
+.highlightsGrid .due {
+  margin-top: 6px;
+  font-size: 0.78rem;
+}
+@media (max-width: 960px) {
+  .highlightsGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

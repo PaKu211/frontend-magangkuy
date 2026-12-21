@@ -73,3 +73,15 @@ test("WIB midnight moves deadlines once and local data survives catalog failure"
   await expect(page.getByRole("region", { name: "Hari ini" })).toContainText("UX Research Intern");
   await expect(page.locator(".dueRow")).toHaveCount(4);
 });
+
+test("start from an open position on home and return by keyboard", async ({ page }) => {
+  await page.goto("/beranda");
+  const positions = page.locator(".highlightsGrid button");
+  await expect(positions).toHaveCount(3);
+  await widthOk(page);
+  await positions.first().press("Enter");
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page).toHaveURL(/beranda$/);
+  await expect(positions.first()).toBeVisible();
+});
