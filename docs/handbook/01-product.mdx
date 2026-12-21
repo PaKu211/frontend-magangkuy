@@ -1,0 +1,48 @@
+# Bab 1 — Mengenal produk
+
+## Dari masalah ke solusi
+
+MagangKuy dapat dipahami sebagai ruang kerja untuk perjalanan magang. Mencari peluang hanyalah awal; mahasiswa juga perlu mengingat tenggat, menyiapkan dokumen dan mengetahui perkembangan lamaran. Mitra dan kampus memiliki kebutuhan berbeda: mengelola kandidat, meninjau lowongan dan menangani pengaduan.
+
+Ini adalah interpretasi pedagogis berdasarkan fitur dalam README, bukan hasil riset pengguna baru.
+
+## Tiga perspektif
+
+| Aktor | Kebutuhan | Contoh fitur |
+| --- | --- | --- |
+| Mahasiswa | Mengelola peluang dan lamaran | Jelajah, Tersimpan, Lamaran, Dokumen |
+| Mitra | Mengelola lowongan dan kandidat | Portal mitra |
+| Kampus | Meninjau dan mengawasi | Portal kampus, pengaduan, audit |
+
+Aktor adalah peran dalam domain bisnis. Peran bisnis tidak otomatis menjadi izin akses yang aman: server harus memverifikasi identitas dan otorisasi.
+
+## Model mental: input, proses, output
+
+Saat mahasiswa mencari lowongan, kata kunci adalah input, penyaringan merupakan proses, dan daftar yang cocok merupakan output. Saat mahasiswa mencatat lamaran, input adalah posisi dan tahap, proses menerapkan aturan pencatatan, dan output adalah catatan serta riwayat.
+
+Bookmark bukan lamaran. Menyimpan posisi menandakan minat, bukan bukti bahwa lamaran telah dikirim. M6 bahkan memisahkan kedua catatan tersebut.
+
+## Business rules
+
+Aturan bisnis membatasi tindakan yang bermakna. Contoh terdokumentasi: tahap terminal pada pelacak pribadi dikunci; arsip tidak mengubah riwayat; mitra tidak dapat menerbitkan lowongan sendiri pada simulasi M12. Aturan ini berbeda dari desain tombol. Menyembunyikan tombol bukan pengganti pemeriksaan izin di server.
+
+## Apa yang benar-benar berjalan?
+
+Pada baseline M14.6, katalog menggunakan data sintetis dan antarmuka pribadi masih memakai simulasi per tab. Portal mitra dan kampus juga simulasi. Backend akun dan dokumen privat telah dikembangkan, tetapi tidak aktif secara default. Jangan menyamakan demonstrasi alur dengan layanan produksi.
+
+## Praktik
+
+Jalankan pnpm dev setelah mengikuti petunjuk instalasi README. Gunakan data sintetis. Cari lowongan, simpan satu posisi, lalu catat lamaran. Prediksi apakah bookmark otomatis menjadi lamaran. Coba refresh dan amati hasilnya. Jangan masukkan CV asli.
+
+## Uji pemahaman
+
+1. Apa perbedaan kebutuhan mahasiswa, mitra dan kampus?
+2. Mengapa bookmark berbeda dari lamaran?
+3. Mengapa tombol yang disembunyikan tidak cukup untuk keamanan?
+4. Apa perbedaan fitur simulasi dengan layanan produksi?
+
+Jelaskan jawaban dengan bahasamu sendiri sebelum meminta AI mengevaluasi.
+
+## Sumber dan batas
+
+[README proyek](../../README.md), bagian M5–M14.6. Bab ini berdasarkan dokumentasi repository; belum merupakan audit baris kode atau hasil menjalankan aplikasi secara langsung.
