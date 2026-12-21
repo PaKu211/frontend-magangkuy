@@ -356,6 +356,7 @@ it("issues only owner-scoped ready downloads and rechecks expiration and revocat
     owner: "A",
     documentId: "doc",
     objectKey: "hidden",
+    digest: null,
   };
   const grants = new Map<string, Grant>();
   const adapter: DocumentPort = {
@@ -365,9 +366,10 @@ it("issues only owner-scoped ready downloads and rechecks expiration and revocat
     reserve: async () => ({ version: v, uploadUrl: "https://example.org/object" }),
     loadImmutable: async () => pdf,
     scan: async () => true,
-    finish: async (id, key, state) => {
+    finish: async (id, key, state, digest) => {
       if (id !== v.id || key !== v.objectKey || v.state !== "quarantine") return false;
       v.state = state;
+      v.digest = digest;
       return true;
     },
     issue: async (g) => {

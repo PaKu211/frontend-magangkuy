@@ -1,5 +1,6 @@
 import { createRemoteJWKSet, type JWTVerifyGetKey, jwtVerify } from "jose";
-export type Config = {
+import type { FileBindings } from "./document-store";
+export type Config = FileBindings & {
   AUTH_ENABLED?: string;
   IMPORT_ENABLED?: string;
   PARTNER_ENABLED?: string;

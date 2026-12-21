@@ -106,3 +106,9 @@ Pada 21 Desember 2026, pnpm test lulus 44 kasus termasuk validasi input, sesi ti
 - F06 memeriksa tanggal pengiriman, zona dan batas eksklusif pada akun kedua. Rollback 004 dan penerapan ulang menjaga baris lamaran. Pengujian koneksi bersamaan M14.2 tetap dijalankan.
 
 Belum diuji melalui sesi Clerk nyata, pooler staging atau antarmuka pengguna akun. Pengujian ini tidak mengubah status kesiapan pilot.
+
+## M14.4 · F12, T12 dan N04
+
+Jalankan `pnpm test:postgres` dengan PostgreSQL 17, OpenSSL dan Node 24. Tes HTTP memakai TLS, role runtime, dua identitas sintetis, R2 Miniflare sementara dan pemindai tiruan. Periksa reservasi bersamaan, kunci berbeda payload, revisi unik, batas pemilik, PUT kedua, PDF rusak, hasil negatif, pemindai mati, perubahan byte berukuran sama, dua penukaran tiket, pencabutan saat R2 gagal, penghapusan ulang dan larangan menghapus lampiran aktif.
+
+Sebelum aktivasi ulangi T12 di staging dengan sesi Clerk asli, bucket tanpa akses publik, pemindai terisolasi dan PDF sintetis. Periksa batas 5 MiB di Worker, pembatalan saat jaringan putus, log tanpa tiket, biaya dan pembersihan objek yatim. UI contoh belum menguji integrasi akun.
