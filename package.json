@@ -11,10 +11,10 @@
     "build": "pnpm typecheck && vite build apps/web && tsc -p apps/api",
     "lint": "biome check .",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run tests/core.test.ts tests/partner.test.ts tests/campus.test.ts tests/import-benchmark.test.ts packages/db/isolation.test.ts",
+    "test": "vitest run tests/quality.test.ts tests/core.test.ts tests/partner.test.ts tests/campus.test.ts tests/import-benchmark.test.ts packages/db/isolation.test.ts packages/db/restore.test.ts",
     "benchmark:import": "vitest run tests/import-benchmark.test.ts --silent=false --reporter=verbose",
     "test:e2e": "playwright test",
-    "check": "python3 tools/check_docs.py && pnpm lint && pnpm test && pnpm build && pnpm test:e2e",
+    "check": "python3 tools/check_docs.py && python3 -B tools/test_cost.py && pnpm lint && pnpm test && pnpm build && pnpm test:e2e",
     "worker:check": "wrangler deploy --dry-run"
   },
   "devDependencies": {
@@ -23,9 +23,11 @@
     "@types/node": "^24.0.0",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
+    "axe-core": "4.10.3",
     "typescript": "~5.9.3",
     "vite": "^7.3.0",
     "vitest": "^4.0.0",
+    "web-vitals": "5.1.0",
     "wrangler": "^4.176.0"
   }
 }

@@ -2,7 +2,7 @@
 
 [Pratinjau desktop](docs/screens/catalog-1440.png) · [Pratinjau ponsel](docs/screens/catalog-390.png)
 
-Branch produk **magangkuy** · M13 Portal kampus. Pertahankan branch ini sebagai jalur pengembangan tersendiri. Target PR produk adalah magangkuy. Jangan gabungkan seluruh branch ini ke main karena main memuat tugas kuliah dan struktur kedua branch berbeda.
+Branch produk **magangkuy** · M14 Kualitas. Pertahankan branch ini sebagai jalur pengembangan tersendiri. Target PR produk adalah magangkuy. Jangan gabungkan seluruh branch ini ke main karena main memuat tugas kuliah dan struktur kedua branch berbeda.
 
 [Indeks spesifikasi](MAGANGKUY.md) · [Panduan agen](AGENTS.md) · [Progres](HANDOFF.md) · [Tahapan](docs/ROADMAP.md)
 
@@ -21,12 +21,12 @@ Buka http://127.0.0.1:5173 lalu cari Bandung, simpan Product Designer, buka Ters
 ## Pemeriksaan
 
 ~~~sh
-pnpm exec playwright install chromium
+pnpm exec playwright install chromium firefox webkit
 pnpm check
 pnpm worker:check
 ~~~
 
-Gunakan CHROMIUM_PATH bila memakai biner Chromium lokal. Pada Linux baru tambahkan --with-deps saat memasang Chromium jika diperlukan. Perintah check menjalankan validasi dokumen, lint, Vitest, TypeScript, build Vite dan Playwright. Test browser memakai dist dari build. Bukti layar sintetis tersedia dalam test-results. Workflow GitHub hanya untuk push dan PR ke magangkuy. Tidak ada deploy otomatis.
+Gunakan CHROMIUM_PATH bila memakai biner Chromium lokal. Pada Linux baru tambahkan --with-deps saat memasang browser jika diperlukan. Perintah check menjalankan validasi dokumen, lint, Vitest, TypeScript, build Vite dan Playwright. Test browser memakai dist dari build. Bukti layar sintetis tersedia dalam test-results. Workflow GitHub hanya untuk push dan PR ke magangkuy. Tidak ada deploy otomatis.
 
 ## Fondasi dan batas implementasi
 
@@ -134,3 +134,9 @@ Hanya gunakan data contoh. Profil organisasi bersifat baca saja. Berkas asli, ak
 Semua peran dan MFA di browser adalah simulasi. Gunakan data sintetis saja. Portal ini tidak mengubah katalog publik.
 
 [Desktop](docs/screens/campus-1440.png) · [Tablet](docs/screens/campus-768.png) · [Ponsel](docs/screens/campus-390.png) · [Layar kecil](docs/screens/campus-320.png)
+
+## M14 · Kualitas
+
+Jalankan `pnpm check` untuk seluruh pemeriksaan lokal, termasuk Firefox dan WebKit. Untuk mengulang pengukuran setelah build, gunakan `pnpm test:e2e --project=lab --workers=1`. Lima kunjungan baru mengukur katalog pada lebar 390 piksel. Pengujian gagal bila JavaScript awal melebihi 150 KiB gzip atau p75 CLS melebihi 0,1. LCP dan INP dicatat terpisah dari target lapangan.
+
+Lihat [hasil N01–08](docs/QA.md#m14--hasil-lokal) dan [simulasi biaya](docs/OPERATIONS.md#m14--evaluasi-biaya). Semua pengujian memakai data contoh. Akses produksi tetap nonaktif.

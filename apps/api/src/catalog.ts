@@ -226,35 +226,44 @@ export const jobs: Job[] = rows.map(
       : "Sesi umpan balik bersama pembimbing tim.",
   }),
 );
-export const catalog = new Hono();
-catalog.get("/", (c) => {
-  const p = new URL(c.req.url).searchParams;
-  const limit = Number(p.get("limit") ?? 20);
-  const bad = () => c.json({ error: { code: "INVALID_QUERY" } }, 422);
-  if (
-    !Number.isInteger(limit) ||
-    limit < 1 ||
-    limit > 50 ||
-    (p.get("q")?.length ?? 0) > 160 ||
-    !Object.hasOwn(sorts, p.get("sort") ?? "newest") ||
-    keys.some((k) => p.getAll(k).some((v) => !jobs.some((j) => value(j, k) === v)))
-  )
-    return bad();
-  const result = filterJobs(jobs, p);
-  const cursor = p.get("cursor");
-  const start = cursor ? result.findIndex((j) => j.id === cursor) + 1 : 0;
-  if (cursor && !start) return bad();
-  const items = result.slice(start, start + limit);
-  return c.json({
-    items,
-    total: result.length,
-    nextCursor: start + limit < result.length ? items.at(-1)?.id : null,
-    asOf: exampleDate,
+// The teaching dataset is a fixed public snapshot. Never cache account-specific responses here.
+export function createCatalog(snapshot: Job[]) {
+  const catalog = new Hono();
+  let newest: Job[] | undefined;
+  catalog.get("/", (c) => {
+    const p = new URL(c.req.url).searchParams;
+    const limit = Number(p.get("limit") ?? 20);
+    const bad = () => c.json({ error: { code: "INVALID_QUERY" } }, 422);
+    if (
+      !Number.isInteger(limit) ||
+      limit < 1 ||
+      limit > 50 ||
+      (p.get("q")?.length ?? 0) > 160 ||
+      !Object.hasOwn(sorts, p.get("sort") ?? "newest") ||
+      keys.some((k) => p.getAll(k).some((v) => !snapshot.some((j) => value(j, k) === v)))
+    )
+      return bad();
+    const simple =
+      !p.get("q") && (p.get("sort") ?? "newest") === "newest" && !keys.some((k) => p.has(k));
+    if (simple && !newest) newest = filterJobs(snapshot, p);
+    const result = simple && newest ? newest : filterJobs(snapshot, p);
+    const cursor = p.get("cursor");
+    const start = cursor ? result.findIndex((j) => j.id === cursor) + 1 : 0;
+    if (cursor && !start) return bad();
+    const items = result.slice(start, start + limit);
+    return c.json({
+      items,
+      total: result.length,
+      nextCursor: start + limit < result.length ? items.at(-1)?.id : null,
+      asOf: exampleDate,
+    });
   });
-});
-catalog.get("/:id", (c) => {
-  const job = jobs.find((j) => j.id === c.req.param("id"));
-  return job
-    ? c.json({ data: job, asOf: exampleDate })
-    : c.json({ error: { code: "NOT_FOUND" } }, 404);
-});
+  catalog.get("/:id", (c) => {
+    const job = snapshot.find((j) => j.id === c.req.param("id"));
+    return job
+      ? c.json({ data: job, asOf: exampleDate })
+      : c.json({ error: { code: "NOT_FOUND" } }, 404);
+  });
+  return catalog;
+}
+export const catalog = createCatalog(jobs);
