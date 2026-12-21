@@ -10,6 +10,7 @@
     "./documents": "./documents.ts",
     "./imports": "./imports.ts",
     "./partner": "./partner.ts",
+    "./campus": "./campus.ts",
     "./local-model": "./local-model.ts",
     "./catalog": "./catalog.ts"
   },

@@ -272,6 +272,9 @@ export default function Home({
         </div>
       )}
       <div className="portalLinks">
+        <a href="/kampus">
+          Portal kampus <ArrowRight />
+        </a>
         <a href="/mitra">
           Portal mitra <ArrowRight />
         </a>

@@ -74,6 +74,7 @@ export type Actor = {
   memberships: string[];
   role: "partner" | "moderator" | "student";
   mfa?: boolean;
+  campusAdmin?: boolean;
   profile?: { name: string; program: string };
   docs: Version[];
 };

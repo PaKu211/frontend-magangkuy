@@ -46,6 +46,7 @@ import {
 import "./style.css";
 import "./tracker.css";
 
+const Campus = lazy(() => import("./campus"));
 const Partner = lazy(() => import("./partner"));
 const Documents = lazy(() => import("./documents"));
 const Notifications = lazy(() => import("./reminders"));
@@ -541,9 +542,13 @@ function App() {
 const root = document.getElementById("root");
 if (root)
   createRoot(root).render(
-    ["/mitra", "/simulasi-internal"].includes(location.pathname) ? (
+    ["/kampus", "/mitra", "/simulasi-internal"].includes(location.pathname) ? (
       <Suspense fallback={<p role="status">Memuat ruang simulasi…</p>}>
-        <Partner student={location.pathname === "/simulasi-internal"} />
+        {location.pathname === "/kampus" ? (
+          <Campus />
+        ) : (
+          <Partner student={location.pathname === "/simulasi-internal"} />
+        )}
       </Suspense>
     ) : (
       <App />

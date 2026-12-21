@@ -2,7 +2,7 @@
 
 [Pratinjau desktop](docs/screens/catalog-1440.png) · [Pratinjau ponsel](docs/screens/catalog-390.png)
 
-Branch produk **magangkuy** · M12 Partner Management. Pertahankan branch ini sebagai jalur pengembangan tersendiri. Target PR produk adalah magangkuy. Jangan gabungkan seluruh branch ini ke main karena main memuat tugas kuliah dan struktur kedua branch berbeda.
+Branch produk **magangkuy** · M13 Portal kampus. Pertahankan branch ini sebagai jalur pengembangan tersendiri. Target PR produk adalah magangkuy. Jangan gabungkan seluruh branch ini ke main karena main memuat tugas kuliah dan struktur kedua branch berbeda.
 
 [Indeks spesifikasi](MAGANGKUY.md) · [Panduan agen](AGENTS.md) · [Progres](HANDOFF.md) · [Tahapan](docs/ROADMAP.md)
 
@@ -123,3 +123,14 @@ Dari **Beranda**, buka **Portal mitra** di bagian bawah halaman. Gunakan tab yan
 Hanya gunakan data contoh. Profil organisasi bersifat baca saja. Berkas asli, akun Clerk, email, publikasi katalog dan pengiriman lamaran produksi tidak diaktifkan. Menutup tab mengakhiri simulasi sesuai perilaku penyimpanan browser.
 
 [Portal desktop](docs/screens/partner-1440.png) · [Tablet](docs/screens/partner-768.png) · [Ponsel](docs/screens/partner-390.png) · [320 px](docs/screens/partner-320.png) · [Kandidat](docs/screens/candidates-1440.png) · [Kandidat mobile](docs/screens/candidates-390.png) · [Persetujuan](docs/screens/consent-390.png)
+
+## M13 · Portal kampus
+
+1. Di **Simulasi lamaran internal**, pilih **Laporkan lowongan**. Isi kategori dan keterangan tanpa informasi pribadi. Simpan nomor pengaduan yang muncul.
+2. Buka **Portal kampus** di tab yang sama. Di **Pengaduan**, periksa laporan dan simpan alasan penyelesaian. Tinjau hasil di **Audit** dan kembali ke tampilan mahasiswa untuk melihat statusnya.
+3. Di **Lowongan**, periksa detail People Operations Intern lalu terbitkan atau kembalikan dengan alasan. Di **Mitra**, coba verifikasi Ruang Kreasi. Penangguhan menutup lowongan yang sudah diajukan. Verifikasi ulang tidak membuka kembali lowongan tersebut.
+4. Di **Anggota**, coba tangguhkan anggota contoh. Jika tab sudah berisi simulasi M12 tanpa anggota, gunakan sesi baru. Empat pelamar contoh belum cukup untuk menampilkan angka. Kirim satu lamaran sebagai mahasiswa contoh untuk melihat jumlah lima pelamar unik.
+
+Semua peran dan MFA di browser adalah simulasi. Gunakan data sintetis saja. Portal ini tidak mengubah katalog publik.
+
+[Desktop](docs/screens/campus-1440.png) · [Tablet](docs/screens/campus-768.png) · [Ponsel](docs/screens/campus-390.png) · [Layar kecil](docs/screens/campus-320.png)
