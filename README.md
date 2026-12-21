@@ -2,7 +2,7 @@
 
 [Pratinjau desktop](docs/screens/live-catalog-1440.png) · [Pratinjau ponsel](docs/screens/live-catalog-390.png)
 
-Branch utama Magangkuy adalah **main** · M14.9 Integrasi data dan kesiapan demo. Mulai perubahan dari main terbaru dan arahkan pull request produk ke main. Versi tugas React sebelum integrasi tersedia di [0c70f8a](https://github.com/PaKu211/frontend-magangkuy/tree/0c70f8afc423640598e17bdcef75edd9dda7348b).
+Branch utama Magangkuy adalah **main** · M14.10 Integrasi staging terbatas. Mulai perubahan dari main terbaru dan arahkan pull request produk ke main. Versi tugas React sebelum integrasi tersedia di [0c70f8a](https://github.com/PaKu211/frontend-magangkuy/tree/0c70f8afc423640598e17bdcef75edd9dda7348b).
 
 [Indeks spesifikasi](MAGANGKUY.md) · [Panduan agen](AGENTS.md) · [Progres](HANDOFF.md) · [Tahapan](docs/ROADMAP.md)
 
@@ -185,3 +185,7 @@ Pratinjau dari tes browser dengan data sintetis
 
 - Katalog [ponsel](docs/screens/paging-390.png) dan [desktop](docs/screens/paging-1440.png)
 - Ruang akun [ponsel](docs/screens/portal-390.png) dan [desktop](docs/screens/portal-1440.png)
+
+## Demo kampus
+
+[Pratinjau ponsel](docs/screens/demo-390.png) · [Pratinjau desktop](docs/screens/demo-1440.png). Keduanya memakai data lokal. Jalankan `pnpm build:demo` lalu `pnpm exec vite preview apps/web` untuk melihat penanda demo dan tautan simulasi. Vite menggunakan API pengembangan. Worker staging memiliki API khusus baca. Lihat [prosedur](docs/OPERATIONS.md) dan [status verifikasi](HANDOFF.md).

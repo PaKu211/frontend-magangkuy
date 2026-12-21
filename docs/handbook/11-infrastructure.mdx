@@ -37,3 +37,11 @@ Sentry dipilih untuk galat aplikasi dan perbandingan rilis. Mulai dengan kejadia
 4. Sebelum beralih, uji aplikasi Hono di runtime tujuan. Ganti pemicu cron, binding pemindai, Hyperdrive dan waitUntil dengan implementasi setara. Migrasikan salinan objek, cocokkan checksum, latih rollback, lalu jadwalkan perpindahan.
 
 Batas verifikasi M14.9 tercatat di [HANDOFF](../../HANDOFF.md). Uji staging lapisan data, pengujian adapter dengan respons simulasi dan deploy produksi adalah tiga tingkat bukti berbeda.
+
+## Latihan M14.10 · Menelusuri satu lamaran
+
+Mulai dari tujuan mahasiswa yang ingin tahu apakah lamarannya tercatat saat jaringan terputus. Di demo kampus, tautan simulasi hanya memperagakan interaksi. Buka [Worker staging](../../apps/api/src/staging.ts) dan perhatikan bahwa rute pengajuan tidak terpasang. Pembaca database juga tidak memiliki izin menjalankan fungsi pengajuan. Dua lapis ini membatasi dampak salah konfigurasi.
+
+Sekarang ikuti jalur API lengkap di [portal-store](../../apps/api/src/portal-store.ts). Identitas hasil verifikasi dipetakan menjadi pengguna aplikasi di dalam transaksi. [Migrasi 013](../../packages/db/013_internal_requests.sql) mencatat kunci permintaan bersama hasilnya. Jika respons pertama hilang, klien dapat mengirim ulang kunci dan isi yang sama. Versi melindungi perubahan bersamaan, sedangkan penugasan menentukan perekrut yang boleh bertindak. Tanda terima lama tidak menjamin status terkini.
+
+Baca [uji integrasi](../../tests/personal-pg.test.ts) dan cari dua pengiriman dengan kunci sama. Periksa jumlah peristiwa setelah keputusan perekrut. Kemudian bedakan bukti transaksi PostgreSQL ini dari bukti login Clerk dan koneksi Worker ke layanan eksternal. Keduanya memerlukan pengujian tersendiri.

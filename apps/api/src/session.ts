@@ -6,6 +6,7 @@ export type Config = Monitoring &
     AUTH_ENABLED?: string;
     IMPORT_ENABLED?: string;
     PARTNER_ENABLED?: string;
+    INTERNAL_DEMO_ENABLED?: string;
     CAMPUS_ENABLED?: string;
     PERSONAL_ENABLED?: string;
     CATALOG_ENABLED?: string;

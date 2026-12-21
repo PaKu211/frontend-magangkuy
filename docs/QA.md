@@ -134,3 +134,7 @@ Jalankan pnpm test, pnpm test:postgres dan pnpm test:e2e. Bandingkan katalog Pos
 Uji pnpm test mencakup lebih dari 1.000 hasil, penanda usang, aktivasi ulang kemitraan, simulasi REST penyimpanan privat dan bentuk envelope Sentry. pnpm test:postgres menguji PostgreSQL TLS sementara dengan identitas sintetis lintas permintaan untuk administrator, mahasiswa dan mitra. pnpm test:e2e menguji pemuatan bertahap, kegagalan halaman kedua, fokus keyboard, penugasan serta hilangnya kandidat ketika akses dicabut. Rute akun diuji dengan intersepsi respons dan sesi sintetis di Playwright saja. Periksa tampilan 320, 390, 768 dan 1440 piksel.
 
 Uji staging terpisah harus mencakup Worker ke database melalui role terbatas, autentikasi, tiket privat dan pemindai asli, pemulihan, aksesibilitas perangkat fisik, 10.000 posisi dengan 50 klien selama 15 menit dan kuota layanan. Uji lokal tidak memenuhi syarat pilot tersebut.
+
+## M14.10
+
+Jalankan pnpm test:postgres pada klaster sementara. Periksa penolakan CV milik orang lain, replay pengiriman, akses perekrut tanpa penugasan, perubahan status dan riwayat mahasiswa. Tes dokumen memakai PostgreSQL serta respons Storage simulasi untuk tiket unduh sekali pakai dan pengulangan pembersihan. Ulangi dengan PDF sintetis dan pemindai di lingkungan privat sebelum membuka fitur. Untuk banner demo jalankan pnpm build:demo lalu pnpm exec playwright test web.e2e --project=390 --project=1440.

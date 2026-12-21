@@ -139,7 +139,7 @@ export function personalRoutes(
         if (e instanceof PersonalError) {
           if (
             e.status === 404 &&
-            allowPartnerFallback &&
+            (allowPartnerFallback || env.INTERNAL_DEMO_ENABLED === "true") &&
             env.PARTNER_ENABLED === "true" &&
             (task === "stage" || task === "history")
           )

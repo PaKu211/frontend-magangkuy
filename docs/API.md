@@ -225,3 +225,9 @@ GET /api/v1/campuses/:campus/staffing mengembalikan staffing untuk admin ber-MFA
 ### Antarmuka akun
 
 Rute /akun/mahasiswa, /akun/mitra, /akun/mitra/{listing} dan /akun/kampus/{campus} memanggil API melalui penyedia sesi asinkron window.magangkuySession yang belum dipasang pada build biasa. Penyedia kelak mengembalikan token berumur pendek di memori. Tidak ada token lewat parameter URL atau penyimpanan tab. Backend memverifikasi sesi secara independen. Akses akun dan data per tab tidak pernah digabungkan. Pembaruan saat tab kembali aktif membuang hasil lama. Pencabutan berlaku pada permintaan baru, tanpa notifikasi push ke layar terbuka.
+
+## M14.10 · Batas layanan
+
+Worker staging memasang GET dan HEAD untuk /api/v1/health dan /api/v1/listings beserta detail. Metode tulis pada API mendapat 405. Katalog tanpa koneksi mendapat 503. Health hanya memeriksa proses.
+
+Pada API lengkap, gunakan AUTH_ENABLED, PARTNER_ENABLED dan INTERNAL_DEMO_ENABLED dengan nilai true, sesi terverifikasi dan koneksi mk_runtime khusus pengujian. POST /api/v1/applications/internal menerima listingId, documentVersionIds, confirmed bernilai true serta consentVersion sim-1. Gunakan If-Match berisi versi lowongan dalam tanda kutip dan Idempotency-Key UUID. Respons 201 memuat id dan version. Untuk POST /api/v1/applications/{id}/events kirim toStatus, versi lamaran dan kunci baru. Keberhasilan memberi 200. Pengulangan identik mengembalikan tanda terima semula selama akses masih sah. Konflik kunci memberi 409 dan versi usang 412. Gunakan GET untuk membaca keadaan terbaru.

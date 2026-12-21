@@ -45,3 +45,44 @@ export async function portalRead(
     await db.end({ timeout: 1 });
   }
 }
+
+export async function portalWrite(
+  url: string,
+  identity: Identity,
+  op: Extract<import("@mk/contracts/partner").Operation, { type: "apply" | "move" }>,
+) {
+  const target = op.type === "apply" ? op.listingId : op.id;
+  const files = op.type === "apply" ? op.documentVersionIds : [];
+  if (![target, ...files].every((x) => identifier.safeParse(x).success))
+    throw new Denied("Invalid", 422);
+  const db = postgres(url, {
+    max: 1,
+    prepare: false,
+    connect_timeout: 5,
+    ssl: "verify-full",
+    fetch_types: false,
+  });
+  try {
+    return await db.begin(async (tx) => {
+      const [user] =
+        await tx`select mk.resolve_identity(${identity.issuer},${identity.subject}) as id`;
+      if (!user?.id) throw new Denied("Forbidden");
+      await tx`select set_config('app.user_id',${user.id}::text,true)`;
+      const [row] = await tx<
+        { id: string; version: number }[]
+      >`select * from mk.internal_request(${op.key},${target},${op.version},${op.type === "apply" ? op.consentVersion : null},${tx.array(files)}::uuid[],${op.type === "move" ? op.toStatus : null})`;
+      if (!row) throw Error("Missing receipt");
+      return row;
+    });
+  } catch (e) {
+    if (e instanceof postgres.PostgresError) {
+      if (e.code === "42501") throw new Denied("Forbidden");
+      if (e.code === "P0002") throw new Denied("Missing", 404);
+      if (e.code === "23505" || e.code === "23514") throw new Denied("Conflict", 409);
+      if (e.code === "40001") throw new Denied("Stale", 412);
+    }
+    throw e;
+  } finally {
+    await db.end({ timeout: 1 });
+  }
+}

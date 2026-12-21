@@ -686,6 +686,16 @@ if (report) {
     if (remaining-- > 0) void report("ui_rejection");
   });
 }
+if (import.meta.env.MODE === "demo") {
+  const banner = document.createElement("aside");
+  banner.className = "demoBanner";
+  banner.textContent = "Demo kampus · Data contoh. Jangan masukkan identitas atau dokumen asli.";
+  const link = document.createElement("a");
+  link.href = "/simulasi-internal";
+  link.textContent = "Coba alur magang";
+  banner.append(link);
+  document.body.prepend(banner);
+}
 const root = document.getElementById("root");
 if (root)
   createRoot(root).render(

@@ -79,6 +79,7 @@ query -f 009_recruiters.sql
 query -f 010_catalog_search.sql
 query -f 011_portals.sql
 query -f 012_identity_plan.sql
+query -f 013_internal_requests.sql
 query <<'SQL'
 BEGIN;
 SELECT id AS student FROM mk.users WHERE display_name='A' \gset
@@ -110,10 +111,18 @@ MK_TEST_CAMPUS=$(query -c "select campus_id from mk.listings where title='open'"
 MK_TEST_MEMBER=$(query -c "select m.id from mk.memberships m join mk.users u on m.user_id=u.id where u.display_name='Revoked'")
 MK_TEST_VERSION=$(query -c "select version from mk.listings where title='open'")
 export MK_TEST_CAMPUS MK_TEST_MEMBER MK_TEST_VERSION
+query -c "insert into mk.identities(user_id,issuer,subject) select id,'https://identity.example.org','user_Applicant' from mk.users where display_name='C';
+insert into mk.identities(user_id,issuer,subject) select id,'https://identity.example.org','user_Interviewer' from mk.users where display_name='Recruiter';
+insert into mk.memberships(user_id,org_id,org_kind,role,state) select u.id,o.id,'company','recruiter','active' from mk.users u cross join mk.organizations o where u.display_name='Recruiter' and o.slug='y';
+insert into mk.assignments(listing_id,membership_id) select l.id,m.id from mk.listings l join mk.memberships m on m.org_id=l.company_id where l.title='other' and m.role='recruiter'"
+MK_TEST_OTHER=$(query -c "select id from mk.listings where title='other'")
+MK_TEST_CV=$(query -c "select id from mk.document_versions where object_key='private-C1'")
+export MK_TEST_OTHER MK_TEST_CV
 (
   cd ../..
   NODE_EXTRA_CA_CERTS="$dir/cluster/server.crt" pnpm exec vitest run tests/personal-pg.test.ts tests/documents-pg.test.ts --maxWorkers=1
 )
+query -f rollback/013_internal_requests.sql -f 013_internal_requests.sql -f rollback/013_internal_requests.sql
 query -f rollback/012_identity_plan.sql -f 012_identity_plan.sql -f rollback/012_identity_plan.sql
 query -f rollback/011_portals.sql -f 011_portals.sql -f rollback/011_portals.sql
 query -f rollback/010_catalog_search.sql -f 010_catalog_search.sql -f rollback/010_catalog_search.sql

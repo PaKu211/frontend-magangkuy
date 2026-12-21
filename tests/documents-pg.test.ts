@@ -1,5 +1,5 @@
 import { convertV4MiniflareOptions, Miniflare } from "miniflare";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import { createApp } from "../apps/api/src/app";
 import { sweep } from "../apps/api/src/document-maintenance";
 import { samplePdf } from "../apps/web/src/sample-pdf";
@@ -226,4 +226,97 @@ it.runIf(process.env.MK_TEST_PASSWORD)(
     }
   },
   60000,
+);
+
+it.runIf(process.env.MK_TEST_PASSWORD)(
+  "F12 exercises Supabase REST contract with real PostgreSQL, digest checks and cleanup retry",
+  async () => {
+    const issuer = "https://identity.example.org";
+    const api = createApp(async (subject) => ({ issuer, subject }));
+    const bytes = new Uint8Array(samplePdf("cv", 1));
+    const env = {
+      AUTH_ENABLED: "true",
+      DOCUMENTS_ENABLED: "true",
+      DOCUMENT_RATE_SECRET: crypto.randomUUID(),
+      CLERK_ISSUER: issuer,
+      APP_ORIGIN: "https://example.org",
+      DOCUMENT_STORAGE: "supabase",
+      SUPABASE_URL: "https://example.supabase.co",
+      SUPABASE_BUCKET: "demo",
+      SUPABASE_STORAGE_SECRET: `sb_secret_${crypto.randomUUID()}`,
+      DATABASE_URL: `postgres://mk_test_api:${process.env.MK_TEST_PASSWORD}@127.0.0.1:${process.env.PGPORT}/postgres`,
+      PDF_SCANNER: { fetch: async () => Response.json({ clean: true }) },
+    };
+    let stored: ArrayBuffer | null = null,
+      offline = true;
+    const transport: typeof fetch = async (input, init) => {
+      const req = new Request(input, init),
+        path = new URL(req.url).pathname;
+      if (req.headers.get("apikey") !== env.SUPABASE_STORAGE_SECRET)
+        throw Error("Missing credential");
+      if (path === "/storage/v1/bucket/demo") return Response.json({ id: "demo", public: false });
+      if (req.method === "POST") {
+        if (stored) return new Response(null, { status: 409 });
+        stored = await req.arrayBuffer();
+        return Response.json({});
+      }
+      if (req.method === "DELETE") {
+        if (offline) return new Response(null, { status: 503 });
+        stored = null;
+        return Response.json([]);
+      }
+      if (!stored) return new Response(null, { status: 404 });
+      return new Response(stored.slice(0), {
+        headers: { "Content-Length": String(stored.byteLength) },
+      });
+    };
+    const send = (path: string, method = "POST", body?: BodyInit, owner = "user_B") =>
+      api.request(
+        path,
+        {
+          method,
+          body: body ?? null,
+          headers: {
+            "CF-Connecting-IP": "192.0.2.10",
+            Authorization: `Bearer ${owner}`,
+            "Content-Type": method === "PUT" ? "application/pdf" : "application/json",
+            "Idempotency-Key": crypto.randomUUID(),
+          },
+        },
+        env,
+      );
+    vi.stubGlobal("fetch", transport);
+    try {
+      const res = await send(
+        "/api/v1/documents/uploads",
+        "POST",
+        JSON.stringify({ kind: "cv", mediaType: "application/pdf", bytes: bytes.length }),
+      );
+      expect(res.status).toBe(201);
+      const info = (await res.json()) as { version: { id: string }; uploadUrl: string };
+      const path = `/api/v1/document-versions/${info.version.id}`;
+      expect((await send(info.uploadUrl, "PUT", bytes)).status).toBe(204);
+      expect((await send(info.uploadUrl, "PUT", bytes)).status).toBe(409);
+      expect((await send(`${path}/access`)).status).toBe(404);
+      expect(await (await send(`${path}/confirm`)).json()).toMatchObject({ state: "ready" });
+      expect((await send(`${path}/access`, "POST", undefined, "user_A")).status).toBe(404);
+      const ticket = (await (await send(`${path}/access`)).json()) as { url: string };
+      expect(new Uint8Array(await (await send(ticket.url, "GET")).arrayBuffer())).toEqual(bytes);
+      expect((await send(ticket.url, "GET")).status).toBe(404);
+      expect((await send(path, "DELETE")).status).toBe(503);
+      expect((await send(`${path}/access`)).status).toBe(404);
+      offline = false;
+      expect(
+        await sweep({
+          ...env,
+          DOCUMENT_CLEANUP_ENABLED: "true",
+          CLEANUP_DATABASE_URL: env.DATABASE_URL.replace("mk_test_api", "mk_test_cleanup"),
+        }),
+      ).toBe(1);
+      expect(stored).toBeNull();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  },
+  30000,
 );

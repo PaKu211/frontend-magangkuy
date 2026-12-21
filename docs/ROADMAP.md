@@ -35,3 +35,7 @@ Sejak PR #5, gunakan main sebagai dasar pengembangan dan target PR produk.
 ## M14.9 · Kesiapan integrasi
 
 Katalog berpaginasi, proyeksi portal, pencabutan akses, pilihan storage privat, pelaporan galat terbatas dan konfigurasi staging tersedia di main. Lihat HANDOFF.md untuk batas verifikasi. Pilot tetap menunggu keputusan institusi. Aktivasi autentikasi, verifikasi koneksi Worker, pemindai dan Sentry, uji beban dan latihan pemulihan staging mendahului pengolahan data mahasiswa.
+
+## M14.10 · Integrasi staging terbatas
+
+Worker khusus katalog, peran pembaca, transaksi pengajuan internal dan pengujian pemulihan dokumen tersedia untuk evaluasi. Tutup tahap setelah verifikasi lintas layanan, pengamatan galat sintetis, uji pemulihan dan evaluasi beban. Status aktual ada di HANDOFF.md.

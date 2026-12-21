@@ -159,7 +159,9 @@ it("rehearses the staging schema with synthetic data and closed runtime roles", 
       "010_catalog_search",
       "011_portals",
       "012_identity_plan",
+      "013_internal_requests",
       "staging/demo",
+      "staging/catalog_role",
     ])
       await db.exec(sql(file));
     await db.exec("set role mk_runtime");
@@ -168,6 +170,64 @@ it("rehearses the staging schema with synthetic data and closed runtime roles", 
     ]);
     expect((await db.query("select count(*)::int n from mk.users")).rows).toEqual([{ n: 0 }]);
     await expect(db.query("select mk.claim_document_cleanup()")).rejects.toThrow();
+    await db.exec("reset role;set role mk_catalog_demo");
+    expect(
+      (await db.query("select mk.search_catalog('SQL','{}','newest',null,18)->>'total' as n")).rows,
+    ).toEqual([{ n: "4" }]);
+    await expect(db.query("select * from mk.users")).rejects.toThrow();
+    await expect(db.query("select * from mk.listings")).rejects.toThrow();
+  } finally {
+    await db.close();
+  }
+}, 60000);
+
+it("serializes internal submission and stage receipts with a scoped actor", async () => {
+  const db = new PGlite();
+  try {
+    for (const file of [
+      "staging/000_roles",
+      "001_identity",
+      "002_profile",
+      "003_domain",
+      "004_personal",
+    ])
+      await db.exec(sql(file));
+    await db.exec("insert into mk.users(display_name) values('A')");
+    for (const file of ["fixtures/domain", "013_internal_requests"]) await db.exec(sql(file));
+    const [row] = (
+      await db.query<{ student: string; staff: string; cv: string; job: string }>(
+        `select v.owner_id student,v.id cv,(select id from mk.users where display_name='Recruiter') staff,(select id from mk.listings where title='open') job from mk.document_versions v where object_key='private-A1'`,
+      )
+    ).rows;
+    if (!row) throw Error();
+    await db.exec("set role mk_runtime");
+    const login = (id: string) => db.query("select set_config('app.user_id',$1,false)", [id]);
+    const key = crypto.randomUUID(),
+      move = crypto.randomUUID();
+    await login(row.student);
+    const apply = (version = 1) =>
+      db.query<{ id: string }>(
+        "select * from mk.internal_request($1,$2,$3,'sim-1',array[$4::uuid],null)",
+        [key, row.job, version, row.cv],
+      );
+    const first = (await apply()).rows[0];
+    expect((await apply()).rows[0]).toEqual(first);
+    await expect(apply(2)).rejects.toThrow();
+    await login(row.staff);
+    const advance = () =>
+      db.query("select * from mk.internal_request($1,$2,1,null,null,'screening')", [
+        move,
+        first?.id,
+      ]);
+    expect((await advance()).rows[0]).toMatchObject({ version: 2 });
+    expect((await advance()).rows[0]).toMatchObject({ version: 2 });
+    await login(row.student);
+    expect((await db.query("select status from mk.applications")).rows).toEqual([
+      { status: "screening" },
+    ]);
+    await db.exec("reset role;update mk.assignments set revoked_at=now();set role mk_runtime");
+    await login(row.staff);
+    await expect(advance()).rejects.toThrow();
   } finally {
     await db.close();
   }

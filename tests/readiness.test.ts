@@ -77,3 +77,14 @@ it("only reports fixed codes, release, environment and opaque request ids", asyn
   expect(r.status).toBe(503);
   expect(r.headers.get("x-request-id")).toMatch(/^[a-f0-9]{32}$/);
 });
+
+import demo from "../apps/api/src/staging";
+
+it("demo has only health and public catalog, even if account flags leak in", async () => {
+  const env = { AUTH_ENABLED: "true", CATALOG_ENABLED: "true", CAMPUS_ENABLED: "true" };
+  expect((await demo.request("/api/v1/health", {}, env)).status).toBe(200);
+  expect((await demo.request("/api/v1/listings", {}, {})).status).toBe(503);
+  expect((await demo.request("/api/v1/listings", {}, env)).status).toBe(503);
+  expect((await demo.request("/api/v1/applications", {}, env)).status).toBe(404);
+  expect((await demo.request("/api/v1/documents", { method: "POST" }, env)).status).toBe(405);
+});

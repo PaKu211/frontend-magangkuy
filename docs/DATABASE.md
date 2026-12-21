@@ -199,3 +199,7 @@ mk.staffing memisahkan tim seleksi dari data kandidat. Perubahan status akun, an
 ## 012 · Evaluasi identitas per kueri
 
 012_identity_plan.sql membungkus pembacaan app.user_id dalam subkueri skalar pada self dan edit_self. PostgreSQL dapat menghitung identitas sekali per pernyataan. Pemeriksaan id dan status aktif tetap berlaku pada USING dan WITH CHECK. Batalkan 012 sebelum 011 untuk kembali ke ekspresi lama. Evaluasi indeks foreign key dengan beban pilot sebelum menambah biaya tulis.
+
+## Migrasi 013
+
+Setelah 012 jalankan 013_internal_requests.sql. Fungsi mk.internal_request memakai transaksi yang sama untuk mengunci operasi per aktor, memeriksa akses, memanggil mk.submit_internal atau mk.advance dan menyimpan hasil di mk.request_keys. Saat mundur, matikan INTERNAL_DEMO_ENABLED lalu jalankan rollback/013_internal_requests.sql sebelum rollback 012. Lamaran dan tanda terima tetap ada. staging/catalog_role.sql adalah langkah satu kali untuk database demo. Jangan berikan keanggotaan mk_runtime kepada pembaca.

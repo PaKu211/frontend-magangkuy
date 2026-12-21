@@ -271,3 +271,53 @@ it("persists a verified campus assignment through HTTP and rejects stale revocat
   expect((await call(candidates, "user_Staff")).status).toBe(404);
   expect(await (await call("partner/assigned", "user_Staff")).json()).toEqual({ items: [] });
 });
+
+it.runIf(process.env.MK_TEST_PASSWORD)(
+  "submits a pinned CV, replays safely and publishes one recruiter decision to the student",
+  async () => {
+    const op = (path: string, user: string, key: string, data: object, enabled = true) =>
+      api.request(
+        `/api/v1/${path}`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${user}`,
+            "Content-Type": "application/json",
+            "If-Match": '"1"',
+            "Idempotency-Key": key,
+          },
+          body: JSON.stringify(data),
+        },
+        { ...env, PARTNER_ENABLED: "true", INTERNAL_DEMO_ENABLED: String(enabled) },
+      );
+    const data = {
+      listingId: process.env.MK_TEST_OTHER,
+      documentVersionIds: [process.env.MK_TEST_CV],
+      confirmed: true,
+      consentVersion: "sim-1",
+    };
+    const key = uuid(),
+      path = "applications/internal",
+      student = "user_Applicant";
+    expect((await op(path, student, key, data, false)).status).toBe(503);
+    expect((await op(path, student, key, { ...data, confirmed: false })).status).toBe(422);
+    expect((await op(path, "user_Owner", key, data)).status).toBe(403);
+    const first = await op(path, student, key, data);
+    expect(first.status).toBe(201);
+    const receipt = (await first.json()) as { id: string; version: number };
+    expect(await (await op(path, student, key, data)).json()).toEqual(receipt);
+    expect((await op(path, student, uuid(), data)).status).toBe(409);
+    const decision = uuid(),
+      url = `applications/${receipt.id}/events`;
+    expect((await op(url, "user_Staff", decision, { toStatus: "screening" })).status).toBe(404);
+    for (let i = 0; i < 2; i++)
+      expect(
+        await (await op(url, "user_Interviewer", decision, { toStatus: "screening" })).json(),
+      ).toMatchObject({ id: receipt.id, version: 2 });
+    expect((await read(url, student)).items).toHaveLength(2);
+    expect((await read("applications", student)).items).toMatchObject([
+      { id: receipt.id, status: "screening" },
+    ]);
+  },
+  30000,
+);

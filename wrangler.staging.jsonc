@@ -1,6 +1,6 @@
 {
   "name": "magangkuy-staging",
-  "main": "apps/api/src/index.ts",
+  "main": "apps/api/src/staging.ts",
   "compatibility_date": "2026-01-01",
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": false,

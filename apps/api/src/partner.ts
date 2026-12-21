@@ -8,7 +8,7 @@ import {
 } from "@mk/contracts/partner";
 import { type Context, Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
-import { portalRead } from "./portal-store";
+import { portalRead, portalWrite } from "./portal-store";
 import type { authenticate, Config, Identity } from "./session";
 
 // Load authorization, job, pinned rows and database time under the same locks.
@@ -43,7 +43,7 @@ export function partnerRoutes(verify: typeof authenticate, port?: PartnerPort) {
       const url = env.HYPERDRIVE?.connectionString ?? env.DATABASE_URL;
       const { APP_ORIGIN: origin, CLERK_ISSUER: issuer } = env;
       if (
-        (!port && (!url || (action !== "list" && action !== "assigned"))) ||
+        (!port && (!url || !["list", "assigned", "apply", "move"].includes(action))) ||
         env.PARTNER_ENABLED !== "true" ||
         env.AUTH_ENABLED !== "true" ||
         !origin ||
@@ -60,7 +60,7 @@ export function partnerRoutes(verify: typeof authenticate, port?: PartnerPort) {
       }
       const id = c.req.param("id") ?? "";
       try {
-        if (!port || action === "assigned") {
+        if ((!port && action === "list") || action === "assigned") {
           if (!url || (action !== "assigned" && action !== "list"))
             return fail("PARTNER_UNAVAILABLE", 503);
           return c.json(
@@ -68,6 +68,7 @@ export function partnerRoutes(verify: typeof authenticate, port?: PartnerPort) {
           );
         }
         if (action === "list" || action === "history") {
+          if (!port) return fail("PARTNER_UNAVAILABLE", 503);
           const items = await port.transaction(
             identity,
             { resource: action, id },
@@ -121,6 +122,17 @@ export function partnerRoutes(verify: typeof authenticate, port?: PartnerPort) {
         });
         if (!result.success) return fail("INVALID_INPUT", 422);
         const op = result.data;
+        if (!port) {
+          if (
+            !url ||
+            (op.type !== "apply" && op.type !== "move") ||
+            env.INTERNAL_DEMO_ENABLED !== "true"
+          )
+            return fail("PARTNER_UNAVAILABLE", 503);
+          const value = await portalWrite(url, identity, op);
+          c.header("ETag", `"${value.version}"`);
+          return c.json(value, op.type === "apply" ? 201 : 200);
+        }
         const scope = {
           resource: action,
           id: op.type === "create" ? op.org : op.type === "apply" ? op.listingId : op.id,

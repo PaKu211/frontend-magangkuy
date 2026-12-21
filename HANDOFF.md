@@ -188,3 +188,12 @@ Pemeriksaan staging menemukan 28 dari 28 tabel mk ber-RLS. Migrasi 012 sudah ter
 Basis ae1ba46. Katalog menandai pemuatan sejak teks pencarian berubah. Tes menunggu respons kueri SQL dan penutupan dialog. Setelah satu timeout pada 390 px, skenario ini lulus 12 kali pada 320, 390 dan 1440 px. Periksa CI pada commit terbaru untuk matriks lengkap.
 
 Sesi pengelola Supabase menolak SET ROLE mk_runtime. Pemeriksaan hak memakai metadata dan pengujian PostgreSQL sementara. EXPLAIN untuk predikat identitas secara terpisah menunjukkan InitPlan dan pemakaian users_pkey. Ini belum menguji sesi runtime di staging. Jangan memberikan hak tambahan ke konektor untuk melewati batas itu. Gunakan login aplikasi khusus saat menghubungkan Worker.
+
+## M14.10 · Integrasi staging terbatas
+
+Audit awal menemukan bahwa konfigurasi staging sebelumnya memasang seluruh API, portal PostgreSQL baru mendukung pembacaan dan pengujian transport penyimpanan terpisah dari pengujian PostgreSQL. Urutan perbaikan mencakup pemisahan Worker, peran pembaca, migrasi transaksi internal, pengujian gabungan dan validasi konektivitas.
+
+- Supabase demo telah menerima 013. Hak eksekusi mk.internal_request diperiksa untuk mk_runtime dan ditolak untuk mk_catalog_demo. Peran pembaca dibuat NOLOGIN dengan batas lima koneksi.
+- Worker magangkuy-staging dan aset demo diunggah dengan alamat publik dinonaktifkan. Aktivasi login, rahasia lintas layanan dan publikasi memerlukan izin pemilik. Belum ada bukti kueri dari Worker ke Supabase.
+- Demo UI lokal diuji di 390 dan 1440 piksel. Simulasi berjalan di browser. Aktivasi Clerk ditunda. Jalur tulis internal hanya tersedia di API lengkap dengan flag khusus. Belum ada integrasi formulir akun langsung.
+- Tes gabungan dokumen memakai transport Storage tiruan. Uji bucket langsung, pemindai riil, Sentry, beban representatif, pemulihan staging serta persetujuan kampus masih terbuka. Larang data mahasiswa dan dokumen asli.
