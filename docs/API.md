@@ -113,3 +113,13 @@ Rute berikut memakai prefix /api/v1, otorisasi pemilik dan respons private, no-s
 - POST /document-versions/{id}/access hanya untuk pemilik versi ready. GET /document-downloads/{token} memeriksa ulang sesi, pemilik, status dan kedaluwarsa 60 detik. Akses lintas pemilik, versi dicabut atau izin kedaluwarsa menghasilkan 404. Jangan catat token atau URL bertanda tangan di log. Akses perekrut menunggu pengajuan internal dan pemeriksaan penugasan.
 
 Sebelum aktivasi, implementasikan DocumentPort dengan pemetaan identitas server, transaksi PostgreSQL dan RLS, penyimpanan privat, pemindai terisolasi, audit, batas laju dan pembersihan objek. Uji ulang T12 dengan layanan staging. Tidak ada jalur unggah anonim atau akses bucket publik.
+
+## F13 · Pratinjau impor M11
+
+UI memanggil extractListing di packages/contracts/imports.ts langsung dalam memori. Tidak ada permintaan HTTP dari panel. Parameter assist bernilai false secara bawaan. Hanya perubahan yang disetujui diteruskan ke formulir F06. Menutup panel membuang teks dan kutipan.
+
+POST /api/v1/imports/preview disiapkan untuk mode akun. Kirim JSON dengan tepat dua properti, text berupa teks publik 1–8.000 unit UTF-16 setelah pemeriksaan isi dan locale berupa id-ID atau en-US. Kedua locale menerima label Indonesia dan Inggris. Format numerik ambigu tetap kosong. Respons 200 private, no-store berisi fields dan evidence dengan delapan kunci title, company, deadline, source, city, mode, duration, pay. Nilai berupa string atau null. Deadline dinormalisasi ke YYYY-MM-DD. warnings berisi pesan per kunci bermasalah dan assisted memuat daftar kunci usulan model. Tidak ada perubahan data lamaran.
+
+Tanpa Bearer atau sesi valid hasilnya 401 saat layanan aktif. Origin berbeda 403, JSON rusak 400, badan lebih dari 50.000 byte 413, tipe salah 415, masukan tidak valid 422, kuota habis 429. Konfigurasi tidak lengkap, kegagalan adapter atau waktu reservasi melebihi 8 detik menghasilkan 503. Klien harus mempertahankan formulir manual.
+
+Aktivasi memerlukan AUTH_ENABLED dan IMPORT_ENABLED bernilai true, issuer dan origin yang sesuai serta adapter ImportBudget yang belum dipasang di entry point. Adapter wajib mereservasi batas akun (5 per hari UTC) dan batas global positif secara atomik serta menghormati pembatalan. Hanya identitas terverifikasi, tanggal UTC, batas dan sinyal diteruskan ke adapter. Rute menjalankan model lokal yang sama setelah reservasi berhasil. Sebelum aktivasi uji konkurensi lintas pekerja dan pastikan log tidak merekam badan permintaan atau respons.

@@ -83,3 +83,9 @@ Batas awal lima permintaan per akun per hari UTC ditambah batas global atomik se
 ## Lingkungan dan evolusi
 
 Lokal memakai PostgreSQL sementara, identitas tiruan khusus pengujian dan email sink. Preview memakai fixture berbeda per perubahan. Staging memiliki instance Clerk, bucket dan DB terpisah. Produksi memakai akun institusi dengan penanggung jawab dan MFA. Cegah build produksi memuat adapter demo. Jalankan migrasi expand → backfill → baca versi baru → hapus kolom lama setelah masa rollback. Catat versi API dan schema dalam setiap rilis.
+
+## ADR-06 · Impor lokal M11 · 21 Desember 2026
+
+Autentikasi ditunda dan anggaran provider belum dipastikan. Jalankan aturan label, tanggal dan tautan di browser. Jika pengguna memilih bantuan tambahan, klasifikasikan baris tanpa label dengan multinomial Naive Bayes dari contoh sintetis di local-model.ts. Hanya baris utuh yang lolos ambang selisih skor log 0,65 dan pemeriksaan bentuk boleh mengisi posisi atau perusahaan kosong. Konflik menghasilkan peringatan. Model tidak membuat nilai baru, membuka URL, menyimpan teks atau menghubungi layanan eksternal. Kehadiran beberapa lowongan dalam satu teks dapat menghasilkan pasangan keliru. Gunakan satu pengumuman per impor.
+
+Pilihan lokal menghindari biaya inferensi eksternal dan tetap berfungsi saat layanan akun mati. Kosakata terbatas dan akurasi pada pengumuman nyata belum diketahui. Batas kuota ADR-05 berlaku untuk layanan server. Jangan hubungkan penyedia eksternal tanpa evaluasi privasi, anggaran, validasi keluaran dan uji ulang T13. Untuk rollback lepaskan ImportStart dan rute preview, atau kembali ke M10. Tidak ada perubahan skema.

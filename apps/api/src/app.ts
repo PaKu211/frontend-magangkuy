@@ -3,11 +3,17 @@ import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { catalog } from "./catalog";
 import { type DocumentPort, documentRoutes } from "./documents";
+import { type ImportBudget, importRoutes } from "./imports";
 import { profile } from "./profile";
 import { authenticate, type Config } from "./session";
 
 const patch = profileInput.partial().refine((v) => Object.keys(v).length > 0);
-export function createApp(verify = authenticate, lookup = profile, documents?: DocumentPort) {
+export function createApp(
+  verify = authenticate,
+  lookup = profile,
+  documents?: DocumentPort,
+  budget?: ImportBudget,
+) {
   const app = new Hono<{ Bindings: Config }>();
   app.route("/api/v1/listings", catalog);
   app.get(healthPath, (c) =>
@@ -67,6 +73,7 @@ export function createApp(verify = authenticate, lookup = profile, documents?: D
     }
   });
   app.route("/api/v1", documentRoutes(verify, documents));
+  app.route("/api/v1/imports", importRoutes(verify, budget));
   app.notFound((c) => c.json({ error: { code: "NOT_FOUND" } }, 404));
   return app;
 }

@@ -1,6 +1,7 @@
 import { createRemoteJWKSet, type JWTVerifyGetKey, jwtVerify } from "jose";
 export type Config = {
   AUTH_ENABLED?: string;
+  IMPORT_ENABLED?: string;
   CLERK_ISSUER?: string;
   APP_ORIGIN?: string;
   DATABASE_URL?: string;

@@ -76,3 +76,9 @@ Clerk tetap ditunda. Belum ada pengiriman server, notifikasi sistem atau email. 
 Basis 657bd26. F12 simulasi di /dokumen dan lampiran pada lamaran katalog. Generator PDF sintetis di apps/web/src/sample-pdf.ts. Metadata versi di doc-store.ts dan lampiran tetap mengacu ke revisi tertentu. T12 lokal di tests/core.test.ts dan tests/documents.e2e.ts meliputi batas ukuran, penolakan isi berbeda, hasil pindai, akses pemilik, kedaluwarsa dan versi lama. Bukti visual di docs/screens. Tidak ada migrasi atau aktivasi layanan. Rollback ke M9 dengan menutup tab simulasi sebelum memuat ulang aplikasi.
 
 Clerk tetap ditunda. Rute apps/api/src/documents.ts terkunci tanpa DocumentPort. Pengujian menggunakan adapter tiruan. Jangan hubungkan berkas nyata sebelum menyelesaikan M4, RLS, pemindai, karantina privat dan verifikasi staging sesuai docs/API.md. Akses perekrut dan pengiriman resmi belum aktif. M11 berikutnya adalah impor teks publik dengan tinjauan per bidang, tolok ukur T13 dan fitur AI mati secara bawaan.
+
+## M11 · AI-Assisted Import · 21 Desember 2026
+
+Basis 41709ce. F13 dan T13 tersedia di /lamaran/baru melalui apps/web/src/import-panel.tsx. Aturan dan klasifikasi lokal berada di packages/contracts/imports.ts dan local-model.ts. Lihat README untuk alur, docs/QA.md untuk benchmark, ADR-06 untuk batas dan rollback serta docs/API.md untuk rute server yang tetap terkunci. Bukti visual dalam docs/screens/import-*.png dan paste-390.png. Tidak ada migrasi, kredensial, deployment atau aktivasi Clerk.
+
+Tahap berikutnya M12 Mitra, T14–16. Pertahankan simulasi sintetis terpisah dari akses produksi selama M4 dan kebijakan organisasi belum teruji. Jangan mengirim catatan pribadi, teks impor, bukti atau berkas nyata ke mitra.

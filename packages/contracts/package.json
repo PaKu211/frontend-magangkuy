@@ -8,6 +8,8 @@
     "./dashboard": "./dashboard.ts",
     "./reminders": "./reminders.ts",
     "./documents": "./documents.ts",
+    "./imports": "./imports.ts",
+    "./local-model": "./local-model.ts",
     "./catalog": "./catalog.ts"
   },
   "dependencies": {

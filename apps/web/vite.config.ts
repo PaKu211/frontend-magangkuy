@@ -3,6 +3,7 @@ import api from "../api/src/index";
 
 const env = loadEnv("development", import.meta.dirname, [
   "AUTH_ENABLED",
+  "IMPORT_ENABLED",
   "APP_ORIGIN",
   "CLERK_ISSUER",
   "DATABASE_URL",
@@ -19,7 +20,7 @@ const bridge: Connect.NextHandleFunction = async (req, res, next) => {
     let size = 0;
     for await (const chunk of req) {
       size += chunk.length;
-      if (size > 4096) {
+      if (size > (req.url.split("?")[0] === "/api/v1/imports/preview" ? 50000 : 4096)) {
         res.writeHead(413);
         res.end();
         return;

@@ -2,7 +2,7 @@
 
 [Pratinjau desktop](docs/screens/catalog-1440.png) · [Pratinjau ponsel](docs/screens/catalog-390.png)
 
-Branch produk **magangkuy** · M10 Document Management. Pertahankan branch ini sebagai jalur pengembangan tersendiri. Target PR produk adalah magangkuy. Jangan gabungkan seluruh branch ini ke main karena main memuat tugas kuliah dan struktur kedua branch berbeda.
+Branch produk **magangkuy** · M11 AI-Assisted Import. Pertahankan branch ini sebagai jalur pengembangan tersendiri. Target PR produk adalah magangkuy. Jangan gabungkan seluruh branch ini ke main karena main memuat tugas kuliah dan struktur kedua branch berbeda.
 
 [Indeks spesifikasi](MAGANGKUY.md) · [Panduan agen](AGENTS.md) · [Progres](HANDOFF.md) · [Tahapan](docs/ROADMAP.md)
 
@@ -95,3 +95,18 @@ Mode simulasi satu tab. Biarkan tab terbuka. Jika browser menunda timer, pemerik
 4. Kembali ke Dokumen, tambahkan versi baru dan lihat versi lama tetap terhubung ke lamaran. Versi yang belum dipakai dapat dihapus. Nomor versi tidak digunakan ulang.
 
 Gunakan data sintetis saja. Jangan pilih berkas pribadi. Browser membaca berkas sementara untuk membandingkan isinya. Hanya metadata versi contoh yang disimpan di sesi tab. PDF unduhan dibuat ulang secara lokal. Menutup tab dapat menghapus riwayat, sementara salinan yang diunduh tetap ada di perangkat. Penyimpanan privat dan pemindaian produksi belum terhubung.
+
+## M11 · Impor teks lowongan
+
+Buka **Lamaran → Tambah eksternal** di `/lamaran/baru`. Pilih **Impor teks lowongan**, lalu **Coba contoh** atau tempel pengumuman publik. Untuk mencoba klasifikasi tanpa label, tempel dua baris berikut dan centang **Bantu dengan AI lokal**.
+
+```text
+Data Engineer Intern
+PT Cakra Digital
+```
+
+Klik **Tinjau hasil**. Bandingkan tiap saran dengan kutipannya, koreksi isian dan pilih kolom. Isian lama tidak dipilih untuk ditimpa secara otomatis. Lokasi, sistem kerja, durasi dan uang saku masuk ke catatan pribadi bila dipilih. **Pakai** hanya mengubah formulir. **Simpan lamaran** menyimpan pilihan dalam simulasi sesi tab M7. Tidak ada pengiriman lamaran ke perusahaan.
+
+Gunakan data sintetis untuk pengujian. Hindari CV, nomor pribadi dan tautan privat. Pemeriksaan pola tidak dapat mengenali semua data sensitif. Seluruh impor UI berjalan di browser tanpa kunci API atau koneksi ke penyedia model. AI lokal mati saat panel dibuka. Jalankan `pnpm benchmark:import` untuk melihat hasil per bidang.
+
+[Tempel teks](docs/screens/paste-390.png) · [320 px](docs/screens/import-320.png) · [390 px](docs/screens/import-390.png) · [Tablet](docs/screens/import-768.png) · [Desktop](docs/screens/import-1440.png)

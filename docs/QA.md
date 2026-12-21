@@ -29,3 +29,23 @@ Ini rencana uji. Semua pengujian aplikasi berstatus belum dijalankan sampai ada 
 - Playwright menjalankan T01–T18 sesuai modul aktif. N01, N03, N08 meliputi performa, keyboard dan perangkat nyata. N02 dan N06 memerlukan staging. N04 dan N07 menguji isolasi dan gangguan layanan. N05 mengikuti [runbook](OPERATIONS.md).
 - Simpan hasil berupa commit, lingkungan, tanggal, fixture, expected, actual, bukti tersanitasi, status dan pemilik tindak lanjut. Pisahkan skipped dari passed.
 - Pilot P5 memerlukan semua kasus aktif lulus, tidak ada bug kritis terbuka, restore terukur dan persetujuan kampus. Kegagalan akses lintas akun menghentikan pilot. Fitur AI boleh tetap dimatikan jika T13 gagal.
+
+## T13 · Hasil M11
+
+Jalankan `pnpm benchmark:import`. Lima puluh pengumuman sintetis mencakup label bilingual, baris tanpa label, tanggal ambigu atau tidak valid, konflik, tautan berisiko dan instruksi sisipan. Nilai yang tidak ditentukan di acuan dianggap null. Presisi membagi jumlah benar dengan jumlah terisi. Cakupan benar membagi jumlah benar dengan jumlah acuan. Hitung terpisah usulan tanpa acuan atau tanpa bukti.
+
+| Bidang | Acuan | Benar tanpa model | Benar dengan model | Terisi dengan model | Rekaan |
+|---|---:|---:|---:|---:|---:|
+| Posisi | 24 | 14 | 23 | 23 | 0 |
+| Perusahaan | 19 | 9 | 17 | 17 | 0 |
+| Tenggat | 8 | 8 | 8 | 8 | 0 |
+| Tautan | 6 | 6 | 6 | 6 | 0 |
+| Lokasi | 7 | 7 | 7 | 7 | 0 |
+| Sistem kerja | 7 | 7 | 7 | 7 | 0 |
+| Durasi | 7 | 7 | 7 | 7 | 0 |
+| Uang saku | 7 | 7 | 7 | 7 | 0 |
+| Total | 85 | 65 | 82 | 82 | 0 |
+
+Presisi terisi 100% per bidang pada sampel ini. Cakupan benar naik dari 76,5% menjadi 96,5%. Satu posisi dan dua perusahaan terlewat. Hasil sintetis ini belum mengukur kinerja pada pengumuman kampus nyata. Sebelum pilot, ulangi dengan sampel berizin yang dianonimkan dan ditandai secara independen.
+
+tests/imports.e2e.ts menguji keyboard, ukuran layar 320/390/768/1440, sunting dan pilih, pelestarian isian manual, penyimpanan eksplisit serta tidak adanya pengiriman teks ke API. Pengujian adapter sintetis mencakup flag mati, input salah, kuota ditolak dan timeout. Provider eksternal tidak dipakai.

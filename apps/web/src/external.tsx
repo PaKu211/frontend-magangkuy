@@ -25,6 +25,7 @@ import { useState } from "react";
 import { date, Modal } from "./panels";
 import { readEntries, temporary, writeEntries } from "./tab-store";
 import "./external.css";
+import { ImportStart } from "./import-panel";
 
 function end(closes: string) {
   return new Date(Date.parse(closes) - 1).toISOString();
@@ -157,6 +158,16 @@ export function ExternalForm({
       </button>
       <h1>{row ? "Edit lowongan eksternal" : "Tambah lamaran eksternal"}</h1>
       <p>Catat posisi dari situs karier, media sosial, atau rekomendasi teman.</p>
+      {!row && (
+        <ImportStart
+          draft={d}
+          apply={(next) => {
+            set(next);
+            setErrors({});
+            fail("");
+          }}
+        />
+      )}
       <form
         noValidate
         onSubmit={(e) => {
