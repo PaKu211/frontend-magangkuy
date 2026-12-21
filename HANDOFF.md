@@ -88,3 +88,11 @@ Tahap berikutnya M12 Mitra, T14–16. Pertahankan simulasi sintetis terpisah dar
 Basis 475c0f3. Buka /mitra dan /simulasi-internal dari Beranda dalam satu tab. Navigasi portal dimuat terpisah. Lihat packages/contracts/partner.ts untuk F14–16, apps/web/src/partner-store.ts untuk data sintetis, apps/api/src/partner.ts untuk kontrak transaksi dan tests/partner.* untuk T14–16. Simulasi menyimpan satu snapshot per perubahan pada mk:partner-lab:v1. Browser memeriksa kembali versi CV M10 saat mengirim. Identitas contoh dan isi sessionStorage tidak memberikan otorisasi server. Tidak ada migrasi, aktivasi Clerk atau deployment. Rollback dengan kembali ke M11 dan tutup tab simulasi.
 
 M13 berikutnya menangani moderator kampus, pengaduan, verifikasi dan laporan. Gunakan operasi review yang memerlukan MFA, kampus sesuai dan tanpa keanggotaan di perusahaan terkait. Penugasan perekrut saat ini berasal dari data contoh. Jangan otomatis memberikan akses kandidat kepada pembuat lowongan. Pertahankan pemisahan katalog publik sampai T14–18 serta pengujian layanan nyata lulus. Lihat docs/API.md dan docs/QA.md untuk batas produksi.
+
+## M13 · Portal kampus · 21 Desember 2026
+
+Melanjutkan d12e1af pada magangkuy. Buka /simulasi-internal dan /kampus di tab yang sama. Gunakan data contoh. Antrean, verifikasi, keanggotaan, agregat dan audit memakai snapshot M12. Peran moderator dengan MFA dapat meninjau lowongan dan pengaduan. Izin tambahan campusAdmin diperlukan untuk keputusan kemitraan dan keanggotaan. Tab lama tanpa members tidak memiliki anggota contoh. Reset dengan menutup tab.
+
+Pemeriksaan lokal pada salinan berkas yang diperlukan dari GitHub mencakup skrip dokumentasi, lint, typecheck, build, 36 tes Vitest dan 16 skenario Chromium M12–M13 di empat lebar. Belum menjalankan seluruh suite browser atau menguji perangkat fisik. Tinjau docs/API.md dan docs/QA.md. Tidak ada migrasi, layanan baru atau deploy. Rollback dengan membatalkan commit M13 dan menutup tab simulasi.
+
+M14 berikutnya menangani kualitas. Pertahankan katalog terpisah dan CAMPUS_ENABLED nonaktif. CampusPort, MFA nyata dan isolasi basis data untuk jalur internal belum diuji di layanan nyata. Uji dengan data sintetis serta dua organisasi dan kampus sebelum aktivasi.

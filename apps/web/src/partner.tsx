@@ -35,6 +35,7 @@ import {
 import { type ReactNode, useState } from "react";
 import { date, Modal } from "./panels";
 import { actor, blank, commit, readLab } from "./partner-store";
+import { ReportForm } from "./report-form";
 import "./partner.css";
 
 type Candidate = ReturnType<typeof candidates>[number];
@@ -201,10 +202,14 @@ function Portal({
             <ArrowLeft /> Beranda
           </a>
           {!student && links}
+          <a href="/kampus">
+            Portal kampus <ArrowRight />
+          </a>
         </div>
         {student ? (
           <>
             <h1>Lamaran internal</h1>
+            <ReportForm w={w} update={update} />
             <p>
               Simulasi mahasiswa · {user.profile?.name}. Tidak ada pengiriman ke perusahaan nyata.
             </p>

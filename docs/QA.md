@@ -59,3 +59,11 @@ Jalankan `pnpm test` untuk aturan domain dan rute HTTP serta `pnpm build` lalu `
 - T16 menguji pencabutan penugasan antarpermintaan, daftar kolom yang boleh dibagikan, pembatasan transisi, tahap terminal, tanggapan tawaran dan penarikan. Browser memeriksa perubahan dari kedua tampilan dalam tab yang sama tanpa permintaan tulis jaringan.
 
 Batas pembuktian meliputi penyimpanan simulasi dan adapter uji. Ulangi pada dua koneksi PostgreSQL independen, termasuk rollback saat penulisan outbox gagal, RLS lintas organisasi, pencabutan akses berkas dan sesi nyata sebelum pilot. Moderasi dan pelaporan T17–18 dilanjutkan di M13.
+
+## T17–18 · Kampus
+
+Jalankan pnpm test, pnpm build dan pnpm test:e2e tests/campus.e2e.ts tests/partner.e2e.ts.
+
+- T17 menguji tanda terima, duplikasi, input palsu, pembatasan lingkup antrean dan audit, kerahasiaan pelapor, versi usang dan keputusan yang bertahan setelah muat ulang.
+- T18 menguji MFA, konflik kepentingan, penangguhan, larangan mengubah akses sendiri, pemisahan kampus dan hitungan empat atau lima orang unik. Playwright memeriksa Enter, Escape, lebar halaman dan dialog serta alur keputusan pada 320, 390, 768 dan 1440 px.
+- Sebelum pilot, uji kembali dengan akun institusi, MFA nyata, RLS, dua penulisan bersamaan, kegagalan audit dan pencabutan sesi. Periksa risiko identifikasi dari teks bebas dan selisih antarperiode. Jangan aktifkan layanan internal berdasarkan simulasi.

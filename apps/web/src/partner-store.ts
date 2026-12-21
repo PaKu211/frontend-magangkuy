@@ -1,3 +1,4 @@
+import type { CampusWorkspace } from "@mk/contracts/campus";
 import type {
   Actor,
   Content,
@@ -129,7 +130,10 @@ export function seed(): Workspace {
     version: 1,
     history: [{ stage: "submitted", by: "student", at: new Date().toISOString() }],
   }));
-  const w: Workspace = {
+  const w: CampusWorkspace = {
+    members: [
+      { id: "member-1", user: "moderator-contoh", campus: "campus", state: "active", version: 1 },
+    ],
     positions,
     submissions,
     orgs: [
@@ -190,4 +194,10 @@ export async function commit(student: boolean, op: Operation) {
     return next.workspace;
   };
   return navigator.locks ? navigator.locks.request(key, run) : run();
+}
+
+export function saveCampus(change: (current: CampusWorkspace) => CampusWorkspace) {
+  const next = change(readLab());
+  sessionStorage.setItem(key, JSON.stringify(next));
+  return next;
 }

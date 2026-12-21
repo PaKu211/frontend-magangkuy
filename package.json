@@ -11,7 +11,7 @@
     "build": "pnpm typecheck && vite build apps/web && tsc -p apps/api",
     "lint": "biome check .",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run tests/core.test.ts tests/partner.test.ts tests/import-benchmark.test.ts packages/db/isolation.test.ts",
+    "test": "vitest run tests/core.test.ts tests/partner.test.ts tests/campus.test.ts tests/import-benchmark.test.ts packages/db/isolation.test.ts",
     "benchmark:import": "vitest run tests/import-benchmark.test.ts --silent=false --reporter=verbose",
     "test:e2e": "playwright test",
     "check": "python3 tools/check_docs.py && pnpm lint && pnpm test && pnpm build && pnpm test:e2e",

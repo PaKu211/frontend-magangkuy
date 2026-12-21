@@ -1,0 +1,46 @@
+.campusHero {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  background: var(--tint);
+  padding: clamp(16px, 4vw, 36px);
+  border-radius: 20px;
+  margin-bottom: 24px;
+}
+.campusHero strong {
+  font-size: 1.25rem;
+  color: var(--green);
+}
+.campusHero .ptOver {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.campus .ptTabs {
+  flex-wrap: wrap;
+  gap: 6px 16px;
+}
+.campus .ptRow {
+  flex-wrap: wrap;
+}
+.campus .ptGrow {
+  flex: 1 1 320px;
+  overflow-wrap: anywhere;
+}
+.campus .ptGrow p {
+  display: block;
+}
+.campus summary {
+  cursor: pointer;
+  color: var(--green);
+  font-weight: 700;
+  padding: 10px 0;
+}
+.campus :is(.ptNotice, .panelbody, .actions) {
+  overflow-wrap: anywhere;
+}
+.campus .actions {
+  flex-wrap: wrap;
+}

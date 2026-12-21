@@ -1,6 +1,7 @@
 import { health, healthPath, profileInput } from "@mk/contracts";
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
+import { type CampusPort, campusRoutes } from "./campus";
 import { catalog } from "./catalog";
 import { type DocumentPort, documentRoutes } from "./documents";
 import { type ImportBudget, importRoutes } from "./imports";
@@ -15,6 +16,7 @@ export function createApp(
   documents?: DocumentPort,
   budget?: ImportBudget,
   partners?: PartnerPort,
+  campus?: CampusPort,
 ) {
   const app = new Hono<{ Bindings: Config }>();
   app.route("/api/v1/listings", catalog);
@@ -77,6 +79,7 @@ export function createApp(
   app.route("/api/v1", documentRoutes(verify, documents));
   app.route("/api/v1/imports", importRoutes(verify, budget));
   app.route("/api/v1", partnerRoutes(verify, partners));
+  app.route("/api/v1", campusRoutes(verify, campus));
   app.notFound((c) => c.json({ error: { code: "NOT_FOUND" } }, 404));
   return app;
 }

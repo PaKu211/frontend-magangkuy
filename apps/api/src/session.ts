@@ -3,6 +3,7 @@ export type Config = {
   AUTH_ENABLED?: string;
   IMPORT_ENABLED?: string;
   PARTNER_ENABLED?: string;
+  CAMPUS_ENABLED?: string;
   CLERK_ISSUER?: string;
   APP_ORIGIN?: string;
   DATABASE_URL?: string;

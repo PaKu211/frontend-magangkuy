@@ -143,3 +143,22 @@ Semua mutasi memakai JSON hingga 32.000 byte. POST memerlukan Idempotency-Key UU
 Validasi gagal menghasilkan 422, prasyarat versi hilang 428, versi usang 412, duplikat atau konflik kunci 409. Penugasan hilang menghasilkan 404 pada akses kandidat. Keputusan moderator tersedia sebagai operasi domain review untuk pengujian independen. Endpoint moderasi kampus tetap bagian M13.
 
 PartnerPort.transaction harus memuat identitas aktif dan konteks kampus terbaru, keanggotaan, relasi mitra, penugasan, dokumen milik pemohon dan baris terkait dalam transaksi yang sama. Gunakan waktu database setelah penguncian. Batalkan seluruh perubahan bila callback gagal. Simpan hanya selisih yang sah, gunakan batas unik, RLS dan idempotensi sesuai desain database. Jangan mengekspos Workspace atau menyimpan salinan penuh sebagai respons. Sebelum aktivasi ganti kebijakan simulasi dengan kebijakan resmi berversi dan uji akses berkas privat secara independen.
+
+## M13 · Pengaduan dan moderasi kampus
+
+Semua rute berikut berada di /api/v1. Wajib Bearer, AUTH_ENABLED, PARTNER_ENABLED, CAMPUS_ENABLED, origin dan issuer yang sesuai serta CampusPort. Tanpa adapter, permintaan dengan token menerima 503. Batas badan JSON 4096 byte. Respons privat memakai no-store.
+
+| Operasi | Masukan dan hasil |
+|---|---|
+| POST /listings/:id/reports | Mahasiswa mengirim category dan details hingga 1000 karakter untuk lowongan terbit mitra terverifikasi. 201 mengembalikan id. Satu pengaduan per akun per lowongan, termasuk setelah selesai. Duplikat mendapat 409. |
+| GET /campuses/:campus/queue | Moderator dengan MFA menerima organisasi, lowongan selain draf, pengaduan tanpa kolom pelapor, audit sesuai lingkup dan jumlah pelamar unik. Anggota lain hanya tersedia bagi admin. |
+| GET /campuses/:campus/summary | from dan to wajib dalam format YYYY-MM-DD, inklusif UTC berdasarkan waktu submitted. participantCount bernilai null di bawah lima orang. |
+| POST /campuses/:campus/reviews | listingId dan decision bernilai published atau returned. |
+| PATCH /campuses/:campus/listings/:id | Menutup lowongan. |
+| PATCH /reports/:id | Menyelesaikan pengaduan terbuka. |
+| PATCH /campuses/:campus/memberships/:id | Admin mengubah state anggota lain menjadi active atau suspended. Peran tidak dapat diubah. |
+| PATCH /campuses/:campus/partnerships/:id | Admin menyertakan expected berisi status lama dan status baru verified atau suspended. |
+
+Semua keputusan menyertakan reason sepanjang 1–600 karakter. Selain perubahan kemitraan, versi dikirim melalui If-Match berupa angka dalam tanda kutip. Versi hilang menghasilkan 428, prasyarat usang 412 dan input tidak sah 422. Respons sukses berisi id dan status. Alasan pada lowongan bisa dibaca mitra. Jangan mencantumkan identitas atau menyalin keterangan pelapor.
+
+CampusPort harus memuat sesi, MFA, kewenangan admin, keanggotaan aktif, konflik perusahaan dan waktu dari sumber tepercaya dalam transaksi yang sama dengan keputusan dan audit. Parameter rute hanya memilih sumber daya. Kunci baris dan keunikan pengaduan wajib ditegakkan di penyimpanan sebelum aktivasi. Adapter produksi belum tersedia.
