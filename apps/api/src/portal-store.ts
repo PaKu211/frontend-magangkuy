@@ -70,7 +70,7 @@ export async function portalWrite(
       await tx`select set_config('app.user_id',${user.id}::text,true)`;
       const [row] = await tx<
         { id: string; version: number }[]
-      >`select * from mk.internal_request(${op.key},${target},${op.version},${op.type === "apply" ? op.consentVersion : null},${tx.array(files)}::uuid[],${op.type === "move" ? op.toStatus : null})`;
+      >`select * from mk.internal_request(${op.key},${target},${op.version},${op.type === "apply" ? op.consentVersion : null},ARRAY(SELECT jsonb_array_elements_text(${JSON.stringify(files)}::text::jsonb)::uuid),${op.type === "move" ? op.toStatus : null})`;
       if (!row) throw Error("Missing receipt");
       return row;
     });

@@ -299,7 +299,7 @@ it.runIf(process.env.MK_TEST_PASSWORD)(
       expect((await send(info.uploadUrl, "PUT", bytes)).status).toBe(409);
       expect((await send(`${path}/access`)).status).toBe(404);
       expect(await (await send(`${path}/confirm`)).json()).toMatchObject({ state: "ready" });
-      expect((await send(`${path}/access`, "POST", undefined, "user_A")).status).toBe(404);
+      expect((await send(`${path}/access`, "POST", undefined, "user_Applicant")).status).toBe(404);
       const ticket = (await (await send(`${path}/access`)).json()) as { url: string };
       expect(new Uint8Array(await (await send(ticket.url, "GET")).arrayBuffer())).toEqual(bytes);
       expect((await send(ticket.url, "GET")).status).toBe(404);
