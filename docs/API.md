@@ -81,3 +81,12 @@ Rute /lamaran/baru dan /lamaran/{id}/edit menggunakan Draft dan externalEntry di
 Posisi dan perusahaan masing-masing 1–140 karakter. Sumber HTTPS opsional maksimal 2.048 karakter tanpa kredensial. Duplikasi diperiksa berdasarkan pasangan posisi dan perusahaan yang dinormalisasi atau URL tanpa fragmen dan parameter pelacakan umum. Pemeriksaan mencakup arsip dan mengecualikan ID yang sedang diedit. Konfirmasi eksplisit mengizinkan entri terpisah.
 
 Zona Asia/Jakarta. Untuk tahap awal submitted, tanggal kirim wajib dan tidak boleh setelah hari ini. Peristiwa dateOnly menyimpan awal hari WIB sebagai penanda UTC dan ditampilkan sebagai tanggal saja. CSV mengosongkan kolom instan kirim untuk dateOnly dan menyediakan tanggal WIB. Tenggat closesAt adalah batas eksklusif awal hari berikutnya dalam UTC atau null. Edit metadata menaikkan versi tanpa menulis ulang peristiwa. Saat migrasi ke akun, ulangi validasi dan otorisasi di server.
+
+## M8 · Agregasi lokal F08
+
+/beranda memanggil dashboard(rows, jobs, saved, now) di packages/contracts/dashboard.ts. GET /me/dashboard masih rancangan untuk pengguna terautentikasi. Tidak ada pengiriman data sesi ke API katalog.
+
+- counts.bookmarks menghitung ID tersimpan unik secara mandiri. counts.submitted menghitung lamaran nonarsip dengan peristiwa submitted, termasuk hasil akhir. counts.active adalah bagian dari submitted yang masih memiliki transisi.
+- Agenda memakai tanggal akhir pendaftaran katalog atau hari WIB yang memuat closesAt dikurangi satu milidetik. Nomor hari relatif negatif masuk overdue, nol masuk today, 1–7 inklusif masuk upcoming. Tenggat kosong atau lebih jauh tidak tampil. Urutan stabil menurut tanggal, posisi dan ID.
+- Satu ID katalog hanya menghasilkan satu tugas. Jika sudah dilacak, hanya entri Persiapan nonarsip yang menghasilkan tugas. Entri eksternal memiliki ID sendiri. recent berisi maksimal empat peristiwa nonarsip terbaru tanpa catatan privat.
+- UI memperbarui waktu saat tengah malam WIB, tab kembali terlihat atau jendela mendapat fokus. Untuk produksi gunakan waktu server dan otorisasi pemilik sebelum agregasi.

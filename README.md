@@ -2,7 +2,7 @@
 
 [Pratinjau desktop](docs/screens/catalog-1440.png) · [Pratinjau ponsel](docs/screens/catalog-390.png)
 
-Branch produk **magangkuy** · M7 External Internship Management. Pertahankan branch ini sebagai jalur pengembangan tersendiri. Target PR produk adalah magangkuy. Jangan gabungkan seluruh branch ini ke main karena main memuat tugas kuliah dan struktur kedua branch berbeda.
+Branch produk **magangkuy** · M8 Dashboard dan Beranda. Pertahankan branch ini sebagai jalur pengembangan tersendiri. Target PR produk adalah magangkuy. Jangan gabungkan seluruh branch ini ke main karena main memuat tugas kuliah dan struktur kedua branch berbeda.
 
 [Indeks spesifikasi](MAGANGKUY.md) · [Panduan agen](AGENTS.md) · [Progres](HANDOFF.md) · [Tahapan](docs/ROADMAP.md)
 
@@ -62,3 +62,14 @@ Mode tanpa akun memakai sessionStorage untuk data simulasi. Data dapat dibaca ol
 4. Pilih **Eksternal** di filter sumber. Gunakan **Edit lowongan** untuk membetulkan posisi, perusahaan, tautan atau tenggat tanpa mengubah riwayat. Perubahan tahap dan catatan menggunakan kontrol tersendiri. Pulihkan entri arsip sebelum mengeditnya.
 
 Batas mode simulasi M6 tetap berlaku. CSV mengecualikan tautan dan catatan. JSON memuat keduanya. Membuka tautan di tab baru menghubungkan browser ke situs tujuan tanpa mengubah tahap di Magangkuy.
+
+## M8 · Beranda
+
+[Desktop](docs/screens/dashboard-1440.png) · [Tablet](docs/screens/dashboard-768.png) · [Ponsel](docs/screens/dashboard-390.png) · [Ponsel kecil](docs/screens/dashboard-320.png)
+
+1. Buka **Beranda** atau /beranda. Pengunjung baru tetap masuk lewat Jelajah. Jika belum ada data, pilih **Jelajahi lowongan** atau **Catat lamaran**.
+2. Untuk mencoba pergantian hari, catat tiga lowongan eksternal contoh dengan tenggat kemarin, hari ini dan besok. Agenda mengurutkan tenggat yang terlewat, hari ini dan tujuh hari berikutnya. Tanggal mengikuti jam perangkat dalam WIB. Katalog M5 menggunakan data contoh tetap per 21 Desember 2026 sehingga label relatif di Jelajah bisa berbeda.
+3. Pilih baris agenda untuk membuka detail. Mencatat posisi tersimpan tidak menggandakan tenggat. Pindah dari Persiapan ke Dilamar untuk mengeluarkan tenggat pendaftaran dari agenda. Arsip menyembunyikan lamaran dari Beranda.
+4. Ringkasan memisahkan jumlah bookmark, lamaran yang pernah dikirim dan bagian dari lamaran terkirim yang masih dalam proses. Ketiga angka ini tidak dijumlahkan. Empat perubahan tahap terbaru membuka detail lamaran terkait.
+
+Semua data pribadi simulasi tetap terbatas pada tab ini. Beranda belum mengirim notifikasi. Jika katalog tidak tersedia, data eksternal tetap tampil dan tombol Coba lagi memuat ulang katalog.

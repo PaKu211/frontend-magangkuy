@@ -459,3 +459,43 @@ button.danger:hover {
     font-size: 0.8rem;
   }
 }
+.shortNav {
+  display: none;
+}
+@media (max-width: 960px) {
+  .bar {
+    grid-template-columns: 1fr auto;
+    gap: 4px;
+    padding: 10px 0;
+  }
+  nav {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 540px) {
+  nav {
+    gap: 2px;
+    width: 100%;
+  }
+  nav button {
+    flex: 1;
+    flex-direction: column;
+    padding: 6px 2px;
+    gap: 3px;
+    font-size: 0.78rem;
+  }
+  nav button svg {
+    display: block;
+    width: 18px;
+    height: 18px;
+  }
+  .savedNav {
+    display: none;
+  }
+  .shortNav {
+    display: inline;
+  }
+}

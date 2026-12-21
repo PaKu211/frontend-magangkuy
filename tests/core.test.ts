@@ -206,3 +206,34 @@ it("rejects unsafe source links and excludes links and notes from CSV", () => {
   expect(csv([row])).not.toContain("private");
   expect(csv([row])).toContain("'=value");
 });
+
+import { dashboard, nextMidnight } from "../packages/contracts/dashboard";
+
+it("uses exclusive WIB midnight and an inclusive day seven", () => {
+  const before = Date.parse("2026-12-21T16:59:59.999Z");
+  expect(nextMidnight(before)).toBe(before + 1);
+  const rows = ["2026-12-28", "2026-12-21", "2026-12-29", "", "2026-12-22"].map((deadline) =>
+    externalEntry({ ...draft, deadline }, time),
+  );
+  const a = dashboard(rows, [], [], before);
+  expect(a.upcoming.map((t) => t.offset)).toEqual([1, 7]);
+  expect(a.today).toHaveLength(1);
+  const b = dashboard(rows, [], [], before + 1);
+  expect(b.overdue).toHaveLength(1);
+  expect(b.today).toHaveLength(1);
+  expect(b.upcoming.map((t) => t.offset)).toEqual([6, 7]);
+});
+it("keeps bookmarks distinct from active and historical submissions, suppressing archived tasks", () => {
+  const sent = revise(entry, 1, { type: "stage", stage: "submitted" }, time);
+  const closed = revise(sent, 2, { type: "stage", stage: "rejected" }, time);
+  const saved = [entry.id, entry.id];
+  const pending = dashboard([entry], jobs, saved, Date.parse(time));
+  expect(pending.upcoming).toHaveLength(1);
+  expect(pending.counts).toEqual({ bookmarks: 1, submitted: 0, active: 0 });
+  const result = dashboard([closed], jobs, saved, Date.parse(time));
+  expect(result.counts).toEqual({ bookmarks: 1, submitted: 1, active: 0 });
+  expect(result.upcoming).toHaveLength(0);
+  const archived = dashboard([{ ...entry, archived: true }], jobs, saved, Date.parse(time));
+  expect(archived.recent).toEqual([]);
+  expect(archived.upcoming).toEqual([]);
+});

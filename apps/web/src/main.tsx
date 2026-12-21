@@ -1,4 +1,4 @@
-import { BriefcaseBusiness } from "lucide-react";
+import { BriefcaseBusiness, House } from "lucide-react";
 import { readEntries, track } from "./tab-store";
 import "@fontsource-variable/plus-jakarta-sans";
 import "@mk/ui/tokens.css";
@@ -44,6 +44,7 @@ import {
 import "./style.css";
 import "./tracker.css";
 
+const Home = lazy(() => import("./home"));
 const Tracker = lazy(() => import("./tracker").then((m) => ({ default: m.Tracker })));
 const storeKey = "mk:example:saved:v1";
 function bookmarks(): string[] {
@@ -107,6 +108,7 @@ function App() {
     return () => clearTimeout(t);
   }, [notice]);
   const p = url.searchParams;
+  const home = url.pathname === "/beranda";
   const tracking = url.pathname === "/lamaran" || url.pathname.startsWith("/lamaran/");
   const [saveError, setSaveError] = useState("");
   const collection = url.pathname === "/tersimpan";
@@ -164,17 +166,27 @@ function App() {
             magangkuy
           </a>
           <nav aria-label="Navigasi utama">
+            <button type="button" aria-pressed={home} onClick={() => go("/beranda")}>
+              <House />
+              Beranda
+            </button>
             <button
               type="button"
-              aria-pressed={!collection && !tracking}
+              aria-pressed={!collection && !tracking && !home}
               onClick={() => go("/jelajah")}
             >
               <Compass />
               Jelajah
             </button>
-            <button type="button" aria-pressed={collection} onClick={() => go("/tersimpan")}>
+            <button
+              type="button"
+              aria-label={`Tersimpan (${saved.length})`}
+              aria-pressed={collection}
+              onClick={() => go("/tersimpan")}
+            >
               <Bookmark />
-              Tersimpan ({saved.length})
+              <span className="savedNav">Tersimpan ({saved.length})</span>
+              <span className="shortNav">Simpan</span>
             </button>
             <button type="button" aria-pressed={tracking} onClick={() => go("/lamaran")}>
               <BriefcaseBusiness />
@@ -193,7 +205,17 @@ function App() {
           </button>
         </div>
       </header>
-      {tracking ? (
+      {home ? (
+        <Suspense fallback={<p className="wrap">Memuat beranda…</p>}>
+          <Home
+            jobs={jobs}
+            saved={saved}
+            go={go}
+            status={status}
+            retry={() => retry((n) => n + 1)}
+          />
+        </Suspense>
+      ) : tracking ? (
         <Suspense fallback={<p className="wrap">Memuat lamaran…</p>}>
           <Tracker jobs={jobs} url={url} go={go} />
         </Suspense>
@@ -389,7 +411,7 @@ function App() {
           )}
         </div>
       )}
-      {!tracking && compared.length > 0 && (
+      {!home && !tracking && compared.length > 0 && (
         <div className="tray">
           <button type="button" onClick={() => setCompared([])}>
             Reset

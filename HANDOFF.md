@@ -58,3 +58,9 @@ Clerk tetap ditunda. Pengguna tanpa akun tidak mendapat akses server privat. F11
 Basis 97f721d. F06/T06 tersedia secara manual di /lamaran/baru. Lihat README, docs/API.md, apps/web/src/external.tsx dan packages/contracts/tracker.ts. Tes di tests/core.test.ts serta tests/external.e2e.ts mencakup tanggal WIB, duplikasi, keyboard, tautan, perubahan metadata dan isolasi dari pengiriman. Bukti visual di docs/screens. Tanpa migrasi DB atau biaya layanan. Sebelum rollback ke M6, ekspor JSON dan tutup tab simulasi karena M6 tidak memahami metadata eksternal.
 
 Clerk tetap ditunda. Gunakan data sintetis satu tab, tanpa sinkronisasi, scraping atau impor AI. Tahap berikutnya M8 Beranda dan urutan tenggat T08. Abaikan tenggat kosong dan gunakan batas eksklusif closesAt. Sebelum menerima data pribadi, selesaikan autentikasi, akses pemilik dan pengujian isolasi akun.
+
+## M8 · Dashboard dan Beranda · 21 Desember 2026
+
+Basis 99e23c8. F08/T08 di /beranda menggabungkan bookmark M5 dan lamaran M6–M7 secara lokal. Lihat apps/web/src/home.tsx, packages/contracts/dashboard.ts dan docs/API.md. Tes domain di tests/core.test.ts dan browser di tests/dashboard.e2e.ts mencakup pergantian hari WIB, hari ketujuh, navigasi keyboard, pemulihan katalog dan pencegahan hitung ganda. Bukti responsif di docs/screens/dashboard-*.png. Rollback ke M7 tanpa migrasi atau perubahan penyimpanan.
+
+Clerk dan sinkronisasi tetap ditunda. Katalog M5 masih memakai tanggal simulasi tetap, sementara agenda memakai jam perangkat. Langkah berikutnya M9 pengingat T10. Pisahkan jadwal wawancara atau tes dari tenggat pendaftaran. Hentikan pengingat daftar setelah dilamar atau ditutup dan pastikan retry tidak menggandakan notifikasi. Jangan aktifkan email atau layanan produksi tanpa izin.

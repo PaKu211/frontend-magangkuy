@@ -5,6 +5,7 @@
   "exports": {
     ".": "./index.ts",
     "./tracker": "./tracker.ts",
+    "./dashboard": "./dashboard.ts",
     "./catalog": "./catalog.ts"
   },
   "dependencies": {
