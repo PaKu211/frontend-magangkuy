@@ -112,3 +112,9 @@ Belum diuji melalui sesi Clerk nyata, pooler staging atau antarmuka pengguna aku
 Jalankan `pnpm test:postgres` dengan PostgreSQL 17, OpenSSL dan Node 24. Tes HTTP memakai TLS, role runtime, dua identitas sintetis, R2 Miniflare sementara dan pemindai tiruan. Periksa reservasi bersamaan, kunci berbeda payload, revisi unik, batas pemilik, PUT kedua, PDF rusak, hasil negatif, pemindai mati, perubahan byte berukuran sama, dua penukaran tiket, pencabutan saat R2 gagal, penghapusan ulang dan larangan menghapus lampiran aktif.
 
 Sebelum aktivasi ulangi T12 di staging dengan sesi Clerk asli, bucket tanpa akses publik, pemindai terisolasi dan PDF sintetis. Periksa batas 5 MiB di Worker, pembatalan saat jaringan putus, log tanpa tiket, biaya dan pembersihan objek yatim. UI contoh belum menguji integrasi akun.
+
+## M14.5 · T12 dan N04
+
+Jalankan `pnpm test:postgres`. Fixture document_maintenance.sql menguji batas akun, sumber, reset, isolasi role, kedaluwarsa, perlindungan versi lama dan pengulangan setelah masa klaim berakhir. Uji HTTP memeriksa 429, Retry-After, akun kedua pada sumber sama dan penolakan jika hanya X-Forwarded-For tersedia. Miniflare menguji dua tugas bersamaan, penghapusan yang sempat gagal, perlindungan unggahan baru dan pemanggilan ulang. Pastikan rollback 006 dan pemasangan ulang berhasil.
+
+Di staging verifikasi header edge, pemicu terjadwal, dampak NAT, waktu antrean dan biaya. Jangan gunakan dokumen mahasiswa dalam latihan.

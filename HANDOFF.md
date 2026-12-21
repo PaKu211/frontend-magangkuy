@@ -126,3 +126,11 @@ Branch feat/m14-4-private-documents berangkat dari 5d9d882 PR #7. Urutan tinjau 
 Lokal lulus 44 tes Vitest dan empat tes integrasi PostgreSQL TLS dengan uji rollback. Lint, typecheck, build dan Worker dry-run lulus. R2 diemulasi Miniflare, identitas dan pemindai sintetis. Browser tidak diuji ulang lokal. Tidak ada deploy. Untuk rollback matikan flag dan pertahankan skema.
 
 Berikutnya siapkan rekonsiliasi objek yatim dan pembatasan laju. Setelah akses tersedia, uji Clerk, bucket privat dan pemindai terisolasi di staging sebelum menyambungkan UI akun. Katalog persisten dan akses perekrut masih terpisah.
+
+## M14.5 · Kuota dan pembersihan dokumen · 21 Desember 2026
+
+Branch feat/m14-5-document-maintenance berbasis ee70366 PR #8 yang CI-nya lulus. Urutan tinjau #6, #7, #8 lalu M14.5 ke magangkuy. Migrasi 006 menambahkan penghitung per akun dan sumber, antrean dan fungsi pemeliharaan. Worker terpisah di apps/api/src/document-maintenance.ts. Lihat ADR-08 dan docs/OPERATIONS.md untuk konfigurasi, asumsi retensi dan penghentian.
+
+Lokal lulus 44 tes utama, 4 tes integrasi PostgreSQL TLS, fixture SQL, rollback, lint, typecheck, build dan dry-run kedua Worker. Browser tidak diuji ulang lokal. Identitas dan pemindai sintetis, R2 lokal. Belum deploy atau mengaktifkan jadwal. Objek tanpa metadata tetap perlu rekonsiliasi manual.
+
+Selanjutnya siapkan katalog persisten dan pemetaan ID untuk alur akun. Sebelum aktivasi dokumen verifikasi Clerk, pemindai, sumber edge, kapasitas antrean, kuota kampus dan kebijakan retensi di staging. Untuk rollback hentikan pemicu dan matikan fitur dokumen.

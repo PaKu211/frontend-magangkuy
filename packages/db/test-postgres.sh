@@ -59,6 +59,8 @@ grep -q 'one_submission' "$dir/conflict" || { cat "$dir/conflict" >&2; exit 1; }
 [[ $(query -c 'SELECT (SELECT count(*) FROM mk.applications),(SELECT count(*) FROM mk.status_events),(SELECT count(*) FROM mk.attachments),(SELECT count(*) FROM mk.outbox)') = '1|1|1|1' ]]
 query -f 004_personal.sql
 query -f 005_documents.sql
+query -c 'CREATE ROLE mk_document_maintenance NOLOGIN NOBYPASSRLS' -f 006_document_maintenance.sql
+query -f fixtures/document_maintenance.sql
 query <<'SQL'
 BEGIN;
 SELECT id AS student FROM mk.users WHERE display_name='A' \gset
@@ -77,6 +79,7 @@ export MK_TEST_PASSWORD
 query <<'SQL'
 \getenv password MK_TEST_PASSWORD
 CREATE ROLE mk_test_api LOGIN PASSWORD :'password' IN ROLE mk_runtime;
+CREATE ROLE mk_test_cleanup LOGIN PASSWORD :'password' IN ROLE mk_document_maintenance;
 SQL
 MK_TEST_LISTING=$(query -c "select id from mk.listings where title='open'")
 MK_TEST_DRAFT=$(query -c "select id from mk.listings where title='draft'")
@@ -85,6 +88,7 @@ export MK_TEST_LISTING MK_TEST_DRAFT
   cd ../..
   NODE_EXTRA_CA_CERTS="$dir/cluster/server.crt" pnpm exec vitest run tests/personal-pg.test.ts tests/documents-pg.test.ts --maxWorkers=1
 )
+query -f rollback/006_document_maintenance.sql -f 006_document_maintenance.sql -f rollback/006_document_maintenance.sql
 query -f rollback/005_documents.sql
 [[ $(query -c "select count(*) from mk.document_versions where object_key='private-A1' and scan_state='ready'") == 1 ]]
 query -f 005_documents.sql -f rollback/005_documents.sql

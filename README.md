@@ -2,7 +2,7 @@
 
 [Pratinjau desktop](docs/screens/catalog-1440.png) · [Pratinjau ponsel](docs/screens/catalog-390.png)
 
-Branch produk **magangkuy** · M14.4 dokumen privat. Pertahankan branch ini sebagai jalur pengembangan tersendiri. Target PR produk adalah magangkuy. Jangan gabungkan seluruh branch ini ke main karena main memuat tugas kuliah dan struktur kedua branch berbeda.
+Branch produk **magangkuy** · M14.5 pemeliharaan dokumen. Pertahankan branch ini sebagai jalur pengembangan tersendiri. Target PR produk adalah magangkuy. Jangan gabungkan seluruh branch ini ke main karena main memuat tugas kuliah dan struktur kedua branch berbeda.
 
 [Indeks spesifikasi](MAGANGKUY.md) · [Panduan agen](AGENTS.md) · [Progres](HANDOFF.md) · [Tahapan](docs/ROADMAP.md)
 
@@ -159,4 +159,8 @@ UI masih menggunakan data contoh per tab. ID katalog simulasi tidak otomatis ter
 
 API menyimpan metadata versi di PostgreSQL dan PDF di bucket R2 privat. Jalankan `pnpm test:postgres` untuk menguji reservasi, unggah, karantina, tiket unduh dan penghapusan dengan Miniflare lokal. Identitas dan pemindai disimulasikan dalam tes. UI Dokumen masih memakai PDF contoh.
 
-Fitur nonaktif secara default. Setelah migrasi 001–005, server membutuhkan konfigurasi autentikasi dan database seperti M14.3, DOCUMENTS_ENABLED=true serta binding PRIVATE_DOCUMENTS dan PDF_SCANNER. Flag PERSONAL_ENABLED terpisah. Lihat [syarat aktivasi](docs/API.md) sebelum uji staging.
+Fitur nonaktif secara default. Setelah migrasi 001–006, server membutuhkan konfigurasi autentikasi dan database seperti M14.3, DOCUMENTS_ENABLED=true, DOCUMENT_RATE_SECRET serta binding PRIVATE_DOCUMENTS dan PDF_SCANNER. Flag PERSONAL_ENABLED terpisah. Lihat [syarat aktivasi](docs/API.md) sebelum uji staging.
+
+## M14.5 · Kuota dan pembersihan dokumen
+
+API membatasi permintaan per akun dan sumber. Worker terjadwal terpisah menangani unggahan terbengkalai dan mengulang penghapusan dari R2. Pembersihan nonaktif secara default. Jalankan `pnpm test:postgres` untuk skenario lokal dan `pnpm worker:check` untuk memeriksa kedua paket tanpa deploy. Baca [prosedur operasi](docs/OPERATIONS.md) dan [migrasi 006](docs/DATABASE.md) sebelum aktivasi.

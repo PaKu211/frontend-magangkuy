@@ -112,7 +112,7 @@ Rute berikut memakai prefix /api/v1, otorisasi pemilik dan respons private, no-s
 - POST /document-versions/{id}/confirm memakai objectKey dari reservasi server. Ukuran aktual harus cocok. Hanya hasil pindai positif yang menghasilkan ready. Kegagalan scanner menghasilkan blocked. Finalisasi bersyarat mencegah penimpaan hasil lain.
 - POST /document-versions/{id}/access hanya untuk pemilik versi ready. GET /document-downloads/{token} memeriksa ulang sesi, pemilik, status dan kedaluwarsa 60 detik. Akses lintas pemilik, versi dicabut atau izin kedaluwarsa menghasilkan 404. Jangan catat token atau URL bertanda tangan di log. Akses perekrut menunggu pengajuan internal dan pemeriksaan penugasan.
 
-Sebelum aktivasi, siapkan pemindai terisolasi, batas laju, penyamaran URL di log, retensi dan pembersihan objek. Uji ulang T12 dengan layanan staging. Tidak ada jalur unggah anonim atau akses bucket publik.
+Sebelum aktivasi, siapkan pemindai terisolasi, penyamaran URL di log dan persetujuan retensi. Uji kuota dan pembersihan M14.5. Uji ulang T12 dengan layanan staging. Tidak ada jalur unggah anonim atau akses bucket publik.
 
 ## F13 · Pratinjau impor M11
 
@@ -195,3 +195,11 @@ Semua rute M10 memerlukan Bearer aktif, termasuk URL unggah dan unduh. Origin br
 3. Konfirmasi sebelum unggah menghasilkan 409. Server memeriksa ukuran serta penanda awal dan akhir PDF. Pemindai menerima POST /v1/scan berisi PDF melalui binding privat. Hanya HTTP 200 application/json dengan clean bernilai boolean true meloloskan berkas. Kesalahan atau timeout 10 detik memblokir versi. Unggah revisi baru untuk mencoba lagi.
 4. Tiket unduh sekali pakai dikonsumsi sebelum pembacaan objek. Minta tiket baru jika transfer gagal. Server memeriksa panjang, SHA-256, status dan masa berlaku sebelum mengirim lampiran.
 5. DELETE /api/v1/document-versions/{id} menolak versi terlampir dengan 409 VERSION_PINNED. Akses dan tiket dicabut sebelum menghapus objek. Ulangi DELETE yang menghasilkan 503 sampai berhasil 204. ID milik akun lain menghasilkan 404.
+
+## M14.5 · Kuota dokumen F12
+
+Seluruh rute dokumen M10 memakai kuota bersama setelah autentikasi dan sebelum pemrosesan isi. Nilai awal untuk pengujian adalah 60 permintaan per akun dan 600 per sumber dalam jendela 60 detik sejak permintaan pertama. Permintaan gagal dan replay ikut dihitung. Pemeriksaan akun dijalankan lebih dahulu. Akun yang sudah kehabisan kuota tidak menghabiskan kuota sumber lagi.
+
+Saat kuota habis, respons 429 memuat kode RATE_LIMITED dan header Retry-After dalam detik. Tunggu sebelum mencoba ulang. Identitas sumber memakai HMAC-SHA-256 dari CF-Connecting-IP dengan DOCUMENT_RATE_SECRET di server. Sumber wajib berasal dari edge tepercaya. Tanpa sumber atau rahasia yang memadai, permintaan terautentikasi gagal dengan 503. X-Forwarded-For diabaikan. Perlindungan trafik anonim tetap diperlukan di edge.
+
+Karantina yang tidak dikonfirmasi selama 23 jam dapat dicabut otomatis. Setelah pencabutan, buat reservasi baru dengan kunci baru. Tidak tersedia endpoint HTTP untuk memicu pembersihan.

@@ -1,6 +1,7 @@
 import { convertV4MiniflareOptions, Miniflare } from "miniflare";
 import { expect, it } from "vitest";
 import { createApp } from "../apps/api/src/app";
+import { sweep } from "../apps/api/src/document-maintenance";
 import { samplePdf } from "../apps/web/src/sample-pdf";
 
 it.runIf(process.env.MK_TEST_PASSWORD)(
@@ -23,6 +24,7 @@ it.runIf(process.env.MK_TEST_PASSWORD)(
       const env = {
         AUTH_ENABLED: "true",
         DOCUMENTS_ENABLED: "true",
+        DOCUMENT_RATE_SECRET: crypto.randomUUID(),
         CLERK_ISSUER: issuer,
         APP_ORIGIN: "https://example.org",
         DATABASE_URL: `postgres://mk_test_api:${process.env.MK_TEST_PASSWORD}@127.0.0.1:55432/postgres`,
@@ -50,6 +52,7 @@ it.runIf(process.env.MK_TEST_PASSWORD)(
             method,
             body: body ?? null,
             headers: {
+              "CF-Connecting-IP": "192.0.2.1",
               Authorization: `Bearer ${user}`,
               "Content-Type": type,
               "Idempotency-Key": key,
@@ -96,11 +99,17 @@ it.runIf(process.env.MK_TEST_PASSWORD)(
         (
           await api.request(
             root,
-            { headers: { Authorization: "Bearer user_A" } },
+            { headers: { "CF-Connecting-IP": "192.0.2.1", Authorization: "Bearer user_A" } },
             { ...env, PDF_SCANNER: undefined },
           )
         ).status,
       ).toBe(503);
+      const noSource = await api.request(
+        root,
+        { headers: { Authorization: "Bearer user_A", "X-Forwarded-For": "192.0.2.1" } },
+        env,
+      );
+      expect(noSource.status).toBe(503);
       const key = crypto.randomUUID();
       const first = await Promise.all([
         reserve(undefined, key).then(parse),
@@ -161,7 +170,10 @@ it.runIf(process.env.MK_TEST_PASSWORD)(
       const pending = await ticket();
       const failedDelete = await api.request(
         v.base,
-        { method: "DELETE", headers: { Authorization: "Bearer user_A" } },
+        {
+          method: "DELETE",
+          headers: { "CF-Connecting-IP": "192.0.2.1", Authorization: "Bearer user_A" },
+        },
         {
           ...env,
           PRIVATE_DOCUMENTS: {
@@ -178,14 +190,40 @@ it.runIf(process.env.MK_TEST_PASSWORD)(
       expect((await call(access, "POST")).status).toBe(404);
       expect((await call(pending)).status).toBe(404);
       expect(await bucket.head(object.key)).toBeTruthy();
+      const job = {
+        DOCUMENT_CLEANUP_ENABLED: "true",
+        PRIVATE_DOCUMENTS: bucket,
+        CLEANUP_DATABASE_URL: env.DATABASE_URL.replace("mk_test_api", "mk_test_cleanup"),
+      };
+      expect(await sweep({ ...job, DOCUMENT_CLEANUP_ENABLED: "false" })).toBe(0);
+      await expect(sweep({ ...job, CLEANUP_DATABASE_URL: env.DATABASE_URL })).rejects.toThrow(
+        "Document maintenance failed",
+      );
+      const fresh = await parse(await reserve(path));
+      expect((await call(fresh.url, "PUT", pdf)).status).toBe(204);
+      const before = await bucket.list();
+      const batches = await Promise.all([sweep(job), sweep(job)]);
+      expect(batches[0] + batches[1]).toBe(1);
+      expect(await bucket.head(object.key)).toBeNull();
+      expect((await bucket.list()).objects).toHaveLength(before.objects.length - 1);
+      expect(await sweep(job)).toBe(0);
+      expect(await (await call(`${fresh.base}/confirm`, "POST")).json()).toMatchObject({
+        state: "ready",
+      });
       expect((await call(v.base, "DELETE")).status).toBe(204);
       expect(await bucket.get(object.key)).toBeNull();
       expect((await call(pending)).status).toBe(404);
       expect((await call(v.base, "DELETE")).status).toBe(204);
       expect((await call(v.url, "PUT", pdf)).status).toBe(404);
+      const responses = await Promise.all(Array.from({ length: 30 }, () => call(root)));
+      const denied = responses.filter((r) => r.status === 429);
+      expect(denied.length).toBeGreaterThan(0);
+      expect(responses.every((r) => r.ok || r.status === 429)).toBe(true);
+      expect(Number(denied[0]?.headers.get("Retry-After"))).toBeGreaterThan(0);
+      expect((await call(root, "GET", undefined, "user_B")).status).toBe(200);
     } finally {
       await mf.dispose();
     }
   },
-  30000,
+  60000,
 );

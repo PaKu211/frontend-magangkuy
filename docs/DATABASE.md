@@ -165,3 +165,11 @@ Setelah 004, cadangkan database dan inventaris objek privat, lalu jalankan 005 d
 Reservasi diserialkan per pemilik. Nomor revisi tetap terpakai setelah penghapusan. Hanya hash tiket tersimpan. Tiket habis dibersihkan ketika pemilik meminta tiket baru. Audit mencatat reservasi, hasil pindai, penukaran dan pencabutan tanpa isi PDF. Rekonsiliasi objek yang masih tersisa setelah pencabutan diperlukan jika R2 gagal.
 
 Rollback layanan dengan menonaktifkan DOCUMENTS_ENABLED dan mengembalikan Worker sebelumnya. Pertahankan skema dan objek. Skrip rollback/005_documents.sql hanya untuk database sekali pakai karena menghapus digest dan tiket. Jalankan sebelum rollback 004. Uji lokal memeriksa versi lama serta pemasangan ulang.
+
+## M14.5 · Migrasi 006_document_maintenance.sql
+
+Sesudah 005, buat role mk_document_maintenance NOLOGIN NOBYPASSRLS terpisah dari mk_runtime. Jalankan 006 sebagai pemilik skema. Gunakan login TLS khusus yang hanya mewarisi mk_document_maintenance untuk tugas terjadwal. Jangan memberikan role itu ke login API. Fungsi SECURITY DEFINER memakai search_path tetap. Kedua tabel baru memakai RLS tanpa izin baca langsung untuk kedua role.
+
+mk.document_budget menaikkan penghitung secara atomik per akun lalu sumber. mk.claim_document_cleanup mengunci hingga 25 versi dengan SKIP LOCKED, memeriksa lampiran, mencabut akses dan mencatat batas percobaan ulang sebelum transaksi selesai. mk.complete_document_cleanup mencatat penyelesaian sesudah penghapusan objek berhasil. Riwayat revisi tetap ada. Setiap siklus juga membersihkan hingga 500 penghitung dan 500 tiket kedaluwarsa.
+
+Untuk rollback hentikan jadwal dan nonaktifkan API dokumen sebelum kembali ke Worker sebelumnya. Pertahankan tabel dan audit. Hanya pada database uji, jalankan rollback/006_document_maintenance.sql sebelum rollback 005. Pembalikan skema tidak mengembalikan objek yang dihapus.
