@@ -1,29 +1,48 @@
-# Serah terima · 21 Desember 2026
+# Serah terima Magangkuy · 21 Desember 2026
 
-## Jalur pengembangan aktif
+## Mulai di sini · main
 
-PR #5 sudah digabungkan pada e0c859b. Gunakan main untuk pengembangan dan target PR berikutnya. Referensi ke branch magangkuy di catatan sebelumnya bersifat historis. PR #6–#9 sudah masuk ke main. Lihat catatan M14.8 di akhir.
+**Katalog staging sudah terhubung ke Supabase. Fitur akun dan dokumen privat belum dibuka untuk publik.** Lanjutkan dari main terbaru di PaKu211/frontend-magangkuy. Branch magangkuy dan arahan lama untuk mengaktifkan Clerk adalah riwayat. Pertahankan berkas tugas kuliah dan pekerjaan agen lain.
 
-## Posisi terakhir
+- [Demo kampus](https://magangkuy-staging.mlar.workers.dev/jelajah) · [kode aplikasi terakhir yang diuji](https://github.com/PaKu211/frontend-magangkuy/commit/371154990c1a32320f394c7aeb04f1cca95a901f) · [CI M14.10](https://github.com/PaKu211/frontend-magangkuy/actions/runs/50806897490)
+- Baca [panduan agen](AGENTS.md), [indeks](MAGANGKUY.md), [roadmap](docs/ROADMAP.md), [operasi](docs/OPERATIONS.md), [QA](docs/QA.md) dan [handbook infrastruktur](docs/handbook/11-infrastructure.mdx). Periksa HEAD, status Git, perubahan setelah commit acuan dan konfigurasi layanan sebelum menulis kode.
 
-Paket spesifikasi 1.0 siap untuk review. Arah produk disetujui pemilik. Detail syarat penerimaan dan kebijakan institusi masih berupa usulan. M0–M2 memiliki rancangan tertulis. Validasi pengguna, pemilihan hosting melalui pengujian dan layar lengkap belum selesai. M3 memiliki fondasi yang dapat dijalankan secara lokal.
+### Konteks dan keputusan pemilik
 
-Baseline GitHub akademik pada 0c70f8a memuat perubahan tugas login React minggu 9. Prototipe lokal terpisah dalam konteks awal menggunakan React, Vite, Node dan SQLite dengan simulasi mitra. README prototipe mendeskripsikan bookmark, detail, unggah dan status. Keberadaan prototipe tidak membuktikan implementasi produksi. Kode prototipe dan riset mentah tidak termasuk paket dokumen.
+Magangkuy membantu mahasiswa mengelola perjalanan magang. ITTS merupakan calon pengguna institusional. Adopsi, pendanaan dan infrastruktur kampus belum dipastikan. Prioritaskan demo berbiaya rendah dengan data sintetis, UI bahasa Indonesia dan pengalaman ponsel serta desktop. Alur manual tetap tersedia tanpa AI. Jangan masukkan data mahasiswa, CV asli atau rahasia ke repo, log maupun telemetri.
 
-## Keputusan yang dipertahankan
+Pertahankan React, Vite, TypeScript, Hono dan PostgreSQL. Cloudflare Workers dan Supabase Free Singapura dipakai untuk demo. Clerk tetap pilihan identitas utama dan **ditunda atas arahan pemilik**. Otorisasi tetap di backend dan database. Pertahankan adapter R2, aktivasinya terkendala pembayaran. Appwrite hanya alternatif. Evaluasi Azure atau VPS kampus setelah ada dukungan institusi. Jangan mengaktifkan layanan berbayar atau produksi tanpa keputusan pemilik.
 
-- Prioritas awal mahasiswa ITTS, input eksternal manual dan pengingat. Kampus calon pengadopsi. Bahasa Indonesia dan mobile-first.
-- React, TypeScript, Vite, Hono dan PostgreSQL. Clerk untuk autentikasi, peran bisnis di DB. Supabase default dev, Azure B1ms kandidat uji. Heroku dan Appwrite tidak diperlukan.
-- AI opsional untuk ekstraksi publik dengan konfirmasi. Tanpa AI jalur utama tetap berjalan. Target biaya dev nol selama kuota memadai. Tidak ada akun, kredit atau infrastruktur yang diaktifkan oleh paket ini.
-- Tinjauan manual pemilik sebelum integrasi. Branch dokumentasi di repo publik dapat dibaca umum. Jangan masukkan materi privat sedari awal.
+### Pekerjaan dan bukti M14.9–M14.10
 
-## Berikutnya
+| Area | Hasil dan batas verifikasi |
+|---|---|
+| Katalog publik | Worker magangkuy-staging memakai apps/api/src/staging.ts khusus baca. Browser publik menampilkan 18 + 6 posisi, empat hasil SQL, detail Analis Data dan health ok. Rute dokumen memberi NOT_FOUND. Mode lokal fixture berisi 12 contoh dan harus dipilih secara eksplisit. |
+| Database | Migrasi sampai 013 sudah diterapkan di magangkuy-demo. Fungsi staging di packages/db/staging/demo_catalog.sql hanya membaca maksimal 24 posisi internal terbit dari demo-campus dan demo-karsa. Pemeriksaan SQL menemukan 24 ID unik, nol draf dan anon tanpa akses skema mk. |
+| Lamaran | apps/api/src/portal-store.ts dan 013_internal_requests.sql menangani pengajuan dengan versi CV, idempotensi dan perubahan status perekrut. Diuji dengan identitas simulasi di PostgreSQL sementara. Formulir akun langsung dan pengiriman publik tetap nonaktif. |
+| Dokumen | Bucket magangkuy-private disiapkan untuk PDF hingga 5 MiB. Tes mencakup isolasi pemilik, karantina, tiket sekali pakai dan pengulangan pembersihan memakai PostgreSQL serta transport Storage simulasi. Koneksi objek dan pemindai sungguhan belum dibuktikan. |
+| Kualitas | CI acuan lulus 58 uji unit/integrasi, 143 uji browser dan 8 uji PostgreSQL. Rollback, penerapan ulang dan tiga dry-run Worker lulus. Tampilan demo lokal diperiksa pada 390 dan 1440 px. Uji lokal 200 permintaan dengan respons Supabase yang direkam menghasilkan nol galat. Kapasitas staging belum terukur. |
 
-Lanjutkan M4 untuk autentikasi Clerk dan FND-04. Siapkan pengujian lima tugas mahasiswa dan validasi apakah Beranda diperlukan sebagai tab kelima. Untuk data nyata, selesaikan persetujuan privasi, mitra, retensi dan penanggung jawab kampus.
+### Keputusan operasional yang perlu dijaga
 
-## Teks pembuka untuk agen baru
+Koneksi PostgreSQL langsung dan pooler menghasilkan 503. Pemilik menyetujui RPC HTTPS terbatas khusus data demo. Login mk_catalog_demo dicabut, kata sandinya dihapus dan DATABASE_URL dilepas dari Worker. Gunakan DEMO_SOURCE=supabase_https dan DEMO_PUBLISHABLE_KEY di Worker Secrets. Jangan memasang service role di Worker publik. Permintaan HTTPS berhasil setelah redirect diatur manual dan respons gagal ditolak. Jangan mengikuti redirect yang dapat membawa kredensial ke host lain.
 
-> Baca AGENTS.md, HANDOFF.md dan MAGANGKUY.md di main. Periksa kondisi Git yang aktual dan ambil tugas siap berikut di docs/ROADMAP.md. Pertahankan tugas kuliah. Implementasikan irisan terkecil yang dapat diuji, jalankan tes dan perbarui bukti serta langkah berikutnya. Jangan aktifkan layanan berbayar atau menerbitkan data pengguna.
+Fungsi SECURITY DEFINER public.magangkuy_demo_catalog() dapat dipanggil langsung oleh anon dan memakai kuota di luar Worker. Jangan pindahkan fungsi ini ke database institusi. Untuk menutup akses, nonaktifkan alamat publik dan cabut EXECUTE dari anon sesuai [prosedur operasi](docs/OPERATIONS.md). Konfigurasi wrangler.staging.jsonc mematikan workers.dev secara bawaan, sedangkan alamat demo diaktifkan terpisah. Periksa kembali setelah deploy. Jangan mengulang bootstrap, seed, atau migrasi yang telah diterapkan.
+
+## Usulan berikutnya · M14.11 Demo Hardening & Private Data Integration
+
+1. **Mulai dari F12.** Audit apps/api/src/private-storage.ts, document-store.ts, document-maintenance.ts dan tests/documents-pg.test.ts. Periksa bucket, kebijakan akses, secret server dan ketersediaan pemindai tanpa menampilkan nilainya. Susun analisis kesenjangan sebelum mengubah kode. Pertahankan Worker publik khusus baca.
+2. Siapkan uji integrasi privat yang bisa diulang menggunakan PDF sintetis dan dua aktor uji terisolasi. Buktikan unggah tanpa timpa, karantina, penolakan saat pemindai gagal, validasi digest, penolakan lintas akun, unduhan sekali pakai, penghapusan dan pembersihan sisa objek. Catat bagian yang memakai simulasi. Jika kredensial atau pemindai belum tersedia, pertahankan fitur mati dan lanjutkan pekerjaan independen.
+3. Verifikasi kesiapan Sentry dan kuota. Uji galat sintetis, pemisahan lingkungan, korelasi request ID dan penyaringan data sensitif. Session Replay tetap mati. Lanjutkan uji UI responsif, keyboard, beban terbatas dan latihan pemulihan database serta objek di lingkungan terisolasi.
+4. Sebelum pilot, pemilik dan kampus perlu menyepakati privasi, retensi, penghapusan, penanggung jawab insiden, anggaran dan pemulihan. Tandai masing-masing hasil sebagai implementasi, uji lokal, uji integrasi atau validasi staging. Produksi belum disetujui.
+
+### Pemeriksaan untuk agen berikut
+
+Gunakan Node sesuai .node-version dan pnpm sesuai package.json. Jalankan pnpm install --frozen-lockfile, pnpm check, pnpm test:postgres pada klaster sementara dan pnpm worker:check. Jalankan pnpm build:demo untuk aset demo. node tools/check-demo.mjs memeriksa staging persisten dengan 12 permintaan baca. Opsi --fixture hanya untuk deployment simulasi. Perbarui HANDOFF.md, dokumen teknis dan handbook MDX sesuai hasil aktual. Simpan perubahan ke main dan verifikasi CI pada SHA yang baru.
+
+## Riwayat pengembangan
+
+PR #5–#9 telah digabungkan ke main. Entri berikut mencatat keadaan pada masing-masing tahap. Gunakan ringkasan di atas untuk keputusan aktif.
 
 ## Format entri lanjutan
 
