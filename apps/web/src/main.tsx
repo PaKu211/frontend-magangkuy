@@ -112,13 +112,14 @@ function App() {
   );
   const pinned = useRef<string[]>([]);
   pinned.current = [...saved, ...compared];
+  // biome-ignore lint/correctness/useExhaustiveDependencies: manual refresh restarts the same query
   useEffect(() => {
     const ctrl = new AbortController();
     request.current = ctrl;
     setPending(false);
     setMoreError(false);
+    setStatus("loading");
     async function load() {
-      setStatus("loading");
       const data = await readPage(searchParams(query), ctrl.signal);
       const all = new Map(data.items.map((j) => [j.id, j]));
       if (data.persistent) {
@@ -149,7 +150,7 @@ function App() {
         load().catch(() => {
           if (!ctrl.signal.aborted) setStatus("error");
         }),
-      query && !attempt ? 250 : 0,
+      query ? 250 : 0,
     );
     return () => {
       clearTimeout(timer);

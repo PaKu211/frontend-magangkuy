@@ -130,7 +130,11 @@ test("persistent catalogue filters by skill and keeps deadlines, amounts and lin
     route.fulfill({ json: { items: [job], persistent: true, nextCursor: null } }),
   );
   await page.goto("/jelajah");
+  const filteredResponse = page.waitForResponse(
+    (r) => new URL(r.url()).searchParams.get("q") === "SQL",
+  );
   await page.getByRole("searchbox").fill("SQL");
+  await filteredResponse;
   await expect(page.getByText("1 hari lagi")).toBeVisible();
   await page.getByRole("link", { name: "Data Engineer" }).click();
   const dialog = page.getByRole("dialog");
@@ -141,6 +145,7 @@ test("persistent catalogue filters by skill and keeps deadlines, amounts and lin
   expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
   await page.screenshot({ path: info.outputPath("live.png") });
   await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
   job.live.expired = true;
   await page.getByText("Perbarui katalog").click();
   await expect(page.getByText("Ditutup", { exact: true })).toBeVisible();

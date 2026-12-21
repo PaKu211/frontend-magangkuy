@@ -182,3 +182,9 @@ Basis b1d043d. Perubahan kedua menambah antarmuka akun, berkas bootstrap staging
 Berikutnya siapkan login PostgreSQL aplikasi terpisah melalui pengelola rahasia, batasi ingress staging, uji Worker lewat TLS, integrasikan penyedia identitas setelah diizinkan serta lakukan uji storage dan observabilitas sintetis. Jangan menjalankan ulang bootstrap, seed atau membuat proyek duplikat. Tidak ada data mahasiswa sungguhan. Lihat docs/OPERATIONS.md untuk penghentian fitur dan pemulihan.
 
 Pemeriksaan staging menemukan 28 dari 28 tabel mk ber-RLS. Migrasi 012 sudah terpasang dan ekspresi self serta edit_self diverifikasi lewat pg_policies. Laporan performa pertama setelah migrasi masih mencantumkan dua auth_rls_initplan. Tunggu pemindaian baru dan periksa EXPLAIN dengan role runtime. Tinjau 23 foreign key tanpa indeks khusus dan 17 indeks belum terpakai memakai beban representatif sebelum mengubah indeks.
+
+### Pemeriksaan akhir M14.9
+
+Basis ae1ba46. Katalog menandai pemuatan sejak teks pencarian berubah. Tes menunggu respons kueri SQL dan penutupan dialog. Setelah satu timeout pada 390 px, skenario ini lulus 12 kali pada 320, 390 dan 1440 px. Periksa CI pada commit terbaru untuk matriks lengkap.
+
+Sesi pengelola Supabase menolak SET ROLE mk_runtime. Pemeriksaan hak memakai metadata dan pengujian PostgreSQL sementara. EXPLAIN untuk predikat identitas secara terpisah menunjukkan InitPlan dan pemakaian users_pkey. Ini belum menguji sesi runtime di staging. Jangan memberikan hak tambahan ke konektor untuk melewati batas itu. Gunakan login aplikasi khusus saat menghubungkan Worker.
