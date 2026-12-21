@@ -1,12 +1,14 @@
 import { health, healthPath, profileInput } from "@mk/contracts";
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
+import { catalog } from "./catalog";
 import { profile } from "./profile";
 import { authenticate, type Config } from "./session";
 
 const patch = profileInput.partial().refine((v) => Object.keys(v).length > 0);
 export function createApp(verify = authenticate, lookup = profile) {
   const app = new Hono<{ Bindings: Config }>();
+  app.route("/api/v1/listings", catalog);
   app.get(healthPath, (c) =>
     c.json(health.parse({ status: "ok" }), 200, { "Cache-Control": "no-store" }),
   );

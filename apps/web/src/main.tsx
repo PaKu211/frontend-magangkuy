@@ -1,175 +1,424 @@
 import "@fontsource-variable/plus-jakarta-sans";
 import "@mk/ui/tokens.css";
 import {
-  ArrowUpRight,
+  exampleDate,
+  facets,
+  filterJobs,
+  type Job,
+  keys,
+  label,
+  sorts,
+} from "@mk/contracts/catalog";
+import {
+  ArrowRight,
   Bookmark,
-  Boxes,
+  Check,
+  ChevronDown,
   Clock3,
+  Columns2,
   Compass,
-  Layers,
   MapPin,
   Mountain,
-  Orbit,
   Search,
+  SlidersHorizontal,
+  Wallet,
+  X,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
+import {
+  Company,
+  Compare,
+  Details,
+  Due,
+  date,
+  Filters,
+  flip,
+  Logo,
+  Modal,
+  money,
+  Save,
+} from "./panels";
 import "./style.css";
 
-const jobs = [
-  {
-    id: 1,
-    title: "Frontend Developer",
-    company: "Orbit Digital",
-    location: "Jakarta",
-    mode: "Hybrid",
-    duration: 6,
-    icon: Orbit,
-  },
-  {
-    id: 2,
-    title: "Product Designer",
-    company: "Studio Lapis",
-    location: "Bandung",
-    mode: "Remote",
-    duration: 3,
-    icon: Layers,
-  },
-  {
-    id: 3,
-    title: "Data Analyst",
-    company: "Ruang Data",
-    location: "Tangerang",
-    mode: "Onsite",
-    duration: 6,
-    icon: Boxes,
-  },
-];
-function App() {
-  const [saved, setSaved] = useState<number[]>([]);
-  const [query, setQuery] = useState("");
-  const [collection, setCollection] = useState(false);
-  const shown = jobs.filter(
-    (j) =>
-      (!collection || saved.includes(j.id)) &&
-      [j.title, j.company, j.location, j.mode]
-        .join(" ")
-        .toLowerCase()
-        .includes(query.trim().toLowerCase()),
-  );
-  function navigate(to: boolean) {
-    setCollection(to);
-    setQuery("");
+const storeKey = "mk:example:saved:v1";
+function bookmarks(): string[] {
+  try {
+    const raw: unknown = JSON.parse(sessionStorage.getItem(storeKey) ?? "[]");
+    return Array.isArray(raw)
+      ? [...new Set(raw.filter((s): s is string => typeof s === "string"))]
+      : [];
+  } catch {
+    return [];
   }
+}
+const toggle = (list: string[], id: string) =>
+  list.includes(id) ? list.filter((v) => v !== id) : [...list, id];
+function App() {
+  const [jobs, setJobs] = useState<Job[]>([]);
+  const [status, setStatus] = useState<"loading" | "error" | "ready">("loading");
+  const [attempt, retry] = useState(0);
+  const [saved, setSaved] = useState(bookmarks);
+  const [compared, setCompared] = useState<string[]>([]);
+  const [notice, notify] = useState<{ message: string; undo?: string } | null>(null);
+  const [url, setUrl] = useState(() => new URL(location.href));
+  const [panel, setPanel] = useState<"filters" | "compare" | null>(null);
+  useEffect(() => {
+    const ctrl = new AbortController();
+    async function load() {
+      setStatus("loading");
+      const all: Job[] = [];
+      let cursor: string | null = null;
+      do {
+        const r = await fetch(
+          `/api/v1/listings?limit=50${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`,
+          { signal: ctrl.signal, cache: attempt > 0 ? "reload" : "default" },
+        );
+        if (!r.ok) throw Error();
+        const data: { items: Job[]; nextCursor: string | null } = await r.json();
+        all.push(...data.items);
+        cursor = data.nextCursor;
+      } while (cursor);
+      if (!ctrl.signal.aborted) {
+        setJobs(all);
+        setStatus("ready");
+      }
+    }
+    load().catch(() => {
+      if (!ctrl.signal.aborted) setStatus("error");
+    });
+    return () => ctrl.abort();
+  }, [attempt]);
+  useEffect(() => {
+    function pop() {
+      setPanel(null);
+      setUrl(new URL(location.href));
+    }
+    window.addEventListener("popstate", pop);
+    return () => window.removeEventListener("popstate", pop);
+  }, []);
+  useEffect(() => {
+    if (!notice) return;
+    const t = setTimeout(() => notify(null), 5500);
+    return () => clearTimeout(t);
+  }, [notice]);
+  const p = url.searchParams;
+  const collection = url.pathname === "/tersimpan";
+  const base = collection ? jobs.filter((j) => saved.includes(j.id)) : jobs;
+  const results = filterJobs(base, p);
+  const detailId = url.pathname.startsWith("/lowongan/") ? url.pathname.slice(10) : null;
+  const detail = jobs.find((j) => j.id === detailId);
+  const filters = keys.flatMap((k) => p.getAll(k).map((v) => ({ k, v })));
+  const q = p.get("q") ?? "";
+  function go(path: string, replace = false, fromList = false) {
+    const next = new URL(path, location.origin);
+    if (replace) history.replaceState(null, "", next);
+    else history.pushState({ fromList }, "", next);
+    setUrl(next);
+    setPanel(null);
+  }
+  function params(next: URLSearchParams) {
+    go(url.pathname + (next.size ? `?${next.toString()}` : ""), true);
+  }
+  function change(k: string, v: string) {
+    const next = new URLSearchParams(p);
+    if (v) next.set(k, v);
+    else next.delete(k);
+    params(next);
+  }
+  function close() {
+    if (detailId !== null) {
+      if (history.state?.fromList) history.back();
+      else go("/jelajah", true);
+    } else setPanel(null);
+  }
+  function save(id: string) {
+    const next = toggle(saved, id);
+    setSaved(next);
+    try {
+      sessionStorage.setItem(storeKey, JSON.stringify(next));
+      notify(
+        saved.includes(id)
+          ? { message: "Lowongan dilepas", undo: id }
+          : { message: "Lowongan tersimpan di tab ini" },
+      );
+    } catch {
+      notify({ message: "Penyimpanan tab tidak tersedia. Pilihan hanya bertahan di halaman ini." });
+    }
+  }
+  const compare = (id: string) =>
+    setCompared((prev) => (prev.includes(id) || prev.length < 3 ? toggle(prev, id) : prev));
   return (
     <>
       <header>
         <div className="wrap bar">
-          <strong>
+          <a className="brand" href="/jelajah">
             <Mountain />
             magangkuy
-          </strong>
+          </a>
           <nav aria-label="Navigasi utama">
-            <button type="button" aria-pressed={!collection} onClick={() => navigate(false)}>
+            <button type="button" aria-pressed={!collection} onClick={() => go("/jelajah")}>
               <Compass />
               Jelajah
             </button>
-            <button type="button" aria-pressed={collection} onClick={() => navigate(true)}>
+            <button type="button" aria-pressed={collection} onClick={() => go("/tersimpan")}>
               <Bookmark />
               Tersimpan ({saved.length})
             </button>
           </nav>
+          <button
+            type="button"
+            className="compare"
+            aria-label={`Bandingkan pilihan (${compared.length})`}
+            onClick={() => setPanel("compare")}
+          >
+            <Columns2 />
+            <span>Bandingkan</span>
+            {compared.length > 0 && <b>{compared.length}</b>}
+          </button>
         </div>
       </header>
       <main className="wrap">
         <section className="hero">
-          <svg
-            className="hills"
-            viewBox="0 0 600 260"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-          >
-            <circle cx="435" cy="91" r="51" fill="#e5f9b2" />
-            <path d="M40 260 302 75 386 144 498 47 600 124V260Z" fill="#87c3ae" />
-            <path
-              d="m259 106 43-31 36 30-19-5-14 8-14-11zM443 95l55-48 66 50-41-10-18 10-14-17z"
-              fill="#e5f4ef"
+          <h1>{collection ? "Lowongan tersimpan" : "Cari tempat magangmu"}</h1>
+          <p>
+            {collection
+              ? "Pilihanmu tersimpan selama tab ini terbuka."
+              : "Temukan posisi yang sesuai dengan minat dan jadwal kuliahmu."}
+          </p>
+          <div className="search">
+            <Search />
+            <input
+              maxLength={160}
+              type="search"
+              aria-label="Cari lowongan"
+              placeholder="Cari lowongan"
+              value={q}
+              onChange={(e) => change("q", e.target.value)}
             />
-            <path d="M0 260Q204 112 372 175T600 120V260Z" fill="#38937c" />
-            <path d="M85 260Q317 239 427 170T600 162V260Z" fill="#08685c" />
-            <path d="M407 260Q518 221 462 207T505 165Q430 198 488 205T476 260Z" fill="#e5f9b2" />
-          </svg>
-          <div className="copy">
-            <h1>{collection ? "Lowongan tersimpan" : "Cari tempat magangmu"}</h1>
-            <p>
-              {collection
-                ? "Tinjau pilihanmu selama sesi ini."
-                : "Telusuri posisi, perusahaan, atau kota yang kamu minati."}
-            </p>
-            <label>
-              <Search />
-              <input
-                type="search"
-                aria-label="Cari lowongan"
-                placeholder="Posisi, perusahaan, atau kota"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-              />
-            </label>
+            <button type="button" className="primary" onClick={() => setPanel("filters")}>
+              <SlidersHorizontal />
+              Filter{filters.length > 0 ? ` (${filters.length})` : ""}
+            </button>
           </div>
         </section>
-        <div className="heading">
-          <h2 aria-live="polite">{shown.length} lowongan</h2>
-          <span>Pratinjau · Data contoh</span>
-        </div>
-        <div className="grid">
-          {shown.map((j) => {
-            const active = saved.includes(j.id);
-            return (
-              <article key={j.id}>
-                <div className="top">
-                  <div className="logo">
-                    <j.icon />
-                  </div>
-                  <button
-                    type="button"
-                    aria-label={`Simpan ${j.title}`}
-                    aria-pressed={active}
-                    onClick={() =>
-                      setSaved(active ? saved.filter((id) => id !== j.id) : [...saved, j.id])
-                    }
-                  >
-                    <Bookmark fill={active ? "currentColor" : "none"} />
-                  </button>
-                </div>
-                <h3>{j.title}</h3>
-                <p>{j.company}</p>
-                <div className="meta">
-                  <span>
-                    <MapPin />
-                    {j.location}
-                  </span>
-                  <span>
-                    <Clock3 />
-                    {j.duration} bulan
-                  </span>
-                  <b>{j.mode}</b>
-                </div>
-              </article>
-            );
-          })}
-        </div>
-        {!shown.length && (
-          <section className="empty">
-            <p>{query ? "Tidak ada yang cocok." : "Belum ada lowongan tersimpan."}</p>
-            <button type="button" onClick={() => (query ? setQuery("") : navigate(false))}>
-              {query ? "Hapus pencarian" : "Jelajahi lowongan"}
-              <ArrowUpRight />
+        <div className="quick">
+          {["Remote", "Hybrid", "Onsite"].map((m) => (
+            <button
+              key={m}
+              type="button"
+              aria-pressed={p.has("mode", m)}
+              onClick={() => params(flip(p, "mode", m))}
+            >
+              {p.has("mode", m) && <Check />}
+              {m}
             </button>
-          </section>
+          ))}
+          {filters
+            .filter((f) => f.k !== "mode")
+            .map(({ k, v }) => (
+              <button
+                key={k + v}
+                type="button"
+                aria-pressed="true"
+                onClick={() => params(flip(p, k, v))}
+              >
+                {facets[k]} · {label(k, v)}
+                <X />
+              </button>
+            ))}
+          {!!(filters.length || q) && (
+            <button type="button" className="reset" onClick={() => params(new URLSearchParams())}>
+              Reset semua
+            </button>
+          )}
+        </div>
+        <div className="heading">
+          <h2 aria-live="polite">
+            {status === "ready"
+              ? `${results.length} lowongan`
+              : status === "error"
+                ? "Katalog tidak tersedia"
+                : "Memuat lowongan…"}
+          </h2>
+          <div className="sort">
+            <select
+              aria-label="Urutkan"
+              value={p.get("sort") ?? "newest"}
+              onChange={(e) => change("sort", e.target.value)}
+            >
+              {Object.entries(sorts).map(([v, l]) => (
+                <option key={v} value={v}>
+                  {l}
+                </option>
+              ))}
+            </select>
+            <ChevronDown />
+          </div>
+        </div>
+        <p className="demo">Data contoh · Simulasi {date(exampleDate)} WIB</p>
+        {status === "loading" ? (
+          <div className="grid" aria-busy="true">
+            <div className="sk" />
+            <div className="sk" />
+            <div className="sk" />
+          </div>
+        ) : status === "error" ? (
+          <div className="empty">
+            <p>Katalog belum berhasil dimuat.</p>
+            <button type="button" onClick={() => retry(attempt + 1)}>
+              Coba lagi
+            </button>
+          </div>
+        ) : (
+          <>
+            <div className="grid">
+              {results.map((j) => {
+                const href = `/lowongan/${j.id}`;
+                const picked = compared.includes(j.id);
+                return (
+                  <article key={j.id}>
+                    <div className="identity">
+                      <Logo j={j} />
+                      <div>
+                        <h3>
+                          <a
+                            href={href}
+                            onClick={(e) => {
+                              if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+                              e.preventDefault();
+                              go(href, false, true);
+                            }}
+                          >
+                            {j.title}
+                          </a>
+                        </h3>
+                        <Company j={j} />
+                      </div>
+                      <Save j={j} active={saved.includes(j.id)} toggle={() => save(j.id)} />
+                    </div>
+                    <div className="meta">
+                      <span>
+                        <MapPin />
+                        {j.city}
+                      </span>
+                      <span>
+                        <Clock3 />
+                        {j.durationWeeks} minggu
+                      </span>
+                      <b>{j.mode}</b>
+                    </div>
+                    <div className="pay">
+                      <Wallet />
+                      {money(j)}
+                    </div>
+                    <div className="tags">
+                      {j.skills.map((s) => (
+                        <span key={s}>{s}</span>
+                      ))}
+                    </div>
+                    <div className="bottom">
+                      <Due j={j} />
+                      <button
+                        type="button"
+                        aria-pressed={picked}
+                        disabled={!picked && compared.length === 3}
+                        aria-label={`Bandingkan ${j.title}`}
+                        onClick={() => compare(j.id)}
+                      >
+                        {picked ? <Check /> : <Columns2 />}
+                        {picked ? "Dipilih" : "Bandingkan"}
+                      </button>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+            {!results.length && (
+              <div className="empty">
+                <p>
+                  {q || filters.length
+                    ? "Tidak ada yang cocok."
+                    : collection
+                      ? "Belum ada lowongan tersimpan."
+                      : "Belum ada lowongan."}
+                </p>
+                <button
+                  type="button"
+                  onClick={() =>
+                    q || filters.length ? params(new URLSearchParams()) : go("/jelajah")
+                  }
+                >
+                  {q ? "Hapus pencarian" : filters.length ? "Hapus filter" : "Jelajahi lowongan"}
+                  <ArrowRight />
+                </button>
+              </div>
+            )}
+          </>
         )}
-        <footer>Bookmark hanya tersimpan sampai halaman dimuat ulang.</footer>
+        <footer>Magangkuy · Pilihan tersimpan di tab ini saja.</footer>
       </main>
+      {notice && (
+        <div role="status" className="toast">
+          {notice.message}
+          {notice.undo && (
+            <button type="button" onClick={() => save(notice.undo ?? "")}>
+              Urungkan
+            </button>
+          )}
+        </div>
+      )}
+      {compared.length > 0 && (
+        <div className="tray">
+          <button type="button" onClick={() => setCompared([])}>
+            Reset
+          </button>
+          <button type="button" className="primary" onClick={() => setPanel("compare")}>
+            Bandingkan ({compared.length}/3)
+            <ArrowRight />
+          </button>
+        </div>
+      )}
+      {panel === "filters" && (
+        <Modal title="Filter lowongan" close={close}>
+          <Filters
+            jobs={jobs}
+            base={base}
+            p={p}
+            commit={(next) => {
+              params(next);
+              setPanel(null);
+            }}
+          />
+        </Modal>
+      )}
+      {panel === "compare" && (
+        <Modal title="Bandingkan lowongan" close={close} wide>
+          <Compare jobs={jobs} ids={compared} toggle={compare} />
+        </Modal>
+      )}
+      {detailId !== null && status === "ready" && (
+        <Modal title="Detail lowongan" close={close}>
+          {detail ? (
+            <>
+              <Details j={detail} />
+              <div className="actions">
+                <button type="button" onClick={close}>
+                  Kembali
+                </button>
+                <Save
+                  j={detail}
+                  long
+                  active={saved.includes(detail.id)}
+                  toggle={() => save(detail.id)}
+                />
+              </div>
+            </>
+          ) : (
+            <p className="panelbody">Lowongan tidak ditemukan.</p>
+          )}
+        </Modal>
+      )}
     </>
   );
 }

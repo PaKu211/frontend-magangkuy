@@ -61,3 +61,9 @@ Tanggal terakhir pada UI adalah 30 Januari. Mengirim POST events dengan toStatus
 ~~~
 
 400 JSON rusak, 401 sesi, 403 peran, 404 objek tak ada atau privat lintas pemilik, 409 konflik bisnis, 412 versi usang, 413 terlalu besar, 415 format salah, 422 validasi bidang, 428 prasyarat versi hilang, 429 kuota dengan Retry-After, 503 layanan terganggu. Jangan membocorkan stack, token atau detail objek lain. Retry otomatis hanya untuk operasi aman atau replay dengan kunci sama. Saat implementasi, hasilkan OpenAPI dari kontrak Zod dan uji contoh ini terhadap handler aktual.
+
+## Implementasi M5 pada katalog simulasi
+
+GET /api/v1/listings menerima q (maksimal 160 karakter), mode, city, field, durationWeeks, payType (paid, unpaid, unknown), verified (true, false), deadline (soon, later, closed, unknown), sort (newest, closing, pay), cursor dan limit 1–50. Ulangi nama parameter untuk OR, gabungkan jenis untuk AND. Pencarian semua kata mencakup keahlian. Lowongan ditutup di akhir hasil. Cursor snapshot menggunakan ID terakhir dari kueri yang sama. Respons items, total, nextCursor dan asOf. GET /api/v1/listings/{id} memberi data dan asOf atau 404. Filter tidak dikenal pada dimensi yang didukung memberi 422.
+
+Demo memuat seluruh snapshot kecil dan memakai fungsi filter bersama di browser dan API. Untuk katalog dinamis pindahkan filter dan paging ke kueri database dengan cursor waktu dan ID. GET/PUT/DELETE bookmark akun tetap menunggu autentikasi. Saat ini browser menyimpan ID sintetis saja di sessionStorage. Jangan memasukkan catatan atau data pribadi di URL.

@@ -66,3 +66,28 @@ it("validates owner fields and optimistic locking before profile writes", async 
   expect(ok.status).toBe(200);
   expect(ok.headers.get("etag")).toBe('"2"');
 });
+
+it("paginates public positions without duplicates and supports deep links", async () => {
+  const url = "/api/v1/listings";
+  const get = async (query: string) =>
+    (await (await api.request(url + query)).json()) as {
+      items: { id: string; title: string }[];
+      nextCursor: string;
+      total: number;
+    };
+  const first = await get("?limit=6");
+  const second = await get(`?limit=6&cursor=${first.nextCursor}`);
+  expect(new Set([...first.items, ...second.items].map((j) => j.id)).size).toBe(first.total);
+  expect(second.nextCursor).toBeNull();
+  expect((await api.request(`${url}/${first.nextCursor}`)).status).toBe(200);
+  expect((await api.request(`${url}/missing`)).status).toBe(404);
+  for (const q of ["?limit=51", "?cursor=x", "?mode=bad", "?sort=no"])
+    expect((await api.request(url + q)).status).toBe(422);
+  expect(
+    (await get("?mode=Remote&mode=Hybrid&city=Jakarta&field=Teknologi&sort=pay")).items[0]?.title,
+  ).toBe("Mobile Developer");
+  expect((await get("?q=LINUX&payType=unknown")).total).toBe(1);
+  expect((await get("?q=PYTHON&payType=paid")).total).toBe(2);
+  expect((await get("?deadline=closed")).total).toBe(1);
+  expect((await get("?verified=true&durationWeeks=12&city=Bandung")).total).toBe(1);
+});

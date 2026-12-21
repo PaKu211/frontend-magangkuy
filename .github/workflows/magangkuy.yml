@@ -1,4 +1,4 @@
-name: Magangkuy foundation
+name: Magangkuy checks
 on:
   push:
     branches: [magangkuy]
@@ -28,5 +28,5 @@ jobs:
         if: always()
         with:
           name: catalogue-screens
-          path: test-results/**/catalog.png
+          path: test-results/**/*.png
           retention-days: 7

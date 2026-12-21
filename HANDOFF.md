@@ -40,3 +40,9 @@ Clerk ditunda oleh pemilik. Jangan mencoba koneksi, membuat aplikasi baru atau m
 Fondasi GET/PATCH /api/v1/me memerlukan token Bearer, origin resmi dan versi If-Match untuk perubahan nama tampilan atau zona waktu. Adapter uji disuntikkan hanya pada Vitest. Migrasi 002_profile.sql menambah pemetaan issuer dan subject serta kebijakan UPDATE pemilik. Tes isolasi PGlite memakai role mk_runtime. Belum diterapkan pada DB terkelola. Sebelum mengaktifkan, uji signature, rotasi kunci, penolakan lintas issuer, alur sesi dan SSL provider aktual. Pastikan role aplikasi terpisah dari owner migrasi.
 
 Pilihan awal jangka panjang adalah Supabase PostgreSQL dengan anggaran institusi, bukan asumsi kuota gratis permanen. Azure for Students tetap kandidat eksperimen. Belum ada benchmark atau provisioning. Pekerjaan mandiri berikut yang tidak memerlukan Clerk adalah katalog publik M5 dengan fixture, filter dan detail.
+
+## M5 · 21 Desember 2026 · Internship Discovery
+
+Basis 7142204. Jalur publik F03–F04 dengan API katalog dan detail sintetis, filter URL, pengurutan, perbandingan dua atau tiga lowongan dan penanganan gagal muat. F05 menggunakan sessionStorage sesuai penundaan akun. Uji browser di 320, 390, 768 dan 1440 px mencakup reload, undo, kembali, perbandingan, filter dan retry. Lihat README dan docs/API.md. CI menyimpan gambar katalog, filter, detail dan perbandingan. Rollback ke basis M4 bila perlu, tanpa migrasi.
+
+Clerk tetap ditunda. Sebelum data nyata, ganti snapshot dengan sumber terkurasi, waktu server WIB dan izin akun untuk bookmark. M6 dapat dimulai dari mesin status, catatan dan histori dengan fixture sintetis tanpa login. Jangan memperlakukan simpan atau klik tautan sebagai pengiriman lamaran.
