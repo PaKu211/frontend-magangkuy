@@ -271,6 +271,14 @@ export default function Home({
           </div>
         </div>
       )}
+      <div className="portalLinks">
+        <a href="/mitra">
+          Portal mitra <ArrowRight />
+        </a>
+        <a href="/simulasi-internal">
+          Simulasi lamaran internal <ArrowRight />
+        </a>
+      </div>
       <p className="homeFoot">
         Simulasi ·{" "}
         {temporary()

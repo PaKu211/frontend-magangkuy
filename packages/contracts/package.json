@@ -9,6 +9,7 @@
     "./reminders": "./reminders.ts",
     "./documents": "./documents.ts",
     "./imports": "./imports.ts",
+    "./partner": "./partner.ts",
     "./local-model": "./local-model.ts",
     "./catalog": "./catalog.ts"
   },

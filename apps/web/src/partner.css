@@ -1,0 +1,410 @@
+.partner {
+  min-height: 100dvh;
+  padding-bottom: 60px;
+}
+.ptMain,
+.ptTop {
+  max-width: 1080px;
+}
+.ptTop,
+.ptBetween,
+.ptTabs,
+.ptRow,
+.ptTools,
+.ptOrg,
+.ptControls,
+.ptControls label,
+.ptGrow p,
+.ptMetric,
+.ptMain a,
+.ptTop > a,
+.ptForm label.ptAgree {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ptTop {
+  min-height: 76px;
+  padding: 12px 0;
+  flex-wrap: wrap;
+}
+.ptTop > :last-child {
+  margin-left: auto;
+}
+.ptLab,
+.ptState {
+  border-radius: 30px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  background: #eef2f5;
+  color: #42515e;
+  padding: 5px 12px;
+}
+.ptOrg,
+.ptControls label,
+.ptControls select,
+.ptForm :is(input:not([type="checkbox"]), select, textarea) {
+  border: 1px solid var(--mk-control);
+  border-radius: 10px;
+  background: white;
+  min-height: 44px;
+  padding: 0 12px;
+  min-width: 0;
+  max-width: 100%;
+}
+.ptOrg select {
+  min-width: 0;
+  max-width: 100%;
+}
+.ptOrg svg,
+.ptOver,
+.ptIntro svg {
+  color: var(--green);
+}
+.ptIntro :where(.primary) svg {
+  color: white;
+}
+.ptBetween {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin: 16px 0;
+}
+.ptMain a,
+.ptTop > a:last-child {
+  font-size: 0.88rem;
+  color: var(--green);
+  font-weight: 700;
+  min-height: 44px;
+}
+.ptMain a:hover,
+.ptTop > a:hover {
+  text-decoration: underline;
+}
+.ptOver {
+  font-weight: 750;
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 5px;
+}
+.ptIntro :where(h1) svg {
+  vertical-align: middle;
+  margin-left: 10px;
+  width: 24px;
+  height: 24px;
+}
+.ptMetrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin: 24px 0;
+}
+.ptMetric,
+.ptBox {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 3px 9px #11393204;
+}
+.ptMetric {
+  justify-content: start;
+  text-align: left;
+  padding: 20px;
+  gap: 16px;
+  color: var(--muted);
+}
+.ptMetric b {
+  display: block;
+  font-size: 1.65rem;
+  line-height: 1.25;
+  color: var(--mk-ink);
+}
+.ptMetric span:first-child,
+.ptStamp {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  flex: none;
+  border-radius: 14px;
+  background: var(--tint);
+  color: var(--green);
+  font-weight: 750;
+}
+.ptMetric:nth-child(2) span:first-child,
+.ptState.pending {
+  background: #fff3d9;
+  color: #815004;
+}
+.ptMetric:nth-child(3) span:first-child,
+.ptState.returned {
+  background: #ffede9;
+  color: #973628;
+}
+.ptMetric:nth-child(4) span:first-child {
+  background: #ebe9ff;
+  color: #534499;
+}
+.ptMetric svg {
+  width: 23px;
+  height: 23px;
+}
+.ptTabs {
+  gap: 20px;
+  border-bottom: 1px solid var(--line);
+}
+.ptTabs button {
+  border-radius: 0;
+  padding: 0 4px 8px;
+  border-bottom: 3px solid transparent;
+  color: var(--muted);
+}
+.ptTabs button[aria-pressed="true"] {
+  border-color: var(--green);
+  color: var(--green);
+  background: transparent;
+}
+.ptBox {
+  padding: 22px 24px 8px;
+  margin: 20px 0;
+}
+.ptBox > p {
+  margin: 12px 0;
+}
+.ptBox h2 {
+  font-size: 1.2rem;
+  margin-right: auto;
+}
+.ptControls {
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+.ptControls label {
+  color: var(--muted);
+}
+.ptControls input {
+  min-width: 0;
+  width: 190px;
+  color: var(--mk-ink);
+  font-size: 0.92rem;
+}
+.ptBox .ptRow {
+  padding: 20px 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  flex-direction: row;
+  gap: 16px;
+  box-shadow: none;
+}
+.ptGrow {
+  flex: 1;
+  min-width: 0;
+}
+.ptGrow p {
+  font-size: 0.86rem;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 5px;
+}
+.ptGrow svg {
+  width: 16px;
+  height: 16px;
+}
+.ptGrow p :where(span) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.ptState.published,
+.ptNotice {
+  background: var(--tint);
+  color: var(--green);
+}
+.ptTools {
+  min-width: 214px;
+  justify-content: end;
+  gap: 4px;
+}
+.ptTools button {
+  padding: 0 10px;
+}
+.ptTools button:last-child {
+  border: 1px solid var(--line);
+}
+.ptFoot,
+.ptEmpty {
+  text-align: center;
+  font-size: 0.9rem;
+  padding: 20px 0;
+}
+.ptReason,
+.ptForm [role="alert"] {
+  color: var(--mk-danger);
+  display: block;
+  margin-top: 6px;
+}
+.ptForm {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+}
+.ptForm .panelbody {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.ptForm label {
+  display: grid;
+  font-size: 0.9rem;
+  font-weight: 650;
+  gap: 6px;
+  min-width: 0;
+}
+.ptForm :is(input:not([type="checkbox"]), select, textarea) {
+  font: 400 1rem / 1.5 var(--mk-font);
+  width: 100%;
+  padding: 8px 10px;
+}
+.ptForm textarea {
+  resize: vertical;
+}
+.ptForm .actions {
+  flex-wrap: wrap;
+}
+.ptForm [role="alert"] {
+  width: 100%;
+}
+.ptPair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.ptForm label.ptAgree,
+.ptWarning,
+.ptNotice {
+  background: var(--tint);
+  padding: 14px;
+  border-radius: 12px;
+  font-size: 0.9rem;
+  align-items: start;
+}
+.ptWarning {
+  background: #fff3d9;
+  color: var(--mk-warning);
+}
+.ptAgree input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  accent-color: var(--green);
+}
+.ptNotice {
+  margin-top: 14px;
+}
+@media (max-width: 940px) {
+  .ptMetric {
+    padding: 14px;
+    gap: 10px;
+  }
+  .ptBox .ptRow {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .ptTools {
+    min-width: auto;
+  }
+  .ptStamp {
+    display: none;
+  }
+}
+@media (max-width: 780px) {
+  .ptMetrics {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 16px 0;
+  }
+  .ptMetric {
+    font-size: 0.8rem;
+    padding: 12px 10px;
+  }
+  .ptMetric b {
+    font-size: 1.3rem;
+  }
+  .ptMetric span:first-child {
+    width: 32px;
+    height: 34px;
+    border-radius: 10px;
+  }
+  .ptMetric svg {
+    width: 18px;
+    height: 18px;
+  }
+  .ptBox {
+    padding: 16px 14px 4px;
+  }
+  .ptControls h2,
+  .ptControls label,
+  .ptControls input,
+  .ptControls select {
+    width: 100%;
+  }
+  .ptGrow {
+    flex: 1 0 100%;
+  }
+  .ptTools,
+  .ptRow > button {
+    margin-left: auto;
+  }
+  .ptTabs {
+    gap: 12px;
+    justify-content: space-between;
+  }
+  .ptTabs button {
+    font-size: 0.81rem;
+    padding: 0 0 4px;
+  }
+  .ptIntro .primary {
+    width: 100%;
+  }
+  .ptTop > :last-child {
+    width: 100%;
+    justify-content: center;
+  }
+  .ptOrg select {
+    flex: 1;
+  }
+  .ptBetween {
+    margin: 8px 0 14px;
+  }
+  .ptBox .ptRow {
+    padding: 16px 0;
+  }
+  .ptState {
+    font-size: 0.76rem;
+    padding: 5px 9px;
+  }
+  .ptForm .actions button {
+    padding: 0 8px;
+  }
+}
+@media (max-width: 430px) {
+  .ptPair {
+    grid-template-columns: 1fr;
+  }
+  .ptTools button {
+    padding: 0 7px;
+    font-size: 0.8rem;
+  }
+  .ptMain a {
+    font-size: 0.8rem;
+    gap: 4px;
+  }
+  .ptMetric {
+    gap: 7px;
+    font-size: 0.74rem;
+  }
+  .ptForm .actions button {
+    font-size: 0.8rem;
+  }
+}

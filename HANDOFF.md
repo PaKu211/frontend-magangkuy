@@ -82,3 +82,9 @@ Clerk tetap ditunda. Rute apps/api/src/documents.ts terkunci tanpa DocumentPort.
 Basis 41709ce. F13 dan T13 tersedia di /lamaran/baru melalui apps/web/src/import-panel.tsx. Aturan dan klasifikasi lokal berada di packages/contracts/imports.ts dan local-model.ts. Lihat README untuk alur, docs/QA.md untuk benchmark, ADR-06 untuk batas dan rollback serta docs/API.md untuk rute server yang tetap terkunci. Bukti visual dalam docs/screens/import-*.png dan paste-390.png. Tidak ada migrasi, kredensial, deployment atau aktivasi Clerk.
 
 Tahap berikutnya M12 Mitra, T14–16. Pertahankan simulasi sintetis terpisah dari akses produksi selama M4 dan kebijakan organisasi belum teruji. Jangan mengirim catatan pribadi, teks impor, bukti atau berkas nyata ke mitra.
+
+## M12 · Partner Management · 21 Desember 2026
+
+Basis 475c0f3. Buka /mitra dan /simulasi-internal dari Beranda dalam satu tab. Navigasi portal dimuat terpisah. Lihat packages/contracts/partner.ts untuk F14–16, apps/web/src/partner-store.ts untuk data sintetis, apps/api/src/partner.ts untuk kontrak transaksi dan tests/partner.* untuk T14–16. Simulasi menyimpan satu snapshot per perubahan pada mk:partner-lab:v1. Browser memeriksa kembali versi CV M10 saat mengirim. Identitas contoh dan isi sessionStorage tidak memberikan otorisasi server. Tidak ada migrasi, aktivasi Clerk atau deployment. Rollback dengan kembali ke M11 dan tutup tab simulasi.
+
+M13 berikutnya menangani moderator kampus, pengaduan, verifikasi dan laporan. Gunakan operasi review yang memerlukan MFA, kampus sesuai dan tanpa keanggotaan di perusahaan terkait. Penugasan perekrut saat ini berasal dari data contoh. Jangan otomatis memberikan akses kandidat kepada pembuat lowongan. Pertahankan pemisahan katalog publik sampai T14–18 serta pengujian layanan nyata lulus. Lihat docs/API.md dan docs/QA.md untuk batas produksi.

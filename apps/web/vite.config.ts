@@ -4,6 +4,7 @@ import api from "../api/src/index";
 const env = loadEnv("development", import.meta.dirname, [
   "AUTH_ENABLED",
   "IMPORT_ENABLED",
+  "PARTNER_ENABLED",
   "APP_ORIGIN",
   "CLERK_ISSUER",
   "DATABASE_URL",
@@ -12,7 +13,7 @@ const bridge: Connect.NextHandleFunction = async (req, res, next) => {
   if (!req.url?.startsWith("/api/")) return next();
   try {
     const headers = new Headers();
-    for (const name of ["authorization", "origin", "if-match", "content-type"]) {
+    for (const name of ["authorization", "origin", "if-match", "content-type", "idempotency-key"]) {
       const value = req.headers[name];
       if (typeof value === "string") headers.set(name, value);
     }
@@ -20,7 +21,14 @@ const bridge: Connect.NextHandleFunction = async (req, res, next) => {
     let size = 0;
     for await (const chunk of req) {
       size += chunk.length;
-      if (size > (req.url.split("?")[0] === "/api/v1/imports/preview" ? 50000 : 4096)) {
+      if (
+        size >
+        (req.url.split("?")[0] === "/api/v1/imports/preview"
+          ? 50000
+          : req.url.startsWith("/api/v1/partner/")
+            ? 32000
+            : 4096)
+      ) {
         res.writeHead(413);
         res.end();
         return;

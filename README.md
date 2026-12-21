@@ -2,7 +2,7 @@
 
 [Pratinjau desktop](docs/screens/catalog-1440.png) · [Pratinjau ponsel](docs/screens/catalog-390.png)
 
-Branch produk **magangkuy** · M11 AI-Assisted Import. Pertahankan branch ini sebagai jalur pengembangan tersendiri. Target PR produk adalah magangkuy. Jangan gabungkan seluruh branch ini ke main karena main memuat tugas kuliah dan struktur kedua branch berbeda.
+Branch produk **magangkuy** · M12 Partner Management. Pertahankan branch ini sebagai jalur pengembangan tersendiri. Target PR produk adalah magangkuy. Jangan gabungkan seluruh branch ini ke main karena main memuat tugas kuliah dan struktur kedua branch berbeda.
 
 [Indeks spesifikasi](MAGANGKUY.md) · [Panduan agen](AGENTS.md) · [Progres](HANDOFF.md) · [Tahapan](docs/ROADMAP.md)
 
@@ -110,3 +110,16 @@ Klik **Tinjau hasil**. Bandingkan tiap saran dengan kutipannya, koreksi isian da
 Gunakan data sintetis untuk pengujian. Hindari CV, nomor pribadi dan tautan privat. Pemeriksaan pola tidak dapat mengenali semua data sensitif. Seluruh impor UI berjalan di browser tanpa kunci API atau koneksi ke penyedia model. AI lokal mati saat panel dibuka. Jalankan `pnpm benchmark:import` untuk melihat hasil per bidang.
 
 [Tempel teks](docs/screens/paste-390.png) · [320 px](docs/screens/import-320.png) · [390 px](docs/screens/import-390.png) · [Tablet](docs/screens/import-768.png) · [Desktop](docs/screens/import-1440.png)
+
+## M12 · Portal mitra dan lamaran internal
+
+Dari **Beranda**, buka **Portal mitra** di bagian bawah halaman. Gunakan tab yang sama untuk semua langkah. Data simulasi M12 disimpan terpisah dari pelacak mahasiswa dan katalog publik.
+
+1. Di `/mitra`, pilih Studio Karsa. Buat lowongan, simpan draf, periksa lalu ajukan ke kampus. Status berhenti di Dalam tinjauan hingga moderator independen mengambil keputusan. Mitra tidak dapat menerbitkan sendiri. Pilih Ruang Kreasi untuk mencoba organisasi yang belum terverifikasi.
+2. Klik **Tampilan mahasiswa** untuk menuju `/simulasi-internal`. Pilih salah satu lowongan contoh yang sudah terbit. Periksa penerima, profil, kebijakan simulasi dan versi CV. Gunakan CV contoh bawaan atau versi siap dari simulasi Dokumen M10. Centang persetujuan dan kirim simulasi.
+3. Kembali ke **Portal mitra → Kandidat**. Cari Alya, buka detail lalu konfirmasi perubahan tahap. Pilih Penawaran untuk mencoba respons mahasiswa.
+4. Buka kembali **Tampilan mahasiswa → Riwayat**. Mahasiswa bisa menerima atau menolak tawaran, atau menarik lamaran yang masih aktif. Kandidat yang menarik lamaran hilang dari daftar perekrut.
+
+Hanya gunakan data contoh. Profil organisasi bersifat baca saja. Berkas asli, akun Clerk, email, publikasi katalog dan pengiriman lamaran produksi tidak diaktifkan. Menutup tab mengakhiri simulasi sesuai perilaku penyimpanan browser.
+
+[Portal desktop](docs/screens/partner-1440.png) · [Tablet](docs/screens/partner-768.png) · [Ponsel](docs/screens/partner-390.png) · [320 px](docs/screens/partner-320.png) · [Kandidat](docs/screens/candidates-1440.png) · [Kandidat mobile](docs/screens/candidates-390.png) · [Persetujuan](docs/screens/consent-390.png)

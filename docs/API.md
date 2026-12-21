@@ -123,3 +123,23 @@ POST /api/v1/imports/preview disiapkan untuk mode akun. Kirim JSON dengan tepat 
 Tanpa Bearer atau sesi valid hasilnya 401 saat layanan aktif. Origin berbeda 403, JSON rusak 400, badan lebih dari 50.000 byte 413, tipe salah 415, masukan tidak valid 422, kuota habis 429. Konfigurasi tidak lengkap, kegagalan adapter atau waktu reservasi melebihi 8 detik menghasilkan 503. Klien harus mempertahankan formulir manual.
 
 Aktivasi memerlukan AUTH_ENABLED dan IMPORT_ENABLED bernilai true, issuer dan origin yang sesuai serta adapter ImportBudget yang belum dipasang di entry point. Adapter wajib mereservasi batas akun (5 per hari UTC) dan batas global positif secara atomik serta menghormati pembatalan. Hanya identitas terverifikasi, tanggal UTC, batas dan sinyal diteruskan ke adapter. Rute menjalankan model lokal yang sama setelah reservasi berhasil. Sebelum aktivasi uji konkurensi lintas pekerja dan pastikan log tidak merekam badan permintaan atau respons.
+
+## M12 · F14–16 · Mode akun terkunci
+
+Portal web menggunakan ruang simulasi lokal. Rute Hono di apps/api/src/partner.ts mensyaratkan Bearer, AUTH_ENABLED dan PARTNER_ENABLED bernilai true, issuer, origin serta PartnerPort yang belum dipasang. Tanpa token hasilnya 401. Tanpa konfigurasi atau penyimpanan hasilnya 503. Respons privat memakai no-store. Jangan menggunakan data sesi browser sebagai sumber izin.
+
+Semua mutasi memakai JSON hingga 32.000 byte. POST memerlukan Idempotency-Key UUID unik. Selain pembuatan draf, kirim If-Match berisi versi dalam tanda kutip. Untuk pengiriman mahasiswa gunakan versi lowongan yang ditinjau. Untuk perubahan tahap gunakan versi lamaran. Mutasi mengembalikan id, version dan ETag. Pembuatan dan pengiriman menghasilkan 201, mutasi lain 200.
+
+| Operasi di bawah /api/v1 | Isi dan perilaku |
+|---|---|
+| POST /partner/listings | org dan data. Data memuat title, city, mode, weeks (1–52), pay, description, requirements, deadline (YYYY-MM-DD, akhir hari WIB). Mode Hybrid, Di kantor atau Jarak jauh |
+| PATCH /partner/listings/{id} | data lengkap. Ubah menjadi draf baru pada ID yang sama. Tolak saat pending atau closed |
+| POST /partner/listings/{id}/submit | Objek kosong. Hanya draf yang belum lewat tenggat dapat masuk pending |
+| POST /applications/internal | listingId, documentVersionIds, consentVersion dan confirmed true. Kebijakan sim-1 hanya untuk pengujian. Satu CV wajib, maksimal satu versi siap per jenis |
+| GET /partner/listings/{id}/candidates | items berisi id, name, program, version, stage, files (id, kind, revision). Tanpa catatan, arsip, identitas akun, URL unduhan atau riwayat privat |
+| POST /applications/{id}/events | toStatus sesuai tabel transisi SRS. Hanya perekrut yang ditugaskan atau mahasiswa pemilik sesuai tahap |
+| GET /applications/{id}/events | items berisi at, stage, by. Khusus mahasiswa pemilik pada kampus terkait |
+
+Validasi gagal menghasilkan 422, prasyarat versi hilang 428, versi usang 412, duplikat atau konflik kunci 409. Penugasan hilang menghasilkan 404 pada akses kandidat. Keputusan moderator tersedia sebagai operasi domain review untuk pengujian independen. Endpoint moderasi kampus tetap bagian M13.
+
+PartnerPort.transaction harus memuat identitas aktif dan konteks kampus terbaru, keanggotaan, relasi mitra, penugasan, dokumen milik pemohon dan baris terkait dalam transaksi yang sama. Gunakan waktu database setelah penguncian. Batalkan seluruh perubahan bila callback gagal. Simpan hanya selisih yang sah, gunakan batas unik, RLS dan idempotensi sesuai desain database. Jangan mengekspos Workspace atau menyimpan salinan penuh sebagai respons. Sebelum aktivasi ganti kebijakan simulasi dengan kebijakan resmi berversi dan uji akses berkas privat secara independen.

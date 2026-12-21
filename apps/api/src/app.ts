@@ -4,6 +4,7 @@ import { bodyLimit } from "hono/body-limit";
 import { catalog } from "./catalog";
 import { type DocumentPort, documentRoutes } from "./documents";
 import { type ImportBudget, importRoutes } from "./imports";
+import { type PartnerPort, partnerRoutes } from "./partner";
 import { profile } from "./profile";
 import { authenticate, type Config } from "./session";
 
@@ -13,6 +14,7 @@ export function createApp(
   lookup = profile,
   documents?: DocumentPort,
   budget?: ImportBudget,
+  partners?: PartnerPort,
 ) {
   const app = new Hono<{ Bindings: Config }>();
   app.route("/api/v1/listings", catalog);
@@ -74,6 +76,7 @@ export function createApp(
   });
   app.route("/api/v1", documentRoutes(verify, documents));
   app.route("/api/v1/imports", importRoutes(verify, budget));
+  app.route("/api/v1", partnerRoutes(verify, partners));
   app.notFound((c) => c.json({ error: { code: "NOT_FOUND" } }, 404));
   return app;
 }

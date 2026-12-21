@@ -49,3 +49,13 @@ Jalankan `pnpm benchmark:import`. Lima puluh pengumuman sintetis mencakup label 
 Presisi terisi 100% per bidang pada sampel ini. Cakupan benar naik dari 76,5% menjadi 96,5%. Satu posisi dan dua perusahaan terlewat. Hasil sintetis ini belum mengukur kinerja pada pengumuman kampus nyata. Sebelum pilot, ulangi dengan sampel berizin yang dianonimkan dan ditandai secara independen.
 
 tests/imports.e2e.ts menguji keyboard, ukuran layar 320/390/768/1440, sunting dan pilih, pelestarian isian manual, penyimpanan eksplisit serta tidak adanya pengiriman teks ke API. Pengujian adapter sintetis mencakup flag mati, input salah, kuota ditolak dan timeout. Provider eksternal tidak dipakai.
+
+## M12 · T14–16
+
+Jalankan `pnpm test` untuk aturan domain dan rute HTTP serta `pnpm build` lalu `pnpm exec playwright test partner` untuk dua perjalanan pengguna pada masing-masing lebar 320, 390, 768 dan 1440 piksel.
+
+- T14 menguji status draf, validasi versi, larangan persetujuan sendiri, moderator tanpa MFA atau berbeda kampus, pengembalian dengan alasan, pengeditan setelah terbit dan kemitraan tidak aktif. Browser memeriksa navigasi keyboard, pergantian organisasi, filter serta draf yang tetap privat setelah reload.
+- T15 menguji tiga permintaan HTTP serentak melalui adapter uji berseri. Dua permintaan dengan kunci sama mendapat tanda terima identik, satu dengan kunci lain mendapat konflik. Hanya ada satu lamaran, satu peristiwa dan satu entri outbox in_app. Persetujuan salah, tenggat lewat, dokumen asing atau tidak siap dan versi berulang ditolak. Mengganti versi pilihan mengosongkan centang persetujuan. Riwayat lama tetap memuat referensi versi semula.
+- T16 menguji pencabutan penugasan antarpermintaan, daftar kolom yang boleh dibagikan, pembatasan transisi, tahap terminal, tanggapan tawaran dan penarikan. Browser memeriksa perubahan dari kedua tampilan dalam tab yang sama tanpa permintaan tulis jaringan.
+
+Batas pembuktian meliputi penyimpanan simulasi dan adapter uji. Ulangi pada dua koneksi PostgreSQL independen, termasuk rollback saat penulisan outbox gagal, RLS lintas organisasi, pencabutan akses berkas dan sesi nyata sebelum pilot. Moderasi dan pelaporan T17–18 dilanjutkan di M13.

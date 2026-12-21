@@ -321,3 +321,20 @@
     padding: 16px;
   }
 }
+.portalLinks {
+  display: flex;
+  gap: 8px 28px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+.portalLinks a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--green);
+  font-weight: 700;
+}
+.portalLinks a:hover {
+  text-decoration: underline;
+}
