@@ -1,0 +1,248 @@
+.external {
+  max-width: 1060px;
+  padding: 22px 0 70px;
+}
+.external > button {
+  padding: 0;
+  margin-bottom: 12px;
+}
+.external h1 {
+  font-size: var(--mk-text-title);
+  line-height: 1.25;
+}
+.external > p,
+.external :where(aside) p,
+.external small,
+.field span {
+  color: var(--muted);
+  font-weight: 400;
+}
+.external > p {
+  margin: 8px 0 24px;
+}
+.external form {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+  align-items: start;
+  gap: 22px;
+}
+.external form > *,
+.external .field,
+.external .pair,
+.external .choice {
+  min-width: 0;
+}
+.external form > * {
+  display: grid;
+  gap: 18px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 26px;
+}
+.external h2,
+.external small,
+.external :where(aside) > p,
+.external .choice,
+.sourceInfo,
+.sourceInfo a,
+.sourceInfo p {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.external svg,
+.sourceInfo svg {
+  color: var(--green);
+}
+.external :where(.primary) svg {
+  color: white;
+}
+.external h2 {
+  font-size: 1.14rem;
+}
+.external :where(form) h2:where(:not(:first-child)) {
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+}
+.external .pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.external label {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+.external .field :is(input, textarea),
+.external .choice,
+.origins {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  background: white;
+  color: var(--mk-ink);
+  border: 1px solid var(--mk-control);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-top: 6px;
+  font: inherit;
+}
+.external textarea {
+  resize: vertical;
+}
+.external .choice {
+  margin: 0;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+.external .choice:has(:checked) {
+  background: var(--tint);
+  color: var(--green);
+  border-color: var(--green);
+  font-weight: 700;
+}
+.choice input {
+  accent-color: var(--green);
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+.external small {
+  margin-top: -8px;
+}
+.external :where(small) svg {
+  width: 16px;
+}
+.external .field small {
+  margin-top: 5px;
+}
+.external [role="alert"] {
+  color: var(--mk-danger);
+}
+.external .field [aria-invalid="true"] {
+  border-color: var(--mk-danger);
+}
+.external .preview {
+  padding: 22px;
+  border-radius: 14px;
+  background: linear-gradient(130deg, #084f48, #08685c);
+  color: white;
+}
+.preview h2 {
+  font-size: 0.9rem;
+  margin-bottom: 24px;
+  color: var(--mk-accent);
+}
+.preview svg {
+  color: inherit;
+}
+.preview strong {
+  font-size: 1.3rem;
+}
+.external :where(.preview) p {
+  color: white;
+  margin: 4px 0 14px;
+}
+.preview .stage {
+  background: var(--mk-accent);
+  color: #084f48;
+}
+.external :where(aside) > p {
+  align-items: start;
+  font-size: 0.875rem;
+  line-height: 1.65;
+}
+.external :where(aside button) + button {
+  margin-top: -12px;
+}
+.origins {
+  font-size: 0.875rem;
+  margin: 0 0 12px;
+}
+.sourceInfo {
+  flex-wrap: wrap;
+  font-size: 0.875rem;
+  margin-top: 14px;
+  padding: 10px 14px;
+  background: var(--mk-canvas);
+  border-radius: 12px;
+}
+.sourceInfo a {
+  color: var(--green);
+  min-height: 44px;
+  text-decoration: underline;
+  font-weight: 650;
+}
+.sourceInfo button {
+  padding: 0;
+}
+.sourceInfo .past,
+.external .past {
+  color: var(--mk-warning);
+}
+.item > span,
+.record .identity > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 800px) {
+  .external {
+    max-width: 640px;
+    padding-top: 10px;
+  }
+  .external form {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .external form > * {
+    padding: 18px;
+  }
+  .external .preview {
+    display: none;
+  }
+  .external > p {
+    font-size: 0.92rem;
+    margin-bottom: 18px;
+  }
+}
+@media (max-width: 540px) {
+  .external .pair {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .external .pair[role="radiogroup"] {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .external .choice {
+    padding: 8px;
+    font-size: 0.82rem;
+    gap: 5px;
+  }
+  .external .choice input {
+    flex: none;
+  }
+  .external form > * {
+    padding: 16px;
+    gap: 16px;
+  }
+}
+
+.externalIcon {
+  background: var(--tint);
+  color: var(--green);
+  font-size: 1.25rem;
+  font-weight: 750;
+}
+.sourceInfo a,
+.sourceInfo a span {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.external .field small:not([role]) {
+  color: var(--muted);
+}

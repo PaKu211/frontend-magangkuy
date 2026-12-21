@@ -32,7 +32,8 @@ export type Entry = {
   city: string;
   mode: string;
   version: number;
-  history: { seq: number; stage: Stage; at: string }[];
+  external?: { source: string; closesAt: string | null; zone: "Asia/Jakarta" };
+  history: { seq: number; stage: Stage; at: string; dateOnly?: boolean }[];
   notes: { id: string; body: string; updated: string }[];
   archived: boolean;
 };
@@ -127,6 +128,8 @@ export function csv(rows: Entry[]) {
       "Pembaruan tahap (UTC)",
       "Arsip",
       "Sumber",
+      "Tenggat eksklusif (UTC)",
+      "Tanggal kirim (WIB)",
     ],
     ...rows.map((r) => [
       r.title,
@@ -134,11 +137,117 @@ export function csv(rows: Entry[]) {
       r.city,
       r.mode,
       stages[current(r)],
-      r.history.find((e) => e.stage === "submitted")?.at ?? "",
+      r.history.find((e) => e.stage === "submitted" && !e.dateOnly)?.at ?? "",
       r.history.at(-1)?.at ?? "",
       r.archived ? "Ya" : "Tidak",
-      "Dicatat sendiri",
+      r.external ? "Eksternal" : "Katalog",
+      r.external?.closesAt ?? "",
+      r.history
+        .filter((e) => e.stage === "submitted")
+        .map((e) => wib(e.at))
+        .join(""),
     ]),
   ];
   return `\uFEFF${table.map((line) => line.map(cell).join(",")).join("\r\n")}`;
+}
+
+export type Draft = {
+  title: string;
+  company: string;
+  source: string;
+  deadline: string;
+  note: string;
+  stage: "preparing" | "submitted";
+  sent: string;
+};
+export function wib(at: string) {
+  return new Date(Date.parse(at) + 7 * 3600000).toISOString().slice(0, 10);
+}
+function midnight(day: string) {
+  return Date.parse(`${day}T00:00:00+07:00`);
+}
+function validDay(day: string) {
+  return (
+    /^[1-9]\d{3}-\d\d-\d\d$/.test(day) &&
+    Number.isFinite(midnight(day)) &&
+    wib(new Date(midnight(day)).toISOString()) === day
+  );
+}
+export function sourceUrl(value: string) {
+  if (!/^https:\/\/[^/]/i.test(value) || /[\\\s]/u.test(value) || value.length > 2048) return null;
+  try {
+    const url = new URL(value);
+    return url.username || url.password || !url.hostname.includes(".") ? null : url;
+  } catch {
+    return null;
+  }
+}
+export function validateDraft(d: Draft, at: string) {
+  const errors: Partial<Record<keyof Draft, string>> = {};
+  if (!d.title.trim() || d.title.length > 140) errors.title = "Isi posisi dengan 1–140 karakter.";
+  if (!d.company.trim() || d.company.length > 140)
+    errors.company = "Isi perusahaan dengan 1–140 karakter.";
+  if (d.source.trim() && !sourceUrl(d.source.trim()))
+    errors.source = "Gunakan tautan https:// lengkap tanpa nama pengguna atau kata sandi.";
+  if (d.stage === "submitted" && (!validDay(d.sent) || d.sent > wib(at)))
+    errors.sent = "Isi tanggal kirim hari ini atau sebelumnya (WIB).";
+  if (d.deadline && !validDay(d.deadline)) errors.deadline = "Periksa tanggal tenggat.";
+  if (d.note.length > 4000) errors.note = "Maksimal 4.000 karakter.";
+  return errors;
+}
+const normalize = (s: string) =>
+  s
+    .normalize("NFKC")
+    .toLowerCase()
+    .replace(/[\p{P}\s]+/gu, " ")
+    .trim();
+function key(source: string) {
+  const u = sourceUrl(source.trim());
+  if (!u) return "";
+  u.hash = "";
+  for (const k of [...u.searchParams.keys()])
+    if (/^(utm_|fbclid$|gclid$)/i.test(k)) u.searchParams.delete(k);
+  u.searchParams.sort();
+  return u.href.replace(/\/$/, "");
+}
+export function duplicate(rows: Entry[], d: Draft, ignore?: string) {
+  const link = key(d.source);
+  return rows.find(
+    (r) =>
+      r.id !== ignore &&
+      ((normalize(r.title) === normalize(d.title) &&
+        normalize(r.company) === normalize(d.company)) ||
+        (link && link === key(r.external?.source ?? ""))),
+  );
+}
+export function externalEntry(d: Draft, at: string, previous?: Entry): Entry {
+  const error = Object.values(validateDraft(d, at))[0];
+  if (error) throw Error(error);
+  if (previous && (!previous.external || previous.archived))
+    throw Error("Lamaran ini tidak bisa diedit.");
+  const external = {
+    source: d.source.trim(),
+    zone: "Asia/Jakarta" as const,
+    closesAt: d.deadline ? new Date(midnight(d.deadline) + 86400000).toISOString() : null,
+  };
+  const fields = { title: d.title.trim(), company: d.company.trim(), external };
+  if (previous) return { ...previous, ...fields, version: previous.version + 1 };
+  return {
+    ...fields,
+    id: `ext-${crypto.randomUUID()}`,
+    logo: 0,
+    city: "",
+    mode: "",
+    version: 1,
+    archived: false,
+    history: [
+      {
+        seq: 1,
+        stage: d.stage,
+        at: d.stage === "submitted" ? new Date(midnight(d.sent)).toISOString() : at,
+        ...(d.stage === "submitted" ? { dateOnly: true } : {}),
+      },
+    ],
+    notes: d.note.trim() ? [{ id: crypto.randomUUID(), body: d.note.trim(), updated: at }] : [],
+  };
 }

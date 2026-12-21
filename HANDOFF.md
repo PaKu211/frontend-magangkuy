@@ -52,3 +52,9 @@ Clerk tetap ditunda. Sebelum data nyata, ganti snapshot dengan sumber terkurasi,
 Basis 62dc18d. F07, F09 dan ekspor lokal F11 tersedia di /lamaran untuk simulasi tanpa akun. Model domain dan aturan transisi di packages/contracts/tracker.ts. UI dimuat terpisah saat menu Lamaran dibuka. Uji domain di tests/core.test.ts dan browser di tests/tracker.e2e.ts meliputi konflik versi, arsip, CRUD catatan, tahap akhir, unduh CSV/JSON dan penghapusan data tab. Rollback ke M5 tidak memerlukan migrasi server.
 
 Clerk tetap ditunda. Pengguna tanpa akun tidak mendapat akses server privat. F11 terkait akun, autentikasi ulang, isolasi lintas pengguna dan pelacakan resmi mitra menunggu M4 dan modul terkait. Data hanya contoh. M7 berikutnya adalah input eksternal manual, ID mandiri, waktu kirim opsional sesuai tahap, deteksi duplikasi dan validasi sumber HTTPS. Jaga pemisahan dari bookmark, publikasi dan pengiriman resmi.
+
+## M7 · External Internship Management · 21 Desember 2026
+
+Basis 97f721d. F06/T06 tersedia secara manual di /lamaran/baru. Lihat README, docs/API.md, apps/web/src/external.tsx dan packages/contracts/tracker.ts. Tes di tests/core.test.ts serta tests/external.e2e.ts mencakup tanggal WIB, duplikasi, keyboard, tautan, perubahan metadata dan isolasi dari pengiriman. Bukti visual di docs/screens. Tanpa migrasi DB atau biaya layanan. Sebelum rollback ke M6, ekspor JSON dan tutup tab simulasi karena M6 tidak memahami metadata eksternal.
+
+Clerk tetap ditunda. Gunakan data sintetis satu tab, tanpa sinkronisasi, scraping atau impor AI. Tahap berikutnya M8 Beranda dan urutan tenggat T08. Abaikan tenggat kosong dan gunakan batas eksklusif closesAt. Sebelum menerima data pribadi, selesaikan autentikasi, akses pemilik dan pengujian isolasi akun.

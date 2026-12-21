@@ -2,7 +2,7 @@
 
 [Pratinjau desktop](docs/screens/catalog-1440.png) · [Pratinjau ponsel](docs/screens/catalog-390.png)
 
-Branch produk **magangkuy** · M6 Application Management. Pertahankan branch ini sebagai jalur pengembangan tersendiri. Target PR produk adalah magangkuy. Jangan gabungkan seluruh branch ini ke main karena main memuat tugas kuliah dan struktur kedua branch berbeda.
+Branch produk **magangkuy** · M7 External Internship Management. Pertahankan branch ini sebagai jalur pengembangan tersendiri. Target PR produk adalah magangkuy. Jangan gabungkan seluruh branch ini ke main karena main memuat tugas kuliah dan struktur kedua branch berbeda.
 
 [Indeks spesifikasi](MAGANGKUY.md) · [Panduan agen](AGENTS.md) · [Progres](HANDOFF.md) · [Tahapan](docs/ROADMAP.md)
 
@@ -45,9 +45,20 @@ Tanggal simulasi tetap 21 Desember 2026 WIB. Nama, kompensasi, badge mitra dan t
 
 [Desktop](docs/screens/tracker-1440.png) · [Daftar ponsel](docs/screens/tracker-390.png) · [Riwayat ponsel](docs/screens/timeline-390.png)
 
-1. Buka Lamaran untuk mencoba lima contoh saat daftar kosong. Atau pilih judul lowongan di Jelajah lalu Catat lamaran. Setiap posisi memiliki satu catatan per tab, terpisah dari bookmark.
+1. Buka Lamaran untuk mencoba lima contoh saat daftar kosong. Atau pilih judul lowongan di Jelajah lalu Catat lamaran. Setiap posisi katalog memiliki satu catatan per tab, terpisah dari bookmark.
 2. Ubah tahap dari Persiapan ke Dilamar melalui konfirmasi “Saya sudah melamar”. Coba Tes, Wawancara, lalu Penawaran. Tahap terminal dikunci. Semua perubahan merupakan pencatatan pribadi. Tidak ada data yang dikirim ke perusahaan.
 3. Tambah, edit atau hapus catatan uji. Arsipkan untuk mengeluarkan dari daftar, lalu pulihkan untuk mengedit kembali. Arsip tidak mengubah status atau riwayat. Angka ringkasan hanya mencakup daftar di luar arsip.
 4. Ekspor CSV untuk ringkasan tanpa isi catatan atau JSON untuk seluruh riwayat dan catatan termasuk arsip. File JSON tidak terenkripsi. Hapus contoh melalui tombol di bawah daftar setelah selesai. Tindakan ini tidak menghapus unduhan atau bookmark.
 
 Mode tanpa akun memakai sessionStorage untuk data simulasi. Data dapat dibaca oleh siapa pun yang memegang tab. Pakai data sintetis saja. Menutup tab dapat menghilangkan semua perubahan. Saat storage browser diblokir, data hanya ada dalam memori sampai reload. Belum ada impor ulang berkas, sinkronisasi antarperangkat atau pengiriman lamaran internal.
+
+## M7 · Lowongan eksternal
+
+[Formulir desktop](docs/screens/external-1440.png) · [Formulir ponsel](docs/screens/external-390.png) · [Detail ponsel](docs/screens/external-detail-390.png)
+
+1. Buka **Lamaran → Tambah eksternal**. Isi posisi dan perusahaan. Untuk peluang yang belum dilamar, pilih **Persiapan**. Untuk riwayat yang sudah dikirim, pilih **Sudah dilamar** dan isi tanggal kirim dalam WIB.
+2. Jika tersedia, tambahkan tautan HTTPS publik, tenggat dan catatan contoh. Hindari tautan pribadi dan URL bertoken. Tenggat lampau tetap bisa dicatat. Sistem tidak mengunjungi tautan saat menyimpan dan tidak memverifikasi penyedia.
+3. Jika ada kecocokan dengan daftar aktif atau arsip, pilih **Periksa lagi** untuk membetulkan data atau **Tetap simpan** jika keduanya memang berbeda.
+4. Pilih **Eksternal** di filter sumber. Gunakan **Edit lowongan** untuk membetulkan posisi, perusahaan, tautan atau tenggat tanpa mengubah riwayat. Perubahan tahap dan catatan menggunakan kontrol tersendiri. Pulihkan entri arsip sebelum mengeditnya.
+
+Batas mode simulasi M6 tetap berlaku. CSV mengecualikan tautan dan catatan. JSON memuat keduanya. Membuka tautan di tab baru menghubungkan browser ke situs tujuan tanpa mengubah tahap di Magangkuy.

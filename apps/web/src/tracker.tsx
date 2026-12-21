@@ -18,6 +18,7 @@ import {
   ChevronRight,
   Download,
   FilePenLine,
+  Globe2,
   History,
   MapPin,
   NotebookPen,
@@ -27,7 +28,8 @@ import {
   Trash2,
 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Logo, Modal } from "./panels";
+import { ExternalForm, Source } from "./external";
+import { date, Logo, Modal } from "./panels";
 import { changeEntry, readEntries, temporary, writeEntries } from "./tab-store";
 import "./tracker.css";
 
@@ -58,25 +60,45 @@ function download(rows: Entry[], format: "csv" | "json") {
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 30000);
 }
+function EntryIcon({ row }: { row: Entry }) {
+  return row.external ? (
+    <span className="logo externalIcon" aria-hidden="true">
+      {row.company.slice(0, 1).toUpperCase()}
+    </span>
+  ) : (
+    <Logo j={row} />
+  );
+}
 function Badge({ row }: { row: Entry }) {
   return <span className={`stage ${current(row)}`}>{stages[current(row)]}</span>;
 }
 type OpenEditor = (mode: Editor) => void;
-function Timeline({ row, open }: { row: Entry; open: OpenEditor }) {
+function Timeline({ row, open, edit }: { row: Entry; open: OpenEditor; edit: () => void }) {
   const active = current(row);
   return (
     <section className="record" aria-label="Rincian lamaran">
       <div className="identity">
-        <Logo j={row} />
+        <EntryIcon row={row} />
         <div>
           <h2>{row.title}</h2>
           <p>{row.company}</p>
         </div>
       </div>
       <div className="place">
-        <MapPin />
-        {row.city} · {row.mode} <Badge row={row} />
+        {row.external ? (
+          <>
+            <Globe2 />
+            Eksternal
+          </>
+        ) : (
+          <>
+            <MapPin />
+            {row.city} · {row.mode}
+          </>
+        )}{" "}
+        <Badge row={row} />
       </div>
+      <Source row={row} edit={edit} />
       <div className="recordActions">
         {!row.archived &&
           (transitions[active].length ? (
@@ -116,7 +138,9 @@ function Timeline({ row, open }: { row: Entry; open: OpenEditor }) {
                 </span>
                 <div>
                   <strong>{stages[event.stage]}</strong>
-                  <small>{stamp(event.at)} · Dicatat sendiri</small>
+                  <small>
+                    {event.dateOnly ? `${date(event.at)} WIB` : stamp(event.at)} · Dicatat sendiri
+                  </small>
                 </div>
               </li>
             ))}
@@ -185,10 +209,12 @@ export function Tracker({
   const [stage, setStage] = useState<Stage | "">("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [origin, setOrigin] = useState("");
   const id = url.pathname.split("/")[2];
   const matches = rows.filter(
     (r) =>
       r.archived === archive &&
+      (!origin || (origin === "external") === !!r.external) &&
       (!filter || current(r) === filter) &&
       [r.title, r.company].join(" ").toLowerCase().includes(query.trim().toLowerCase()),
   );
@@ -209,6 +235,7 @@ export function Tracker({
     if (id) go("/lamaran", true);
   }
   function resetFilters() {
+    setOrigin("");
     setQuery("");
     setFilter("");
     list();
@@ -261,6 +288,27 @@ export function Tracker({
     resetFilters();
     setMessage("");
   };
+  const editing =
+    url.pathname.endsWith("/edit") && selected?.external && !selected.archived
+      ? selected
+      : undefined;
+  if (id === "baru" || editing)
+    return (
+      <ExternalForm
+        key={id}
+        row={editing}
+        cancel={() => go(editing ? `/lamaran/${editing.id}` : "/lamaran", true)}
+        saved={(next, row) => {
+          setRows(next);
+          setArchive(false);
+          setQuery("");
+          setFilter("");
+          setOrigin("");
+          setMessage(editing ? "Perubahan disimpan." : "Lamaran eksternal dicatat.");
+          go(`/lamaran/${row.id}`, true);
+        }}
+      />
+    );
   const cancel = (
     <button type="button" onClick={() => setEditor(null)}>
       Batal
@@ -285,9 +333,9 @@ export function Tracker({
               <Download />
               Ekspor
             </button>
-            <button type="button" className="primary" onClick={() => go("/jelajah")}>
+            <button type="button" className="primary" onClick={() => go("/lamaran/baru")}>
               <Plus />
-              Catat lamaran
+              Tambah eksternal
             </button>
           </div>
         </div>
@@ -327,7 +375,9 @@ export function Tracker({
         <section className="welcome">
           <BriefcaseBusiness />
           <h2>Mulai lacak lamaranmu</h2>
-          <p>Pilih posisi di Jelajah, buka detail, lalu tekan “Catat lamaran”.</p>
+          <p>
+            Pilih posisi di Jelajah atau tekan “Tambah eksternal” untuk lowongan dari luar katalog.
+          </p>
           <button type="button" className="primary" onClick={() => go("/jelajah")}>
             Jelajahi lowongan <ArrowRight />
           </button>
@@ -380,6 +430,19 @@ export function Tracker({
                 ))}
               </select>
             </div>
+            <select
+              className="origins"
+              aria-label="Filter sumber"
+              value={origin}
+              onChange={(e) => {
+                setOrigin(e.target.value);
+                list();
+              }}
+            >
+              <option value="">Semua sumber</option>
+              <option value="external">Eksternal</option>
+              <option value="catalog">Katalog</option>
+            </select>
             {matches.map((r) => (
               <button
                 type="button"
@@ -391,10 +454,13 @@ export function Tracker({
                   go(`/lamaran/${r.id}`, !!id, true);
                 }}
               >
-                <Logo j={r} />
+                <EntryIcon row={r} />
                 <span>
                   <strong>{r.title}</strong>
-                  <small>{r.company}</small>
+                  <small>
+                    {r.company}
+                    {r.external ? " · Eksternal" : ""}
+                  </small>
                   <Badge row={r} />
                 </span>
                 <ChevronRight />
@@ -403,13 +469,13 @@ export function Tracker({
             {!matches.length && (
               <div className="empty">
                 <p>
-                  {filter || query
+                  {origin || filter || query
                     ? "Tidak ada lamaran yang cocok."
                     : archive
                       ? "Arsip masih kosong."
                       : "Tidak ada lamaran aktif."}
                 </p>
-                {(filter || query) && (
+                {(origin || filter || query) && (
                   <button type="button" onClick={resetFilters}>
                     Hapus filter
                   </button>
@@ -423,7 +489,11 @@ export function Tracker({
               Semua lamaran
             </button>
             {selected ? (
-              <Timeline row={selected} open={open} />
+              <Timeline
+                row={selected}
+                open={open}
+                edit={() => go(`/lamaran/${selected.id}/edit`)}
+              />
             ) : (
               <section className="empty">
                 <p>
@@ -473,7 +543,7 @@ export function Tracker({
                 </button>
                 <button type="button" onClick={() => download(rows, "json")}>
                   <Download />
-                  JSON · Termasuk riwayat dan catatan
+                  JSON · Termasuk tautan, riwayat dan catatan
                 </button>
               </>
             ) : editor.kind === "clear" ? (

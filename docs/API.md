@@ -73,3 +73,11 @@ Demo memuat seluruh snapshot kecil dan memakai fungsi filter bersama di browser 
 URL UI /lamaran dan /lamaran/{id} menggunakan snapshot katalog. Tidak ada endpoint mutasi anonim. packages/contracts/tracker.ts mendefinisikan Entry, Stage, Action, transitions, revise dan csv. apps/web/src/tab-store.ts mengelola pemuatan, pemeriksaan versi saat mutasi serta penyimpanan satu tab. ID entri contoh sama dengan ID lowongan sehingga pengulangan tidak menciptakan duplikat. Gunakan ID lamaran mandiri untuk sumber eksternal pada M7.
 
 Tiap peristiwa memiliki seq mulai 1, stage dan at UTC. UI menampilkan WIB. Catatan dan arsip memperbarui versi tanpa menambah peristiwa seleksi. Semua riwayat lokal berlabel Dicatat sendiri. CSV menetralkan awalan formula dan mengecualikan catatan. JSON schema 1 menyertakan isi catatan. Saat autentikasi kembali, gunakan otorisasi pemilik, versi server, reautentikasi ekspor dan transaksi sesuai SRS. Jangan mengunggah data sesi secara otomatis.
+
+## M7 · F06 di browser
+
+Rute /lamaran/baru dan /lamaran/{id}/edit menggunakan Draft dan externalEntry di packages/contracts/tracker.ts. ID eksternal memakai awalan ext- dan UUID mandiri. Entry.external opsional membuat entri M6 tetap terbaca. Tidak ada listing, email, permintaan impor atau POST anonim. Endpoint POST /applications/external di atas tetap rancangan untuk mode akun.
+
+Posisi dan perusahaan masing-masing 1–140 karakter. Sumber HTTPS opsional maksimal 2.048 karakter tanpa kredensial. Duplikasi diperiksa berdasarkan pasangan posisi dan perusahaan yang dinormalisasi atau URL tanpa fragmen dan parameter pelacakan umum. Pemeriksaan mencakup arsip dan mengecualikan ID yang sedang diedit. Konfirmasi eksplisit mengizinkan entri terpisah.
+
+Zona Asia/Jakarta. Untuk tahap awal submitted, tanggal kirim wajib dan tidak boleh setelah hari ini. Peristiwa dateOnly menyimpan awal hari WIB sebagai penanda UTC dan ditampilkan sebagai tanggal saja. CSV mengosongkan kolom instan kirim untuk dateOnly dan menyediakan tanggal WIB. Tenggat closesAt adalah batas eksklusif awal hari berikutnya dalam UTC atau null. Edit metadata menaikkan versi tanpa menulis ulang peristiwa. Saat migrasi ke akun, ulangi validasi dan otorisasi di server.

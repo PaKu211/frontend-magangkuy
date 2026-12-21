@@ -143,3 +143,66 @@ it("quotes spreadsheet formulas and omits personal notes from CSV", () => {
   expect(result).toContain('Studio ""Test""');
   expect(result).not.toContain("do not export");
 });
+
+import {
+  type Draft,
+  duplicate,
+  externalEntry,
+  sourceUrl,
+  validateDraft,
+  wib,
+} from "../packages/contracts/tracker";
+
+const draft: Draft = {
+  title: "UX Intern",
+  company: "Studio Karsa",
+  source: "",
+  stage: "preparing",
+  sent: "",
+  deadline: "",
+  note: "",
+};
+const clock = "2026-12-21T17:00:00Z";
+it("validates manual input and date-only WIB boundaries", () => {
+  expect(wib(clock)).toBe("2026-12-22");
+  for (const sent of ["", "2026-02-29", "2026-12-23"])
+    expect(validateDraft({ ...draft, stage: "submitted", sent }, clock).sent).toBeTruthy();
+  expect(() => externalEntry({ ...draft, company: " " }, clock)).toThrow();
+  const entry = externalEntry(
+    { ...draft, deadline: "2026-12-21", stage: "submitted", sent: "2026-12-22" },
+    clock,
+  );
+  expect(entry.external?.closesAt).toBe("2026-12-21T17:00:00.000Z");
+  expect(entry.history[0]?.dateOnly).toBe(true);
+  expect(csv([entry])).toContain("2026-12-22");
+});
+it("matches archived opportunities across tracking links and keeps separate IDs", () => {
+  const original = externalEntry(
+    { ...draft, source: "https://jobs.example.org/12?utm_source=test#join" },
+    clock,
+  );
+  const rows = [{ ...original, archived: true }];
+  expect(duplicate(rows, { ...draft, title: " UX   INTERN " })).toEqual(rows[0]);
+  expect(
+    duplicate(rows, { ...draft, title: "Other", source: "https://jobs.example.org/12" }),
+  ).toEqual(rows[0]);
+  expect(duplicate(rows, draft, original.id)).toBeUndefined();
+  expect(externalEntry(draft, clock).id).not.toBe(original.id);
+  expect(() => externalEntry(draft, clock, rows[0])).toThrow();
+});
+it("rejects unsafe source links and excludes links and notes from CSV", () => {
+  for (const value of [
+    "javascript:void(0)",
+    "http://example.org",
+    "https://user:key@example.org",
+    "https://",
+    "https://exa mple.org",
+  ])
+    expect(sourceUrl(value)).toBeNull();
+  const row = externalEntry(
+    { ...draft, source: "https://example.org/private", note: "private", title: "=value" },
+    clock,
+  );
+  expect(csv([row])).not.toContain("private");
+  expect(csv([row])).toContain("'=value");
+});
