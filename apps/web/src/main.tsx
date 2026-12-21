@@ -326,7 +326,7 @@ function App() {
                 ? `${results.length} lowongan`
                 : status === "error"
                   ? "Katalog tidak tersedia"
-                  : "Memuat lowongan…"}
+                  : "Memuat…"}
             </h2>
             <div className="sort">
               <select

@@ -96,3 +96,9 @@ Melanjutkan d12e1af pada magangkuy. Buka /simulasi-internal dan /kampus di tab y
 Pemeriksaan lokal pada salinan berkas yang diperlukan dari GitHub mencakup skrip dokumentasi, lint, typecheck, build, 36 tes Vitest dan 16 skenario Chromium M12–M13 di empat lebar. Belum menjalankan seluruh suite browser atau menguji perangkat fisik. Tinjau docs/API.md dan docs/QA.md. Tidak ada migrasi, layanan baru atau deploy. Rollback dengan membatalkan commit M13 dan menutup tab simulasi.
 
 M14 berikutnya menangani kualitas. Pertahankan katalog terpisah dan CAMPUS_ENABLED nonaktif. CampusPort, MFA nyata dan isolasi basis data untuk jalur internal belum diuji di layanan nyata. Uji dengan data sintetis serta dua organisasi dan kampus sebelum aktivasi.
+
+## M14 · Kualitas · 21 Desember 2026
+
+Branch feat/m14-quality berangkat dari 0b1b367 di PR #3. Target tetap magangkuy. Tinjau dependensi PR #3 sebelum menggabungkan. Perubahan aplikasi terbatas pada pemuatan katalog dan penggunaan ulang urutan bawaan snapshot publik tetap. Jangan memakai cache ini untuk data privat atau sumber dinamis tanpa invalidasi. Perubahan lain meliputi pengujian, dependensi pengembangan, matriks CI, latihan restore dan evaluasi biaya. Tidak ada migrasi, provisioning, perubahan flag atau deploy. Rollback dengan membatalkan commit M14.
+
+Lihat docs/QA.md untuk N01–08 dan docs/OPERATIONS.md untuk pemulihan serta biaya. Lint, typecheck, build, 40 tes Vitest, 119 Playwright, dua tes biaya, pemeriksaan dokumen dan Worker dry-run lulus lokal. Berikutnya lengkapi bukti staging N02/N04–07, pembaca layar dan zoom, Android fisik serta penawaran biaya wilayah pilot. M15 menunggu bukti tersebut dan persetujuan institusi. Pertahankan jalur produksi nonaktif.

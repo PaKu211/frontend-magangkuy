@@ -67,3 +67,20 @@ Jalankan pnpm test, pnpm build dan pnpm test:e2e tests/campus.e2e.ts tests/partn
 - T17 menguji tanda terima, duplikasi, input palsu, pembatasan lingkup antrean dan audit, kerahasiaan pelapor, versi usang dan keputusan yang bertahan setelah muat ulang.
 - T18 menguji MFA, konflik kepentingan, penangguhan, larangan mengubah akses sendiri, pemisahan kampus dan hitungan empat atau lima orang unik. Playwright memeriksa Enter, Escape, lebar halaman dan dialog serta alur keputusan pada 320, 390, 768 dan 1440 px.
 - Sebelum pilot, uji kembali dengan akun institusi, MFA nyata, RLS, dua penulisan bersamaan, kegagalan audit dan pencabutan sesi. Periksa risiko identifikasi dari teks bebas dan selisih antarperiode. Jangan aktifkan layanan internal berdasarkan simulasi.
+
+## M14 · Hasil lokal
+
+21 Desember 2026, perubahan M14 berbasis 0b1b367. Linux, Node 24.24.0, pnpm 11.25.0, Chromium 158.0.8127.0, Firefox 162.0.1 dan WebKit 27.2. Seluruh fixture sintetis. 40 tes Vitest, 119 kasus Playwright dan dua tes kalkulator lulus. Worker hanya diperiksa melalui dry-run.
+
+| ID | Bukti yang diukur | Batas dan tindak lanjut |
+|---|---|---|
+| N01 | Lima kunjungan baru ke /jelajah, lebar 390 px, buka dan tutup Filter. JS awal 85.139 byte gzip. Pada putaran terpisah p75 LCP 188 ms, INP 40 ms, CLS 0,00053. Teks pemuatan yang lebih ringkas menurunkan CLS dari 0,10006. | Tanpa pembatasan jaringan atau CPU. Tim web perlu mengukur p75 lapangan di perangkat pilot. |
+| N02 | Satu kelompok 50 pembacaan lokal dengan 10.000 posisi sintetis dan halaman 20 item. p95 78,5 ms, 0 respons 5xx. Urutan bawaan dihitung sekali per snapshot publik. Tes tambahan membandingkan filter, urutan dan kursor. | Tim API perlu menguji 50 klien selama 15 menit dari wilayah pilot, termasuk cold start, timeout dan basis data staging. |
+| N03 | axe-core pada sembilan rute di empat lebar. Tidak ada pelanggaran otomatis pada aturan WCAG yang dijalankan. Dialog diuji dengan keyboard. | Tim desain perlu memeriksa pembaca layar, zoom 200%, hasil yang butuh tinjauan manual dan perangkat fisik. |
+| N04 | Penolakan lintas pemilik dan kampus di API simulasi, serta isolasi RLS identitas dan profil setelah restore. | Tim backend perlu menguji peran nyata, koneksi independen dan penyimpanan berkas privat. |
+| N05 | Satu latihan PGlite mencatat umur snapshot 794 ms dan pemulihan 1.162 ms termasuk verifikasi dua akun setelah penghapusan. | Tim operasi perlu menguji RPO 24 jam dan RTO 4 jam pada layanan tujuan. Waktu lokal tidak memvalidasi jadwal backup. |
+| N06 | 100 dari 100 pengingat sintetis tepat waktu dalam simulasi tengah malam WIB, termasuk 10 percobaan ulang setelah 15 detik. | Tim backend perlu mengukur due_at dan created_at pekerja staging, termasuk perubahan zona dan gangguan pengiriman. |
+| N07 | Jalur input manual tanpa penyedia eksternal, satu tanda terima unik, satu event dan satu notifikasi untuk pengajuan paralel T15. | Tim backend perlu mengulang dengan dua koneksi nyata dan kegagalan transaksi outbox. |
+| N08 | Chromium menjalankan 24 kasus di tiap lebar 320, 390, 768 dan 1440 px. Firefox dan WebKit masing-masing menjalankan 11 kasus inti di 390 px. Satu kasus lab terpisah. | Tim QA perlu menguji Android kelas bawah. WebKit di Linux tidak mewakili seluruh perilaku Safari di iOS. |
+
+Untuk melihat angka N02 dan N05, jalankan `pnpm exec vitest run tests/quality.test.ts packages/db/restore.test.ts --silent=false --reporter=verbose`. Waktu lokal dipengaruhi beban mesin. Persetujuan pilot masih menunggu bukti staging, validasi akses nyata, anggaran dan persetujuan kampus.
