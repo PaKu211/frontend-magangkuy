@@ -1,0 +1,20 @@
+{
+  "name": "@mk/contracts",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./index.ts",
+    "./tracker": "./tracker.ts",
+    "./dashboard": "./dashboard.ts",
+    "./reminders": "./reminders.ts",
+    "./documents": "./documents.ts",
+    "./imports": "./imports.ts",
+    "./partner": "./partner.ts",
+    "./campus": "./campus.ts",
+    "./local-model": "./local-model.ts",
+    "./catalog": "./catalog.ts"
+  },
+  "dependencies": {
+    "zod": "^4.2.0"
+  }
+}

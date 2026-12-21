@@ -1,0 +1,60 @@
+# Keamanan, privasi dan operasi
+
+## Klasifikasi dan kendali
+
+| Kelas | Contoh | Kendali minimum |
+|---|---|---|
+| Publik | Lowongan terbit dan sumber publik | Moderasi, kedaluwarsa, pembatasan laju, invalidasi cache |
+| Privat mahasiswa | Profil, tautan eksternal, catatan, reminder | Pemilik saja, no-store, hapus cache saat logout |
+| Terbatas | CV, transkrip, bukti identitas, snapshot lamaran | Bucket privat, enkripsi, grant per versi, audit akses |
+| Operasional | Audit, metrik, idempotency key | Akses berbasis fungsi, redaksi, retensi terpisah |
+| Rahasia | Kunci penyedia, DSN database, token sesi | Secret manager lingkungan. Tidak dalam Git, bundel klien, log atau contoh |
+
+Gunakan [OWASP ASVS](https://owasp.org/www-project-application-security-verification-standard/) sebagai checklist tinjauan. Sebelum menerima data nyata, sepakati pengendali dan pemroses, dasar pemrosesan, pemberitahuan, penerima, lokasi lintas negara, penanganan hak pengguna, jadwal pemusnahan dan prosedur insiden dengan pihak kampus. Jangan mengklaim kepatuhan hukum dari rancangan ini.
+
+## Kontrol implementasi
+
+- Verifikasi sesi, organisasi dan kepemilikan di setiap operasi. Tolak default. Periksa ulang izin sebelum akses objek. Moderator tidak otomatis berhak membaca CV. Jangan sediakan shared key mitra seperti demo.
+- Gunakan TLS dengan verifikasi sertifikat, origin eksplisit, CSP sesuai Clerk dan aset aktual, proteksi CSRF bila memakai cookie, query terparameter, escaping bawaan React. Hindari HTML mentah dan pengambilan URL arbitrer dari input.
+- Batasi laju per akun dan sumber untuk pencarian, unggah, laporan, impor dan ekspor. Ukur dampak NAT bersama kampus. Berikan 429 dan waktu tunggu, jangan memblokir satu kampus tanpa jalur pemulihan.
+- Upload ke key acak tanpa nama asli dalam bucket karantina. Verifikasi ukuran nyata, signature PDF dan hasil scanner. Sajikan attachment melalui izin baca pendek maksimal 60 detik. Cabut penerbitan izin baru saat ditarik. Untuk pencabutan seketika gunakan proxy berotorisasi, karena URL yang sudah diterbitkan dapat berlaku sampai habis.
+- Ekspor CSV netralkan formula spreadsheet. Unduhan privat berumur pendek, autentikasi ulang dan pencatatan akses. Jangan menyertakan catatan perekrut atau data pelapor lain.
+- ID permintaan aman untuk korelasi. Daftar izin log meliputi template rute, kode, waktu, versi dan kategori hasil. Redaksi header, query, body, email, identitas, signed URL dan isi dokumen termasuk pada pelacak error.
+
+## Operasi normal
+
+| Sinyal | Ambang awal | Tindakan |
+|---|---|---|
+| 5xx | >1% selama 10 menit dengan ≥100 permintaan | Triage per rute, matikan fitur terakhir, pertimbangkan rollback |
+| Jadwal tertunda | Tertua >5 menit | Periksa lease, clock dan antrean gagal. Replay dengan kunci sama |
+| DB, storage, AI | 50%, 80%, 95% anggaran | Tinjau tren, kurangi opsional, hentikan impor sebelum melampaui kuota |
+| Backup | Tidak ada salinan tervalidasi dalam 24 jam | Eskalasi, jalankan cadangan pengganti, blokir perubahan berisiko |
+| Potensi akses salah | Satu laporan kredibel | Isolasi segera dan lakukan prosedur insiden |
+
+Jadwal usulan sampai disahkan untuk pilot: upload yatim dibersihkan dalam 24 jam, ekspor sementara dalam 1 jam, log teknis 14 hari. Masa simpan lamaran, dokumen, audit, akun terhapus dan backup wajib disahkan sebelum data nyata. Jangan menyimpan teks AI mentah. Gunakan permintaan penghapusan yang memeriksa dependensi, mencabut sesi, menjadwalkan penghapusan identitas, objek dan data terkait, lalu menyampaikan hasil. Saat restore, terapkan kembali penghapusan yang tercatat sebelum membuka layanan.
+
+## Runbook
+
+1. Rilis dari commit teruji. Verifikasi migrasi kompatibel versi lama, backup, konfigurasi per lingkungan, flags, batas biaya dan penanggung jawab. Terapkan schema tambahan lebih dulu, API lalu web. Uji login, akses negatif, simpan, pengiriman dan notifikasi.
+2. Jika regresi, tutup flag terdampak dan kembalikan versi aplikasi terakhir yang kompatibel. Jangan membalik migrasi destruktif otomatis. Cocokkan antrean dan periksa duplikasi.
+3. Cadangkan PostgreSQL dan objek privat secara terpisah dalam bentuk terenkripsi. Catat manifest, waktu dan jumlah. Restore ke lingkungan terisolasi dengan email, AI dan webhook mati. Cek checksum, jumlah, foreign key dan penolakan akses dua akun. Ukur kehilangan data dan durasi aktual terhadap N05.
+4. Bila ada dugaan kebocoran, batasi akses, hentikan penerbitan URL, lindungi bukti minimal, cabut kunci terdampak, tentukan periode dan pengguna terdampak. Koordinasikan respons dengan pemilik sistem dan pejabat kampus sesuai kewajiban berlaku. Jangan memposting detail sensitif di issue publik.
+5. Catat kronologi, tindakan, pengujian pemulihan, persetujuan membuka layanan dan tindak lanjut. Jika rahasia masuk Git, rotasi dahulu. Menghapus file pada commit baru tidak menghapus riwayat.
+
+## Keberlanjutan
+
+Inventaris akun domain, GitHub, Clerk, runtime, DB, storage, email dan monitor beserta pemilik, pengganti, tanggal berakhir, metode pemulihan dan batas biaya disimpan secara privat di luar Git. Sebelum pilot pastikan dua pengelola institusi dapat memulihkan layanan. Uji penggantian Clerk Student yang hanya berlaku selama kelayakan dan pastikan MFA admin tidak hilang. Rujuk [harga Clerk](https://clerk.com/pricing), [Workers](https://developers.cloudflare.com/workers/platform/pricing/), [Workers AI](https://developers.cloudflare.com/workers-ai/platform/pricing/) dan [penggunaan data AI](https://developers.cloudflare.com/workers-ai/platform/data-usage/).
+
+## M14 · Evaluasi biaya
+
+Jalankan `python3 tools/cost.py tools/cost.example.json`. Berkas contoh memakai satuan fiktif untuk menguji perhitungan. Dengan anggaran 100, biaya 85 dan kredit 20, pemakaian naik dari 65% menjadi 85% saat kredit berakhir. Pada 100.000 permintaan, biaya per 1.000 permintaan berubah dari 0,65 ke 0,85. Skenario ini melewati ambang pengurangan fitur opsional setelah kredit habis.
+
+Untuk membandingkan Azure dan Supabase, buat salinan privat per penawaran. Gunakan satu mata uang, periode bulanan dan wilayah yang sama. Isi budget, requests, credit dan delapan komponen. Setiap komponen menghitung fixed + max(0, units − included) × rate. Gunakan jumlah aktual yang memenuhi syarat untuk credit. Included hanya untuk kuota tetap. Jika kuota promosi berakhir, hitung ulang dengan kuota reguler. Untuk tarif bertingkat, masukkan total hasil kalkulator penyedia sebagai fixed dan nolkan variabel lainnya. Jangan mengisi nol untuk harga yang belum diketahui.
+
+Threshold menunjukkan ambang tertinggi yang dicapai dari 50, 80, 95 dan 100 persen. Angka nol menunjukkan penggunaan di bawah 50%. Belum ada tarif wilayah atau anggaran institusi yang dikonfirmasi. Tidak ada keputusan pembelian atau pengaktifan layanan dari perhitungan ini.
+
+## M14 · Latihan pemulihan
+
+Jalankan `pnpm exec vitest run packages/db/restore.test.ts --silent=false`. Tes membuat tiga akun sintetis dan tiga PDF contoh, mengenkripsi arsip PGlite serta setiap objek di memori dengan kunci sementara, lalu menutup basis data sumber. Pemulihan membuka instans terpisah, mencocokkan checksum dan relasi, menerapkan kembali satu penghapusan dan menguji akses akun A, B, akun terhapus dan sesi tanpa konteks. Kunci hilang saat proses berakhir. Mekanisme ini hanya untuk latihan sekali jalan.
+
+Sebelum pilot, ulangi runbook pada backup terjadwal dan penyimpanan objek privat terisolasi, dengan kunci yang dapat dipulihkan secara independen. Catat waktu transaksi terakhir yang pulih, umur cadangan, durasi pemulihan hingga akses tervalidasi, jumlah objek dan bukti pencabutan akses. Hentikan aktivasi jika isolasi atau integritas gagal.

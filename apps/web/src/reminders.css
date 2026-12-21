@@ -1,0 +1,255 @@
+.alerts {
+  padding: 32px 0 80px;
+}
+.alertTitle,
+.alertHint,
+.alerts h2,
+.remLink,
+.quickTime,
+.remControls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.alertTitle,
+.alertHint,
+.quickTime,
+.remControls {
+  flex-wrap: wrap;
+}
+.alertTitle {
+  justify-content: space-between;
+}
+.alertTitle h1 {
+  font-size: var(--mk-text-title);
+  letter-spacing: -0.04em;
+}
+.alertTitle p,
+.remEmpty p,
+.reminderForm small,
+.remLink time,
+.remLink span > span {
+  font-size: 0.88rem;
+  color: var(--muted);
+  font-weight: 450;
+}
+.alertHint {
+  margin: 20px 0;
+  padding: 16px 20px;
+  background: var(--tint);
+  color: var(--green);
+  border-radius: 14px;
+  font-size: 0.9rem;
+  flex-wrap: nowrap;
+}
+.alertGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+.alertGrid section {
+  background: white;
+  border: 1px solid var(--line);
+  padding: 22px;
+  border-radius: 18px;
+}
+.alerts h2 {
+  font-size: 1.15rem;
+  letter-spacing: -0.025em;
+}
+.alerts :where(h2) svg {
+  color: var(--green);
+}
+.alerts .switch {
+  margin: 14px 0;
+}
+.remRow {
+  border-top: 1px solid var(--line);
+  padding: 12px 6px;
+}
+.remRow.fresh {
+  background: #f1faf6;
+  border-radius: 12px;
+  border: 1px solid #c6e5db;
+  margin-bottom: 12px;
+}
+.remLink {
+  color: var(--mk-ink);
+  width: 100%;
+  text-align: left;
+  justify-content: start;
+  gap: 16px;
+  padding: 10px;
+}
+.remLink > span + span {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+.remLink > svg {
+  margin-left: auto;
+  color: var(--green);
+}
+.remLink small {
+  font-size: 0.81rem;
+  color: var(--green);
+}
+.remLink strong {
+  font-size: 1.02rem;
+  line-height: 1.4;
+}
+.remLink time {
+  font-size: 0.82rem;
+}
+.remIcon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: #e5eeff;
+  color: #234a96;
+  border-radius: 14px;
+  align-self: start;
+}
+.remIcon.interview {
+  background: #f1eafe;
+  color: #633288;
+}
+.remIcon.apply {
+  background: var(--tint);
+  color: var(--green);
+}
+.remIcon.follow {
+  background: #ffefd8;
+  color: #825100;
+}
+.remControls,
+.fresh > :where(button) + button {
+  margin-left: 56px;
+}
+.remControls button {
+  padding: 0 10px;
+}
+.remControls svg,
+.fresh > :where(button) + :where(button) svg {
+  width: 16px;
+}
+.remControls button:where(:last-child) {
+  color: var(--mk-danger);
+}
+.alertGrid section > h2 {
+  margin: 8px 0 22px;
+}
+.remEmpty {
+  text-align: center;
+  padding: 40px 12px;
+}
+.remEmpty > svg {
+  width: 38px;
+  height: 38px;
+  color: var(--green);
+}
+.remEmpty h3 {
+  margin: 14px 0 6px;
+  font-size: 1rem;
+}
+.reminderForm {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.reminderForm label {
+  display: grid;
+  gap: 6px;
+  font-size: 0.9rem;
+  font-weight: 650;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.reminderForm input,
+.reminderForm select {
+  border: 1px solid var(--mk-control);
+  min-width: 0;
+  width: 100%;
+  min-height: 46px;
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 1rem;
+  font-weight: 450;
+}
+.quickTime {
+  gap: 8px;
+}
+.quickTime button {
+  background: var(--tint);
+  padding-inline: 10px;
+  font-size: 0.81rem;
+}
+.reminderForm #when {
+  color: var(--green);
+  font-size: 0.9rem;
+}
+.reminderForm [role="alert"],
+.alerts [role="alert"] {
+  color: var(--mk-danger);
+}
+@media (max-width: 800px) {
+  .alertGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .alerts {
+    padding-top: 20px;
+  }
+  .alertGrid section {
+    padding: 16px;
+  }
+  .alertHint {
+    align-items: start;
+    padding: 14px;
+    font-size: 0.82rem;
+  }
+  .remEmpty {
+    padding: 16px 4px;
+  }
+}
+@media (max-width: 540px) {
+  .alertTitle > .primary {
+    width: 100%;
+  }
+  :where(.alertGrid) .alertTitle button {
+    padding: 0;
+    font-size: 0.8rem;
+  }
+  .alerts h2 {
+    font-size: 1.02rem;
+  }
+  :where(.alerts) .switch button {
+    font-size: 0.78rem;
+  }
+  .remLink {
+    padding: 6px 2px;
+    gap: 9px;
+  }
+  .remIcon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+  }
+  .remLink strong {
+    font-size: 0.93rem;
+  }
+  .remControls,
+  .fresh > :where(button) + button {
+    margin-left: 36px;
+  }
+  .remControls {
+    gap: 2px;
+  }
+  .remControls button {
+    padding-inline: 6px;
+    font-size: 0.8rem;
+  }
+}

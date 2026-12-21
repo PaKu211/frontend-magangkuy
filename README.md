@@ -1,86 +1,142 @@
+# Magangkuy
 
-# Magangkuy - Frontend Login Page
+[Pratinjau desktop](docs/screens/catalog-1440.png) · [Pratinjau ponsel](docs/screens/catalog-390.png)
 
-Magangkuy adalah prototype portal magang mahasiswa yang dirancang untuk membantu mahasiswa menemukan peluang magang dan mengelola perjalanan magangnya.
+Branch produk **magangkuy** · M14 Kualitas. Pertahankan branch ini sebagai jalur pengembangan tersendiri. Target PR produk adalah magangkuy. Jangan gabungkan seluruh branch ini ke main karena main memuat tugas kuliah dan struktur kedua branch berbeda.
 
-Repository ini merupakan implementasi halaman Login Magangkuy berdasarkan wireframe yang dibuat menggunakan Figma.
+[Indeks spesifikasi](MAGANGKUY.md) · [Panduan agen](AGENTS.md) · [Progres](HANDOFF.md) · [Tahapan](docs/ROADMAP.md)
 
-## Informasi Proyek
+## Menjalankan lokal
 
-- Nama: Magangkuy
-- Jenis: Website Frontend
-- Mata Kuliah: Pemrograman Frontend Website
-- Institusi: Institut Teknologi Tangerang Selatan (ITTS)
-- Teknologi: HTML5, CSS3, JavaScript
+Gunakan Node sesuai .node-version, pnpm 11.25.0 dan Python 3. Dari root branch produk, jalankan perintah berikut tanpa kredensial.
 
-## Fitur
+~~~sh
+npm install -g pnpm@11.25.0
+pnpm install --frozen-lockfile
+pnpm dev
+~~~
 
-1. Halaman login responsif untuk desktop dan Android.
-2. Form email dan kata sandi.
-3. Validasi input menggunakan HTML5.
-4. Fitur tampilkan dan sembunyikan kata sandi.
-5. Checkbox Ingat Saya.
-6. Tombol login interaktif.
-7. Navigasi pendaftaran dan bantuan.
-8. Footer informasi website.
+Buka http://127.0.0.1:5173 lalu cari Bandung, simpan Product Designer, buka Tersimpan dan lepaskan bookmark. Katalog memakai 12 lowongan sintetis. Bookmark tersimpan di sessionStorage selama tab terbuka dan tetap ada setelah refresh. Tidak ada sinkronisasi lintas perangkat. GET /api/v1/health harus menghasilkan hanya status ok. Bridge Vite meneruskan header terpilih dan body maksimal 4 KiB. Login ditunda, AUTH_ENABLED nonaktif secara default.
 
-## Struktur Proyek
+## Pemeriksaan
 
-frontend-magangkuy/
-├── index.html
-├── style.css
-├── script.js
-└── README.md
+~~~sh
+pnpm exec playwright install chromium firefox webkit
+pnpm check
+pnpm worker:check
+~~~
 
-## Cara Menjalankan
+Gunakan CHROMIUM_PATH bila memakai biner Chromium lokal. Pada Linux baru tambahkan --with-deps saat memasang browser jika diperlukan. Perintah check menjalankan validasi dokumen, lint, Vitest, TypeScript, build Vite dan Playwright. Test browser memakai dist dari build. Bukti layar sintetis tersedia dalam test-results. Workflow GitHub hanya untuk push dan PR ke magangkuy. Tidak ada deploy otomatis.
 
-1. Clone repository:
+## Fondasi dan batas implementasi
 
-   git clone https://github.com/PaKu211/frontend-magangkuy.git
+- apps/web adalah React dan Vite. Tampilan memakai token lokal dan ilustrasi SVG. Dua tab tersedia, navigasi lengkap mengikuti milestone produk.
+- apps/api memuat entrypoint Hono. Wrangler membundel TypeScript sumber dan aset web setelah build. worker:check hanya dry-run. workers.dev dan URL preview dinonaktifkan. Belum ada route publik, domain, database atau binding cloud.
+- packages/contracts memuat kontrak Zod. packages/ui mengimpor token kanonis dari docs. packages/db berisi migrasi SQL pertama dan tes PostgreSQL tertanam melalui PGlite. Tes membuat role mk_runtime terbatas pada database sementara. Migrasi perlu role tersebut sebelum dijalankan dan tidak boleh diterapkan langsung ke produksi.
+- M4 perlu pemetaan identitas tepercaya, koneksi PostgreSQL sesungguhnya, uji pool dan kebijakan tulis sebelum akses akun. Tidak ada bypass autentikasi demo.
 
-2. Masuk ke folder proyek:
+## M5 · Jelajah tanpa akun
 
-   cd frontend-magangkuy
+Gunakan /jelajah atau /tersimpan. Contoh /jelajah?mode=Remote&field=Teknologi&sort=pay memperlihatkan filter yang dapat dibagikan. Cari beberapa kata sekaligus, pilih filter, lalu klik judul untuk membuka detail. Kembali memulihkan pencarian. Pilih dua atau tiga kartu untuk membandingkan. Tombol Bandingkan di header juga membuka pemilih posisi.
 
-3. Buka file `index.html` menggunakan browser.
+Tanggal simulasi tetap 21 Desember 2026 WIB. Nama, kompensasi, badge mitra dan tenggat bersifat ilustratif. Tidak ada pengiriman lamaran, verifikasi kampus sungguhan atau akses Clerk. Saat penyimpanan tab diblokir bookmark hanya bertahan dalam memori halaman. Untuk melihat tangkapan layar uji, unduh artifact catalogue-screens dari GitHub Actions.
 
-Website dapat dijalankan tanpa instalasi dependency tambahan.
+## M6 · Lamaran saya
 
-Alternatifnya, gunakan ekstensi Live Server pada Visual Studio Code untuk menjalankan website secara lokal.
+[Desktop](docs/screens/tracker-1440.png) · [Daftar ponsel](docs/screens/tracker-390.png) · [Riwayat ponsel](docs/screens/timeline-390.png)
 
-## Responsive Design
+1. Buka Lamaran untuk mencoba lima contoh saat daftar kosong. Atau pilih judul lowongan di Jelajah lalu Catat lamaran. Setiap posisi katalog memiliki satu catatan per tab, terpisah dari bookmark.
+2. Ubah tahap dari Persiapan ke Dilamar melalui konfirmasi “Saya sudah melamar”. Coba Tes, Wawancara, lalu Penawaran. Tahap terminal dikunci. Semua perubahan merupakan pencatatan pribadi. Tidak ada data yang dikirim ke perusahaan.
+3. Tambah, edit atau hapus catatan uji. Arsipkan untuk mengeluarkan dari daftar, lalu pulihkan untuk mengedit kembali. Arsip tidak mengubah status atau riwayat. Angka ringkasan hanya mencakup daftar di luar arsip.
+4. Ekspor CSV untuk ringkasan tanpa isi catatan atau JSON untuk seluruh riwayat dan catatan termasuk arsip. File JSON tidak terenkripsi. Hapus contoh melalui tombol di bawah daftar setelah selesai. Tindakan ini tidak menghapus unduhan atau bookmark.
 
-Website menggunakan CSS Media Query agar tampilan dapat menyesuaikan berbagai ukuran layar.
+Mode tanpa akun memakai sessionStorage untuk data simulasi. Data dapat dibaca oleh siapa pun yang memegang tab. Pakai data sintetis saja. Menutup tab dapat menghilangkan semua perubahan. Saat storage browser diblokir, data hanya ada dalam memori sampai reload. Belum ada impor ulang berkas, sinkronisasi antarperangkat atau pengiriman lamaran internal.
 
-- Desktop: Layout dua kolom.
-- Tablet: Layout satu kolom.
-- Android: Layout satu kolom dengan ukuran elemen yang disesuaikan.
+## M7 · Lowongan eksternal
 
-## Interaktivitas JavaScript
+[Formulir desktop](docs/screens/external-1440.png) · [Formulir ponsel](docs/screens/external-390.png) · [Detail ponsel](docs/screens/external-detail-390.png)
 
-JavaScript digunakan untuk:
+1. Buka **Lamaran → Tambah eksternal**. Isi posisi dan perusahaan. Untuk peluang yang belum dilamar, pilih **Persiapan**. Untuk riwayat yang sudah dikirim, pilih **Sudah dilamar** dan isi tanggal kirim dalam WIB.
+2. Jika tersedia, tambahkan tautan HTTPS publik, tenggat dan catatan contoh. Hindari tautan pribadi dan URL bertoken. Tenggat lampau tetap bisa dicatat. Sistem tidak mengunjungi tautan saat menyimpan dan tidak memverifikasi penyedia.
+3. Jika ada kecocokan dengan daftar aktif atau arsip, pilih **Periksa lagi** untuk membetulkan data atau **Tetap simpan** jika keduanya memang berbeda.
+4. Pilih **Eksternal** di filter sumber. Gunakan **Edit lowongan** untuk membetulkan posisi, perusahaan, tautan atau tenggat tanpa mengubah riwayat. Perubahan tahap dan catatan menggunakan kontrol tersendiri. Pulihkan entri arsip sebelum mengeditnya.
 
-- Menampilkan dan menyembunyikan kata sandi.
-- Memvalidasi form login.
-- Menampilkan pesan simulasi login.
+Batas mode simulasi M6 tetap berlaku. CSV mengecualikan tautan dan catatan. JSON memuat keduanya. Membuka tautan di tab baru menghubungkan browser ke situs tujuan tanpa mengubah tahap di Magangkuy.
 
-Proses autentikasi belum terhubung dengan backend atau database.
+## M8 · Beranda
 
-## Desain Figma
+[Desktop](docs/screens/dashboard-1440.png) · [Tablet](docs/screens/dashboard-768.png) · [Ponsel](docs/screens/dashboard-390.png) · [Ponsel kecil](docs/screens/dashboard-320.png)
 
-https://www.figma.com/design/46TY5tBEKQLVLMLKOnYMnJ/
+1. Buka **Beranda** atau /beranda. Pengunjung baru tetap masuk lewat Jelajah. Jika belum ada data, pilih **Jelajahi lowongan** atau **Catat lamaran**.
+2. Untuk mencoba pergantian hari, catat tiga lowongan eksternal contoh dengan tenggat kemarin, hari ini dan besok. Agenda mengurutkan tenggat yang terlewat, hari ini dan tujuh hari berikutnya. Tanggal mengikuti jam perangkat dalam WIB. Katalog M5 menggunakan data contoh tetap per 21 Desember 2026 sehingga label relatif di Jelajah bisa berbeda.
+3. Pilih baris agenda untuk membuka detail. Mencatat posisi tersimpan tidak menggandakan tenggat. Pindah dari Persiapan ke Dilamar untuk mengeluarkan tenggat pendaftaran dari agenda. Arsip menyembunyikan lamaran dari Beranda.
+4. Ringkasan memisahkan jumlah bookmark, lamaran yang pernah dikirim dan bagian dari lamaran terkirim yang masih dalam proses. Ketiga angka ini tidak dijumlahkan. Empat perubahan tahap terbaru membuka detail lamaran terkait.
 
-## Repository
+Semua data pribadi simulasi tetap terbatas pada tab ini. Beranda menampilkan jadwal lokal dari M9. Jika katalog tidak tersedia, data eksternal tetap tampil dan tombol Coba lagi memuat ulang katalog.
 
-https://github.com/PaKu211/frontend-magangkuy
+## M9 · Pengingat dan notifikasi
 
-## Demo
+[Desktop](docs/screens/notifications-1440.png) · [Tablet](docs/screens/notifications-768.png) · [Ponsel](docs/screens/notifications-390.png) · [Ponsel kecil](docs/screens/notifications-320.png) · [Edit jadwal](docs/screens/edit-reminder-390.png)
 
-https://paku211.github.io/frontend-magangkuy/
+1. Buka detail lamaran aktif dan pilih **Atur pengingat**. Untuk lowongan yang disimpan, buka **Tersimpan** lalu atur pengingat pendaftaran. Ikon lonceng membuka /notifikasi dari halaman mana pun.
+2. Tentukan waktu dalam WIB. Untuk mencoba, pilih satu atau dua menit dari sekarang. Pengingat pendaftaran harus sebelum penutupan. Tes, wawancara dan tindak lanjut bisa dijadwalkan terpisah pada lamaran. Jam yang dipilih adalah waktu notifikasi.
+3. Beranda menampilkan hingga tiga jadwal terdekat. Di **Terjadwal**, pilih **Ubah** atau **Batalkan**. Saat waktunya tiba, periksa **Kotak masuk**, buka detail terkait, tandai dibaca, atau pilih **Baca semua**.
+4. Setelah melamar, pengingat pendaftaran berhenti. Mengarsipkan atau mengakhiri lamaran membatalkan jadwal tersisa. Melepas bookmark menghapus pengingat dan notifikasi bookmark itu. Urungkan hanya memulihkan bookmark.
 
-## Catatan
+Mode simulasi satu tab. Biarkan tab terbuka. Jika browser menunda timer, pemeriksaan dilanjutkan saat tab aktif. Menutup tab dapat menghapus seluruh jadwal. Gunakan data contoh. Tidak ada email, push sistem, sinkronisasi akun atau layanan pengingat latar belakang. Ekspor M6 hanya memuat data lamaran.
 
-Proyek ini dibuat untuk memenuhi tugas mata kuliah Pemrograman Frontend Website.
+## M10 · Dokumen saya
 
-Website masih berupa implementasi frontend dan belum memiliki sistem autentikasi pengguna.
+[Desktop](docs/screens/documents-1440.png) · [Tablet](docs/screens/documents-768.png) · [Ponsel](docs/screens/documents-390.png) · [Layar kecil](docs/screens/documents-320.png) · [Pemilih PDF](docs/screens/picker-390.png)
 
+1. Buka **Dokumen**, pilih CV, portofolio, transkrip atau surat lamaran. Tekan **Tambah CV** atau tombol sesuai jenis yang dipilih.
+2. Pilih **Gunakan PDF contoh** atau unduh contoh dan pilih kembali lewat **Pilih PDF contoh**. Hanya salinan persis contoh untuk jenis dan nomor versi saat ini yang diterima. Batas ukuran per versi 5 MiB.
+3. Buka detail lowongan katalog di Jelajah, lalu **Catat lamaran → Pilih lampiran**. Pilih versi yang siap dan simpan. Selama tahap Persiapan, pilih **Tanpa lampiran** untuk melepaskannya. Pilihan terkunci setelah melamar. Tidak ada pengiriman atau pembagian berkas.
+4. Kembali ke Dokumen, tambahkan versi baru dan lihat versi lama tetap terhubung ke lamaran. Versi yang belum dipakai dapat dihapus. Nomor versi tidak digunakan ulang.
+
+Gunakan data sintetis saja. Jangan pilih berkas pribadi. Browser membaca berkas sementara untuk membandingkan isinya. Hanya metadata versi contoh yang disimpan di sesi tab. PDF unduhan dibuat ulang secara lokal. Menutup tab dapat menghapus riwayat, sementara salinan yang diunduh tetap ada di perangkat. Penyimpanan privat dan pemindaian produksi belum terhubung.
+
+## M11 · Impor teks lowongan
+
+Buka **Lamaran → Tambah eksternal** di `/lamaran/baru`. Pilih **Impor teks lowongan**, lalu **Coba contoh** atau tempel pengumuman publik. Untuk mencoba klasifikasi tanpa label, tempel dua baris berikut dan centang **Bantu dengan AI lokal**.
+
+```text
+Data Engineer Intern
+PT Cakra Digital
+```
+
+Klik **Tinjau hasil**. Bandingkan tiap saran dengan kutipannya, koreksi isian dan pilih kolom. Isian lama tidak dipilih untuk ditimpa secara otomatis. Lokasi, sistem kerja, durasi dan uang saku masuk ke catatan pribadi bila dipilih. **Pakai** hanya mengubah formulir. **Simpan lamaran** menyimpan pilihan dalam simulasi sesi tab M7. Tidak ada pengiriman lamaran ke perusahaan.
+
+Gunakan data sintetis untuk pengujian. Hindari CV, nomor pribadi dan tautan privat. Pemeriksaan pola tidak dapat mengenali semua data sensitif. Seluruh impor UI berjalan di browser tanpa kunci API atau koneksi ke penyedia model. AI lokal mati saat panel dibuka. Jalankan `pnpm benchmark:import` untuk melihat hasil per bidang.
+
+[Tempel teks](docs/screens/paste-390.png) · [320 px](docs/screens/import-320.png) · [390 px](docs/screens/import-390.png) · [Tablet](docs/screens/import-768.png) · [Desktop](docs/screens/import-1440.png)
+
+## M12 · Portal mitra dan lamaran internal
+
+Dari **Beranda**, buka **Portal mitra** di bagian bawah halaman. Gunakan tab yang sama untuk semua langkah. Data simulasi M12 disimpan terpisah dari pelacak mahasiswa dan katalog publik.
+
+1. Di `/mitra`, pilih Studio Karsa. Buat lowongan, simpan draf, periksa lalu ajukan ke kampus. Status berhenti di Dalam tinjauan hingga moderator independen mengambil keputusan. Mitra tidak dapat menerbitkan sendiri. Pilih Ruang Kreasi untuk mencoba organisasi yang belum terverifikasi.
+2. Klik **Tampilan mahasiswa** untuk menuju `/simulasi-internal`. Pilih salah satu lowongan contoh yang sudah terbit. Periksa penerima, profil, kebijakan simulasi dan versi CV. Gunakan CV contoh bawaan atau versi siap dari simulasi Dokumen M10. Centang persetujuan dan kirim simulasi.
+3. Kembali ke **Portal mitra → Kandidat**. Cari Alya, buka detail lalu konfirmasi perubahan tahap. Pilih Penawaran untuk mencoba respons mahasiswa.
+4. Buka kembali **Tampilan mahasiswa → Riwayat**. Mahasiswa bisa menerima atau menolak tawaran, atau menarik lamaran yang masih aktif. Kandidat yang menarik lamaran hilang dari daftar perekrut.
+
+Hanya gunakan data contoh. Profil organisasi bersifat baca saja. Berkas asli, akun Clerk, email, publikasi katalog dan pengiriman lamaran produksi tidak diaktifkan. Menutup tab mengakhiri simulasi sesuai perilaku penyimpanan browser.
+
+[Portal desktop](docs/screens/partner-1440.png) · [Tablet](docs/screens/partner-768.png) · [Ponsel](docs/screens/partner-390.png) · [320 px](docs/screens/partner-320.png) · [Kandidat](docs/screens/candidates-1440.png) · [Kandidat mobile](docs/screens/candidates-390.png) · [Persetujuan](docs/screens/consent-390.png)
+
+## M13 · Portal kampus
+
+1. Di **Simulasi lamaran internal**, pilih **Laporkan lowongan**. Isi kategori dan keterangan tanpa informasi pribadi. Simpan nomor pengaduan yang muncul.
+2. Buka **Portal kampus** di tab yang sama. Di **Pengaduan**, periksa laporan dan simpan alasan penyelesaian. Tinjau hasil di **Audit** dan kembali ke tampilan mahasiswa untuk melihat statusnya.
+3. Di **Lowongan**, periksa detail People Operations Intern lalu terbitkan atau kembalikan dengan alasan. Di **Mitra**, coba verifikasi Ruang Kreasi. Penangguhan menutup lowongan yang sudah diajukan. Verifikasi ulang tidak membuka kembali lowongan tersebut.
+4. Di **Anggota**, coba tangguhkan anggota contoh. Jika tab sudah berisi simulasi M12 tanpa anggota, gunakan sesi baru. Empat pelamar contoh belum cukup untuk menampilkan angka. Kirim satu lamaran sebagai mahasiswa contoh untuk melihat jumlah lima pelamar unik.
+
+Semua peran dan MFA di browser adalah simulasi. Gunakan data sintetis saja. Portal ini tidak mengubah katalog publik.
+
+[Desktop](docs/screens/campus-1440.png) · [Tablet](docs/screens/campus-768.png) · [Ponsel](docs/screens/campus-390.png) · [Layar kecil](docs/screens/campus-320.png)
+
+## M14 · Kualitas
+
+Jalankan `pnpm check` untuk seluruh pemeriksaan lokal, termasuk Firefox dan WebKit. Untuk mengulang pengukuran setelah build, gunakan `pnpm test:e2e --project=lab --workers=1`. Lima kunjungan baru mengukur katalog pada lebar 390 piksel. Pengujian gagal bila JavaScript awal melebihi 150 KiB gzip atau p75 CLS melebihi 0,1. LCP dan INP dicatat terpisah dari target lapangan.
+
+Lihat [hasil N01–08](docs/QA.md#m14--hasil-lokal) dan [simulasi biaya](docs/OPERATIONS.md#m14--evaluasi-biaya). Semua pengujian memakai data contoh. Akses produksi tetap nonaktif.

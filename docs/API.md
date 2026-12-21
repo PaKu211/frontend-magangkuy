@@ -1,0 +1,164 @@
+# Kontrak HTTP v1
+
+Prefix /api/v1. JSON UTF-8, UUID, RFC 3339 dengan offset. Kecuali GET publik, kirim Authorization Bearer sesi Clerk. Server menetapkan aktor. Reject field asing. Cursor opaque, limit default 20 maksimum 50. Daftar mengembalikan items dan nextCursor nullable. Detail mengembalikan data dan version. Gunakan ETag versi kuat pada resource berversi. PATCH dan transisi mensyaratkan If-Match. POST pembentuk resource mensyaratkan Idempotency-Key acak unik per aksi. Replay identik mengembalikan hasil semula setelah cek ulang izin. Isi berbeda pada key sama menghasilkan 409.
+
+| ID | Operasi relatif | Masukan → hasil |
+|---|---|---|
+| F01 F02 | GET, PATCH /me | Sesi valid → profil. Patch displayName, timezone, programId, preferences |
+| F03 F04 | GET /listings dan /listings/{id} | q, mode, city, payType, durationWeeks, verified, cursor → kartu atau detail publik |
+| F05 | GET /me/bookmarks, PUT dan DELETE /me/bookmarks/{listingId} | Daftar atau keadaan target, mutasi 204 |
+| F06 | POST /applications/external | Snapshot posisi, perusahaan, status awal → 201 dan Location |
+| F07 F09 | GET /applications, GET dan PATCH /applications/{id} | filter status, archived, kind. Patch archived saja untuk internal |
+| F07 F16 | GET dan POST /applications/{id}/events | Riwayat atau toStatus, occurredAt opsional eksternal → versi baru |
+| F08 | GET /me/dashboard | counts, overdue, today, upcoming dan zona |
+| F09 | POST /applications/{id}/notes, PATCH dan DELETE /notes/{id} | body → catatan pribadi atau 204 |
+| F10 | POST /reminders, PATCH dan DELETE /reminders/{id} | applicationId atau listingId, kind, dueAt, zone, channel |
+| F10 | GET /notifications, PUT /notifications/{id}/read | Daftar atau tanda baca idempoten |
+| F11 | POST /me/privacy-requests, GET /me/privacy-requests/{id} | kind, format → 202, status dan akses sementara setelah otorisasi ulang |
+| F12 | POST /documents/uploads, POST /documents/{id}/versions, GET /documents | kind, bytes, mediaType → izin unggah terbatas. Konfirmasi objectKey terkait → quarantine |
+| F12 | POST /document-versions/{id}/access | applicationId jika perekrut → URL privat singkat atau 404 |
+| F13 | POST /imports/preview | text, locale → fields, evidence, warnings. Tidak membuat listing |
+| F14 | POST /partner/listings, PATCH /partner/listings/{id}, POST /partner/listings/{id}/submit | Payload katalog → draft atau pending |
+| F14 F18 | POST /campuses/{id}/reviews | listingId, version, decision, reason → status |
+| F15 | POST /applications/internal | listingId, documentVersionIds, consentVersion, confirmed → 201 |
+| F16 | GET /partner/listings/{id}/candidates | Hanya profil bersama, id pengajuan, status dan lampiran diizinkan |
+| F17 | POST /listings/{id}/reports, PATCH /reports/{id} | category, details atau keputusan moderator → nomor laporan |
+| F18 | PATCH /campuses/{id}/memberships/{memberId}, PATCH /campuses/{id}/partnerships/{companyId} | state, reason → status teraudit |
+| F18 | GET /campuses/{id}/summary | rentang waktu → hitungan agregat dengan pembatasan kelompok kecil |
+
+## Contoh pengujian kontrak F06
+
+~~~json
+{
+  "title": "Frontend Intern",
+  "company": "Perusahaan Contoh",
+  "sourceUrl": "https://example.org/intern",
+  "status": "preparing",
+  "closesAt": "2027-01-31T00:00:00+07:00",
+  "sourceZone": "Asia/Jakarta",
+  "precision": "date"
+}
+~~~
+
+~~~json
+{
+  "data": {
+    "id": "00000000-0000-4000-8000-000000000001",
+    "kind": "external",
+    "status": "preparing",
+    "submittedAt": null
+  },
+  "version": 1
+}
+~~~
+
+Tanggal terakhir pada UI adalah 30 Januari. Mengirim POST events dengan toStatus submitted dan waktu sah membuat versi 2. Dua klien memakai versi 1, hanya satu yang boleh berhasil.
+
+## Kesalahan
+
+~~~json
+{"error":{"code":"LISTING_CLOSED","message":"Pendaftaran sudah ditutup.","fields":{},"requestId":"example-01"}}
+~~~
+
+400 JSON rusak, 401 sesi, 403 peran, 404 objek tak ada atau privat lintas pemilik, 409 konflik bisnis, 412 versi usang, 413 terlalu besar, 415 format salah, 422 validasi bidang, 428 prasyarat versi hilang, 429 kuota dengan Retry-After, 503 layanan terganggu. Jangan membocorkan stack, token atau detail objek lain. Retry otomatis hanya untuk operasi aman atau replay dengan kunci sama. Saat implementasi, hasilkan OpenAPI dari kontrak Zod dan uji contoh ini terhadap handler aktual.
+
+## Implementasi M5 pada katalog simulasi
+
+GET /api/v1/listings menerima q (maksimal 160 karakter), mode, city, field, durationWeeks, payType (paid, unpaid, unknown), verified (true, false), deadline (soon, later, closed, unknown), sort (newest, closing, pay), cursor dan limit 1–50. Ulangi nama parameter untuk OR, gabungkan jenis untuk AND. Pencarian semua kata mencakup keahlian. Lowongan ditutup di akhir hasil. Cursor snapshot menggunakan ID terakhir dari kueri yang sama. Respons items, total, nextCursor dan asOf. GET /api/v1/listings/{id} memberi data dan asOf atau 404. Filter tidak dikenal pada dimensi yang didukung memberi 422.
+
+Demo memuat seluruh snapshot kecil dan memakai fungsi filter bersama di browser dan API. Untuk katalog dinamis pindahkan filter dan paging ke kueri database dengan cursor waktu dan ID. GET/PUT/DELETE bookmark akun tetap menunggu autentikasi. Saat ini browser menyimpan ID sintetis saja di sessionStorage. Jangan memasukkan catatan atau data pribadi di URL.
+
+## M6 · Adapter lokal
+
+URL UI /lamaran dan /lamaran/{id} menggunakan snapshot katalog. Tidak ada endpoint mutasi anonim. packages/contracts/tracker.ts mendefinisikan Entry, Stage, Action, transitions, revise dan csv. apps/web/src/tab-store.ts mengelola pemuatan, pemeriksaan versi saat mutasi serta penyimpanan satu tab. ID entri contoh sama dengan ID lowongan sehingga pengulangan tidak menciptakan duplikat. Gunakan ID lamaran mandiri untuk sumber eksternal pada M7.
+
+Tiap peristiwa memiliki seq mulai 1, stage dan at UTC. UI menampilkan WIB. Catatan dan arsip memperbarui versi tanpa menambah peristiwa seleksi. Semua riwayat lokal berlabel Dicatat sendiri. CSV menetralkan awalan formula dan mengecualikan catatan. JSON schema 1 menyertakan isi catatan. Saat autentikasi kembali, gunakan otorisasi pemilik, versi server, reautentikasi ekspor dan transaksi sesuai SRS. Jangan mengunggah data sesi secara otomatis.
+
+## M7 · F06 di browser
+
+Rute /lamaran/baru dan /lamaran/{id}/edit menggunakan Draft dan externalEntry di packages/contracts/tracker.ts. ID eksternal memakai awalan ext- dan UUID mandiri. Entry.external opsional membuat entri M6 tetap terbaca. Tidak ada listing, email, permintaan impor atau POST anonim. Endpoint POST /applications/external di atas tetap rancangan untuk mode akun.
+
+Posisi dan perusahaan masing-masing 1–140 karakter. Sumber HTTPS opsional maksimal 2.048 karakter tanpa kredensial. Duplikasi diperiksa berdasarkan pasangan posisi dan perusahaan yang dinormalisasi atau URL tanpa fragmen dan parameter pelacakan umum. Pemeriksaan mencakup arsip dan mengecualikan ID yang sedang diedit. Konfirmasi eksplisit mengizinkan entri terpisah.
+
+Zona Asia/Jakarta. Untuk tahap awal submitted, tanggal kirim wajib dan tidak boleh setelah hari ini. Peristiwa dateOnly menyimpan awal hari WIB sebagai penanda UTC dan ditampilkan sebagai tanggal saja. CSV mengosongkan kolom instan kirim untuk dateOnly dan menyediakan tanggal WIB. Tenggat closesAt adalah batas eksklusif awal hari berikutnya dalam UTC atau null. Edit metadata menaikkan versi tanpa menulis ulang peristiwa. Saat migrasi ke akun, ulangi validasi dan otorisasi di server.
+
+## M8 · Agregasi lokal F08
+
+/beranda memanggil dashboard(rows, jobs, saved, now) di packages/contracts/dashboard.ts. GET /me/dashboard masih rancangan untuk pengguna terautentikasi. Tidak ada pengiriman data sesi ke API katalog.
+
+- counts.bookmarks menghitung ID tersimpan unik secara mandiri. counts.submitted menghitung lamaran nonarsip dengan peristiwa submitted, termasuk hasil akhir. counts.active adalah bagian dari submitted yang masih memiliki transisi.
+- Agenda memakai tanggal akhir pendaftaran katalog atau hari WIB yang memuat closesAt dikurangi satu milidetik. Nomor hari relatif negatif masuk overdue, nol masuk today, 1–7 inklusif masuk upcoming. Tenggat kosong atau lebih jauh tidak tampil. Urutan stabil menurut tanggal, posisi dan ID.
+- Satu ID katalog hanya menghasilkan satu tugas. Jika sudah dilacak, hanya entri Persiapan nonarsip yang menghasilkan tugas. Entri eksternal memiliki ID sendiri. recent berisi maksimal empat peristiwa nonarsip terbaru tanpa catatan privat.
+- UI memperbarui waktu saat tengah malam WIB, tab kembali terlihat atau jendela mendapat fokus. Untuk produksi gunakan waktu server dan otorisasi pemilik sebelum agregasi.
+
+## M9 · F10 dalam satu tab
+
+Rute /notifikasi memakai packages/contracts/reminders.ts dan apps/web/src/reminder-store.ts. Kontrak HTTP pengingat dan notifikasi di atas tetap rancangan untuk akun terautentikasi. Tidak ada akses tulis anonim. sessionStorage mk:reminders:v1 menyimpan larik kejadian simulasi.
+
+- Setiap ID kejadian terikat ke satu app:ID atau job:ID. Jenis apply, test, interview dan follow. Waktu dueAt, firedAt dan readAt berupa instan UTC. Zona Asia/Jakarta. Input manual tidak menciptakan pengingat otomatis saat tenggat kosong. Waktu lampau, duplikasi jenis dan waktu untuk target yang sama serta pendaftaran pada atau setelah penutupan ditolak.
+- Mengubah jadwal mengganti ID lama dalam satu penulisan. Pembatalan menghapus jadwal yang belum terbit. Saat waktunya tiba, event yang sama menjadi notifikasi dengan firedAt. Pembacaan ulang, penandaan dibaca berulang dan retry tidak membuat kejadian baru.
+- Pemeriksaan dilakukan saat data berubah, saat waktu tiba, setidaknya setiap menit selama timer browser berjalan, saat fokus kembali dan saat visibilitas berubah. Kegagalan penyimpanan ketika menerbitkan dicoba kembali sesudah 15 detik. Jika penyimpanan jadwal baru gagal, pengguna harus menyimpan ulang formulir. Jadwal katalog menunggu data katalog sebelum memeriksa tenggat.
+- Saat menerbitkan, cek ulang keberadaan target, status dan tenggat. Setelah pendaftaran, pengingat seleksi tetap berjalan hingga dibatalkan, diarsipkan atau mencapai tahap akhir. Penghapusan target membersihkan notifikasi terkait.
+
+Mode akun kelak memerlukan transaksi di server, otorisasi ulang saat membuka target, kunci unik pengguna dan kejadian, serta pengujian lease dan retry lintas pekerja sesuai arsitektur. Timer browser tidak menjamin N06 untuk tab yang ditangguhkan.
+
+## M10 · F12, dokumen privat dan simulasi
+
+UI /dokumen memanggil generator PDF contoh lokal. Kunci mk:sample-docs:v1 hanya berisi metadata sintetis. Pemeriksaan browser membandingkan seluruh byte dengan keluaran generator setelah validasi ukuran, MIME, ekstensi, awalan dan penutup. Ini tidak menggantikan pemindai malware. Hanya referensi ID, jenis dan revisi yang masuk ke lampiran simulasi katalog. Ekspor JSON memuat referensi tersebut, tanpa PDF.
+
+Rute berikut memakai prefix /api/v1, otorisasi pemilik dan respons private, no-store. Tanpa sesi hasilnya 401. Bila autentikasi atau DocumentPort tidak tersedia, hasilnya 503 dengan token. Entry point aplikasi belum memasang adapter. Pengujian menyuntikkan identitas dan penyimpanan sintetis.
+
+- GET /documents mengembalikan metadata pemilik tanpa objectKey. POST /documents/uploads dan POST /documents/{doc}/versions membutuhkan Idempotency-Key, kind, bytes 1–5242880 dan mediaType application/pdf. Adapter wajib memeriksa kepemilikan sebelum reservasi, mengalokasikan revisi atomik, menangani replay dan menerbitkan URL HTTPS terbatas sekali tulis untuk objek karantina yang tidak bisa ditimpa.
+- POST /document-versions/{id}/confirm memakai objectKey dari reservasi server. Ukuran aktual harus cocok. Hanya hasil pindai positif yang menghasilkan ready. Kegagalan scanner menghasilkan blocked. Finalisasi bersyarat mencegah penimpaan hasil lain.
+- POST /document-versions/{id}/access hanya untuk pemilik versi ready. GET /document-downloads/{token} memeriksa ulang sesi, pemilik, status dan kedaluwarsa 60 detik. Akses lintas pemilik, versi dicabut atau izin kedaluwarsa menghasilkan 404. Jangan catat token atau URL bertanda tangan di log. Akses perekrut menunggu pengajuan internal dan pemeriksaan penugasan.
+
+Sebelum aktivasi, implementasikan DocumentPort dengan pemetaan identitas server, transaksi PostgreSQL dan RLS, penyimpanan privat, pemindai terisolasi, audit, batas laju dan pembersihan objek. Uji ulang T12 dengan layanan staging. Tidak ada jalur unggah anonim atau akses bucket publik.
+
+## F13 · Pratinjau impor M11
+
+UI memanggil extractListing di packages/contracts/imports.ts langsung dalam memori. Tidak ada permintaan HTTP dari panel. Parameter assist bernilai false secara bawaan. Hanya perubahan yang disetujui diteruskan ke formulir F06. Menutup panel membuang teks dan kutipan.
+
+POST /api/v1/imports/preview disiapkan untuk mode akun. Kirim JSON dengan tepat dua properti, text berupa teks publik 1–8.000 unit UTF-16 setelah pemeriksaan isi dan locale berupa id-ID atau en-US. Kedua locale menerima label Indonesia dan Inggris. Format numerik ambigu tetap kosong. Respons 200 private, no-store berisi fields dan evidence dengan delapan kunci title, company, deadline, source, city, mode, duration, pay. Nilai berupa string atau null. Deadline dinormalisasi ke YYYY-MM-DD. warnings berisi pesan per kunci bermasalah dan assisted memuat daftar kunci usulan model. Tidak ada perubahan data lamaran.
+
+Tanpa Bearer atau sesi valid hasilnya 401 saat layanan aktif. Origin berbeda 403, JSON rusak 400, badan lebih dari 50.000 byte 413, tipe salah 415, masukan tidak valid 422, kuota habis 429. Konfigurasi tidak lengkap, kegagalan adapter atau waktu reservasi melebihi 8 detik menghasilkan 503. Klien harus mempertahankan formulir manual.
+
+Aktivasi memerlukan AUTH_ENABLED dan IMPORT_ENABLED bernilai true, issuer dan origin yang sesuai serta adapter ImportBudget yang belum dipasang di entry point. Adapter wajib mereservasi batas akun (5 per hari UTC) dan batas global positif secara atomik serta menghormati pembatalan. Hanya identitas terverifikasi, tanggal UTC, batas dan sinyal diteruskan ke adapter. Rute menjalankan model lokal yang sama setelah reservasi berhasil. Sebelum aktivasi uji konkurensi lintas pekerja dan pastikan log tidak merekam badan permintaan atau respons.
+
+## M12 · F14–16 · Mode akun terkunci
+
+Portal web menggunakan ruang simulasi lokal. Rute Hono di apps/api/src/partner.ts mensyaratkan Bearer, AUTH_ENABLED dan PARTNER_ENABLED bernilai true, issuer, origin serta PartnerPort yang belum dipasang. Tanpa token hasilnya 401. Tanpa konfigurasi atau penyimpanan hasilnya 503. Respons privat memakai no-store. Jangan menggunakan data sesi browser sebagai sumber izin.
+
+Semua mutasi memakai JSON hingga 32.000 byte. POST memerlukan Idempotency-Key UUID unik. Selain pembuatan draf, kirim If-Match berisi versi dalam tanda kutip. Untuk pengiriman mahasiswa gunakan versi lowongan yang ditinjau. Untuk perubahan tahap gunakan versi lamaran. Mutasi mengembalikan id, version dan ETag. Pembuatan dan pengiriman menghasilkan 201, mutasi lain 200.
+
+| Operasi di bawah /api/v1 | Isi dan perilaku |
+|---|---|
+| POST /partner/listings | org dan data. Data memuat title, city, mode, weeks (1–52), pay, description, requirements, deadline (YYYY-MM-DD, akhir hari WIB). Mode Hybrid, Di kantor atau Jarak jauh |
+| PATCH /partner/listings/{id} | data lengkap. Ubah menjadi draf baru pada ID yang sama. Tolak saat pending atau closed |
+| POST /partner/listings/{id}/submit | Objek kosong. Hanya draf yang belum lewat tenggat dapat masuk pending |
+| POST /applications/internal | listingId, documentVersionIds, consentVersion dan confirmed true. Kebijakan sim-1 hanya untuk pengujian. Satu CV wajib, maksimal satu versi siap per jenis |
+| GET /partner/listings/{id}/candidates | items berisi id, name, program, version, stage, files (id, kind, revision). Tanpa catatan, arsip, identitas akun, URL unduhan atau riwayat privat |
+| POST /applications/{id}/events | toStatus sesuai tabel transisi SRS. Hanya perekrut yang ditugaskan atau mahasiswa pemilik sesuai tahap |
+| GET /applications/{id}/events | items berisi at, stage, by. Khusus mahasiswa pemilik pada kampus terkait |
+
+Validasi gagal menghasilkan 422, prasyarat versi hilang 428, versi usang 412, duplikat atau konflik kunci 409. Penugasan hilang menghasilkan 404 pada akses kandidat. Keputusan moderator tersedia sebagai operasi domain review untuk pengujian independen. Endpoint moderasi kampus tetap bagian M13.
+
+PartnerPort.transaction harus memuat identitas aktif dan konteks kampus terbaru, keanggotaan, relasi mitra, penugasan, dokumen milik pemohon dan baris terkait dalam transaksi yang sama. Gunakan waktu database setelah penguncian. Batalkan seluruh perubahan bila callback gagal. Simpan hanya selisih yang sah, gunakan batas unik, RLS dan idempotensi sesuai desain database. Jangan mengekspos Workspace atau menyimpan salinan penuh sebagai respons. Sebelum aktivasi ganti kebijakan simulasi dengan kebijakan resmi berversi dan uji akses berkas privat secara independen.
+
+## M13 · Pengaduan dan moderasi kampus
+
+Semua rute berikut berada di /api/v1. Wajib Bearer, AUTH_ENABLED, PARTNER_ENABLED, CAMPUS_ENABLED, origin dan issuer yang sesuai serta CampusPort. Tanpa adapter, permintaan dengan token menerima 503. Batas badan JSON 4096 byte. Respons privat memakai no-store.
+
+| Operasi | Masukan dan hasil |
+|---|---|
+| POST /listings/:id/reports | Mahasiswa mengirim category dan details hingga 1000 karakter untuk lowongan terbit mitra terverifikasi. 201 mengembalikan id. Satu pengaduan per akun per lowongan, termasuk setelah selesai. Duplikat mendapat 409. |
+| GET /campuses/:campus/queue | Moderator dengan MFA menerima organisasi, lowongan selain draf, pengaduan tanpa kolom pelapor, audit sesuai lingkup dan jumlah pelamar unik. Anggota lain hanya tersedia bagi admin. |
+| GET /campuses/:campus/summary | from dan to wajib dalam format YYYY-MM-DD, inklusif UTC berdasarkan waktu submitted. participantCount bernilai null di bawah lima orang. |
+| POST /campuses/:campus/reviews | listingId dan decision bernilai published atau returned. |
+| PATCH /campuses/:campus/listings/:id | Menutup lowongan. |
+| PATCH /reports/:id | Menyelesaikan pengaduan terbuka. |
+| PATCH /campuses/:campus/memberships/:id | Admin mengubah state anggota lain menjadi active atau suspended. Peran tidak dapat diubah. |
+| PATCH /campuses/:campus/partnerships/:id | Admin menyertakan expected berisi status lama dan status baru verified atau suspended. |
+
+Semua keputusan menyertakan reason sepanjang 1–600 karakter. Selain perubahan kemitraan, versi dikirim melalui If-Match berupa angka dalam tanda kutip. Versi hilang menghasilkan 428, prasyarat usang 412 dan input tidak sah 422. Respons sukses berisi id dan status. Alasan pada lowongan bisa dibaca mitra. Jangan mencantumkan identitas atau menyalin keterangan pelapor.
+
+CampusPort harus memuat sesi, MFA, kewenangan admin, keanggotaan aktif, konflik perusahaan dan waktu dari sumber tepercaya dalam transaksi yang sama dengan keputusan dan audit. Parameter rute hanya memilih sumber daya. Kunci baris dan keunikan pengaduan wajib ditegakkan di penyimpanan sebelum aktivasi. Adapter produksi belum tersedia.

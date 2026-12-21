@@ -1,0 +1,104 @@
+# Serah terima · 21 Desember 2026
+
+## Posisi terakhir
+
+Paket spesifikasi 1.0 siap untuk review. Arah produk disetujui pemilik. Detail syarat penerimaan dan kebijakan institusi masih berupa usulan. M0–M2 memiliki rancangan tertulis. Validasi pengguna, pemilihan hosting melalui pengujian dan layar lengkap belum selesai. M3 memiliki fondasi yang dapat dijalankan secara lokal.
+
+Baseline GitHub akademik pada 0c70f8a memuat perubahan tugas login React minggu 9. Prototipe lokal terpisah dalam konteks awal menggunakan React, Vite, Node dan SQLite dengan simulasi mitra. README prototipe mendeskripsikan bookmark, detail, unggah dan status. Keberadaan prototipe tidak membuktikan implementasi produksi. Kode prototipe dan riset mentah tidak termasuk paket dokumen.
+
+## Keputusan yang dipertahankan
+
+- Prioritas awal mahasiswa ITTS, input eksternal manual dan pengingat. Kampus calon pengadopsi. Bahasa Indonesia dan mobile-first.
+- React, TypeScript, Vite, Hono dan PostgreSQL. Clerk untuk autentikasi, peran bisnis di DB. Supabase default dev, Azure B1ms kandidat uji. Heroku dan Appwrite tidak diperlukan.
+- AI opsional untuk ekstraksi publik dengan konfirmasi. Tanpa AI jalur utama tetap berjalan. Target biaya dev nol selama kuota memadai. Tidak ada akun, kredit atau infrastruktur yang diaktifkan oleh paket ini.
+- Tinjauan manual pemilik sebelum integrasi. Branch dokumentasi di repo publik dapat dibaca umum. Jangan masukkan materi privat sedari awal.
+
+## Berikutnya
+
+Lanjutkan M4 untuk autentikasi Clerk dan FND-04. Siapkan pengujian lima tugas mahasiswa dan validasi apakah Beranda diperlukan sebagai tab kelima. Untuk data nyata, selesaikan persetujuan privasi, mitra, retensi dan penanggung jawab kampus.
+
+## Teks pembuka untuk agen baru
+
+> Baca AGENTS.md, HANDOFF.md dan MAGANGKUY.md di branch dokumentasi. Periksa kondisi Git yang aktual dan ambil tugas siap berikut di docs/ROADMAP.md. Pertahankan tugas kuliah. Implementasikan irisan terkecil yang dapat diuji, jalankan tes dan perbarui bukti serta langkah berikutnya. Jangan aktifkan layanan berbayar atau menerbitkan data pengguna.
+
+## Format entri lanjutan
+
+Tanggal dan branch · tugas dan ID kebutuhan · perubahan serta alasan · file utama · perintah dan hasil nyata · yang belum diuji · keputusan terbuka beserta pemilik · risiko dan rollback · satu langkah berikut yang bisa langsung dikerjakan. Gunakan SHA commit sebelumnya atau tautan PR agar tidak membuat referensi ke commit yang belum terbentuk.
+
+## M3 · 21 Desember 2026 · branch magangkuy
+
+Basis dokumen 24b79cd. Branch produk memiliki root sendiri untuk menghindari pencampuran dengan file akademik. Target PR berikut adalah magangkuy. Prototipe SQLite tidak diimpor. Baca README untuk perintah. FND-01 dan FND-02 berjalan. FND-03 mencakup empat tabel dan RLS baca pada satu sesi PGlite yang dipakai ulang. Uji koneksi pool PostgreSQL jaringan masih diperlukan. FND-04 baru mencakup katalog sintetis dan bookmark sementara. Kembali setelah login dan persistensi menunggu M4–M5.
+
+Vitest lokal lulus untuk kontrak, rute dan isolasi. Playwright Chromium lokal lulus pada 320, 390, 768, 1440 px. Wrangler dry-run berhasil tanpa binding. Belum ada deploy atau koneksi data nyata. CI jarak jauh perlu diperiksa pada commit yang didorong. Rollback dengan kembali ke commit produk terakhir yang teruji. Jangan reset main.
+
+Langkah pertama M4 adalah menyediakan adapter sesi terverifikasi dan uji sesi palsu khusus tes, lalu menambahkan mapping issuer dan subject dengan hak minimal. Jangan memberi runtime umum akses bebas ke identities. Ganti bridge Vite untuk rute privat dan pastikan isolasi sesi sebelum menyimpan bookmark permanen.
+
+## M4 parsial · 21 Desember 2026
+
+Clerk ditunda oleh pemilik. Jangan mencoba koneksi, membuat aplikasi baru atau menyalakan login sampai diminta. AUTH_ENABLED mati secara default. Login, Google OAuth, profil UI, sesi asli, persistensi bookmark dan uji pool jaringan belum selesai. Gunakan instance Development yang sudah ada ketika dilanjutkan. Jangan commit konfigurasi lokal.
+
+Fondasi GET/PATCH /api/v1/me memerlukan token Bearer, origin resmi dan versi If-Match untuk perubahan nama tampilan atau zona waktu. Adapter uji disuntikkan hanya pada Vitest. Migrasi 002_profile.sql menambah pemetaan issuer dan subject serta kebijakan UPDATE pemilik. Tes isolasi PGlite memakai role mk_runtime. Belum diterapkan pada DB terkelola. Sebelum mengaktifkan, uji signature, rotasi kunci, penolakan lintas issuer, alur sesi dan SSL provider aktual. Pastikan role aplikasi terpisah dari owner migrasi.
+
+Pilihan awal jangka panjang adalah Supabase PostgreSQL dengan anggaran institusi, bukan asumsi kuota gratis permanen. Azure for Students tetap kandidat eksperimen. Belum ada benchmark atau provisioning. Pekerjaan mandiri berikut yang tidak memerlukan Clerk adalah katalog publik M5 dengan fixture, filter dan detail.
+
+## M5 · 21 Desember 2026 · Internship Discovery
+
+Basis 7142204. Jalur publik F03–F04 dengan API katalog dan detail sintetis, filter URL, pengurutan, perbandingan dua atau tiga lowongan dan penanganan gagal muat. F05 menggunakan sessionStorage sesuai penundaan akun. Uji browser di 320, 390, 768 dan 1440 px mencakup reload, undo, kembali, perbandingan, filter dan retry. Lihat README dan docs/API.md. CI menyimpan gambar katalog, filter, detail dan perbandingan. Rollback ke basis M4 bila perlu, tanpa migrasi.
+
+Clerk tetap ditunda. Sebelum data nyata, ganti snapshot dengan sumber terkurasi, waktu server WIB dan izin akun untuk bookmark. M6 dapat dimulai dari mesin status, catatan dan histori dengan fixture sintetis tanpa login. Jangan memperlakukan simpan atau klik tautan sebagai pengiriman lamaran.
+
+## M6 · Application Management lokal · 21 Desember 2026
+
+Basis 62dc18d. F07, F09 dan ekspor lokal F11 tersedia di /lamaran untuk simulasi tanpa akun. Model domain dan aturan transisi di packages/contracts/tracker.ts. UI dimuat terpisah saat menu Lamaran dibuka. Uji domain di tests/core.test.ts dan browser di tests/tracker.e2e.ts meliputi konflik versi, arsip, CRUD catatan, tahap akhir, unduh CSV/JSON dan penghapusan data tab. Rollback ke M5 tidak memerlukan migrasi server.
+
+Clerk tetap ditunda. Pengguna tanpa akun tidak mendapat akses server privat. F11 terkait akun, autentikasi ulang, isolasi lintas pengguna dan pelacakan resmi mitra menunggu M4 dan modul terkait. Data hanya contoh. M7 berikutnya adalah input eksternal manual, ID mandiri, waktu kirim opsional sesuai tahap, deteksi duplikasi dan validasi sumber HTTPS. Jaga pemisahan dari bookmark, publikasi dan pengiriman resmi.
+
+## M7 · External Internship Management · 21 Desember 2026
+
+Basis 97f721d. F06/T06 tersedia secara manual di /lamaran/baru. Lihat README, docs/API.md, apps/web/src/external.tsx dan packages/contracts/tracker.ts. Tes di tests/core.test.ts serta tests/external.e2e.ts mencakup tanggal WIB, duplikasi, keyboard, tautan, perubahan metadata dan isolasi dari pengiriman. Bukti visual di docs/screens. Tanpa migrasi DB atau biaya layanan. Sebelum rollback ke M6, ekspor JSON dan tutup tab simulasi karena M6 tidak memahami metadata eksternal.
+
+Clerk tetap ditunda. Gunakan data sintetis satu tab, tanpa sinkronisasi, scraping atau impor AI. Tahap berikutnya M8 Beranda dan urutan tenggat T08. Abaikan tenggat kosong dan gunakan batas eksklusif closesAt. Sebelum menerima data pribadi, selesaikan autentikasi, akses pemilik dan pengujian isolasi akun.
+
+## M8 · Dashboard dan Beranda · 21 Desember 2026
+
+Basis 99e23c8. F08/T08 di /beranda menggabungkan bookmark M5 dan lamaran M6–M7 secara lokal. Lihat apps/web/src/home.tsx, packages/contracts/dashboard.ts dan docs/API.md. Tes domain di tests/core.test.ts dan browser di tests/dashboard.e2e.ts mencakup pergantian hari WIB, hari ketujuh, navigasi keyboard, pemulihan katalog dan pencegahan hitung ganda. Bukti responsif di docs/screens/dashboard-*.png. Rollback ke M7 tanpa migrasi atau perubahan penyimpanan.
+
+Clerk dan sinkronisasi tetap ditunda. Katalog M5 masih memakai tanggal simulasi tetap, sementara agenda memakai jam perangkat. Langkah berikutnya M9 pengingat T10. Pisahkan jadwal wawancara atau tes dari tenggat pendaftaran. Hentikan pengingat daftar setelah dilamar atau ditutup dan pastikan retry tidak menggandakan notifikasi. Jangan aktifkan email atau layanan produksi tanpa izin.
+
+## M9 · Pengingat dan notifikasi · 21 Desember 2026
+
+Basis 8185f5e. F10 tersedia untuk simulasi satu tab. Lihat README, docs/API.md, packages/contracts/reminders.ts dan apps/web/src/reminder-store.ts. T10 lokal mencakup dua penjadwal dalam dua dokumen seasal pada tab yang sama, kegagalan tulis sementara, hilangnya konfirmasi sesudah tulis, reload, penjadwalan ulang dan pembatalan. Bukti di tests/reminders.e2e.ts, tests/core.test.ts dan docs/screens. Rollback ke M8 tanpa migrasi DB. Tutup tab simulasi untuk membuang antrean lokal sebelum mencoba ulang.
+
+Clerk tetap ditunda. Belum ada pengiriman server, notifikasi sistem atau email. Uji dua pekerja PostgreSQL, isolasi akun dan target N06 tetap perlu dilakukan sebelum rilis personal. M10 berkas privat bergantung pada M4. Tanpa autentikasi gunakan fixture sintetis lokal saja. Jangan membuka unggahan anonim atau menyimpan CV nyata di browser.
+
+## M10 · Document Management · 21 Desember 2026
+
+Basis 657bd26. F12 simulasi di /dokumen dan lampiran pada lamaran katalog. Generator PDF sintetis di apps/web/src/sample-pdf.ts. Metadata versi di doc-store.ts dan lampiran tetap mengacu ke revisi tertentu. T12 lokal di tests/core.test.ts dan tests/documents.e2e.ts meliputi batas ukuran, penolakan isi berbeda, hasil pindai, akses pemilik, kedaluwarsa dan versi lama. Bukti visual di docs/screens. Tidak ada migrasi atau aktivasi layanan. Rollback ke M9 dengan menutup tab simulasi sebelum memuat ulang aplikasi.
+
+Clerk tetap ditunda. Rute apps/api/src/documents.ts terkunci tanpa DocumentPort. Pengujian menggunakan adapter tiruan. Jangan hubungkan berkas nyata sebelum menyelesaikan M4, RLS, pemindai, karantina privat dan verifikasi staging sesuai docs/API.md. Akses perekrut dan pengiriman resmi belum aktif. M11 berikutnya adalah impor teks publik dengan tinjauan per bidang, tolok ukur T13 dan fitur AI mati secara bawaan.
+
+## M11 · AI-Assisted Import · 21 Desember 2026
+
+Basis 41709ce. F13 dan T13 tersedia di /lamaran/baru melalui apps/web/src/import-panel.tsx. Aturan dan klasifikasi lokal berada di packages/contracts/imports.ts dan local-model.ts. Lihat README untuk alur, docs/QA.md untuk benchmark, ADR-06 untuk batas dan rollback serta docs/API.md untuk rute server yang tetap terkunci. Bukti visual dalam docs/screens/import-*.png dan paste-390.png. Tidak ada migrasi, kredensial, deployment atau aktivasi Clerk.
+
+Tahap berikutnya M12 Mitra, T14–16. Pertahankan simulasi sintetis terpisah dari akses produksi selama M4 dan kebijakan organisasi belum teruji. Jangan mengirim catatan pribadi, teks impor, bukti atau berkas nyata ke mitra.
+
+## M12 · Partner Management · 21 Desember 2026
+
+Basis 475c0f3. Buka /mitra dan /simulasi-internal dari Beranda dalam satu tab. Navigasi portal dimuat terpisah. Lihat packages/contracts/partner.ts untuk F14–16, apps/web/src/partner-store.ts untuk data sintetis, apps/api/src/partner.ts untuk kontrak transaksi dan tests/partner.* untuk T14–16. Simulasi menyimpan satu snapshot per perubahan pada mk:partner-lab:v1. Browser memeriksa kembali versi CV M10 saat mengirim. Identitas contoh dan isi sessionStorage tidak memberikan otorisasi server. Tidak ada migrasi, aktivasi Clerk atau deployment. Rollback dengan kembali ke M11 dan tutup tab simulasi.
+
+M13 berikutnya menangani moderator kampus, pengaduan, verifikasi dan laporan. Gunakan operasi review yang memerlukan MFA, kampus sesuai dan tanpa keanggotaan di perusahaan terkait. Penugasan perekrut saat ini berasal dari data contoh. Jangan otomatis memberikan akses kandidat kepada pembuat lowongan. Pertahankan pemisahan katalog publik sampai T14–18 serta pengujian layanan nyata lulus. Lihat docs/API.md dan docs/QA.md untuk batas produksi.
+
+## M13 · Portal kampus · 21 Desember 2026
+
+Melanjutkan d12e1af pada magangkuy. Buka /simulasi-internal dan /kampus di tab yang sama. Gunakan data contoh. Antrean, verifikasi, keanggotaan, agregat dan audit memakai snapshot M12. Peran moderator dengan MFA dapat meninjau lowongan dan pengaduan. Izin tambahan campusAdmin diperlukan untuk keputusan kemitraan dan keanggotaan. Tab lama tanpa members tidak memiliki anggota contoh. Reset dengan menutup tab.
+
+Pemeriksaan lokal pada salinan berkas yang diperlukan dari GitHub mencakup skrip dokumentasi, lint, typecheck, build, 36 tes Vitest dan 16 skenario Chromium M12–M13 di empat lebar. Belum menjalankan seluruh suite browser atau menguji perangkat fisik. Tinjau docs/API.md dan docs/QA.md. Tidak ada migrasi, layanan baru atau deploy. Rollback dengan membatalkan commit M13 dan menutup tab simulasi.
+
+M14 berikutnya menangani kualitas. Pertahankan katalog terpisah dan CAMPUS_ENABLED nonaktif. CampusPort, MFA nyata dan isolasi basis data untuk jalur internal belum diuji di layanan nyata. Uji dengan data sintetis serta dua organisasi dan kampus sebelum aktivasi.
+
+## M14 · Kualitas · 21 Desember 2026
+
+Branch feat/m14-quality berangkat dari 0b1b367 di PR #3. Target tetap magangkuy. Tinjau dependensi PR #3 sebelum menggabungkan. Perubahan aplikasi terbatas pada pemuatan katalog dan penggunaan ulang urutan bawaan snapshot publik tetap. Jangan memakai cache ini untuk data privat atau sumber dinamis tanpa invalidasi. Perubahan lain meliputi pengujian, dependensi pengembangan, matriks CI, latihan restore dan evaluasi biaya. Tidak ada migrasi, provisioning, perubahan flag atau deploy. Rollback dengan membatalkan commit M14.
+
+Lihat docs/QA.md untuk N01–08 dan docs/OPERATIONS.md untuk pemulihan serta biaya. Lint, typecheck, build, 40 tes Vitest, 119 Playwright, dua tes biaya, pemeriksaan dokumen dan Worker dry-run lulus lokal. Berikutnya lengkapi bukti staging N02/N04–07, pembaca layar dan zoom, Android fisik serta penawaran biaya wilayah pilot. M15 menunggu bukti tersebut dan persetujuan institusi. Pertahankan jalur produksi nonaktif.

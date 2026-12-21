@@ -1,0 +1,41 @@
+:root {
+  --mk-ink: #122f36;
+  --mk-muted: #52656c;
+  --mk-brand: #08685c;
+  --mk-hover: #05554b;
+  --mk-pressed: #043e38;
+  --mk-accent: #e5f9b2;
+  --mk-tint: #e5f4ef;
+  --mk-canvas: #f6f9f8;
+  --mk-surface: #ffffff;
+  --mk-divider: #dce6e4;
+  --mk-control: #657b78;
+  --mk-focus: #174ea6;
+  --mk-danger: #a22530;
+  --mk-warning: #825100;
+  --mk-success: #126341;
+  --mk-info: #174ea6;
+  --mk-font: "Plus Jakarta Sans Variable", system-ui, sans-serif;
+  --mk-text-sm: 0.875rem;
+  --mk-text-base: 1rem;
+  --mk-text-title: clamp(1.75rem, 3vw, 2.25rem);
+  --mk-s1: 4px;
+  --mk-s2: 8px;
+  --mk-s3: 12px;
+  --mk-s4: 16px;
+  --mk-s6: 24px;
+  --mk-s8: 32px;
+  --mk-s12: 48px;
+  --mk-s16: 64px;
+  --mk-radius-control: 10px;
+  --mk-radius-card: 16px;
+  --mk-radius-dialog: 24px;
+  --mk-shadow: 0 6px 24px rgb(18 47 54 / 8%);
+  --mk-touch: 44px;
+  --mk-motion: 160ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --mk-motion: 0ms;
+  }
+}

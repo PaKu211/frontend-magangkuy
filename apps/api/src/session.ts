@@ -1,0 +1,45 @@
+import { createRemoteJWKSet, type JWTVerifyGetKey, jwtVerify } from "jose";
+export type Config = {
+  AUTH_ENABLED?: string;
+  IMPORT_ENABLED?: string;
+  PARTNER_ENABLED?: string;
+  CAMPUS_ENABLED?: string;
+  CLERK_ISSUER?: string;
+  APP_ORIGIN?: string;
+  DATABASE_URL?: string;
+  HYPERDRIVE?: { connectionString: string };
+};
+export type Identity = { issuer: string; subject: string };
+let cache: { issuer: string; key: JWTVerifyGetKey } | undefined;
+export async function authenticate(
+  token: string,
+  issuer: string,
+  origin: string,
+  key?: JWTVerifyGetKey,
+): Promise<Identity> {
+  if (!key) {
+    if (!cache || cache.issuer !== issuer)
+      cache = {
+        issuer,
+        key: createRemoteJWKSet(new URL("/.well-known/jwks.json", issuer), {
+          timeoutDuration: 4000,
+        }),
+      };
+    key = cache.key;
+  }
+  const { payload: p } = await jwtVerify(token, key, {
+    algorithms: ["RS256"],
+    issuer,
+    requiredClaims: ["sub", "sid", "exp", "iat", "nbf", "azp"],
+  });
+  if (
+    p.azp !== origin ||
+    !p.sub?.match(/^user_[a-zA-Z0-9]+$/) ||
+    typeof p.sid !== "string" ||
+    !p.sid.startsWith("sess_") ||
+    p.act !== undefined ||
+    (p.sts !== undefined && p.sts !== "active")
+  )
+    throw Error("invalid session");
+  return { issuer, subject: p.sub };
+}

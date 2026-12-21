@@ -1,0 +1,154 @@
+import { expect, type Page, test } from "@playwright/test";
+import { externalEntry } from "../packages/contracts/tracker";
+
+const btn = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
+const now = "2026-12-21T01:00:00Z";
+const entry = externalEntry(
+  {
+    title: "Product Design Intern",
+    company: "Studio Karsa",
+    stage: "preparing",
+    source: "",
+    note: "",
+    sent: "",
+    deadline: "2026-12-23",
+  },
+  now,
+);
+async function start(page: Page) {
+  await page.clock.install({ time: new Date(now) });
+  await page.goto("/lamaran");
+  await page.evaluate(
+    (row) => sessionStorage.setItem("mk:applications:v1", JSON.stringify([row])),
+    entry,
+  );
+  await page.goto(`/lamaran/${entry.id}`);
+  await btn(page, "Atur pengingat").press("Enter");
+}
+async function create(page: Page, kind: string, due: string) {
+  await page.getByLabel("Jenis pengingat").selectOption(kind);
+  await page.locator("#due").fill(`2026-12-21T${due}`);
+  await btn(page, "Simpan pengingat").click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+}
+async function widthOk(page: Page) {
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+}
+test("reschedule, deliver once, read and cancel", async ({ page }, info) => {
+  await start(page);
+  await page.locator("#due").fill("2026-12-20T18:00");
+  await btn(page, "Simpan pengingat").click();
+  await expect(page.getByRole("alert")).toContainText("mendatang");
+  await create(page, "test", "08:03");
+  await btn(page, "Ubah").click();
+  await create(page, "test", "08:10");
+  await btn(page, "Tambah pengingat").click();
+  await create(page, "interview", "14:30");
+  await btn(page, "Beranda").click();
+  await expect(page.locator(".mySchedule")).toContainText("Wawancara");
+  await page.clock.fastForward(4 * 60000);
+  await page.locator(".bell").click();
+  await expect(page.locator(".fresh")).toHaveCount(0);
+  await page.clock.fastForward(7 * 60000);
+  await expect(page.locator(".fresh")).toHaveCount(1);
+  await page.evaluate(() => {
+    window.dispatchEvent(new Event("focus"));
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await page.reload();
+  await expect(page.locator(".fresh")).toHaveCount(1);
+  await widthOk(page);
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({ path: info.outputPath("notifications.png"), fullPage: true });
+  await btn(page, "Belum dibaca (1)").click();
+  await btn(page, "Tandai dibaca").click();
+  await expect(page.locator(".fresh")).toHaveCount(0);
+  await btn(page, "Ubah").click();
+  await widthOk(page);
+  await page.screenshot({ path: info.outputPath("edit-reminder.png") });
+  await page.keyboard.press("Escape");
+  await btn(page, "Batalkan").click();
+  await btn(page, "Ya, batalkan").click();
+  await page.reload();
+  await expect(btn(page, "Semua (1)")).toBeVisible();
+  await expect(page.locator(".remControls")).toHaveCount(0);
+  await page.locator(".remLink").click();
+  await expect(page.locator(".record")).toContainText(entry.title);
+});
+test("submission stops only registration, then retry failed delivery", async ({ page }) => {
+  await start(page);
+  await create(page, "apply", "08:08");
+  await btn(page, "Tambah pengingat").click();
+  await create(page, "interview", "08:09");
+  await page.locator(".remLink").first().click();
+  await btn(page, "Ubah tahap").click();
+  await page.getByLabel("Tahap berikutnya").selectOption("submitted");
+  await btn(page, "Saya sudah melamar").click();
+  await page.locator(".bell").click();
+  await expect(page.locator(".remLink")).toHaveCount(1);
+  await expect(page.locator(".remLink")).toContainText("Wawancara");
+  await page.evaluate(() => {
+    const write = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === "mk:reminders:v1" && JSON.parse(value)[0]?.firedAt) {
+        Storage.prototype.setItem = write;
+        throw Error("retry");
+      }
+      return write.call(this, key, value);
+    };
+  });
+  await page.clock.fastForward(10 * 60000);
+  await expect(page.getByRole("alert")).toContainText("mencoba lagi");
+  await page.clock.fastForward(16000);
+  await expect(page.locator(".fresh")).toHaveCount(1);
+  await btn(page, "Baca semua").click();
+  await expect(page.locator(".fresh")).toHaveCount(0);
+});
+test("removing a bookmark clears its schedule", async ({ page }) => {
+  await page.clock.setFixedTime(new Date(now));
+  await page.goto("/jelajah");
+  await btn(page, "Simpan Frontend Developer").click();
+  await btn(page, "Tersimpan (1)").click();
+  await btn(page, "Atur pengingat").click();
+  await create(page, "apply", "09:00");
+  await btn(page, "Tersimpan (1)").click();
+  await btn(page, "Simpan Frontend Developer").click();
+  await page.locator(".bell").click();
+  await expect(page.getByText("Belum ada jadwal")).toBeVisible();
+  await expect(page.locator(".remLink")).toHaveCount(0);
+});
+
+// Two same-origin documents in the same tab share sessionStorage. Simulate a
+// crash after writing the inbox event, before the writer sees confirmation.
+test("two local schedulers recover a lost acknowledgement without replay", async ({ page }) => {
+  await start(page);
+  await create(page, "test", "08:05");
+  await page.evaluate(() => {
+    const frame = document.createElement("iframe");
+    frame.src = "/notifikasi";
+    frame.title = "Second scheduler";
+    document.body.append(frame);
+  });
+  const second = page.frameLocator("iframe");
+  await expect(second.locator(".remControls")).toHaveCount(1);
+  for (const frame of page.frames()) {
+    await frame.evaluate(() => {
+      const write = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (key, value) {
+        write.call(this, key, value);
+        if (key === "mk:reminders:v1" && JSON.parse(value)[0]?.firedAt) {
+          write.call(this, "test:writes", String(Number(this.getItem("test:writes")) + 1));
+          throw Error("lost acknowledgement");
+        }
+      };
+    });
+  }
+  await page.clock.fastForward(6 * 60000);
+  await expect.poll(() => page.evaluate(() => sessionStorage.getItem("test:writes"))).toBe("1");
+  await page.clock.fastForward(20000);
+  await expect(page.locator(".fresh")).toHaveCount(1);
+  await expect(second.locator(".fresh")).toHaveCount(1);
+  expect(await page.evaluate(() => sessionStorage.getItem("test:writes"))).toBe("1");
+  await page.reload();
+  await expect(page.locator(".fresh")).toHaveCount(1);
+});

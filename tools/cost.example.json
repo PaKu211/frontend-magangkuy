@@ -1,0 +1,55 @@
+{
+  "budget": 100,
+  "requests": 100000,
+  "credit": 20,
+  "meters": {
+    "compute": {
+      "fixed": 10,
+      "units": 0,
+      "included": 0,
+      "rate": 0
+    },
+    "database": {
+      "fixed": 50,
+      "units": 0,
+      "included": 0,
+      "rate": 0
+    },
+    "storage": {
+      "fixed": 5,
+      "units": 0,
+      "included": 0,
+      "rate": 0
+    },
+    "backup": {
+      "fixed": 5,
+      "units": 0,
+      "included": 0,
+      "rate": 0
+    },
+    "egress": {
+      "fixed": 0,
+      "units": 40,
+      "included": 10,
+      "rate": 0.5
+    },
+    "auth": {
+      "fixed": 0,
+      "units": 0,
+      "included": 0,
+      "rate": 0
+    },
+    "ai": {
+      "fixed": 0,
+      "units": 0,
+      "included": 0,
+      "rate": 0
+    },
+    "email": {
+      "fixed": 0,
+      "units": 0,
+      "included": 0,
+      "rate": 0
+    }
+  }
+}

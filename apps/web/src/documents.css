@@ -1,0 +1,273 @@
+.docsPage {
+  padding: 30px 0 70px;
+}
+.docsTitle,
+.docHeading,
+.docBox h2,
+.docHint,
+.docChoices button,
+.docTools,
+.docReady {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.docsTitle,
+.docHeading {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.docsTitle h1 {
+  font-size: var(--mk-text-title);
+  letter-spacing: -0.045em;
+}
+.docsTitle p,
+.docVersion p,
+.docFoot,
+.docEmpty p,
+.docUpload small,
+.docBox small {
+  color: var(--muted);
+  font-size: 0.89rem;
+  font-weight: 450;
+}
+.docHint {
+  margin: 22px 0;
+  background: var(--tint);
+  color: var(--green);
+  padding: 15px 18px;
+  border-radius: 14px;
+  font-size: 0.89rem;
+}
+.docLayout {
+  display: grid;
+  grid-template-columns: minmax(300px, 1fr) minmax(0, 1.9fr);
+  gap: 22px;
+  align-items: start;
+}
+.docBox {
+  background: white;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  padding: 22px;
+}
+.docBox h2 {
+  font-size: 1.12rem;
+}
+.docBox :where(h2) svg {
+  color: var(--green);
+}
+.docBox :where(h2) small {
+  margin-left: auto;
+}
+.docChoices {
+  display: grid;
+  gap: 9px;
+  margin-top: 20px;
+}
+.docChoices button {
+  padding: 14px 10px;
+  width: 100%;
+  justify-content: start;
+  text-align: left;
+  font-size: 0.96rem;
+  color: var(--mk-ink);
+  border: 1px solid transparent;
+}
+.docChoices button[aria-pressed="true"] {
+  border-color: #72b6a7;
+  background: var(--tint);
+}
+.docChoices :where(button) > svg {
+  margin-left: auto;
+  color: var(--muted);
+}
+.docChoices small {
+  display: block;
+  margin-top: 3px;
+  font-size: 0.8rem;
+}
+.docGlyph {
+  display: grid;
+  place-items: center;
+  background: #dceaff;
+  color: #274e96;
+  width: 46px;
+  height: 46px;
+  flex: none;
+  border-radius: 13px;
+}
+.docGlyph svg {
+  width: 24px;
+  height: 24px;
+}
+.docGlyph.portfolio {
+  background: #efe9ff;
+  color: #623698;
+}
+.docGlyph.transcript {
+  background: #fff0d0;
+  color: #855203;
+}
+.docGlyph.letter {
+  background: #dff6eb;
+  color: #176748;
+}
+.docEmpty,
+.dropDoc {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  text-align: center;
+}
+.docEmpty {
+  margin: 50px auto;
+  max-width: 340px;
+}
+.docEmpty .docGlyph,
+.dropDoc .docGlyph {
+  width: 62px;
+  height: 62px;
+}
+.docFoot {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+.docVersion {
+  border-top: 1px solid var(--line);
+  padding: 18px 0 12px;
+  margin-top: 12px;
+}
+.docVersion p {
+  margin: 6px 0;
+}
+.docReady {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #105247;
+  background: #d6f4e9;
+  padding: 5px 10px;
+  border-radius: 24px;
+  gap: 5px;
+}
+.docReady svg {
+  width: 16px;
+  height: 16px;
+}
+.docRef {
+  padding: 8px 10px;
+  background: var(--mk-canvas);
+  margin: 4px 0;
+  text-align: left;
+}
+.docTools {
+  flex-wrap: wrap;
+  gap: 18px;
+}
+.docTools button {
+  padding: 0;
+}
+.docTools button[aria-label] {
+  color: var(--mk-danger);
+}
+.docUpload {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.dropDoc {
+  padding: 18px 12px 6px;
+  border: 1px dashed var(--mk-control);
+  border-radius: 16px;
+  background: var(--mk-canvas);
+  grid-template-columns: minmax(0, 1fr);
+}
+.docUpload label {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.docUpload input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+:where(.docUpload label:focus-within) .pickSample {
+  outline: 3px solid var(--mk-focus);
+  outline-offset: 2px;
+}
+.pickSample {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 10px;
+  background: var(--tint);
+  color: var(--green);
+  border-radius: 10px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.docUpload [role="alert"] {
+  color: var(--mk-danger);
+}
+@media (max-width: 800px) {
+  .docsPage {
+    padding-top: 18px;
+  }
+  .docLayout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .docBox {
+    padding: 16px;
+  }
+  .docChoices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 14px;
+  }
+  .docChoices button {
+    padding: 10px 6px;
+    font-size: 0.85rem;
+  }
+  .docChoices :where(button) > svg {
+    display: none;
+  }
+  .docGlyph {
+    width: 34px;
+    height: 36px;
+  }
+  .docGlyph svg {
+    width: 20px;
+    height: 20px;
+  }
+  .docHint {
+    margin: 16px 0;
+    padding: 12px;
+    align-items: start;
+  }
+  .docEmpty {
+    margin: 24px auto;
+  }
+}
+@media (max-width: 540px) {
+  .docsTitle button {
+    width: 100%;
+  }
+  .docChoices button {
+    flex-direction: column;
+    align-items: start;
+    gap: 6px;
+    border-color: var(--line);
+  }
+  .docChoices small {
+    font-size: 0.76rem;
+  }
+  .docHeading button {
+    padding: 0;
+  }
+  .docBox h2 {
+    font-size: 1rem;
+  }
+}

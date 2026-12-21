@@ -1,0 +1,90 @@
+# Design system Magangkuy
+
+Versi 1 · Portal mahasiswa · [Token CSS](docs/tokens.css) menjadi sumber nilai visual. Bahasa antarmuka Indonesia, ringkas dan tenang. Gunakan contoh lokal Login dan Jelajah sebagai referensi. Warna inti mengikuti prototipe React, ukuran teks dinaikkan untuk keterbacaan. Ini spesifikasi desain, bukan hasil audit layar produksi.
+
+## Prinsip interaksi
+
+1. Tampilkan tindakan terdekat. Beranda mendahulukan jadwal hari ini sebelum statistik.
+2. Nyatakan sumber. Pisahkan “Dicatat sendiri”, “Diperbarui mitra” dan “Mitra kampus” karena ketiganya menjawab pertanyaan berbeda.
+3. Tampilkan ketidakpastian. Tanpa nominal berarti “Belum disebutkan”. Gunakan “Tanpa uang saku” hanya jika dikonfirmasi.
+4. Satu aksi primer per kelompok. Selalu jelaskan kapan data akan dibagikan. Jangan memakai label “Kirim” untuk simpan pribadi.
+
+## Fondasi visual
+
+| Peran | Token mk | Aturan |
+|---|---|---|
+| Judul dan teks | ink, muted | Teks utama dan penjelas pada surface atau canvas |
+| Aksi utama | brand, hover, pressed | Teks putih, ikon mengikuti teks. Link dalam paragraf bergaris bawah |
+| Sorotan | accent, tint | Teks ink. Lime untuk penekanan terbatas, mint untuk navigasi aktif |
+| Permukaan | canvas, surface, divider | Latar pucat, kartu putih, pemisah dekoratif |
+| Kontrol | control, focus | Batas input fungsional, outline fokus 3 px offset 3 px dengan lapisan putih di atas warna kuat |
+| Status | info, warning, success, danger | Teks dan ikon berlabel di atas putih, warna tidak berdiri sendiri |
+
+Plus Jakarta Sans Variable dengan fallback sistem, subset Latin WOFF2 lokal jika lisensi tersedia, font-display swap. Hindari unduhan banyak bobot. Pakai angka tabular untuk statistik.
+
+| Gaya | Ukuran / tinggi baris px | Bobot |
+|---|---|---|
+| H1 | 28/36 mobile, 36/44 desktop | 750 |
+| H2 | 24/32 | 700 |
+| H3 | 18/26 | 700 |
+| Isi dan input | 16/24 | 400–500 |
+| Tombol | 16/24 | 650 |
+| Label dan metadata | 14/20 | 500–600 |
+
+Gunakan rem untuk teks. Spasi 4 untuk ikon rapat, 8 untuk label, 12 antarbidang terkait, 16 padding kartu, 24 antarkelompok, 32–64 antarbagian. Radius 10 kontrol, 16 kartu, 24 dialog. Bayangan hanya untuk lapisan mengambang. Ilustrasi perjalanan dan pegunungan dipakai pada login atau keadaan kosong. Beri alt kosong bila dekoratif.
+
+## Grid dan navigasi
+
+| Viewport | Grid dan margin | Perilaku |
+|---|---|---|
+| 320–767 | 4 kolom, margin 16, gutter 12 | Satu kolom, navigasi bawah, filter dalam sheet, detail layar penuh |
+| 768–1023 | 8 kolom, margin 24, gutter 16 | Dua kolom jika lebar kartu ≥300, filter dalam dialog |
+| ≥1024 | 12 kolom, max 1200, margin minimal 32, gutter 24 | Header horizontal, filter 3 kolom dan hasil 9 kolom atau daftar 5 dan detail 7 |
+
+Urutan tetap Beranda, Jelajah, Tersimpan, Lamaran, Profil. Pengunjung mulai di Jelajah. Mobile 320 px memakai label pendek “Simpan” untuk tab Tersimpan bila perlu dengan nama aksesibel lengkap. Jika teks membesar, navigasi boleh membungkus atau pindah ke menu. Sediakan ruang safe area dan padding bawah sebesar navigasi. Tombol lengket tidak boleh menutupi fokus atau error. Portal mitra dan admin memiliki navigasi tersendiri dengan penanda organisasi aktif.
+
+## Anatomi layar
+
+| Rute target | Hierarki dan interaksi |
+|---|---|
+| /masuk | Logo, judul, opsi Clerk, bantuan dan kembali ke Jelajah. Desktop ilustrasi kiri, formulir kanan maksimal 440 px. Mobile formulir didahulukan |
+| /beranda | Tugas terlambat dan hari ini, Tambah lamaran, tujuh hari mendatang, ringkasan. Tanpa data ajak Jelajahi lowongan atau Catat lamaran |
+| /jelajah | Kolom cari, filter aktif dan hapus semua, jumlah hasil, urutkan, kartu. Simpan parameter di URL kecuali data privat |
+| /lowongan/:id | Posisi, organisasi, verifikasi, tenggat, mode, kompensasi, tugas, persyaratan, sumber, tanggal periksa, laporkan. CTA mengikuti channel |
+| /tersimpan | Urutkan tenggat terdekat, kelompok kedaluwarsa, lepaskan dengan urungkan. Tampilkan dampak pada pengingat |
+| /lamaran | Tab aktif dan arsip, filter tahap, tambah eksternal. Daftar default, alternatif Kanban setelah pilot |
+| /lamaran/baru | Posisi dan perusahaan, sumber, sudah melamar, tanggal bersyarat, tenggat, catatan. Impor teks berada di panel opsional |
+| /lamaran/:id | Status dan asal, tindakan berikut, timeline, lampiran, catatan privat, arsip. Bedakan tarik dan arsip |
+| /ajukan/:id | Tinjau penerima dan versi PDF, persetujuan tidak tercentang, Kirim lamaran, bukti dengan nomor dan lihat riwayat |
+| /dokumen | M10 simulasi menempatkan Dokumen di menu kelima selama Profil ditunda. Kategori di kiri pada desktop atau kisi dua kolom di ponsel. Riwayat versi menandai pemakaian di lamaran |
+| /profil | Identitas, dokumen, pengingat, privasi, ekspor, keluar. Pisahkan penghapusan akun |
+| /mitra | Pilih organisasi, draf posisi, status moderasi, kandidat yang ditugaskan, perubahan tahap dengan ringkasan |
+| /kampus | Antrean verifikasi, laporan, keputusan dengan alasan, ringkasan agregat dan jejak audit sesuai izin |
+
+## Pustaka komponen
+
+| Komponen | Variasi dan kontrak |
+|---|---|
+| Button / IconButton | Primary, secondary, ghost, destructive. Tinggi target ≥44 px. Ikon Lucide 20 px. Label aksesibel eksplisit, pertahankan lebar saat sibuk, cegah klik ganda |
+| Field / Select / DateTime | Label tetap terlihat, contoh terpisah, format tanggal dan zona, error terhubung aria-describedby. Fokus kesalahan pertama saat submit |
+| ListingCard | Link judul, perusahaan, lokasi/mode, uang saku, tenggat absolut dan relatif, tombol bookmark terpisah dengan aria-pressed. Hindari tombol bersarang |
+| FilterSheet | Checkbox multi, jumlah hasil, reset, Terapkan. Escape membatalkan perubahan sementara dan mengembalikan fokus |
+| StageBadge | preparing Persiapan, submitted Dilamar, screening Seleksi, test Tes, interview Wawancara, offered Penawaran, accepted Diterima, declined Penawaran ditolak mahasiswa, rejected Tidak lolos, withdrawn Ditarik |
+| Timeline | Daftar kronologis, waktu lokal dan sumber. Status sekarang memiliki aria-current. Perubahan diumumkan melalui live region sopan |
+| FilePicker | Tombol pilih berkas selalu tersedia. Nama, ukuran, versi, antrean, memindai, siap, gagal, ganti. Format PDF maksimal 5 MiB |
+| PreviewImport | Tampilkan kutipan bukti di samping nilai, sorot bidang ambigu dengan teks. Edit dan Simpan pribadi. Jangan menampilkan HTML dari sumber |
+| Dialog / Toast | Dialog punya judul, deskripsi, trap fokus dan pemulihan fokus. Aksi berisiko fokus awal Batal. Toast tidak menjadi satu-satunya tempat error |
+| DataTable | Header semantik dan tombol sortir. Mobile pindah ke kartu dengan label. Semua perpindahan Kanban kelak tersedia melalui menu keyboard |
+
+## Keadaan dan naskah
+
+- Loading menampilkan skeleton sesuai tinggi konten, aria-busy dan status teks. Hindari kilatan saat data cepat.
+- Kosong pertama “Belum ada lamaran. Catat posisi yang kamu incar.” Hasil filter kosong “Tidak ada yang cocok. Hapus filter untuk melihat semua lowongan.”
+- Koneksi terputus “Perubahan belum tersimpan. Coba lagi.” Pertahankan input dalam memori sesi aktif. Jangan menyimpan CV atau isi catatan ke localStorage.
+- Konflik “Status berubah sejak halaman ini dibuka. Lihat pembaruan sebelum melanjutkan.” Tampilkan data terbaru dan beri pilihan mencoba kembali.
+- Kuota AI “Impor otomatis sedang tidak tersedia. Kamu tetap bisa mengisi formulir.” Timeout kirim internal tampilkan “Memeriksa status pengiriman” dan gunakan key semula.
+- Akses hilang “Halaman ini tidak tersedia untuk akunmu.” Jangan menyebut identitas pemilik lain.
+
+## Serah terima desain
+
+Figma disarankan memiliki halaman Foundations, Components, Student, Partner, Campus, Prototype dan Archive. Samakan nama variabel dengan token, definisikan properti state, size dan tone. Uji 320, 390, 768, 1024, 1440 px, nama perusahaan panjang, zoom 200%, keyboard, pembaca layar dan reduced motion. Target rasio kontras teks normal 4,5:1 dan indikator fungsional 3:1. Simpan bukti tangkapan layar sintetis dalam PR untuk perubahan UI. Periksa [WCAG 2.2](https://www.w3.org/TR/WCAG22/).

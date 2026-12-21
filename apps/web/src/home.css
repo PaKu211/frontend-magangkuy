@@ -1,0 +1,340 @@
+.home {
+  padding: 30px 0 54px;
+}
+.homeHero {
+  padding: 30px 36px;
+  border-radius: 22px;
+  background: var(--tint) url(/journey.svg) right bottom / auto 100% no-repeat;
+}
+.homeHero p:where(:first-child),
+.homeHero > div,
+.home h2,
+.home h3,
+.summary dt,
+.dueRow,
+.updates button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.homeHero p:where(:first-child) {
+  font-size: 0.875rem;
+  color: var(--green);
+  font-weight: 650;
+}
+.homeHero h1 {
+  margin: 10px 0 4px;
+  font-size: var(--mk-text-title);
+  line-height: 1.28;
+  letter-spacing: -0.04em;
+}
+.homeHero > div {
+  margin-top: 18px;
+  flex-wrap: wrap;
+}
+.lightAction {
+  background: white;
+  border: 1px solid #add1c9;
+}
+.homeGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(340px, 1fr);
+  align-items: start;
+  gap: 22px;
+  margin-top: 22px;
+}
+.homeSide {
+  display: grid;
+  gap: 22px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.homeCard {
+  background: white;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  min-width: 0;
+}
+.home h2 {
+  font-size: 1.16rem;
+  letter-spacing: -0.02em;
+}
+.homeCard svg {
+  color: var(--green);
+}
+.agenda {
+  margin-top: 22px;
+}
+.agenda h3 {
+  font-size: 0.89rem;
+  color: var(--muted);
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.agenda h3 span {
+  background: var(--mk-canvas);
+  border-radius: 20px;
+  padding: 1px 9px;
+}
+.dueRow,
+.updates button {
+  padding: 14px 4px;
+  width: 100%;
+  text-align: left;
+  justify-content: start;
+  color: var(--mk-ink);
+  gap: 14px;
+}
+.cal {
+  display: grid;
+  flex: none;
+  border-radius: 12px;
+  width: 52px;
+  height: 56px;
+  place-content: center;
+  text-align: center;
+  font-size: 0.78rem;
+  background: var(--tint);
+  color: var(--green);
+}
+.cal strong {
+  font-size: 1.18rem;
+  line-height: 1.2;
+}
+.cal.late {
+  background: #ffebe7;
+  color: var(--mk-danger);
+}
+.cal.now {
+  background: var(--mk-accent);
+  color: #20533e;
+}
+.roleName {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+  margin-right: auto;
+}
+.roleName strong {
+  font-size: 0.98rem;
+  line-height: 1.4;
+}
+.distance,
+.roleName small,
+.summary p,
+.updates p,
+.homeFoot,
+.calm p {
+  font-size: 0.835rem;
+  color: var(--muted);
+  font-weight: 500;
+}
+.distance {
+  flex: none;
+  font-weight: 650;
+}
+.late ~ .distance {
+  color: var(--mk-danger);
+}
+.summary dl {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 18px 0 12px;
+}
+.summary dl div {
+  display: flex;
+  flex-direction: column-reverse;
+  border-radius: 12px;
+  background: var(--mk-canvas);
+  padding: 12px 8px;
+  align-items: center;
+}
+.summary dt {
+  font-weight: 600;
+  color: var(--muted);
+  font-size: 0.78rem;
+  gap: 4px;
+}
+.summary :where(dt) svg {
+  width: 15px;
+}
+.summary dd {
+  font-size: 1.55rem;
+  font-weight: 750;
+}
+.summary button {
+  padding: 0;
+  margin-top: 4px;
+}
+.summary {
+  padding-bottom: 14px;
+}
+.updates h2 {
+  margin-bottom: 12px;
+}
+.updates :where(button) + button {
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+}
+.updates small:first-child {
+  color: var(--green);
+  font-weight: 700;
+}
+.calm {
+  text-align: center;
+  margin: 40px auto 20px;
+  max-width: 380px;
+}
+.calm > svg {
+  width: 42px;
+  height: 42px;
+}
+.calm h3 {
+  justify-content: center;
+  margin: 12px auto;
+}
+.calm button {
+  margin-top: 14px;
+}
+.homeFoot {
+  margin-top: 22px;
+}
+@media (max-width: 1050px) {
+  .homeHero {
+    background-size: 48% auto;
+  }
+}
+@media (max-width: 840px) {
+  .homeGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .homeHero {
+    background-size: 38% auto;
+  }
+}
+@media (max-width: 680px) {
+  .home {
+    padding: 16px 0 36px;
+  }
+  .homeHero {
+    padding: 20px 16px;
+    background-image: none;
+  }
+  .homeHero h1 {
+    font-size: 1.55rem;
+  }
+  .homeHero p {
+    font-size: 0.91rem;
+  }
+  .homeHero > div {
+    gap: 6px;
+  }
+  .homeHero button {
+    padding: 0 8px;
+    gap: 5px;
+    font-size: 0.82rem;
+    flex: 1;
+  }
+  .homeGrid,
+  .homeSide {
+    gap: 14px;
+  }
+  .homeGrid {
+    margin-top: 14px;
+  }
+  .homeCard {
+    padding: 17px 14px;
+  }
+  .home h2 {
+    font-size: 1.04rem;
+  }
+  .dueRow {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 4px 10px;
+    padding: 12px 0;
+  }
+  .dueRow .cal,
+  .dueRow svg {
+    grid-row: 1 / 3;
+  }
+  .dueRow svg {
+    grid-column: 3;
+  }
+  .distance {
+    grid-column: 2;
+  }
+  .summary dl div {
+    padding-inline: 2px;
+  }
+  .summary :where(dt) svg {
+    display: none;
+  }
+}
+@media (max-width: 370px) {
+  .homeHero button {
+    flex-basis: 100%;
+  }
+  .homeHero p:where(:first-child) {
+    font-size: 0.76rem;
+  }
+}
+@media (max-width: 680px) {
+  .startHere {
+    padding-bottom: clamp(130px, 40vw, 220px);
+    background: var(--tint) url(/journey.svg) right bottom / 100% auto no-repeat;
+  }
+}
+.mySchedule {
+  margin-top: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 22px;
+}
+.mySchedule button {
+  flex: 1;
+  flex-direction: column;
+  align-items: start;
+  text-align: left;
+  gap: 4px;
+  min-width: 160px;
+  padding: 8px 12px;
+  background: var(--mk-canvas);
+}
+.mySchedule time {
+  font-size: 0.81rem;
+  color: var(--muted);
+}
+.mySchedule button:last-child {
+  flex-direction: row;
+  align-items: center;
+  background: var(--tint);
+}
+@media (max-width: 680px) {
+  .mySchedule {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px;
+  }
+}
+.portalLinks {
+  display: flex;
+  gap: 8px 28px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+.portalLinks a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--green);
+  font-weight: 700;
+}
+.portalLinks a:hover {
+  text-decoration: underline;
+}
