@@ -73,6 +73,7 @@ query -f 004_personal.sql
 query -f 005_documents.sql
 query -c 'CREATE ROLE mk_document_maintenance NOLOGIN NOBYPASSRLS' -f 006_document_maintenance.sql
 query -f fixtures/document_maintenance.sql
+query -f 007_catalog.sql
 query <<'SQL'
 BEGIN;
 SELECT id AS student FROM mk.users WHERE display_name='A' \gset
@@ -100,6 +101,7 @@ export MK_TEST_LISTING MK_TEST_DRAFT
   cd ../..
   NODE_EXTRA_CA_CERTS="$dir/cluster/server.crt" pnpm exec vitest run tests/personal-pg.test.ts tests/documents-pg.test.ts --maxWorkers=1
 )
+query -f rollback/007_catalog.sql -f 007_catalog.sql -f rollback/007_catalog.sql
 query -f rollback/006_document_maintenance.sql -f 006_document_maintenance.sql -f rollback/006_document_maintenance.sql
 query -f rollback/005_documents.sql
 [[ $(query -c "select count(*) from mk.document_versions where object_key='private-A1' and scan_state='ready'") == 1 ]]

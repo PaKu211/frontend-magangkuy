@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 import { createApp } from "../apps/api/src/app";
+import { catalogPage } from "../apps/api/src/catalog-store";
 
 const issuer = "https://identity.example.org";
 const api = createApp(async (subject) => ({ issuer, subject }));
@@ -48,6 +49,20 @@ it.runIf(process.env.MK_TEST_PASSWORD)(
   "F05 account bookmarks persist across connections, reject drafts and isolate owners",
   async () => {
     const id = process.env.MK_TEST_LISTING;
+    const first = await catalogPage(env.DATABASE_URL, 1);
+    const second = await catalogPage(env.DATABASE_URL, 1, first.nextCursor);
+    const third = await catalogPage(env.DATABASE_URL, 1, second.nextCursor);
+    expect(third.nextCursor).toBeNull();
+    expect(third.items[0]?.expired).toBe(true);
+    expect([...first.items, ...second.items, ...third.items].map((r) => r.title).sort()).toEqual([
+      "expired",
+      "open",
+      "other",
+    ]);
+    expect([...first.items, ...second.items].some((row) => row.id === id)).toBe(true);
+    await expect(catalogPage(env.DATABASE_URL, 1, process.env.MK_TEST_DRAFT)).rejects.toThrow(
+      "Stale catalog cursor",
+    );
     const path = `me/bookmarks/${id}`;
     for (let i = 0; i < 2; i++) expect((await request(path, "PUT")).status).toBe(204);
     expect((await read("me/bookmarks")).items).toMatchObject([{ id }]);

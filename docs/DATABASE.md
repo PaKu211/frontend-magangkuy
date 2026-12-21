@@ -173,3 +173,9 @@ Sesudah 005, buat role mk_document_maintenance NOLOGIN NOBYPASSRLS terpisah dari
 mk.document_budget menaikkan penghitung secara atomik per akun lalu sumber. mk.claim_document_cleanup mengunci hingga 25 versi dengan SKIP LOCKED, memeriksa lampiran, mencabut akses dan mencatat batas percobaan ulang sebelum transaksi selesai. mk.complete_document_cleanup mencatat penyelesaian sesudah penghapusan objek berhasil. Riwayat revisi tetap ada. Setiap siklus juga membersihkan hingga 500 penghitung dan 500 tiket kedaluwarsa.
 
 Untuk rollback hentikan jadwal dan nonaktifkan API dokumen sebelum kembali ke Worker sebelumnya. Pertahankan tabel dan audit. Hanya pada database uji, jalankan rollback/006_document_maintenance.sql sebelum rollback 005. Pembalikan skema tidak mengembalikan objek yang dihapus.
+
+## 007 · Fondasi katalog persisten M14.7
+
+Terapkan 007_catalog.sql setelah 006 pada database uji. View mk.published_catalog membatasi hasil ke lowongan terbit yang waktu publikasinya sudah lewat dan kemitraannya aktif. Pemilik view harus dapat membaca organisasi. Peran mk_runtime hanya mendapat SELECT pada view, tanpa perlu membuka seluruh tabel organisasi. Kolom publik dipilih eksplisit dan tidak memuat URL sumber, anggota, lamaran atau data pelamar. Lowongan lewat tenggat tetap dapat dibaca dengan expired true. Pengiriman tetap memeriksa waktu dan kelayakan di transaksi terpisah.
+
+catalogPage di apps/api/src/catalog-store.ts membaca halaman 1–50 baris dengan koneksi TLS dan transaksi read-only. Urutan mengikuti status kedaluwarsa, publikasi terbaru dan UUID naik. Nilai uang dipertahankan sebagai teks desimal. Kursor adalah UUID terakhir. Bila baris tidak lagi terlihat, mulai ulang dari awal. Snapshot konsisten per permintaan saja. Rollback 007 menghapus view tanpa menghapus data lowongan. Jalankan rollback sebelum membatalkan migrasi 003.

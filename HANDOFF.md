@@ -144,3 +144,7 @@ Selanjutnya siapkan katalog persisten dan pemetaan ID untuk alur akun. Sebelum a
 Urutan merge ke main adalah #6 (3017f11), #7 (33cd4b1), #8 (cf8429c), #9 (4aa2bd9). Kode SQL, API personal, versi dokumen, kuota dan pemeliharaan kini satu basis. UI masih simulasi. Clerk, API akun, penyimpanan privat dan pemicu pemeliharaan tetap nonaktif. Tidak ada migrasi atau deploy ke lingkungan nyata.
 
 Periksa tests/bridge.test.ts dan packages/db/test-postgres.sh untuk batas permintaan, respons biner serta cluster uji. Jalankan pnpm check, pnpm test:postgres dan pnpm worker:check. Rollback perubahan konsolidasi dengan revert commit integrasi saja. Jangan jalankan rollback SQL pada data nyata. Lanjutkan katalog persisten M14.7 dengan UUID database terpisah dari ID simulasi. Penugasan perekrut pada posisi baru masih memerlukan alur eksplisit.
+
+## M14.7 · Fondasi baca katalog
+
+Basis e5aab42. Migrasi 007 dan catalogPage tersedia untuk pengujian backend. Lihat docs/DATABASE.md. Uji PostgreSQL memakai UUID hasil katalog yang sama dengan bookmark akun. Belum ada perpindahan UI. Tahap selanjutnya lengkapi metadata bidang, keahlian, kompensasi dan tanggal WIB aktual, lalu sambungkan filter dan detail HTTP. Pertahankan ID simulasi terpisah dan jangan mengaktifkan akun atau memigrasikan data sesi otomatis.
