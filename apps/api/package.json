@@ -4,7 +4,9 @@
   "type": "module",
   "exports": "./src/index.ts",
   "dependencies": {
+    "@mk/contracts": "workspace:*",
     "hono": "^4.11.0",
-    "@mk/contracts": "workspace:*"
+    "jose": "^6.3.1",
+    "postgres": "^3.4.11"
   }
 }

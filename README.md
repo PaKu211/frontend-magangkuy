@@ -14,7 +14,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ~~~
 
-Buka http://127.0.0.1:5173 lalu cari Bandung, simpan Product Designer, buka Tersimpan dan lepaskan bookmark. Data sintetis hanya dalam memori tab. Muat ulang untuk mereset. GET /api/v1/health harus menghasilkan hanya status ok. Bridge Vite untuk pemeriksaan publik ini tidak meneruskan body atau header. Ganti atau perluas bridge sebelum menguji API berautentikasi.
+Buka http://127.0.0.1:5173 lalu cari Bandung, simpan Product Designer, buka Tersimpan dan lepaskan bookmark. Data sintetis hanya dalam memori tab. Muat ulang untuk mereset. GET /api/v1/health harus menghasilkan hanya status ok. Bridge Vite meneruskan header terpilih dan body maksimal 4 KiB. Login ditunda, AUTH_ENABLED nonaktif secara default.
 
 ## Pemeriksaan
 

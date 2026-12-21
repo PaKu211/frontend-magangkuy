@@ -35,3 +35,33 @@ SELECT u.id,o.id,o.kind,'student','active' FROM mk.users u CROSS JOIN mk.organiz
     await db.close();
   }
 }, 30000);
+
+it("resolves by issuer and subject, restricts updates and clears context", async () => {
+  const db = new PGlite();
+  try {
+    await db.exec("CREATE ROLE mk_runtime NOLOGIN NOBYPASSRLS;");
+    for (const f of ["001_identity", "002_profile"])
+      await db.exec(readFileSync(new URL(`./${f}.sql`, import.meta.url), "utf8"));
+    await db.exec("SET ROLE mk_runtime");
+    const resolve = async (issuer: string) =>
+      (await db.query<{ id: string }>("select mk.resolve_identity($1,'user_Test') as id", [issuer]))
+        .rows[0]?.id;
+    const a = await resolve("issuerA");
+    expect(a).toBeTruthy();
+    expect(await resolve("issuerA")).toBe(a);
+    const b = await resolve("issuerB");
+    expect(b).not.toBe(a);
+    await db.transaction(async (tx) => {
+      await tx.query("select set_config('app.user_id',$1,true)", [a]);
+      expect(
+        (await tx.query("update mk.users set display_name='Demo' returning id,version")).rows,
+      ).toEqual([{ id: a, version: 2 }]);
+    });
+    expect((await db.query("select id from mk.users")).rows).toEqual([]);
+    await expect(db.query("update mk.users set state='active'")).rejects.toThrow(
+      /permission denied/,
+    );
+  } finally {
+    await db.close();
+  }
+}, 30000);

@@ -32,3 +32,11 @@ Basis dokumen 24b79cd. Branch produk memiliki root sendiri untuk menghindari pen
 Vitest lokal lulus untuk kontrak, rute dan isolasi. Playwright Chromium lokal lulus pada 320, 390, 768, 1440 px. Wrangler dry-run berhasil tanpa binding. Belum ada deploy atau koneksi data nyata. CI jarak jauh perlu diperiksa pada commit yang didorong. Rollback dengan kembali ke commit produk terakhir yang teruji. Jangan reset main.
 
 Langkah pertama M4 adalah menyediakan adapter sesi terverifikasi dan uji sesi palsu khusus tes, lalu menambahkan mapping issuer dan subject dengan hak minimal. Jangan memberi runtime umum akses bebas ke identities. Ganti bridge Vite untuk rute privat dan pastikan isolasi sesi sebelum menyimpan bookmark permanen.
+
+## M4 parsial · 21 Desember 2026
+
+Clerk ditunda oleh pemilik. Jangan mencoba koneksi, membuat aplikasi baru atau menyalakan login sampai diminta. AUTH_ENABLED mati secara default. Login, Google OAuth, profil UI, sesi asli, persistensi bookmark dan uji pool jaringan belum selesai. Gunakan instance Development yang sudah ada ketika dilanjutkan. Jangan commit konfigurasi lokal.
+
+Fondasi GET/PATCH /api/v1/me memerlukan token Bearer, origin resmi dan versi If-Match untuk perubahan nama tampilan atau zona waktu. Adapter uji disuntikkan hanya pada Vitest. Migrasi 002_profile.sql menambah pemetaan issuer dan subject serta kebijakan UPDATE pemilik. Tes isolasi PGlite memakai role mk_runtime. Belum diterapkan pada DB terkelola. Sebelum mengaktifkan, uji signature, rotasi kunci, penolakan lintas issuer, alur sesi dan SSL provider aktual. Pastikan role aplikasi terpisah dari owner migrasi.
+
+Pilihan awal jangka panjang adalah Supabase PostgreSQL dengan anggaran institusi, bukan asumsi kuota gratis permanen. Azure for Students tetap kandidat eksperimen. Belum ada benchmark atau provisioning. Pekerjaan mandiri berikut yang tidak memerlukan Clerk adalah katalog publik M5 dengan fixture, filter dan detail.

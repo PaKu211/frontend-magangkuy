@@ -1,0 +1,68 @@
+import { health, healthPath, profileInput } from "@mk/contracts";
+import { Hono } from "hono";
+import { bodyLimit } from "hono/body-limit";
+import { profile } from "./profile";
+import { authenticate, type Config } from "./session";
+
+const patch = profileInput.partial().refine((v) => Object.keys(v).length > 0);
+export function createApp(verify = authenticate, lookup = profile) {
+  const app = new Hono<{ Bindings: Config }>();
+  app.get(healthPath, (c) =>
+    c.json(health.parse({ status: "ok" }), 200, { "Cache-Control": "no-store" }),
+  );
+  app.use("/api/v1/me", async (c, next) => {
+    c.header("Cache-Control", "private, no-store");
+    await next();
+  });
+  app.use(
+    "/api/v1/me",
+    bodyLimit({ maxSize: 4096, onError: (c) => c.json({ error: { code: "TOO_LARGE" } }, 413) }),
+  );
+  app.on(["GET", "PATCH"], "/api/v1/me", async (c) => {
+    const fail = (code: string, status: 400 | 401 | 403 | 412 | 415 | 422 | 428 | 503) =>
+      c.json({ error: { code } }, status);
+    const config = c.env ?? {};
+    const token = c.req.header("Authorization")?.match(/^Bearer (\S+)$/i)?.[1];
+    if (!token) return fail("SESSION_REQUIRED", 401);
+    if (config.AUTH_ENABLED !== "true") return fail("AUTH_UNAVAILABLE", 503);
+    const { CLERK_ISSUER: issuer, APP_ORIGIN: origin } = config;
+    if (!issuer?.startsWith("https://") || !origin) return fail("AUTH_UNAVAILABLE", 503);
+    let identity: import("./session").Identity;
+    try {
+      identity = await verify(token, issuer, origin);
+    } catch {
+      return fail("INVALID_SESSION", 401);
+    }
+    let change: import("./profile").Mutation | undefined;
+    if (c.req.method === "PATCH") {
+      if (c.req.header("Origin") && c.req.header("Origin") !== origin)
+        return fail("FORBIDDEN", 403);
+      if (c.req.header("Content-Type")?.split(";")[0] !== "application/json")
+        return fail("JSON_REQUIRED", 415);
+      const version = c.req.header("If-Match")?.match(/^"([1-9]\d{0,8})"$/)?.[1];
+      if (!version) return fail("VERSION_REQUIRED", 428);
+      let body: unknown;
+      try {
+        body = await c.req.json();
+      } catch {
+        return fail("INVALID_JSON", 400);
+      }
+      const result = patch.safeParse(body);
+      if (!result.success) return fail("INVALID_PROFILE", 422);
+      change = { version: Number(version), input: result.data };
+    }
+    const url = config.HYPERDRIVE?.connectionString ?? config.DATABASE_URL;
+    if (!url) return fail("PROFILE_UNAVAILABLE", 503);
+    try {
+      const result = await lookup(url, identity, change);
+      if (result === "denied") return fail("FORBIDDEN", 403);
+      if (result === "conflict") return fail("VERSION_CONFLICT", 412);
+      c.header("ETag", `"${result.version}"`);
+      return c.json(result);
+    } catch {
+      return fail("PROFILE_UNAVAILABLE", 503);
+    }
+  });
+  app.notFound((c) => c.json({ error: { code: "NOT_FOUND" } }, 404));
+  return app;
+}
