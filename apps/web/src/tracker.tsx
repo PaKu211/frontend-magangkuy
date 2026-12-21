@@ -29,6 +29,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { Attachments } from "./attachments";
 import { ExternalForm, Source } from "./external";
 import { date, Logo, Modal } from "./panels";
 import { changeEntry, readEntries, temporary, writeEntries } from "./tab-store";
@@ -79,7 +80,11 @@ function Timeline({
   open,
   edit,
   remind,
+  attach,
+  manage,
 }: {
+  attach: (pins: import("@mk/contracts/documents").Pin[]) => boolean;
+  manage: () => void;
   remind: () => void;
   row: Entry;
   open: OpenEditor;
@@ -139,6 +144,7 @@ function Timeline({
           )}
         </button>
       </div>
+      <Attachments key={row.id} row={row} save={attach} manage={manage} />
       <section className="history">
         <h3>
           <History />
@@ -271,8 +277,9 @@ export function Tracker({
     setEditor(action);
   }
   function save(action: Action) {
-    if (!selected) return;
+    if (!selected) return false;
     try {
+      setError("");
       setRows(changeEntry(selected, action));
       setEditor(null);
       if (action.type === "archive") {
@@ -283,9 +290,12 @@ export function Tracker({
         setFilter("");
         if (!id) go(`/lamaran/${selected.id}`, false, true);
         setMessage("Tahap diperbarui.");
-      } else setMessage(action.type === "remove" ? "Catatan dihapus." : "Catatan disimpan.");
+      } else if (action.type === "attachments") setMessage("Lampiran disimpan.");
+      else setMessage(action.type === "remove" ? "Catatan dihapus." : "Catatan disimpan.");
+      return true;
     } catch (e) {
       setError((e as Error).message);
+      return false;
     }
   }
   function replace(next: Entry[]) {
@@ -507,6 +517,8 @@ export function Tracker({
             </button>
             {selected ? (
               <Timeline
+                attach={(pins) => save({ type: "attachments", pins })}
+                manage={() => go("/dokumen")}
                 remind={() => go(`/notifikasi?buat=app:${selected.id}`)}
                 row={selected}
                 open={open}

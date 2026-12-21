@@ -1,5 +1,5 @@
 import { allowed } from "@mk/contracts/reminders";
-import { Bell, BellPlus, BriefcaseBusiness, House } from "lucide-react";
+import { Bell, BellPlus, BriefcaseBusiness, Files, House } from "lucide-react";
 import { useReminders } from "./reminder-store";
 import { readEntries, track } from "./tab-store";
 import "@fontsource-variable/plus-jakarta-sans";
@@ -46,6 +46,7 @@ import {
 import "./style.css";
 import "./tracker.css";
 
+const Documents = lazy(() => import("./documents"));
 const Notifications = lazy(() => import("./reminders"));
 const Home = lazy(() => import("./home"));
 const Tracker = lazy(() => import("./tracker").then((m) => ({ default: m.Tracker })));
@@ -112,6 +113,7 @@ function App() {
   }, [notice]);
   const p = url.searchParams;
   const center = useReminders(jobs, saved, status === "ready");
+  const docs = url.pathname === "/dokumen";
   const alerts = url.pathname === "/notifikasi";
   const home = url.pathname === "/beranda";
   const tracking = url.pathname === "/lamaran" || url.pathname.startsWith("/lamaran/");
@@ -182,7 +184,7 @@ function App() {
             </button>
             <button
               type="button"
-              aria-pressed={!collection && !tracking && !home && !alerts}
+              aria-pressed={!collection && !tracking && !home && !alerts && !docs}
               onClick={() => go("/jelajah")}
             >
               <Compass />
@@ -201,6 +203,10 @@ function App() {
             <button type="button" aria-pressed={tracking} onClick={() => go("/lamaran")}>
               <BriefcaseBusiness />
               Lamaran
+            </button>
+            <button type="button" aria-pressed={docs} onClick={() => go("/dokumen")}>
+              <Files />
+              Dokumen
             </button>
           </nav>
           <div className="topActions">
@@ -227,7 +233,11 @@ function App() {
           </div>
         </div>
       </header>
-      {alerts ? (
+      {docs ? (
+        <Suspense fallback={<p className="wrap">Memuat dokumen…</p>}>
+          <Documents go={go} />
+        </Suspense>
+      ) : alerts ? (
         <Suspense fallback={<p className="wrap">Memuat notifikasi…</p>}>
           <Notifications
             center={center}
@@ -456,7 +466,7 @@ function App() {
           )}
         </div>
       )}
-      {!alerts && !home && !tracking && compared.length > 0 && (
+      {!docs && !alerts && !home && !tracking && compared.length > 0 && (
         <div className="tray">
           <button type="button" onClick={() => setCompared([])}>
             Reset

@@ -25,6 +25,7 @@ export const transitions: Record<Stage, Stage[]> = {
   withdrawn: [],
 };
 export type Entry = {
+  attachments?: import("./documents").Pin[];
   id: string;
   title: string;
   company: string;
@@ -38,6 +39,7 @@ export type Entry = {
   archived: boolean;
 };
 export type Action =
+  | { type: "attachments"; pins: import("./documents").Pin[] }
   | { type: "stage"; stage: Stage }
   | { type: "archive"; archived: boolean }
   | { type: "note"; id: string; body: string }
@@ -76,6 +78,13 @@ export function revise(row: Entry, expected: number, action: Action, at: string)
       ...next,
       history: [...row.history, { seq: row.history.length + 1, stage: action.stage, at }],
     };
+  }
+  if (action.type === "attachments") {
+    if (row.external || current(row) !== "preparing")
+      throw Error("Lampiran hanya dapat diubah saat persiapan lamaran katalog.");
+    if (new Set(action.pins.map((v) => v.kind)).size !== action.pins.length)
+      throw Error("Pilih satu versi per jenis.");
+    return { ...next, attachments: action.pins };
   }
   const rest = row.notes.filter((n) => n.id !== action.id);
   if (action.type === "remove") return { ...next, notes: rest };

@@ -299,3 +299,128 @@ it("waits for catalog data, respects bookmark removal and terminal stages", () =
     ),
   ).toEqual([]);
 });
+
+import type { DocumentPort, Grant, Stored } from "../apps/api/src/documents";
+import { samplePdf } from "../apps/web/src/sample-pdf";
+import { begin, inspect, limit, pin, purge, validateMeta } from "../packages/contracts/documents";
+
+it("enforces actual bytes and fails closed on scanner errors", async () => {
+  const valid = samplePdf("cv", 1);
+  const max = new Uint8Array(limit);
+  max.set(valid.slice(0, -6));
+  max.fill(32, valid.length - 6);
+  max.set(valid.slice(-6), limit - 6);
+  const v = begin([], "cv", limit);
+  expect((await inspect(v, max, async () => true)).state).toBe("ready");
+  expect(() => validateMeta(limit + 1, "application/pdf")).toThrow();
+  expect(() => validateMeta(0, "application/pdf")).toThrow();
+  expect(() => validateMeta(limit, "text/plain")).toThrow();
+  expect((await inspect(v, new Uint8Array(limit + 1), async () => true)).state).toBe("blocked");
+  expect((await inspect(v, new Uint8Array(limit), async () => true)).state).toBe("blocked");
+  expect(
+    (
+      await inspect(v, max, async () => {
+        throw Error("offline");
+      })
+    ).state,
+  ).toBe("blocked");
+  expect(() => pin(v)).toThrow();
+  expect(() => purge(v, new Set([v.id]))).toThrow();
+});
+it("prevents edits to external and submitted attachments", () => {
+  const v = pin({ ...begin([], "cv", 123), state: "ready" });
+  const action = { type: "attachments" as const, pins: [v] };
+  const row = revise(entry, 1, action, time);
+  const sent = revise(row, 2, { type: "stage", stage: "submitted" }, time);
+  expect(sent.attachments?.[0]?.id).toBe(v.id);
+  expect(() => revise(sent, 3, action, time)).toThrow();
+  expect(() => revise(externalEntry(draft, time), 1, action, time)).toThrow();
+});
+it("keeps private document endpoints closed without a configured adapter", async () => {
+  for (const route of [
+    "documents",
+    "documents/uploads",
+    "document-versions/sample/access",
+    "document-downloads/test",
+  ]) {
+    const url = `/api/v1/${route}`;
+    const method = route === "documents" || route.endsWith("/test") ? "GET" : "POST";
+    expect((await api.request(url, { method })).status).toBe(401);
+    expect((await api.request(url, { method, headers }, env)).status).toBe(503);
+  }
+});
+it("issues only owner-scoped ready downloads and rechecks expiration and revocation", async () => {
+  const pdf = samplePdf("cv", 1);
+  const v: Stored = {
+    ...begin([], "cv", pdf.length),
+    owner: "A",
+    documentId: "doc",
+    objectKey: "hidden",
+  };
+  const grants = new Map<string, Grant>();
+  const adapter: DocumentPort = {
+    owner: async (i) => i.subject,
+    list: async () => [v],
+    find: async (id) => (id === v.id ? v : null),
+    reserve: async () => ({ version: v, uploadUrl: "https://example.org/object" }),
+    loadImmutable: async () => pdf,
+    scan: async () => true,
+    finish: async (id, key, state) => {
+      if (id !== v.id || key !== v.objectKey || v.state !== "quarantine") return false;
+      v.state = state;
+      return true;
+    },
+    issue: async (g) => {
+      grants.set("ticket", g);
+      return "ticket";
+    },
+    resolve: async (key) => grants.get(key) ?? null,
+  };
+  const app = createApp(
+    async (token) => ({ issuer: env.CLERK_ISSUER, subject: token }),
+    undefined,
+    adapter,
+  );
+  const send = (url: string, who = "A", method = "POST", body = {}) =>
+    app.request(
+      url,
+      {
+        method,
+        headers: {
+          ...headers,
+          Authorization: `Bearer ${who}`,
+          "Idempotency-Key": "abcdefgh12345678",
+        },
+        ...(method === "POST" ? { body: JSON.stringify(body) } : {}),
+      },
+      env,
+    );
+  const base = `/api/v1/document-versions/${v.id}`;
+  const meta = { kind: "cv", bytes: pdf.length, mediaType: "application/pdf" };
+  expect(
+    (await send("/api/v1/documents/uploads", "A", "POST", { ...meta, owner: "B" })).status,
+  ).toBe(422);
+  expect((await send("/api/v1/documents/uploads", "A", "POST", meta)).status).toBe(201);
+  expect((await send("/api/v1/documents/doc/versions", "B", "POST", meta)).status).toBe(404);
+  expect(await (await send("/api/v1/documents", "B", "GET")).json()).toEqual({
+    items: [],
+    nextCursor: null,
+  });
+  expect((await send(`${base}/access`)).status).toBe(404);
+  expect((await send(`${base}/confirm`, "B")).status).toBe(404);
+  expect((await send(`${base}/confirm`)).status).toBe(200);
+  expect((await send(`${base}/access`, "B")).status).toBe(404);
+  const { url } = (await (await send(`${base}/access`)).json()) as { url: string };
+  const ok = await send(url, "A", "GET");
+  expect(ok.headers.get("Cache-Control")).toContain("no-store");
+  expect(new Uint8Array(await ok.arrayBuffer())).toEqual(pdf);
+  expect((await send(url, "B", "GET")).status).toBe(404);
+  const ticket = grants.get("ticket");
+  if (!ticket) throw Error("missing access grant");
+  expect(ticket.expires - Date.now()).toBeLessThanOrEqual(60000);
+  ticket.expires = Date.now();
+  expect((await send(url, "A", "GET")).status).toBe(404);
+  ticket.expires += 60000;
+  v.state = "purged";
+  expect((await send(url, "A", "GET")).status).toBe(404);
+});

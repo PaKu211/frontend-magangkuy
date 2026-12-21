@@ -101,3 +101,15 @@ Rute /notifikasi memakai packages/contracts/reminders.ts dan apps/web/src/remind
 - Saat menerbitkan, cek ulang keberadaan target, status dan tenggat. Setelah pendaftaran, pengingat seleksi tetap berjalan hingga dibatalkan, diarsipkan atau mencapai tahap akhir. Penghapusan target membersihkan notifikasi terkait.
 
 Mode akun kelak memerlukan transaksi di server, otorisasi ulang saat membuka target, kunci unik pengguna dan kejadian, serta pengujian lease dan retry lintas pekerja sesuai arsitektur. Timer browser tidak menjamin N06 untuk tab yang ditangguhkan.
+
+## M10 · F12, dokumen privat dan simulasi
+
+UI /dokumen memanggil generator PDF contoh lokal. Kunci mk:sample-docs:v1 hanya berisi metadata sintetis. Pemeriksaan browser membandingkan seluruh byte dengan keluaran generator setelah validasi ukuran, MIME, ekstensi, awalan dan penutup. Ini tidak menggantikan pemindai malware. Hanya referensi ID, jenis dan revisi yang masuk ke lampiran simulasi katalog. Ekspor JSON memuat referensi tersebut, tanpa PDF.
+
+Rute berikut memakai prefix /api/v1, otorisasi pemilik dan respons private, no-store. Tanpa sesi hasilnya 401. Bila autentikasi atau DocumentPort tidak tersedia, hasilnya 503 dengan token. Entry point aplikasi belum memasang adapter. Pengujian menyuntikkan identitas dan penyimpanan sintetis.
+
+- GET /documents mengembalikan metadata pemilik tanpa objectKey. POST /documents/uploads dan POST /documents/{doc}/versions membutuhkan Idempotency-Key, kind, bytes 1–5242880 dan mediaType application/pdf. Adapter wajib memeriksa kepemilikan sebelum reservasi, mengalokasikan revisi atomik, menangani replay dan menerbitkan URL HTTPS terbatas sekali tulis untuk objek karantina yang tidak bisa ditimpa.
+- POST /document-versions/{id}/confirm memakai objectKey dari reservasi server. Ukuran aktual harus cocok. Hanya hasil pindai positif yang menghasilkan ready. Kegagalan scanner menghasilkan blocked. Finalisasi bersyarat mencegah penimpaan hasil lain.
+- POST /document-versions/{id}/access hanya untuk pemilik versi ready. GET /document-downloads/{token} memeriksa ulang sesi, pemilik, status dan kedaluwarsa 60 detik. Akses lintas pemilik, versi dicabut atau izin kedaluwarsa menghasilkan 404. Jangan catat token atau URL bertanda tangan di log. Akses perekrut menunggu pengajuan internal dan pemeriksaan penugasan.
+
+Sebelum aktivasi, implementasikan DocumentPort dengan pemetaan identitas server, transaksi PostgreSQL dan RLS, penyimpanan privat, pemindai terisolasi, audit, batas laju dan pembersihan objek. Uji ulang T12 dengan layanan staging. Tidak ada jalur unggah anonim atau akses bucket publik.

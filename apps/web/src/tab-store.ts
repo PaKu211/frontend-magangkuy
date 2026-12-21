@@ -1,5 +1,7 @@
 import type { Job } from "@mk/contracts/catalog";
+import { pin } from "@mk/contracts/documents";
 import { type Action, createEntry, type Entry, revise, stages } from "@mk/contracts/tracker";
+import { readDocs } from "./doc-store";
 
 const key = "mk:applications:v1";
 let memory: Entry[] = [];
@@ -48,6 +50,17 @@ export function changeEntry(entry: Entry, action: Action) {
   const rows = readEntries();
   const found = rows.find((r) => r.id === entry.id);
   if (!found) throw Error("Lamaran tidak ditemukan.");
+  if (action.type === "attachments") {
+    const docs = readDocs();
+    action = {
+      type: "attachments",
+      pins: action.pins.map((p) => {
+        const v = docs.find((v) => v.id === p.id);
+        if (!v) throw Error("Versi tidak ditemukan.");
+        return pin(v);
+      }),
+    };
+  }
   const updated = revise(found, entry.version, action, new Date().toISOString());
   return writeEntries(rows.map((r) => (r.id === entry.id ? updated : r)));
 }

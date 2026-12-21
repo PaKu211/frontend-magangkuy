@@ -56,6 +56,7 @@ Urutan tetap Beranda, Jelajah, Tersimpan, Lamaran, Profil. Pengunjung mulai di J
 | /lamaran/baru | Posisi dan perusahaan, sumber, sudah melamar, tanggal bersyarat, tenggat, catatan. Impor teks berada di panel opsional |
 | /lamaran/:id | Status dan asal, tindakan berikut, timeline, lampiran, catatan privat, arsip. Bedakan tarik dan arsip |
 | /ajukan/:id | Tinjau penerima dan versi PDF, persetujuan tidak tercentang, Kirim lamaran, bukti dengan nomor dan lihat riwayat |
+| /dokumen | M10 simulasi menempatkan Dokumen di menu kelima selama Profil ditunda. Kategori di kiri pada desktop atau kisi dua kolom di ponsel. Riwayat versi menandai pemakaian di lamaran |
 | /profil | Identitas, dokumen, pengingat, privasi, ekspor, keluar. Pisahkan penghapusan akun |
 | /mitra | Pilih organisasi, draf posisi, status moderasi, kandidat yang ditugaskan, perubahan tahap dengan ringkasan |
 | /kampus | Antrean verifikasi, laporan, keputusan dengan alasan, ringkasan agregat dan jejak audit sesuai izin |

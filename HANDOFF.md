@@ -70,3 +70,9 @@ Clerk dan sinkronisasi tetap ditunda. Katalog M5 masih memakai tanggal simulasi 
 Basis 8185f5e. F10 tersedia untuk simulasi satu tab. Lihat README, docs/API.md, packages/contracts/reminders.ts dan apps/web/src/reminder-store.ts. T10 lokal mencakup dua penjadwal dalam dua dokumen seasal pada tab yang sama, kegagalan tulis sementara, hilangnya konfirmasi sesudah tulis, reload, penjadwalan ulang dan pembatalan. Bukti di tests/reminders.e2e.ts, tests/core.test.ts dan docs/screens. Rollback ke M8 tanpa migrasi DB. Tutup tab simulasi untuk membuang antrean lokal sebelum mencoba ulang.
 
 Clerk tetap ditunda. Belum ada pengiriman server, notifikasi sistem atau email. Uji dua pekerja PostgreSQL, isolasi akun dan target N06 tetap perlu dilakukan sebelum rilis personal. M10 berkas privat bergantung pada M4. Tanpa autentikasi gunakan fixture sintetis lokal saja. Jangan membuka unggahan anonim atau menyimpan CV nyata di browser.
+
+## M10 · Document Management · 21 Desember 2026
+
+Basis 657bd26. F12 simulasi di /dokumen dan lampiran pada lamaran katalog. Generator PDF sintetis di apps/web/src/sample-pdf.ts. Metadata versi di doc-store.ts dan lampiran tetap mengacu ke revisi tertentu. T12 lokal di tests/core.test.ts dan tests/documents.e2e.ts meliputi batas ukuran, penolakan isi berbeda, hasil pindai, akses pemilik, kedaluwarsa dan versi lama. Bukti visual di docs/screens. Tidak ada migrasi atau aktivasi layanan. Rollback ke M9 dengan menutup tab simulasi sebelum memuat ulang aplikasi.
+
+Clerk tetap ditunda. Rute apps/api/src/documents.ts terkunci tanpa DocumentPort. Pengujian menggunakan adapter tiruan. Jangan hubungkan berkas nyata sebelum menyelesaikan M4, RLS, pemindai, karantina privat dan verifikasi staging sesuai docs/API.md. Akses perekrut dan pengiriman resmi belum aktif. M11 berikutnya adalah impor teks publik dengan tinjauan per bidang, tolok ukur T13 dan fitur AI mati secara bawaan.

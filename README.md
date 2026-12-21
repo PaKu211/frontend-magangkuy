@@ -2,7 +2,7 @@
 
 [Pratinjau desktop](docs/screens/catalog-1440.png) · [Pratinjau ponsel](docs/screens/catalog-390.png)
 
-Branch produk **magangkuy** · M9 Reminder dan Notification. Pertahankan branch ini sebagai jalur pengembangan tersendiri. Target PR produk adalah magangkuy. Jangan gabungkan seluruh branch ini ke main karena main memuat tugas kuliah dan struktur kedua branch berbeda.
+Branch produk **magangkuy** · M10 Document Management. Pertahankan branch ini sebagai jalur pengembangan tersendiri. Target PR produk adalah magangkuy. Jangan gabungkan seluruh branch ini ke main karena main memuat tugas kuliah dan struktur kedua branch berbeda.
 
 [Indeks spesifikasi](MAGANGKUY.md) · [Panduan agen](AGENTS.md) · [Progres](HANDOFF.md) · [Tahapan](docs/ROADMAP.md)
 
@@ -84,3 +84,14 @@ Semua data pribadi simulasi tetap terbatas pada tab ini. Beranda menampilkan jad
 4. Setelah melamar, pengingat pendaftaran berhenti. Mengarsipkan atau mengakhiri lamaran membatalkan jadwal tersisa. Melepas bookmark menghapus pengingat dan notifikasi bookmark itu. Urungkan hanya memulihkan bookmark.
 
 Mode simulasi satu tab. Biarkan tab terbuka. Jika browser menunda timer, pemeriksaan dilanjutkan saat tab aktif. Menutup tab dapat menghapus seluruh jadwal. Gunakan data contoh. Tidak ada email, push sistem, sinkronisasi akun atau layanan pengingat latar belakang. Ekspor M6 hanya memuat data lamaran.
+
+## M10 · Dokumen saya
+
+[Desktop](docs/screens/documents-1440.png) · [Tablet](docs/screens/documents-768.png) · [Ponsel](docs/screens/documents-390.png) · [Layar kecil](docs/screens/documents-320.png) · [Pemilih PDF](docs/screens/picker-390.png)
+
+1. Buka **Dokumen**, pilih CV, portofolio, transkrip atau surat lamaran. Tekan **Tambah CV** atau tombol sesuai jenis yang dipilih.
+2. Pilih **Gunakan PDF contoh** atau unduh contoh dan pilih kembali lewat **Pilih PDF contoh**. Hanya salinan persis contoh untuk jenis dan nomor versi saat ini yang diterima. Batas ukuran per versi 5 MiB.
+3. Buka detail lowongan katalog di Jelajah, lalu **Catat lamaran → Pilih lampiran**. Pilih versi yang siap dan simpan. Selama tahap Persiapan, pilih **Tanpa lampiran** untuk melepaskannya. Pilihan terkunci setelah melamar. Tidak ada pengiriman atau pembagian berkas.
+4. Kembali ke Dokumen, tambahkan versi baru dan lihat versi lama tetap terhubung ke lamaran. Versi yang belum dipakai dapat dihapus. Nomor versi tidak digunakan ulang.
+
+Gunakan data sintetis saja. Jangan pilih berkas pribadi. Browser membaca berkas sementara untuk membandingkan isinya. Hanya metadata versi contoh yang disimpan di sesi tab. PDF unduhan dibuat ulang secara lokal. Menutup tab dapat menghapus riwayat, sementara salinan yang diunduh tetap ada di perangkat. Penyimpanan privat dan pemindaian produksi belum terhubung.
