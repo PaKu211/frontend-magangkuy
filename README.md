@@ -32,7 +32,7 @@ Gunakan CHROMIUM_PATH bila memakai biner Chromium lokal. Pada Linux baru tambahk
 
 - apps/web adalah React dan Vite. Tampilan memakai token lokal dan ilustrasi SVG. Dua tab tersedia, navigasi lengkap mengikuti milestone produk.
 - apps/api memuat entrypoint Hono. Wrangler membundel TypeScript sumber dan aset web setelah build. worker:check hanya dry-run. workers.dev dan URL preview dinonaktifkan. Belum ada route publik, domain, database atau binding cloud.
-- packages/contracts memuat kontrak Zod. packages/ui mengimpor token kanonis dari docs. packages/db berisi migrasi SQL pertama dan tes PostgreSQL tertanam melalui PGlite. Tes membuat role mk_runtime terbatas pada database sementara. Migrasi perlu role tersebut sebelum dijalankan dan tidak boleh diterapkan langsung ke produksi.
+- packages/contracts memuat kontrak Zod. packages/ui mengimpor token kanonis dari docs. packages/db berisi migrasi SQL 001–003 serta tes PGlite dan PostgreSQL. Tes membuat role mk_runtime terbatas pada database sementara. Migrasi perlu role tersebut sebelum dijalankan dan tidak boleh diterapkan langsung ke produksi.
 - M4 perlu pemetaan identitas tepercaya, koneksi PostgreSQL sesungguhnya, uji pool dan kebijakan tulis sebelum akses akun. Tidak ada bypass autentikasi demo.
 
 ## M5 · Jelajah tanpa akun
@@ -140,3 +140,9 @@ Semua peran dan MFA di browser adalah simulasi. Gunakan data sintetis saja. Port
 Jalankan `pnpm check` untuk seluruh pemeriksaan lokal, termasuk Firefox dan WebKit. Untuk mengulang pengukuran setelah build, gunakan `pnpm test:e2e --project=lab --workers=1`. Lima kunjungan baru mengukur katalog pada lebar 390 piksel. Pengujian gagal bila JavaScript awal melebihi 150 KiB gzip atau p75 CLS melebihi 0,1. LCP dan INP dicatat terpisah dari target lapangan.
 
 Lihat [hasil N01–08](docs/QA.md#m14--hasil-lokal) dan [simulasi biaya](docs/OPERATIONS.md#m14--evaluasi-biaya). Semua pengujian memakai data contoh. Akses produksi tetap nonaktif.
+
+## M14.2 · Database tanpa Clerk
+
+Migrasi dan tes lokal tersedia di packages/db. Jalankan `pnpm test` untuk skenario PGlite. Untuk dua koneksi PostgreSQL nyata gunakan `pnpm test:postgres` sebagai pengguna biasa dengan Bash, OpenSSL, initdb, pg_ctl dan psql PostgreSQL 15+ di PATH. Skrip membuat cluster sementara pada 127.0.0.1 port 55432 dan membersihkannya setelah pengujian. Tidak memerlukan DATABASE_URL atau akun cloud.
+
+Baca [urutan migrasi dan rollback](docs/DATABASE.md) serta [cakupan tes](docs/QA.md). Antarmuka masih menggunakan simulasi. Integrasi layanan persisten akan dilakukan melalui adapter API.

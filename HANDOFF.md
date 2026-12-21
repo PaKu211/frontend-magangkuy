@@ -106,3 +106,11 @@ M14 berikutnya menangani kualitas. Pertahankan katalog terpisah dan CAMPUS_ENABL
 Branch feat/m14-quality berangkat dari 0b1b367 di PR #3. Target tetap magangkuy. Tinjau dependensi PR #3 sebelum menggabungkan. Perubahan aplikasi terbatas pada pemuatan katalog dan penggunaan ulang urutan bawaan snapshot publik tetap. Jangan memakai cache ini untuk data privat atau sumber dinamis tanpa invalidasi. Perubahan lain meliputi pengujian, dependensi pengembangan, matriks CI, latihan restore dan evaluasi biaya. Tidak ada migrasi, provisioning, perubahan flag atau deploy. Rollback dengan membatalkan commit M14.
 
 Lihat docs/QA.md untuk N01–08 dan docs/OPERATIONS.md untuk pemulihan serta biaya. Lint, typecheck, build, 40 tes Vitest, 119 Playwright, dua tes biaya, pemeriksaan dokumen dan Worker dry-run lulus lokal. Berikutnya lengkapi bukti staging N02/N04–07, pembaca layar dan zoom, Android fisik serta penawaran biaya wilayah pilot. M15 menunggu bukti tersebut dan persetujuan institusi. Pertahankan jalur produksi nonaktif.
+
+## M14.2 · PostgreSQL · 21 Desember 2026
+
+M13 dan M14 sudah digabungkan ke magangkuy. Basis M14.2 adalah 9496e33. Integrasi Clerk M14.1 ditunda selama gangguan. Migrasi 003 menambah 21 tabel dengan RLS, kebijakan per pemilik, proyeksi perekrut dan moderator serta transaksi pengajuan dan transisi. Lihat packages/db/003_domain.sql, docs/DATABASE.md dan docs/QA.md. SQL mengikuti 001–002. Tidak ada perubahan frontend, koneksi cloud, migrasi produksi, perubahan flag atau deploy.
+
+Lokal lulus lint, typecheck, build, 41 tes Vitest dan pnpm test:postgres pada PostgreSQL 17.12. Dua koneksi menghasilkan satu pengajuan. Kegagalan outbox diuji di PGlite. Rollback skema diuji pada data sementara menggunakan packages/db/rollback/003_domain.sql. Untuk kembali ke aplikasi sebelumnya, pertahankan data 003 dan hentikan penulisan baru.
+
+Berikutnya M14.3 dapat dimulai dengan adapter bookmark dan lamaran eksternal per pemilik, validasi sesi melalui adapter uji, pemetaan versi dan idempotensi. Lanjutkan integrasi Clerk saat akses pulih. Jangan memakai identitas browser sebagai otorisasi. Aktivasi jalur internal, storage, pekerja notifikasi dan pilot tetap menunggu validasi layanan nyata.

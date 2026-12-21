@@ -28,7 +28,7 @@ it("N05 restores an isolated database and private PDFs, replays deletion and che
   async function backup() {
     try {
       await source.exec("CREATE ROLE mk_runtime NOLOGIN NOBYPASSRLS");
-      for (const name of ["001_identity", "002_profile"])
+      for (const name of ["001_identity", "002_profile", "003_domain"])
         await source.exec(readFileSync(new URL(`./${name}.sql`, import.meta.url), "utf8"));
       await source.exec(`INSERT INTO mk.users(display_name) VALUES ('A'),('B'),('Removed');
  INSERT INTO mk.identities(user_id,issuer,subject) SELECT id,'test',display_name FROM mk.users;`);
