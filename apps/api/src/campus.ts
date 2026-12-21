@@ -137,6 +137,7 @@ export function campusRoutes(verify: typeof authenticate, port?: CampusPort) {
   app.get("/campuses/:campus/queue", handle("queue"));
   app.get("/campuses/:campus/summary", handle("summary"));
   app.post("/campuses/:campus/reviews", limit, handle("review"));
+  app.patch("/campuses/:campus/listings/:id/assignments", limit, handle("assignment"));
   app.patch("/campuses/:campus/listings/:id", limit, handle("close"));
   app.patch("/campuses/:campus/partnerships/:id", limit, handle("verify"));
   app.patch("/campuses/:campus/memberships/:id", limit, handle("member"));

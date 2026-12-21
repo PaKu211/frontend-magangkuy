@@ -144,6 +144,16 @@ it("T17–18 validates HTTP input, campus scope, role, flags and versions", asyn
   const q = await request(queue);
   expect(q.headers.get("Cache-Control")).toContain("no-store");
   expect(await q.text()).not.toMatch(/reporter|submissions|files|assigned/);
+  const assign = (tag: string) =>
+    request(
+      "campuses/campus/listings/web/assignments",
+      "admin",
+      "PATCH",
+      { membershipId: "karsa-1", grant: false, reason },
+      tag,
+    );
+  expect((await assign('"3"')).status).toBe(200);
+  expect((await assign('"3"')).status).toBe(412);
   const resolve = (tag?: string) => request(`reports/${id}`, "admin", "PATCH", { reason }, tag);
   expect((await resolve()).status).toBe(428);
   expect((await resolve('"2"')).status).toBe(412);
@@ -151,4 +161,30 @@ it("T17–18 validates HTTP input, campus scope, role, flags and versions", asyn
   expect(
     await (await request("campuses/campus/summary?from=2020-01-01&to=2099-12-31")).json(),
   ).toEqual({ participantCount: null });
+});
+it("restricts assignment by org, admin authority and active recruiter membership", () => {
+  const p = {
+    type: "assignment",
+    membershipId: "karsa-2",
+    id: "design",
+    grant: true,
+    version: 3,
+    reason,
+  } as const;
+  const w = seed();
+  for (const a of [
+    { ...admin, campusAdmin: false },
+    { ...admin, mfa: false },
+    { ...admin, id: "second" },
+    { ...admin, campus: "outside" },
+    { ...admin, memberships: ["karsa"] },
+  ])
+    expect(() => moderate(w, a, p)).toThrow(Denied);
+  expect(() => moderate(w, admin, { ...p, membershipId: "ruang-1" })).toThrow(Denied);
+  expect(() => moderate(w, admin, { ...p, reason: " " })).toThrow(Denied);
+  const inactive = { ...w, recruiters: (w.recruiters ?? []).map((r) => ({ ...r, active: false })) };
+  expect(() => moderate(inactive, admin, p)).toThrow(Denied);
+  const result = moderate(w, admin, p);
+  expect(result.positions[0]?.assigned).toEqual(["recruiter", "second"]);
+  expect(() => moderate(result, admin, p)).toThrow(Denied);
 });

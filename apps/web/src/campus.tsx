@@ -16,8 +16,10 @@ const admin: Actor = {
   campus: "campus",
   docs: [],
 };
-const tabs = ["Lowongan", "Pengaduan", "Mitra", "Anggota", "Audit"] as const;
+const tabs = ["Lowongan", "Perekrut", "Pengaduan", "Mitra", "Anggota", "Audit"] as const;
 const labels: Record<string, string> = {
+  granted: "Akses diberikan",
+  revoked: "Akses dicabut",
   verified: "Terverifikasi",
   unverified: "Belum diverifikasi",
   suspended: "Ditangguhkan",
@@ -36,6 +38,8 @@ export default function Campus() {
   const [view, set] = useState(load);
   const [tab, select] = useState<(typeof tabs)[number]>("Lowongan");
   const [pending, ask] = useState<{ title: string; target: string; op: CampusAction } | null>(null);
+  const [query, search] = useState("");
+  const [vacant, filter] = useState(false);
   const [error, fail] = useState("");
   const [notice, say] = useState("");
   if (!view)
@@ -46,6 +50,14 @@ export default function Campus() {
       </main>
     );
   const { positions, orgs, reports, members, participantCount, audit } = view;
+  const visible = view.staffing.filter(
+    (p) =>
+      (!vacant || !p.team.some((r) => r.enabled && r.active)) &&
+      [p.title, orgs.find((o) => o.id === p.org)?.name, ...p.team.map((r) => r.name)]
+        .join(" ")
+        .toLowerCase()
+        .includes(query.trim().toLowerCase()),
+  );
   const queue = positions
     .filter((p) => p.state === "pending" || p.state === "published")
     .sort((a, b) => Number(a.state === "published") - Number(b.state === "published"));
@@ -121,6 +133,68 @@ export default function Campus() {
           </p>
         )}
         <section className="ptBox">
+          {tab === "Perekrut" && (
+            <>
+              <h2>Penugasan perekrut</h2>
+              <p>
+                Berikan akses hanya untuk posisi yang menjadi tanggung jawab perekrut. Pencabutan
+                berlaku pada permintaan berikutnya.
+              </p>
+              <div className="staffTools">
+                <input
+                  type="search"
+                  aria-label="Cari posisi, mitra atau perekrut"
+                  placeholder="Cari posisi, mitra atau perekrut"
+                  value={query}
+                  onChange={(e) => search(e.target.value)}
+                />
+                <button type="button" aria-pressed={vacant} onClick={() => filter(!vacant)}>
+                  Belum ada perekrut
+                </button>
+              </div>
+              {visible.map((p) => (
+                <section className="staffCard" key={p.id}>
+                  <small>
+                    {orgs.find((o) => o.id === p.org)?.name} · {states[p.state]}
+                  </small>
+                  <h3>{p.title}</h3>
+                  {!p.team.length && <p>Belum ada perekrut aktif di organisasi ini.</p>}
+                  {p.team.map((r) => (
+                    <div className="staffMember" key={r.id}>
+                      <span className="staffAvatar" aria-hidden="true">
+                        {r.name.slice(0, 1)}
+                      </span>
+                      <div>
+                        <strong>{r.name}</strong>
+                        <small>
+                          {!r.active
+                            ? "Keanggotaan nonaktif"
+                            : r.enabled
+                              ? "Akses kandidat aktif"
+                              : "Tanpa akses"}
+                        </small>
+                      </div>
+                      {(r.enabled || p.state === "published") &&
+                        control(
+                          r.enabled ? "Cabut akses" : "Tugaskan",
+                          `${r.name} · ${p.title}`,
+                          {
+                            type: "assignment",
+                            id: p.id,
+                            version: p.version,
+                            membershipId: r.id,
+                            grant: !r.enabled,
+                            reason: "",
+                          },
+                          !r.enabled,
+                        )}
+                    </div>
+                  ))}
+                </section>
+              ))}
+              {!visible.length && <p>Tidak ada posisi yang cocok.</p>}
+            </>
+          )}
           {tab === "Lowongan" && (
             <>
               <h2>Tinjauan lowongan</h2>
@@ -264,7 +338,8 @@ export default function Campus() {
                         {r.actor}
                       </small>
                       <h3>
-                        {labels[r.outcome]} · {r.target}
+                        {labels[r.outcome]} · {r.recruiterName ?? ""}{" "}
+                        {positions.find((p) => p.id === r.target)?.title ?? r.target}
                       </h3>
                       <p>{r.reason}</p>
                     </div>
@@ -293,6 +368,13 @@ export default function Campus() {
           >
             <div className="panelbody">
               <strong>{pending.target}</strong>
+              {pending.op.type === "assignment" && (
+                <p>
+                  {pending.op.grant
+                    ? "Perekrut dapat melihat profil bersama dan memperbarui tahap kandidat untuk posisi ini. Catatan pribadi tetap tersembunyi."
+                    : "Perekrut tidak lagi dapat melihat kandidat atau memperbarui tahap untuk posisi ini."}
+                </p>
+              )}
               {pending.op.type === "verify" && pending.op.status === "suspended" && (
                 <p>
                   Semua lowongan yang telah diajukan atau terbit akan ditutup. Verifikasi ulang

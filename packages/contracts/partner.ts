@@ -54,6 +54,7 @@ export type Submission = {
   history: Event[];
 };
 export type Workspace = {
+  recruiters?: { id: string; user: string; org: string; name: string; active: boolean }[];
   orgs: Org[];
   positions: Position[];
   submissions: Submission[];
@@ -136,12 +137,17 @@ export function organization(w: Workspace, a: Actor, id: string) {
   check(org && org.status === "verified", "Kemitraan tidak aktif.");
   return org;
 }
-function recruiter(w: Workspace, a: Actor, p: Position) {
-  check(
-    a.role === "partner" && a.memberships.includes(p.org) && p.assigned.includes(a.id),
-    "Penugasan tidak aktif.",
-    404,
+export function hasAssignment(w: Workspace, a: Actor, p: Position) {
+  return (
+    a.role === "partner" &&
+    a.memberships.includes(p.org) &&
+    p.assigned.includes(a.id) &&
+    !!w.recruiters?.some((r) => r.active && r.user === a.id && r.org === p.org) &&
+    w.orgs.some((o) => o.id === p.org && o.campus === a.campus && o.status === "verified")
   );
+}
+function recruiter(w: Workspace, a: Actor, p: Position) {
+  check(hasAssignment(w, a, p), "Penugasan tidak aktif.", 404);
   organization(w, a, p.org);
 }
 export function candidates(w: Workspace, a: Actor, id: string) {

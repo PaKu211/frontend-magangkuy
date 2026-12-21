@@ -61,3 +61,69 @@ test("T18 publishes a listing, verifies a partner and suspends a member", async 
   await page.getByRole("link", { name: "Tampilan mahasiswa" }).press("Enter");
   await expect(page.getByText("People Operations Intern", { exact: true })).toBeVisible();
 });
+
+test("published position receives a candidate only after explicit recruiter assignment", async ({
+  page,
+}, info) => {
+  const btn = (name: string) => page.getByRole("button", { name, exact: true });
+  const title = "Analis Produk";
+  await page.goto("/mitra");
+  await btn("Buat lowongan").click();
+  for (const [key, val] of Object.entries({
+    title,
+    city: "Serang",
+    pay: "Berbayar",
+    description: "Riset produk",
+    requirements: "SQL",
+  }))
+    await page.locator(`[name=${key}]`).fill(val);
+  await btn("Simpan draf").click();
+  const job = page.locator("article").filter({ hasText: title });
+  await job.getByText("Ajukan").click();
+  await btn("Ajukan ke kampus").click();
+  await expect(job).toContainText("Dalam tinjauan");
+  const confirm = async () => {
+    await page.getByLabel("Alasan keputusan").fill("Penanggung jawab seleksi dikonfirmasi");
+    await btn("Simpan keputusan").click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  };
+  await page.goto("/kampus");
+  await job.getByText("Terbitkan").click();
+  await confirm();
+  await page.goto("/simulasi-internal");
+  await page.locator(".ptRow").filter({ hasText: title }).getByText("Lihat & lamar").click();
+  await page.getByLabel("Versi CV").selectOption("sample");
+  await page.getByRole("checkbox").check();
+  await btn("Kirim simulasi").click();
+  await expect(btn("Riwayat")).toBeVisible();
+  await page.goto("/mitra");
+  await expect(job).toContainText("Belum ditugaskan");
+  await page.goto("/kampus");
+  await btn("Perekrut").press("Enter");
+  await btn("Belum ada perekrut").click();
+  const member = page
+    .locator(".staffCard")
+    .filter({ hasText: title })
+    .locator(".staffMember")
+    .filter({ hasText: "Nara Contoh" });
+  await expect(member).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.screenshot({ path: info.outputPath("staff.png"), fullPage: true });
+  await member.getByText("Tugaskan").click();
+  await confirm();
+  await page.goto("/mitra");
+  await job.getByText("1 kandidat").click();
+  await expect(page.getByText("Alya Contoh")).toBeVisible();
+  await page.goto("/kampus");
+  await btn("Perekrut").click();
+  await member.getByText("Cabut akses").click();
+  await confirm();
+  await btn("Audit").click();
+  await expect(page.getByText(/Akses dicabut.*Nara/)).toBeVisible();
+  await page.goto("/mitra");
+  await expect(job).toContainText("Belum ditugaskan");
+  await btn("Kandidat").click();
+  await expect(page.getByText("Dara Contoh")).toBeVisible();
+  await expect(page.getByText("Alya Contoh")).toHaveCount(0);
+});

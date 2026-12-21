@@ -4,6 +4,7 @@ import {
   closes,
   content,
   Denied,
+  hasAssignment,
   latest,
   modes,
   type Operation,
@@ -32,7 +33,7 @@ import {
   Search,
   UsersRound,
 } from "lucide-react";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { date, Modal } from "./panels";
 import { actor, blank, commit, readLab } from "./partner-store";
 import { ReportForm } from "./report-form";
@@ -55,6 +56,13 @@ function load() {
 }
 export default function Partner({ student }: { student: boolean }) {
   const [data, set] = useState(load);
+  useEffect(() => {
+    const refresh = (event: PageTransitionEvent) => {
+      if (event.persisted) window.location.reload();
+    };
+    window.addEventListener("pageshow", refresh);
+    return () => window.removeEventListener("pageshow", refresh);
+  }, []);
   if (!data)
     return (
       <main className="wrap">
@@ -87,8 +95,7 @@ function Portal({
   if (!org) return null;
   const verified = org.status === "verified";
   const positions = w.positions.filter((p) => p.org === org.id);
-  const assigned =
-    student || !verified ? [] : positions.filter((p) => p.assigned.includes(user.id));
+  const assigned = student || !verified ? [] : positions.filter((p) => hasAssignment(w, user, p));
   const people = assigned.flatMap((item) =>
     candidates(w, user, item.id).map((person) => ({ person, item })),
   );
@@ -342,6 +349,11 @@ function Portal({
               </section>
             ) : (
               <section className="ptBox">
+                {!listing && (
+                  <p className="accessHint">
+                    Nara Contoh · Hanya kandidat dari posisi yang ditugaskan kepadamu.
+                  </p>
+                )}
                 <div className="ptControls">
                   <h2>{listing ? "Daftar lowongan" : "Kandidat saya"}</h2>
                   <label>
@@ -393,6 +405,9 @@ function Portal({
                                 {date(item.deadline)}
                               </span>
                             </p>
+                            {item.state === "published" && !assigned.includes(item) && (
+                              <small>Belum ditugaskan kepadamu · Hubungi admin kampus</small>
+                            )}
                             {item.reason && <small className="ptReason">{item.reason}</small>}
                           </div>
                           <span className={`ptState ${item.state}`}>{states[item.state]}</span>

@@ -183,3 +183,9 @@ catalogPage di apps/api/src/catalog-store.ts membaca halaman 1–50 baris dengan
 ## 008 · Metadata katalog
 
 Setelah 007, migrasi 008_catalog_metadata.sql menambahkan field dan skills serta memperluas view dengan URL khusus kanal redirect. Simpan hanya tautan pendaftaran publik. Layanan memeriksa ulang URL sebelum menampilkannya. Sumber waktu adalah PostgreSQL. Rollback 008 mengembalikan proyeksi 007 dan mempertahankan kolom untuk mencegah kehilangan metadata. Matikan mode persisten sebelum rollback.
+
+## 009 · Penugasan perekrut
+
+Setelah 008 jalankan 009_recruiters.sql di database uji. Fungsi mk.set_recruiter menerima UUID kampus, posisi, keanggotaan perekrut, versi yang dibaca, boolean pemberian akses dan alasan. Server tepercaya harus menetapkan app.user_id dan app.mfa secara lokal dalam transaksi berdasarkan sesi terverifikasi. Jangan menerima keduanya dari body atau memakai nilai lintas transaksi.
+
+Fungsi mengunci posisi, memvalidasi hak admin, merekam perubahan pada mk.assignments dan mk.audit_events, lalu mengembalikan versi posisi baru. Pencabutan mengisi revoked_at. Periksa mk.recruits lagi pada tiap pembacaan kandidat. Hentikan penulisan sebelum rollback/009_recruiters.sql. Rollback hanya menghapus fungsi, sehingga penugasan dan audit tetap ada. Cabut dahulu akses yang harus dihentikan.

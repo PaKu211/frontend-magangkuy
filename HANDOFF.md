@@ -2,7 +2,7 @@
 
 ## Jalur pengembangan aktif
 
-PR #5 sudah digabungkan pada e0c859b. Gunakan main untuk pengembangan dan target PR berikutnya. Referensi ke branch magangkuy di catatan sebelumnya bersifat historis. PR #6–#9 sudah masuk ke main. Lihat catatan M14.6 di akhir.
+PR #5 sudah digabungkan pada e0c859b. Gunakan main untuk pengembangan dan target PR berikutnya. Referensi ke branch magangkuy di catatan sebelumnya bersifat historis. PR #6–#9 sudah masuk ke main. Lihat catatan M14.8 di akhir.
 
 ## Posisi terakhir
 
@@ -152,3 +152,9 @@ Basis e5aab42. Migrasi 007 dan catalogPage tersedia untuk pengujian backend. Lih
 ## M14.7 · Integrasi katalog
 
 Basis 1ad632e. Migrasi 008, pembaca PostgreSQL, API daftar dan detail, filter UI, pembaruan tenggat WIB dan kanal pendaftaran eksternal tersedia. CATALOG_ENABLED tetap mati secara bawaan. Gunakan docs/API.md dan docs/DATABASE.md sebelum uji staging. Uji browser memakai respons sintetis, tes personal-pg memakai cluster sementara. Tidak ada migrasi cloud atau pemindahan bookmark. Langkah berikutnya M14.8 untuk penugasan perekrut.
+
+## M14.8 · Penugasan perekrut
+
+Basis 1c4b0fe. Admin simulasi dapat mencari posisi dan perekrut, menyaring posisi tanpa perekrut, memberi dan mencabut akses disertai alasan dan audit. Lihat README dan docs/QA.md. Kontrak HTTP diuji dengan CampusPort uji. Migrasi 009 menyediakan operasi SQL terpisah. Belum ada koneksi produksi dari portal kampus ke PostgreSQL. Jangan mengaktifkan Clerk, memindahkan sesi demo atau menjalankan migrasi cloud tanpa arahan.
+
+Berikutnya sambungkan adapter kampus dan mitra menggunakan identitas terverifikasi, uji pencabutan lintas sesi dan pastikan penangguhan organisasi membatalkan akses lama setelah aktivasi ulang. Pertahankan batas pilot katalog sampai paginasi dan filter dipindahkan ke SQL. Untuk membatalkan fitur, kembalikan perubahan aplikasi dulu lalu ikuti docs/DATABASE.md.

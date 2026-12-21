@@ -17,6 +17,7 @@ export type Audit = {
   target: string;
   action: string;
   outcome: string;
+  recruiterName?: string;
   reason: string;
   at: string;
 };
@@ -93,11 +94,53 @@ export function campusView(w: CampusWorkspace, a: Actor, range?: { from: number;
             ? reports.some((t) => t.id === r.target)
             : positions.some((p) => p.id === r.target)),
   );
-  return { members, orgs, positions, reports, participantCount: count >= 5 ? count : null, audit };
+  const staffing = a.campusAdmin
+    ? w.positions
+        .filter(
+          (p) =>
+            orgs.some((o) => o.id === p.org && o.status === "verified") &&
+            p.state !== "draft" &&
+            (p.state === "published" || p.assigned.length > 0),
+        )
+        .map((p) => ({
+          id: p.id,
+          title: p.title,
+          org: p.org,
+          state: p.state,
+          version: p.version,
+          team: (w.recruiters ?? [])
+            .filter(
+              (r) =>
+                r.org === p.org && r.user !== a.id && (r.active || p.assigned.includes(r.user)),
+            )
+            .map((r) => ({
+              id: r.id,
+              name: r.name,
+              enabled: p.assigned.includes(r.user),
+              active: r.active,
+            })),
+        }))
+    : [];
+  return {
+    staffing,
+    members,
+    orgs,
+    positions,
+    reports,
+    participantCount: count >= 5 ? count : null,
+    audit,
+  };
 }
 const base = { id: z.string().trim().min(1), reason: z.string().trim().min(1).max(600) };
 const version = z.number().int().positive();
 export const action = z.discriminatedUnion("type", [
+  z.strictObject({
+    ...base,
+    type: z.literal("assignment"),
+    version,
+    membershipId: z.string().min(1),
+    grant: z.boolean(),
+  }),
   z.strictObject({
     ...base,
     type: z.literal("review"),
@@ -135,7 +178,27 @@ export function moderate(
     422,
   );
   let w = structuredClone(original);
-  if (op.type === "member") {
+  let recruiterName: string | undefined;
+  if (op.type === "assignment") {
+    const p = w.positions.find((x) => x.id === op.id);
+    const r = w.recruiters?.find((x) => x.id === op.membershipId);
+    requireAccess(
+      a.campusAdmin &&
+        p &&
+        r &&
+        r.org === p.org &&
+        r.user !== a.id &&
+        view.staffing.some((x) => x.id === p.id),
+    );
+    requireAccess(p.version === op.version, "Penugasan berubah. Muat ulang halaman.", 412);
+    requireAccess(p.assigned.includes(r.user) !== op.grant, "Penugasan sudah sesuai.", 409);
+    if (op.grant) {
+      requireAccess(r.active && p.state === "published");
+      p.assigned.push(r.user);
+    } else p.assigned = p.assigned.filter((id) => id !== r.user);
+    p.version++;
+    recruiterName = r.name;
+  } else if (op.type === "member") {
     const m = w.members?.find((x) => x.id === op.id && view.members.some((v) => v.id === x.id));
     requireAccess(m);
     requireAccess(m.version === op.version, "Versi berubah.", 412);
@@ -153,6 +216,7 @@ export function moderate(
       for (const p of w.positions.filter(
         (p) => p.org === org.id && p.state !== "closed" && p.state !== "draft",
       )) {
+        p.assigned = [];
         p.state = "closed";
         p.reason = reason;
         p.version++;
@@ -186,16 +250,21 @@ export function moderate(
     campus: a.campus,
     target: op.id,
     action: op.type,
+    ...(recruiterName ? { recruiterName } : {}),
     outcome:
-      op.type === "member"
-        ? op.state
-        : op.type === "review"
-          ? op.decision
-          : op.type === "verify"
-            ? op.status
-            : op.type === "resolve"
-              ? "resolved"
-              : "closed",
+      op.type === "assignment"
+        ? op.grant
+          ? "granted"
+          : "revoked"
+        : op.type === "member"
+          ? op.state
+          : op.type === "review"
+            ? op.decision
+            : op.type === "verify"
+              ? op.status
+              : op.type === "resolve"
+                ? "resolved"
+                : "closed",
     reason,
     at: new Date(now).toISOString(),
   });

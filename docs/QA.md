@@ -124,3 +124,7 @@ Di staging verifikasi header edge, pemicu terjadwal, dampak NAT, waktu antrean d
 tests/bridge.test.ts memeriksa kesetaraan byte PDF termasuk byte non-UTF-8 dan nol, JSON Unicode, batas 5 MiB hanya untuk PUT unggahan serta penolakan rute privat tanpa konfigurasi. Uji PostgreSQL memilih port loopback sementara yang sama untuk server dan kedua klien TLS. Uji tetap harus gagal jika cluster tidak bisa dimulai. Periksa log startup sebelum menyimpulkan penyebabnya.
 
 Gunakan hasil workflow main pada SHA terbaru. Keberhasilan satu PR tidak mencakup kombinasi semua migrasi. CI menjalankan tes browser, integrasi PostgreSQL dan dry-run Worker secara berurutan.
+
+## M14.7 dan M14.8
+
+Jalankan pnpm test, pnpm test:postgres dan pnpm test:e2e. Bandingkan katalog PostgreSQL dengan UUID bookmark pada cluster sementara. Uji respons sintetis di browser untuk filter keahlian, nominal, tautan dan tenggat WIB. Pada lebar 320, 390, 768 dan 1440 piksel, buat posisi baru, terbitkan di kampus, lamar dengan persetujuan dan pastikan perekrut belum melihat kandidat. Tugaskan perekrut menggunakan keyboard, periksa kandidat, cabut dan pastikan kandidat menghilang. Periksa konflik versi, MFA dan batas organisasi di tes kontrak. Pengujian SQL dan HTTP terpisah sampai adapter produksi tersedia.

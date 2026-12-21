@@ -44,3 +44,70 @@
 .campus .actions {
   flex-wrap: wrap;
 }
+.staffTools,
+.staffMember {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.staffTools {
+  margin: 20px 0;
+}
+.staffTools input {
+  flex: 1 1 260px;
+  min-width: 0;
+  width: 100%;
+  border: 1px solid var(--mk-control);
+  border-radius: 12px;
+  padding: 10px 14px;
+}
+.staffTools button,
+.staffMember button:not(.primary) {
+  border: 1px solid var(--line);
+}
+.staffMember button:not(.primary) {
+  color: var(--mk-danger);
+}
+.staffTools button[aria-pressed="true"] {
+  border-color: var(--green);
+}
+.staffCard {
+  border-top: 1px solid var(--line);
+  padding: 20px 0 10px;
+}
+.staffCard h3 {
+  font-size: 1.06rem;
+  margin: 4px 0 14px;
+}
+.staffMember {
+  padding: 12px;
+  background: var(--mk-canvas);
+  border-radius: 14px;
+  margin: 8px 0;
+}
+.staffAvatar {
+  display: grid;
+  place-items: center;
+  background: var(--tint);
+  color: var(--green);
+  border-radius: 50%;
+  height: 40px;
+  width: 40px;
+  font-weight: 800;
+}
+.staffMember div {
+  flex: 1 1 130px;
+}
+.staffMember small {
+  display: block;
+}
+@media (max-width: 480px) {
+  .staffMember button,
+  .staffTools button {
+    width: 100%;
+  }
+  .staffMember {
+    gap: 8px;
+  }
+}

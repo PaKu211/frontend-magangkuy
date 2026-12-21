@@ -1,8 +1,8 @@
 # Magangkuy
 
-[Pratinjau desktop](docs/screens/catalog-1440.png) · [Pratinjau ponsel](docs/screens/catalog-390.png)
+[Pratinjau desktop](docs/screens/live-catalog-1440.png) · [Pratinjau ponsel](docs/screens/live-catalog-390.png)
 
-Branch utama Magangkuy adalah **main** · M14.6 Konsolidasi backend. Mulai perubahan dari main terbaru dan arahkan pull request produk ke main. Versi tugas React sebelum integrasi tersedia di [0c70f8a](https://github.com/PaKu211/frontend-magangkuy/tree/0c70f8afc423640598e17bdcef75edd9dda7348b).
+Branch utama Magangkuy adalah **main** · M14.8 Penugasan perekrut. Mulai perubahan dari main terbaru dan arahkan pull request produk ke main. Versi tugas React sebelum integrasi tersedia di [0c70f8a](https://github.com/PaKu211/frontend-magangkuy/tree/0c70f8afc423640598e17bdcef75edd9dda7348b).
 
 [Indeks spesifikasi](MAGANGKUY.md) · [Panduan agen](AGENTS.md) · [Progres](HANDOFF.md) · [Tahapan](docs/ROADMAP.md)
 
@@ -168,3 +168,9 @@ API membatasi permintaan per akun dan sumber. Worker terjadwal terpisah menangan
 ## M14.6 · Backend terintegrasi
 
 PR #6–#9 sudah tergabung di main. Gunakan Node sesuai .node-version dan Python 3. Periksa aplikasi dengan pnpm check, transaksi serta rollback dengan pnpm test:postgres dan kedua Worker dengan pnpm worker:check. Seluruhnya menggunakan data sintetis. Backend akun dan layanan privat tetap nonaktif sampai staging siap. Lihat docs/OPERATIONS.md untuk batas operasional.
+
+## Penugasan perekrut
+
+Di satu tab simulasi, buka /kampus → Perekrut. Cari posisi terbit, pilih Tugaskan untuk Nara dan isi alasan. Buka Portal mitra → Kandidat untuk memeriksa hasilnya. Kembali ke Perekrut, cabut akses lalu periksa lagi. Bagas bisa ditugaskan secara terpisah. Identitas mitra simulasi tetap Nara. Data simulasi tersimpan per tab dan terpisah dari katalog PostgreSQL.
+
+[Tampilan ponsel kecil](docs/screens/recruiters-320.png) · [Ponsel](docs/screens/recruiters-390.png) · [Tablet](docs/screens/recruiters-768.png) · [Desktop](docs/screens/recruiters-1440.png)

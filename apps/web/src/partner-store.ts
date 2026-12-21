@@ -10,6 +10,11 @@ import type {
 import { execute } from "@mk/contracts/partner";
 import { readDocs } from "./doc-store";
 
+const roster = [
+  { id: "karsa-1", user: "recruiter", name: "Nara Contoh", org: "karsa", active: true },
+  { id: "karsa-2", user: "second", name: "Bagas Contoh", org: "karsa", active: true },
+  { id: "ruang-1", user: "recruiter", name: "Nara Contoh", org: "ruang", active: true },
+];
 const key = "mk:partner-lab:v1";
 function day(days: number) {
   return new Date(Date.now() + days * 86400000 + 25200000).toISOString().slice(0, 10);
@@ -131,6 +136,7 @@ export function seed(): Workspace {
     history: [{ stage: "submitted", by: "student", at: new Date().toISOString() }],
   }));
   const w: CampusWorkspace = {
+    recruiters: roster,
     members: [
       { id: "member-1", user: "moderator-contoh", campus: "campus", state: "active", version: 1 },
     ],
@@ -181,6 +187,7 @@ export function readLab(): Workspace {
       !Array.isArray(data.receipts)
     )
       throw Error("Data rusak.");
+    data.recruiters ??= roster;
     return data;
   }
   const w = seed();
