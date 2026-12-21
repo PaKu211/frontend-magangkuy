@@ -188,7 +188,7 @@ Pratinjau dari tes browser dengan data sintetis
 
 ## Demo kampus
 
-[Buka simulasi publik](https://magangkuy-staging.mlar.workers.dev/jelajah) · 12 lowongan contoh. Gunakan data fiktif.
+[Buka simulasi publik](https://magangkuy-staging.mlar.workers.dev/jelajah) · 24 lowongan sintetis dari Supabase. Gunakan data fiktif.
 
 
-[Pratinjau ponsel](docs/screens/demo-390.png) · [Pratinjau desktop](docs/screens/demo-1440.png). Keduanya memakai data lokal. Jalankan `pnpm build:demo` lalu `pnpm exec vite preview apps/web` untuk melihat penanda demo dan tautan simulasi. Vite menggunakan API pengembangan. Worker staging memiliki API khusus baca. Lihat [prosedur](docs/OPERATIONS.md) dan [status verifikasi](HANDOFF.md).
+[Pratinjau ponsel](docs/screens/demo-390.png) · [Pratinjau desktop](docs/screens/demo-1440.png). Keduanya memakai 12 contoh lokal. Jalankan `pnpm build:demo` lalu `pnpm exec vite preview apps/web` untuk melihat penanda demo dan tautan simulasi. Vite menggunakan API pengembangan. Worker staging memiliki API khusus baca. Lihat [prosedur](docs/OPERATIONS.md) dan [status verifikasi](HANDOFF.md).

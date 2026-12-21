@@ -43,7 +43,7 @@ export function monitor(config: Monitoring, transport = fetch) {
         method: "POST",
         body,
         credentials: "omit",
-        redirect: "error",
+        redirect: "manual",
         referrerPolicy: "no-referrer",
         signal: AbortSignal.timeout(2500),
       });

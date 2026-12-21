@@ -13,7 +13,7 @@ it("F12 Supabase private storage contract rejects overwrite, public buckets and 
     stored = false;
   const storage = supabase(settings, async (input, init) => {
     const req = new Request(input, init);
-    expect(req.redirect).toBe("error");
+    expect(req.redirect).toBe("manual");
     expect(req.headers.get("apikey")).toBe(settings.SUPABASE_STORAGE_SECRET);
     const path = new URL(req.url).pathname;
     if (path.endsWith("/bucket/demo")) return Response.json({ public: open, id: "demo" });

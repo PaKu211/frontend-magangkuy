@@ -138,3 +138,5 @@ Uji staging terpisah harus mencakup Worker ke database melalui role terbatas, au
 ## M14.10
 
 Jalankan pnpm test:postgres pada klaster sementara. Periksa penolakan CV milik orang lain, replay pengiriman, akses perekrut tanpa penugasan, perubahan status dan riwayat mahasiswa. Tes dokumen memakai PostgreSQL serta respons Storage simulasi untuk tiket unduh sekali pakai dan pengulangan pembersihan. Ulangi dengan PDF sintetis dan pemindai di lingkungan privat sebelum membuka fitur. Untuk banner demo jalankan pnpm build:demo lalu pnpm exec playwright test web.e2e --project=390 --project=1440.
+
+Verifikasi staging HTTPS mencakup 24 posisi unik tanpa draf, pemuatan 18 lalu 6, pencarian SQL dengan empat hasil dan detail Analis Data. Uji otomatis packages/db/catalog.test.ts menjalankan fungsi sebagai anon pada PGlite, menolak tabel dasar, menguji detail dan ref, kegagalan transport serta hilangnya hasil setelah kemitraan ditangguhkan.

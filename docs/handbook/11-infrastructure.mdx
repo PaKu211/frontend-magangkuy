@@ -48,4 +48,10 @@ Baca [uji integrasi](../../tests/personal-pg.test.ts) dan cari dua pengiriman de
 
 ## Menguji sumber data
 
-Pada deploy simulasi, cari React dan buka Frontend Developer. Periksa label Data contoh. Di API, persistent bernilai false. Bandingkan dengan kueri database yang mengembalikan 24 lowongan terbit. Perbedaan itu menunjukkan mengapa halaman yang berhasil dimuat belum membuktikan jalur data. Jalankan tools/check-demo.mjs tanpa argumen untuk memeriksa mode persisten. Skrip harus gagal pada simulasi. Alasan pemisahan mode ini adalah agar gangguan koneksi tetap terlihat saat tim menguji integrasi.
+Pada mode fixture lokal, cari React dan buka Frontend Developer. Periksa label Data contoh. Di API, persistent bernilai false. Bandingkan dengan kueri database yang mengembalikan 24 lowongan terbit. Perbedaan itu menunjukkan mengapa halaman yang berhasil dimuat belum membuktikan jalur data. Jalankan tools/check-demo.mjs tanpa argumen untuk memeriksa mode persisten. Skrip harus gagal pada simulasi. Alasan pemisahan mode ini adalah agar gangguan koneksi tetap terlihat saat tim menguji integrasi.
+
+## Mengapa demo publik menggunakan HTTPS
+
+Buka Jelajah di staging, muat enam posisi setelah 18 posisi pertama dan cari SQL. Empat posisi berasal dari [seed](../../packages/db/staging/demo.sql). [Worker](../../apps/api/src/staging.ts) meminta [proyeksi publik](../../packages/db/staging/demo_catalog.sql) tanpa meneruskan input pengunjung ke database. Kunci publishable tidak memberi hak istimewa. Siapa pun dengan akses API anonim juga bisa memanggil fungsi ini. Batas keamanan ada pada kolom, status dan organisasi yang dipilih fungsi. Jangan pindahkan fungsi demo ke database institusi.
+
+Koneksi PostgreSQL langsung maupun melalui pooler menghasilkan 503. Uji HTTPS berhasil sesudah pengalihan diatur ke manual dan respons selain sukses ditolak. Metode ini mengambil ulang paling banyak 24 posisi per permintaan. Paginasi dan penyaringan terjadi di Worker. Ukuran JSON yang diukur di SQL adalah 15.882 byte. Seribu permintaan setara sekitar 15,9 MB sebelum kompresi, belum termasuk header, aset dan respons Worker. Ini perkiraan volume, bukan tagihan. Sebelum katalog membesar, ukur beban dan gunakan paginasi SQL seperti jalur API lengkap.

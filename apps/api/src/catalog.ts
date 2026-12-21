@@ -1,4 +1,5 @@
 import { exampleDate, filterJobs, type Job, keys, sorts, value } from "@mk/contracts/catalog";
+import { identifier } from "@mk/contracts/personal";
 import { Hono } from "hono";
 import { databaseJobs } from "./catalog-store";
 import type { Config } from "./session";
@@ -251,15 +252,26 @@ export function createCatalog(snapshot: Job[], persistent = false) {
       (p.get("sort") ?? "newest") === "newest" &&
       !keys.some((k) => p.has(k));
     if (simple && !newest) newest = filterJobs(snapshot, p);
-    const result = simple && newest ? newest : filterJobs(snapshot, p);
+    const refs = persistent ? p.getAll("ref") : [];
+    if (refs.length > 50 || refs.some((id) => !identifier.safeParse(id).success)) return bad();
+    const result = refs.length
+      ? snapshot.filter((j) => refs.includes(j.id))
+      : simple && newest
+        ? newest
+        : filterJobs(snapshot, p);
     const cursor = p.get("cursor");
     const start = cursor ? result.findIndex((j) => j.id === cursor) + 1 : 0;
     if (cursor && !start) return bad();
-    const items = result.slice(start, start + limit);
+    const items = refs.length ? result : result.slice(start, start + limit);
     return c.json({
       items,
       total: result.length,
-      nextCursor: start + limit < result.length ? items.at(-1)?.id : null,
+      facets: persistent
+        ? Object.fromEntries(
+            keys.map((k) => [k, [...new Set(snapshot.map((j) => value(j, k)))].sort()]),
+          )
+        : undefined,
+      nextCursor: !refs.length && start + limit < result.length ? items.at(-1)?.id : null,
       asOf:
         snapshot[0]?.live?.asOf ??
         (persistent ? new Date(Date.now() + 25200000).toISOString().slice(0, 10) : exampleDate),

@@ -34,7 +34,7 @@ export function supabase(env: StorageConfig, transport = fetch): Files | undefin
     return transport(`${url}/storage/v1/${path}`, {
       ...init,
       headers,
-      redirect: "error",
+      redirect: "manual",
       signal: AbortSignal.timeout(8000),
     });
   };

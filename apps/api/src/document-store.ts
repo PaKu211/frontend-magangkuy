@@ -144,7 +144,7 @@ export function configuredDocuments(env: Config): DocumentPort | undefined {
           method: "POST",
           headers: { "Content-Type": "application/pdf" },
           body: new Uint8Array(data),
-          redirect: "error",
+          redirect: "manual",
           signal: AbortSignal.timeout(10000),
         }),
       );

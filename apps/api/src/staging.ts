@@ -1,10 +1,17 @@
 // Public synthetic demo. Private endpoints and account verifiers are not in this bundle.
 import { health, healthPath } from "@mk/contracts";
 import { Hono } from "hono";
-import { catalog } from "./catalog";
+import { catalog, createCatalog } from "./catalog";
+import { asJob } from "./catalog-store";
 import type { Config } from "./session";
 
-const demo = new Hono<{ Bindings: Config & { DEMO_SOURCE?: string } }>();
+const demo = new Hono<{
+  Bindings: Config & {
+    DEMO_SOURCE?: string;
+    DEMO_CATALOG_URL?: string;
+    DEMO_PUBLISHABLE_KEY?: string;
+  };
+}>();
 demo.use("*", async (c, next) => {
   c.header("Cache-Control", "no-store");
   c.header("X-Robots-Tag", "noindex, nofollow");
@@ -21,6 +28,39 @@ demo.use("*", async (c, next) => {
   await next();
 });
 demo.get(healthPath, (c) => c.json(health.parse({ status: "ok" })));
+demo.on("GET", ["/api/v1/listings", "/api/v1/listings/:id"], async (c, next) => {
+  if (c.env.DEMO_SOURCE !== "supabase_https") return next();
+  const { DEMO_CATALOG_URL: origin, DEMO_PUBLISHABLE_KEY: key } = c.env;
+  try {
+    if (
+      !origin ||
+      !/^https:\/\/[a-z0-9]{20}\.supabase\.co$/.test(origin) ||
+      !key?.startsWith("sb_publishable_")
+    )
+      throw Error();
+    const response = await fetch(`${origin}/rest/v1/rpc/magangkuy_demo_catalog`, {
+      headers: { apikey: key },
+      redirect: "manual",
+      signal: AbortSignal.timeout(6000),
+    });
+    if (!response.ok) throw Error();
+    const rows = (await response.json()) as Parameters<typeof asJob>[0][];
+    if (!Array.isArray(rows) || rows.length > 24) throw Error();
+    const jobs = rows.map((r) =>
+      asJob({
+        ...r,
+        publishedAt: new Date(r.publishedAt),
+        closesAt: r.closesAt ? new Date(r.closesAt) : null,
+      }),
+    );
+    const url = new URL(c.req.url);
+    return createCatalog(jobs, true).request(
+      (url.pathname.slice("/api/v1/listings".length) || "/") + url.search,
+    );
+  } catch {
+    return c.json({ error: { code: "CATALOG_UNAVAILABLE" } }, 503);
+  }
+});
 demo.route("/api/v1/listings", catalog);
 demo.notFound((c) => c.json({ error: { code: "NOT_FOUND" } }, 404));
 export default demo;

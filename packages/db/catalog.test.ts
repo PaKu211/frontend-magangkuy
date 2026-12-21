@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
+import demo from "../../apps/api/src/staging";
 
 const sql = (name: string) => readFileSync(new URL(`${name}.sql`, import.meta.url), "utf8");
 it("projects only approved, currently published listings and removes suspended partnerships", async () => {
@@ -176,6 +177,49 @@ it("rehearses the staging schema with synthetic data and closed runtime roles", 
     ).toEqual([{ n: "4" }]);
     await expect(db.query("select * from mk.users")).rejects.toThrow();
     await expect(db.query("select * from mk.listings")).rejects.toThrow();
+    await db.exec("reset role;create role anon;create role authenticated;create role service_role");
+    await db.exec(sql("staging/demo_catalog"));
+    await db.exec("set role anon");
+    await expect(db.query("select * from mk.listings")).rejects.toThrow();
+    const query = async () =>
+      (await db.query<{ rows: { id: string }[] }>("select public.magangkuy_demo_catalog() as rows"))
+        .rows[0]?.rows;
+    const rows = await query();
+    expect(rows).toHaveLength(24);
+    const env = {
+      DEMO_SOURCE: "supabase_https",
+      DEMO_CATALOG_URL: "https://abcdefghijklmnopqrst.supabase.co",
+      DEMO_PUBLISHABLE_KEY: "sb_publishable_demo",
+      CATALOG_ENABLED: "true",
+    };
+    const get = async (suffix: string) => demo.request(`/api/v1/listings${suffix}`, {}, env);
+    vi.stubGlobal("fetch", async (input: string, init: RequestInit) => {
+      expect(input).toBe(`${env.DEMO_CATALOG_URL}/rest/v1/rpc/magangkuy_demo_catalog`);
+      expect(init.headers).toEqual({ apikey: env.DEMO_PUBLISHABLE_KEY });
+      expect(init.redirect).toBe("manual");
+      return Response.json(rows);
+    });
+    try {
+      const first = (await (await get("?limit=18")).json()) as {
+        nextCursor: string;
+        items: unknown[];
+      };
+      expect(first.items).toHaveLength(18);
+      expect(
+        ((await (await get(`?cursor=${first.nextCursor}`)).json()) as { items: unknown[] }).items,
+      ).toHaveLength(6);
+      expect(await (await get("?q=SQL")).json()).toMatchObject({ persistent: true, total: 4 });
+      expect(await (await get(`?ref=${rows?.[23]?.id}`)).json()).toMatchObject({ total: 1 });
+      expect(await (await get(`/${rows?.[23]?.id}`)).json()).toMatchObject({
+        data: { id: rows?.[23]?.id },
+      });
+      vi.stubGlobal("fetch", async () => new Response(null, { status: 502 }));
+      expect((await get("")).status).toBe(503);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+    await db.exec("reset role;update mk.partnerships set state='suspended';set role anon");
+    expect(await query()).toEqual([]);
   } finally {
     await db.close();
   }
