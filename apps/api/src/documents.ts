@@ -22,7 +22,7 @@ export type Grant = { owner: string; versionId: string; expires: number };
 // reserve must atomically allocate a revision, enforce ownership/idempotency
 // and issue a write-once, size-bound URL to a private quarantine object.
 export interface DocumentPort {
-  owner(identity: Identity): Promise<string | null>;
+  owner(identity: Identity, source: string): Promise<string | null | { retryAfter: number }>;
   list(owner: string): Promise<Stored[]>;
   reserve(input: Reservation): Promise<{ version: Stored; uploadUrl: string } | null | "conflict">;
   find(id: string): Promise<Stored | null>;
@@ -75,7 +75,11 @@ export function documentRoutes(verify: typeof authenticate, port?: DocumentPort)
       } catch {
         return c.json({ error: { code: "INVALID_SESSION" } }, 401);
       }
-      const owner = await store.owner(identity);
+      const owner = await store.owner(identity, c.req.header("CF-Connecting-IP") ?? "");
+      if (owner && typeof owner === "object")
+        return c.json({ error: { code: "RATE_LIMITED" } }, 429, {
+          "Retry-After": String(owner.retryAfter),
+        });
       if (!owner) return c.json({ error: { code: "FORBIDDEN" } }, 403);
       c.set("owner", owner);
       c.set("store", store);

@@ -5,6 +5,7 @@ import type { Config } from "./session";
 // Minimal bindings. No bucket credentials or public object URLs are sent to clients.
 export type FileBindings = {
   DOCUMENTS_ENABLED?: string;
+  DOCUMENT_RATE_SECRET?: string;
   PRIVATE_DOCUMENTS?: {
     put(
       key: string,
@@ -30,11 +31,14 @@ export async function checksum(data: Uint8Array) {
 // Construct one adapter per authenticated request. Never share the principal across requests.
 export function configuredDocuments(env: Config): DocumentPort | undefined {
   const url = env.HYPERDRIVE?.connectionString ?? env.DATABASE_URL;
+  const secret = env.DOCUMENT_RATE_SECRET;
   const bucket = env.PRIVATE_DOCUMENTS,
     scanner = env.PDF_SCANNER,
     origin = env.APP_ORIGIN;
   if (
     env.DOCUMENTS_ENABLED !== "true" ||
+    !secret ||
+    secret.length < 32 ||
     !url ||
     !bucket ||
     !scanner ||
@@ -69,7 +73,20 @@ export function configuredDocuments(env: Config): DocumentPort | undefined {
     return row ? stored(row) : null;
   }
   return {
-    async owner(identity) {
+    async owner(identity, source) {
+      if (!source || source.length > 45) throw Error("Missing trusted source");
+      const encoder = new TextEncoder();
+      const key = await crypto.subtle.importKey(
+        "raw",
+        encoder.encode(secret),
+        { name: "HMAC", hash: "SHA-256" },
+        false,
+        ["sign"],
+      );
+      const fingerprint = Array.from(
+        new Uint8Array(await crypto.subtle.sign("HMAC", key, encoder.encode(source))),
+        (b) => b.toString(16).padStart(2, "0"),
+      ).join("");
       const db = connect();
       try {
         const [row] = await db.begin(async (tx) => {
@@ -77,8 +94,11 @@ export function configuredDocuments(env: Config): DocumentPort | undefined {
             await tx`select mk.resolve_identity(${identity.issuer},${identity.subject}) as id`;
           if (!u) throw Error("Missing account");
           await tx`select set_config('app.user_id',${u.id}::text,true)`;
-          return tx<{ id: string | null }[]>`select mk.actor() as id`;
+          return tx<
+            { id: string | null; retry: number }[]
+          >`select mk.actor() as id, case when mk.actor() is not null then mk.document_budget(${fingerprint}) else 0 end as retry`;
         });
+        if (row?.retry) return { retryAfter: row.retry };
         actor = row?.id ?? undefined;
         return actor ?? null;
       } finally {

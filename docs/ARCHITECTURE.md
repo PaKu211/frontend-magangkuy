@@ -95,3 +95,9 @@ Pilihan lokal menghindari biaya inferensi eksternal dan tetap berfungsi saat lay
 Untuk menjaga kepemilikan versi dan mencabut akses, Worker memeriksa sesi pada setiap operasi. PostgreSQL mengatur revisi dan tiket. Binding R2 privat menyimpan PDF dengan syarat objek belum ada. Binding layanan terpisah memindai PDF. URL bucket langsung menyulitkan pemeriksaan ulang sesi. Miniflare hanya dipakai untuk tes lokal.
 
 Setiap transfer memakai memori Worker, operasi R2 dan koneksi DB. Kunci baris dipertahankan selama PUT untuk mencegah balapan dengan penghapusan. Uji kapasitas, biaya, batas waktu dan pemulihan objek yatim sebelum aktivasi. Untuk mengganti penyedia, matikan DOCUMENTS_ENABLED, salin dan cocokkan digest, kemudian ganti adapter DocumentPort. Pertahankan objek lama sampai verifikasi selesai.
+
+## ADR-08 · Pemeliharaan dokumen M14.5 · 21 Desember 2026
+
+Penghitung lokal tiap Worker akan terpisah antarinstans. Gunakan UPSERT PostgreSQL di transaksi pemetaan akun agar kuota dibagi tanpa layanan tambahan. Sumber disimpan sebagai HMAC untuk menghindari penyimpanan IP mentah. Uji kontensi pada jaringan kampus dan pembatasan trafik di edge.
+
+Pisahkan Worker terjadwal dan role database agar API tidak bisa meminta daftar penghapusan lintas pengguna. Dasar penghapusan adalah metadata, status dan relasi lampiran. Pemindaian berdasarkan usia semua objek bucket berisiko menghapus CV aktif. Konsekuensinya, objek tanpa metadata memerlukan pemeriksaan manual. Untuk membalik keputusan, hentikan pemicu, matikan fitur dokumen dan pertahankan antrean sampai pengganti siap.

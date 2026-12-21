@@ -27,13 +27,16 @@ it("N05 restores an isolated database and private PDFs, replays deletion and che
   const source = new PGlite();
   async function backup() {
     try {
-      await source.exec("CREATE ROLE mk_runtime NOLOGIN NOBYPASSRLS");
+      await source.exec(
+        "CREATE ROLE mk_runtime NOLOGIN NOBYPASSRLS; CREATE ROLE mk_document_maintenance NOLOGIN NOBYPASSRLS",
+      );
       for (const name of [
         "001_identity",
         "002_profile",
         "003_domain",
         "004_personal",
         "005_documents",
+        "006_document_maintenance",
       ])
         await source.exec(readFileSync(new URL(`./${name}.sql`, import.meta.url), "utf8"));
       await source.exec(`INSERT INTO mk.users(display_name) VALUES ('A'),('B'),('Removed');
