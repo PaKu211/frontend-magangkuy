@@ -27,7 +27,7 @@ it.runIf(process.env.MK_TEST_PASSWORD)(
         DOCUMENT_RATE_SECRET: crypto.randomUUID(),
         CLERK_ISSUER: issuer,
         APP_ORIGIN: "https://example.org",
-        DATABASE_URL: `postgres://mk_test_api:${process.env.MK_TEST_PASSWORD}@127.0.0.1:55432/postgres`,
+        DATABASE_URL: `postgres://mk_test_api:${process.env.MK_TEST_PASSWORD}@127.0.0.1:${process.env.PGPORT}/postgres`,
         PRIVATE_DOCUMENTS: bucket,
         PDF_SCANNER: {
           async fetch(request: Request) {

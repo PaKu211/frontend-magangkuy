@@ -3,7 +3,16 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 unset PGHOSTADDR PGSERVICE PGSERVICEFILE PGOPTIONS PGPASSWORD
-export PGHOST=127.0.0.1 PGPORT=55432 PGDATABASE=postgres PGUSER=mk_test_owner
+export PGHOST=127.0.0.1 PGDATABASE=postgres PGUSER=mk_test_owner
+# Each disposable test cluster gets its own loopback port. Never inherit a live PGPORT.
+PGPORT=$(python3 - <<'PORT'
+import socket
+with socket.socket() as s:
+    s.bind(("127.0.0.1", 0))
+    print(s.getsockname()[1])
+PORT
+)
+export PGPORT
 umask 077
 dir=$(mktemp -d)
 cleanup() {
@@ -20,7 +29,10 @@ initdb -D "$dir/cluster" -U "$PGUSER" -A scram-sha-256 --pwfile="$dir/pass" --no
 openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj "/CN=localhost" \
   -addext "subjectAltName=DNS:localhost,IP:127.0.0.1" \
   -keyout "$dir/cluster/server.key" -out "$dir/cluster/server.crt" 2>/dev/null
-pg_ctl -D "$dir/cluster" -l "$dir/log" -o "-k '' -h 127.0.0.1 -p $PGPORT -c ssl=on" start
+pg_ctl -D "$dir/cluster" -l "$dir/log" -o "-k '' -h 127.0.0.1 -p $PGPORT -c ssl=on" start || {
+  tail -30 "$dir/log" >&2
+  exit 1
+}
 query() { psql -X -w -Atq -v ON_ERROR_STOP=1 "$@"; }
 query -c 'CREATE ROLE mk_runtime NOLOGIN NOBYPASSRLS' -f 001_identity.sql -f 002_profile.sql \
   -c "INSERT INTO mk.users(display_name) VALUES ('A')" -f 003_domain.sql -f fixtures/domain.sql

@@ -2,7 +2,7 @@
 
 [Pratinjau desktop](docs/screens/catalog-1440.png) · [Pratinjau ponsel](docs/screens/catalog-390.png)
 
-Branch utama Magangkuy adalah **main** · M14 Kualitas. Mulai perubahan dari main terbaru dan arahkan pull request produk ke main. Versi tugas React sebelum integrasi tersedia di [0c70f8a](https://github.com/PaKu211/frontend-magangkuy/tree/0c70f8afc423640598e17bdcef75edd9dda7348b).
+Branch utama Magangkuy adalah **main** · M14.6 Konsolidasi backend. Mulai perubahan dari main terbaru dan arahkan pull request produk ke main. Versi tugas React sebelum integrasi tersedia di [0c70f8a](https://github.com/PaKu211/frontend-magangkuy/tree/0c70f8afc423640598e17bdcef75edd9dda7348b).
 
 [Indeks spesifikasi](MAGANGKUY.md) · [Panduan agen](AGENTS.md) · [Progres](HANDOFF.md) · [Tahapan](docs/ROADMAP.md)
 
@@ -143,7 +143,7 @@ Lihat [hasil N01–08](docs/QA.md#m14--hasil-lokal) dan [simulasi biaya](docs/OP
 
 ## M14.2 · Database tanpa Clerk
 
-Migrasi dan tes lokal tersedia di packages/db. Jalankan `pnpm test` untuk skenario PGlite. Untuk dua koneksi PostgreSQL nyata gunakan `pnpm test:postgres` sebagai pengguna biasa dengan Bash, OpenSSL, initdb, pg_ctl dan psql PostgreSQL 15+ di PATH. Skrip membuat cluster sementara pada 127.0.0.1 port 55432 dan membersihkannya setelah pengujian. Tidak memerlukan DATABASE_URL atau akun cloud.
+Migrasi dan tes lokal tersedia di packages/db. Jalankan `pnpm test` untuk skenario PGlite. Untuk dua koneksi PostgreSQL nyata gunakan `pnpm test:postgres` sebagai pengguna biasa dengan Bash, OpenSSL, initdb, pg_ctl dan psql PostgreSQL 15+ di PATH. Skrip membuat cluster sementara pada 127.0.0.1 port sementara yang dipilih otomatis dan membersihkannya setelah pengujian. Tidak memerlukan DATABASE_URL atau akun cloud.
 
 Baca [urutan migrasi dan rollback](docs/DATABASE.md) serta [cakupan tes](docs/QA.md). Antarmuka masih menggunakan simulasi. Adapter akun M14.3 dijelaskan di bawah.
 
@@ -164,3 +164,7 @@ Fitur nonaktif secara default. Setelah migrasi 001–006, server membutuhkan kon
 ## M14.5 · Kuota dan pembersihan dokumen
 
 API membatasi permintaan per akun dan sumber. Worker terjadwal terpisah menangani unggahan terbengkalai dan mengulang penghapusan dari R2. Pembersihan nonaktif secara default. Jalankan `pnpm test:postgres` untuk skenario lokal dan `pnpm worker:check` untuk memeriksa kedua paket tanpa deploy. Baca [prosedur operasi](docs/OPERATIONS.md) dan [migrasi 006](docs/DATABASE.md) sebelum aktivasi.
+
+## M14.6 · Backend terintegrasi
+
+PR #6–#9 sudah tergabung di main. Gunakan Node sesuai .node-version dan Python 3. Periksa aplikasi dengan pnpm check, transaksi serta rollback dengan pnpm test:postgres dan kedua Worker dengan pnpm worker:check. Seluruhnya menggunakan data sintetis. Backend akun dan layanan privat tetap nonaktif sampai staging siap. Lihat docs/OPERATIONS.md untuk batas operasional.

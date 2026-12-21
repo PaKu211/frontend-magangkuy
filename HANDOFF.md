@@ -2,7 +2,7 @@
 
 ## Jalur pengembangan aktif
 
-PR #5 sudah digabungkan pada e0c859b. Gunakan main untuk pengembangan dan target PR berikutnya. Referensi ke branch magangkuy di catatan sebelumnya bersifat historis. Tinjau pekerjaan backend secara berurutan dari PR #6 hingga #9.
+PR #5 sudah digabungkan pada e0c859b. Gunakan main untuk pengembangan dan target PR berikutnya. Referensi ke branch magangkuy di catatan sebelumnya bersifat historis. PR #6–#9 sudah masuk ke main. Lihat catatan M14.6 di akhir.
 
 ## Posisi terakhir
 
@@ -138,3 +138,9 @@ Branch feat/m14-5-document-maintenance berbasis ee70366 PR #8 yang CI-nya lulus.
 Lokal lulus 44 tes utama, 4 tes integrasi PostgreSQL TLS, fixture SQL, rollback, lint, typecheck, build dan dry-run kedua Worker. Browser tidak diuji ulang lokal. Identitas dan pemindai sintetis, R2 lokal. Belum deploy atau mengaktifkan jadwal. Objek tanpa metadata tetap perlu rekonsiliasi manual.
 
 Selanjutnya siapkan katalog persisten dan pemetaan ID untuk alur akun. Sebelum aktivasi dokumen verifikasi Clerk, pemindai, sumber edge, kapasitas antrean, kuota kampus dan kebijakan retensi di staging. Untuk rollback hentikan pemicu dan matikan fitur dokumen.
+
+## M14.6 · Konsolidasi backend · 21 Desember 2026
+
+Urutan merge ke main adalah #6 (3017f11), #7 (33cd4b1), #8 (cf8429c), #9 (4aa2bd9). Kode SQL, API personal, versi dokumen, kuota dan pemeliharaan kini satu basis. UI masih simulasi. Clerk, API akun, penyimpanan privat dan pemicu pemeliharaan tetap nonaktif. Tidak ada migrasi atau deploy ke lingkungan nyata.
+
+Periksa tests/bridge.test.ts dan packages/db/test-postgres.sh untuk batas permintaan, respons biner serta cluster uji. Jalankan pnpm check, pnpm test:postgres dan pnpm worker:check. Rollback perubahan konsolidasi dengan revert commit integrasi saja. Jangan jalankan rollback SQL pada data nyata. Lanjutkan katalog persisten M14.7 dengan UUID database terpisah dari ID simulasi. Penugasan perekrut pada posisi baru masih memerlukan alur eksplisit.

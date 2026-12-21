@@ -118,3 +118,9 @@ Sebelum aktivasi ulangi T12 di staging dengan sesi Clerk asli, bucket tanpa akse
 Jalankan `pnpm test:postgres`. Fixture document_maintenance.sql menguji batas akun, sumber, reset, isolasi role, kedaluwarsa, perlindungan versi lama dan pengulangan setelah masa klaim berakhir. Uji HTTP memeriksa 429, Retry-After, akun kedua pada sumber sama dan penolakan jika hanya X-Forwarded-For tersedia. Miniflare menguji dua tugas bersamaan, penghapusan yang sempat gagal, perlindungan unggahan baru dan pemanggilan ulang. Pastikan rollback 006 dan pemasangan ulang berhasil.
 
 Di staging verifikasi header edge, pemicu terjadwal, dampak NAT, waktu antrean dan biaya. Jangan gunakan dokumen mahasiswa dalam latihan.
+
+## M14.6 · Pemeriksaan gabungan
+
+tests/bridge.test.ts memeriksa kesetaraan byte PDF termasuk byte non-UTF-8 dan nol, JSON Unicode, batas 5 MiB hanya untuk PUT unggahan serta penolakan rute privat tanpa konfigurasi. Uji PostgreSQL memilih port loopback sementara yang sama untuk server dan kedua klien TLS. Uji tetap harus gagal jika cluster tidak bisa dimulai. Periksa log startup sebelum menyimpulkan penyebabnya.
+
+Gunakan hasil workflow main pada SHA terbaru. Keberhasilan satu PR tidak mencakup kombinasi semua migrasi. CI menjalankan tes browser, integrasi PostgreSQL dan dry-run Worker secara berurutan.

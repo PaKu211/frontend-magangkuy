@@ -1,5 +1,6 @@
 import { type Connect, defineConfig, loadEnv } from "vite";
 import api from "../api/src/index";
+import { requestLimit, responseBytes } from "./api-bridge";
 
 const env = loadEnv("development", import.meta.dirname, [
   "AUTH_ENABLED",
@@ -23,18 +24,12 @@ const bridge: Connect.NextHandleFunction = async (req, res, next) => {
     let size = 0;
     for await (const chunk of req) {
       size += chunk.length;
-      if (
-        size >
-        (req.url.split("?")[0] === "/api/v1/imports/preview"
-          ? 50000
-          : /^\/api\/v1\/(partner\/|applications\/external|applications\/[^/]+\/notes|notes\/)/.test(
-                req.url,
-              )
-            ? 32000
-            : 4096)
-      ) {
-        res.writeHead(413);
-        res.end();
+      if (size > requestLimit(req.url, req.method)) {
+        res.writeHead(413, {
+          "Content-Type": "application/json",
+          "Cache-Control": "private, no-store",
+        });
+        res.end(JSON.stringify({ error: { code: "TOO_LARGE" } }));
         return;
       }
       chunks.push(chunk);
@@ -45,7 +40,7 @@ const bridge: Connect.NextHandleFunction = async (req, res, next) => {
       env,
     );
     res.writeHead(response.status, Object.fromEntries(response.headers));
-    res.end(await response.text());
+    res.end(await responseBytes(response));
   } catch (error) {
     next(error);
   }
