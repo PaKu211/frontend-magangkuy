@@ -148,3 +148,7 @@ Periksa tests/bridge.test.ts dan packages/db/test-postgres.sh untuk batas permin
 ## M14.7 · Fondasi baca katalog
 
 Basis e5aab42. Migrasi 007 dan catalogPage tersedia untuk pengujian backend. Lihat docs/DATABASE.md. Uji PostgreSQL memakai UUID hasil katalog yang sama dengan bookmark akun. Belum ada perpindahan UI. Tahap selanjutnya lengkapi metadata bidang, keahlian, kompensasi dan tanggal WIB aktual, lalu sambungkan filter dan detail HTTP. Pertahankan ID simulasi terpisah dan jangan mengaktifkan akun atau memigrasikan data sesi otomatis.
+
+## M14.7 · Integrasi katalog
+
+Basis 1ad632e. Migrasi 008, pembaca PostgreSQL, API daftar dan detail, filter UI, pembaruan tenggat WIB dan kanal pendaftaran eksternal tersedia. CATALOG_ENABLED tetap mati secara bawaan. Gunakan docs/API.md dan docs/DATABASE.md sebelum uji staging. Uji browser memakai respons sintetis, tes personal-pg memakai cluster sementara. Tidak ada migrasi cloud atau pemindahan bookmark. Langkah berikutnya M14.8 untuk penugasan perekrut.

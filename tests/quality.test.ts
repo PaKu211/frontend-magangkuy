@@ -78,3 +78,42 @@ it("N06 reconciles 100 scheduled alerts across midnight with retries and no dupl
   expect(delays.filter((ms) => ms <= 300000).length / rows.length).toBeGreaterThanOrEqual(0.99);
   expect(reconcile(inbox, targets, [], false, start + 86400000)).toEqual(inbox);
 });
+
+import { asJob } from "../apps/api/src/catalog-store";
+import api from "../apps/api/src/index";
+
+it("uses the database clock, masks unsafe links and never substitutes sample data on failure", async () => {
+  const job = asJob({
+    id: "bb4229bc-f207-4454-a889-2ab54b32caad",
+    version: 1,
+    title: "Engineer",
+    company: "Contoh",
+    city: null,
+    description: "Test",
+    requirements: "SQL",
+    benefits: null,
+    mode: "hybrid",
+    durationWeeks: null,
+    payType: "paid",
+    payMin: null,
+    payMax: null,
+    payPeriod: null,
+    channel: "redirect",
+    publishedAt: new Date("2029-01-01"),
+    closesAt: new Date("2030-01-01T17:00:00Z"),
+    expired: false,
+    field: "Data",
+    skills: ["SQL", "SQL"],
+    apply_url: "https://example.org/?token=test",
+    as_of: "2030-01-01",
+  });
+  expect(job.live?.url).toBeNull();
+  expect(job.deadline).toBe("2030-01-01");
+  expect(
+    filterJobs(
+      [job],
+      new URLSearchParams("q=sql&deadline=soon&payType=paid&durationWeeks=unknown"),
+    ),
+  ).toEqual([job]);
+  expect((await api.request("/api/v1/listings", {}, { CATALOG_ENABLED: "true" })).status).toBe(503);
+});

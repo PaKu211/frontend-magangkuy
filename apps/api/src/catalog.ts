@@ -1,5 +1,7 @@
 import { exampleDate, filterJobs, type Job, keys, sorts, value } from "@mk/contracts/catalog";
 import { Hono } from "hono";
+import { databaseJobs } from "./catalog-store";
+import type { Config } from "./session";
 
 // Fixed teaching snapshot. Never represent these as applications to real employers.
 type Row = [
@@ -227,7 +229,7 @@ export const jobs: Job[] = rows.map(
   }),
 );
 // The teaching dataset is a fixed public snapshot. Never cache account-specific responses here.
-export function createCatalog(snapshot: Job[]) {
+export function createCatalog(snapshot: Job[], persistent = false) {
   const catalog = new Hono();
   let newest: Job[] | undefined;
   catalog.get("/", (c) => {
@@ -244,7 +246,10 @@ export function createCatalog(snapshot: Job[]) {
     )
       return bad();
     const simple =
-      !p.get("q") && (p.get("sort") ?? "newest") === "newest" && !keys.some((k) => p.has(k));
+      !persistent &&
+      !p.get("q") &&
+      (p.get("sort") ?? "newest") === "newest" &&
+      !keys.some((k) => p.has(k));
     if (simple && !newest) newest = filterJobs(snapshot, p);
     const result = simple && newest ? newest : filterJobs(snapshot, p);
     const cursor = p.get("cursor");
@@ -255,15 +260,40 @@ export function createCatalog(snapshot: Job[]) {
       items,
       total: result.length,
       nextCursor: start + limit < result.length ? items.at(-1)?.id : null,
-      asOf: exampleDate,
+      asOf:
+        snapshot[0]?.live?.asOf ??
+        (persistent ? new Date(Date.now() + 25200000).toISOString().slice(0, 10) : exampleDate),
+      persistent,
     });
   });
   catalog.get("/:id", (c) => {
     const job = snapshot.find((j) => j.id === c.req.param("id"));
     return job
-      ? c.json({ data: job, asOf: exampleDate })
+      ? c.json({
+          data: job,
+          asOf:
+            snapshot[0]?.live?.asOf ??
+            (persistent ? new Date(Date.now() + 25200000).toISOString().slice(0, 10) : exampleDate),
+          persistent,
+        })
       : c.json({ error: { code: "NOT_FOUND" } }, 404);
   });
   return catalog;
 }
-export const catalog = createCatalog(jobs);
+const demo = createCatalog(jobs);
+export const catalog = new Hono<{ Bindings: Config }>();
+catalog.on("GET", ["/", "/:id"], async (c) => {
+  const id = c.req.param("id");
+  const path = (id ? `/${encodeURIComponent(id)}` : "/") + new URL(c.req.url).search;
+  if (c.env?.CATALOG_ENABLED !== "true") return demo.request(path);
+  const url = c.env.HYPERDRIVE?.connectionString ?? c.env.DATABASE_URL;
+  try {
+    if (!url) throw Error();
+    const source = await databaseJobs(url, id);
+    const response = await createCatalog(source, true).request(path);
+    response.headers.set("Cache-Control", "no-store");
+    return response;
+  } catch {
+    return c.json({ error: { code: "CATALOG_UNAVAILABLE" } }, 503, { "Cache-Control": "no-store" });
+  }
+});

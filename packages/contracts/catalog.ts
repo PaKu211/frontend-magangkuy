@@ -17,7 +17,19 @@ export type Job = {
   company: string;
   city: string;
   mode: string;
-  durationWeeks: number;
+  durationWeeks: number | null;
+  live?: {
+    version: number;
+    asOf: string;
+    closesAt: string | null;
+    expired: boolean;
+    channel: "internal" | "redirect";
+    url: string | null;
+    payType: "paid" | "unpaid" | "unknown";
+    min: string | null;
+    max: string | null;
+    period: string | null;
+  };
   pay: number | null;
   verified: boolean;
   field: string;
@@ -30,7 +42,8 @@ export type Job = {
   logo: number;
 };
 const day = 86400000;
-export function days(job: Job, today = exampleDate) {
+export function days(job: Job, today = job.live?.asOf ?? exampleDate) {
+  if (job.live?.expired) return -1;
   return job.deadline === null
     ? null
     : Math.round((Date.parse(job.deadline) - Date.parse(today)) / day);
@@ -39,7 +52,10 @@ export function value(job: Job, key: Facet) {
   switch (key) {
     case "verified":
       return String(job.verified);
+    case "durationWeeks":
+      return job.durationWeeks === null ? "unknown" : String(job.durationWeeks);
     case "payType":
+      if (job.live) return job.live.payType;
       return job.pay === null ? "unknown" : job.pay === 0 ? "unpaid" : "paid";
     case "deadline": {
       const d = days(job);
@@ -60,7 +76,11 @@ const labels: Record<string, string> = {
   later: "Lebih dari 7 hari",
 };
 export function label(key: Facet, v: string) {
-  return key === "durationWeeks" ? `${v} minggu` : Object.hasOwn(labels, v) ? labels[v] : v;
+  return key === "durationWeeks" && v !== "unknown"
+    ? `${v} minggu`
+    : Object.hasOwn(labels, v)
+      ? labels[v]
+      : v;
 }
 export function filterJobs(jobs: Job[], p: URLSearchParams) {
   const words = (p.get("q") ?? "").trim().toLowerCase().split(/\s+/);

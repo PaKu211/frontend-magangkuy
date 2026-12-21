@@ -10,7 +10,8 @@ it("projects only approved, currently published listings and removes suspended p
     await db.exec(sql("001_identity"));
     await db.exec(sql("002_profile"));
     await db.exec("insert into mk.users(display_name) values('A')");
-    for (const file of ["003_domain", "fixtures/domain", "007_catalog"]) await db.exec(sql(file));
+    for (const file of ["003_domain", "fixtures/domain", "007_catalog", "008_catalog_metadata"])
+      await db.exec(sql(file));
     await db.exec("set role mk_runtime");
     const list = async () =>
       (await db.query("select title,company,expired from mk.published_catalog order by title"))
@@ -26,6 +27,7 @@ it("projects only approved, currently published listings and removes suspended p
     );
     expect(await list()).toEqual([]);
     await db.exec("reset role");
+    await db.exec(sql("rollback/008_catalog_metadata"));
     await db.exec(sql("rollback/007_catalog"));
     expect((await db.query("select count(*)::int as n from mk.listings")).rows).toEqual([{ n: 5 }]);
   } finally {

@@ -190,3 +190,22 @@ it.runIf(process.env.MK_TEST_PASSWORD)(
   },
   30000,
 );
+
+it.runIf(process.env.MK_TEST_PASSWORD)(
+  "F03–05 serves live PostgreSQL list and detail, rejects private ids",
+  async () => {
+    const live = { ...env, CATALOG_ENABLED: "true" };
+    const get = (suffix: string) => api.request(`/api/v1/listings${suffix}`, {}, live);
+    const result = await get("?q=partner%20open&mode=Hybrid&limit=1");
+    expect(result.status).toBe(200);
+    expect(await result.json()).toMatchObject({
+      persistent: true,
+      total: 1,
+      items: [{ id: process.env.MK_TEST_LISTING, company: "Partner X", live: { expired: false } }],
+    });
+    expect((await get(`/${process.env.MK_TEST_DRAFT}`)).status).toBe(404);
+    expect(await (await get(`/${process.env.MK_TEST_LISTING}`)).json()).toMatchObject({
+      data: { title: "open" },
+    });
+  },
+);

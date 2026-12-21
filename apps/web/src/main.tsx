@@ -66,6 +66,7 @@ function bookmarks(): string[] {
 const toggle = (list: string[], id: string) =>
   list.includes(id) ? list.filter((v) => v !== id) : [...list, id];
 function App() {
+  const [live, setLive] = useState(false);
   const [jobs, setJobs] = useState<Job[]>([]);
   const [status, setStatus] = useState<"loading" | "error" | "ready">("loading");
   const [attempt, retry] = useState(0);
@@ -79,6 +80,8 @@ function App() {
     async function load() {
       setStatus("loading");
       const all: Job[] = [];
+      let persistent = false;
+      const seen = new Set<string>();
       let cursor: string | null = null;
       do {
         const r = await fetch(
@@ -86,11 +89,19 @@ function App() {
           { signal: ctrl.signal, cache: attempt > 0 ? "reload" : "default" },
         );
         if (!r.ok) throw Error();
-        const data: { items: Job[]; nextCursor: string | null } = await r.json();
-        all.push(...data.items);
+        const data: { persistent?: boolean; items: Job[]; nextCursor: string | null } =
+          await r.json();
+        persistent = !!data.persistent;
+        for (const row of data.items) {
+          if (seen.has(row.id)) throw Error();
+          seen.add(row.id);
+          all.push(row);
+        }
+        if (data.nextCursor && data.nextCursor === cursor) throw Error();
         cursor = data.nextCursor;
       } while (cursor);
       if (!ctrl.signal.aborted) {
+        setLive(persistent);
         setJobs(all);
         setStatus("ready");
       }
@@ -113,6 +124,20 @@ function App() {
     const t = setTimeout(() => notify(null), 5500);
     return () => clearTimeout(t);
   }, [notice]);
+  useEffect(() => {
+    if (!live || status !== "ready") return;
+    const now = Date.now();
+    const next = Math.min(
+      86400000 - ((now + 25200000) % 86400000),
+      ...jobs.flatMap((j) =>
+        j.live?.closesAt && !j.live.expired
+          ? [Math.max(30000, Date.parse(j.live.closesAt) - now)]
+          : [],
+      ),
+    );
+    const timer = window.setTimeout(() => retry((n) => n + 1), next + 500);
+    return () => clearTimeout(timer);
+  }, [jobs, status, live]);
   const p = url.searchParams;
   const center = useReminders(jobs, saved, status === "ready");
   const docs = url.pathname === "/dokumen";
@@ -343,7 +368,22 @@ function App() {
               <ChevronDown />
             </div>
           </div>
-          <p className="demo">Data contoh · Simulasi {date(exampleDate)} WIB</p>
+          {live ? (
+            <div className="catalogSource">
+              <span>Katalog mitra · Waktu Indonesia Barat</span>
+              <button
+                type="button"
+                disabled={status === "loading"}
+                onClick={() => retry((n) => n + 1)}
+              >
+                Perbarui katalog
+              </button>
+            </div>
+          ) : (
+            status === "ready" && (
+              <p className="demo">Data contoh · Simulasi {date(exampleDate)} WIB</p>
+            )
+          )}
           {status === "loading" ? (
             <div className="grid" aria-busy="true">
               <div className="sk" />
@@ -391,7 +431,9 @@ function App() {
                         </span>
                         <span>
                           <Clock3 />
-                          {j.durationWeeks} minggu
+                          {j.durationWeeks
+                            ? `${j.durationWeeks} minggu`
+                            : "Durasi belum disebutkan"}
                         </span>
                         <b>{j.mode}</b>
                       </div>

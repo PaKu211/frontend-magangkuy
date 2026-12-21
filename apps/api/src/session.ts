@@ -6,6 +6,7 @@ export type Config = FileBindings & {
   PARTNER_ENABLED?: string;
   CAMPUS_ENABLED?: string;
   PERSONAL_ENABLED?: string;
+  CATALOG_ENABLED?: string;
   CLERK_ISSUER?: string;
   APP_ORIGIN?: string;
   DATABASE_URL?: string;

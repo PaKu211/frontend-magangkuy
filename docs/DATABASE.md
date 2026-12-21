@@ -179,3 +179,7 @@ Untuk rollback hentikan jadwal dan nonaktifkan API dokumen sebelum kembali ke Wo
 Terapkan 007_catalog.sql setelah 006 pada database uji. View mk.published_catalog membatasi hasil ke lowongan terbit yang waktu publikasinya sudah lewat dan kemitraannya aktif. Pemilik view harus dapat membaca organisasi. Peran mk_runtime hanya mendapat SELECT pada view, tanpa perlu membuka seluruh tabel organisasi. Kolom publik dipilih eksplisit dan tidak memuat URL sumber, anggota, lamaran atau data pelamar. Lowongan lewat tenggat tetap dapat dibaca dengan expired true. Pengiriman tetap memeriksa waktu dan kelayakan di transaksi terpisah.
 
 catalogPage di apps/api/src/catalog-store.ts membaca halaman 1–50 baris dengan koneksi TLS dan transaksi read-only. Urutan mengikuti status kedaluwarsa, publikasi terbaru dan UUID naik. Nilai uang dipertahankan sebagai teks desimal. Kursor adalah UUID terakhir. Bila baris tidak lagi terlihat, mulai ulang dari awal. Snapshot konsisten per permintaan saja. Rollback 007 menghapus view tanpa menghapus data lowongan. Jalankan rollback sebelum membatalkan migrasi 003.
+
+## 008 · Metadata katalog
+
+Setelah 007, migrasi 008_catalog_metadata.sql menambahkan field dan skills serta memperluas view dengan URL khusus kanal redirect. Simpan hanya tautan pendaftaran publik. Layanan memeriksa ulang URL sebelum menampilkannya. Sumber waktu adalah PostgreSQL. Rollback 008 mengembalikan proyeksi 007 dan mempertahankan kolom untuk mencegah kehilangan metadata. Matikan mode persisten sebelum rollback.

@@ -203,3 +203,9 @@ Seluruh rute dokumen M10 memakai kuota bersama setelah autentikasi dan sebelum p
 Saat kuota habis, respons 429 memuat kode RATE_LIMITED dan header Retry-After dalam detik. Tunggu sebelum mencoba ulang. Identitas sumber memakai HMAC-SHA-256 dari CF-Connecting-IP dengan DOCUMENT_RATE_SECRET di server. Sumber wajib berasal dari edge tepercaya. Tanpa sumber atau rahasia yang memadai, permintaan terautentikasi gagal dengan 503. X-Forwarded-For diabaikan. Perlindungan trafik anonim tetap diperlukan di edge.
 
 Karantina yang tidak dikonfirmasi selama 23 jam dapat dicabut otomatis. Setelah pencabutan, buat reservasi baru dengan kunci baru. Tidak tersedia endpoint HTTP untuk memicu pembersihan.
+
+## M14.7 · Katalog PostgreSQL
+
+GET /api/v1/listings dan detail UUID menggunakan mk.published_catalog bila CATALOG_ENABLED=true dan koneksi TLS tersedia. Mode ini tidak memerlukan Clerk. Respons menandai persistent, membawa asOf dalam WIB dan menyertakan live per posisi dengan versi, waktu penutupan, status, kanal, URL publik tersaring, rentang dan periode kompensasi. Durasi dapat bernilai null. Filter, pencarian dan urutan sama dengan kontrak F03. Daftar kosong tetap kosong. Kegagalan database menghasilkan 503 tanpa penggantian data contoh. Respons dinamis memakai no-store.
+
+Versi pilot memfilter snapshot maksimal 1.000 lowongan per permintaan dengan halaman hingga 50. Di atas kapasitas ini API menghentikan pemuatan dan mengembalikan 503. Pindahkan seluruh filter dan pengurutan ke SQL sebelum memperbesar kapasitas. UI mengambil semua halaman untuk filter lokal dan perbandingan. Detail HTTP mengambil satu UUID. Penyimpanan pilihan tetap per tab selama mode akun belum tersedia.

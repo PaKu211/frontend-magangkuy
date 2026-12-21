@@ -92,3 +92,58 @@ test("filter preview is reversible and missing detail recovers", async ({ page }
   await dialog.getByRole("button", { name: "Tutup" }).click();
   await expect(page.getByRole("article")).toHaveCount(12);
 });
+
+test("persistent catalogue filters by skill and keeps deadlines, amounts and links accurate", async ({
+  page,
+}, info) => {
+  const job = {
+    id: "12233a26-c6a1-40d9-b03b-004e570c8810",
+    title: "Data Engineer",
+    company: "Studio Karsa",
+    city: "Tangerang Selatan",
+    mode: "Hybrid",
+    durationWeeks: null,
+    pay: 2000000,
+    verified: true,
+    field: "Teknologi",
+    deadline: "2030-02-02",
+    published: "2030-01-15T02:00:00Z",
+    skills: ["SQL", "Python"],
+    task: "Bangun alur pemrosesan data.",
+    requirement: "Menguasai SQL.",
+    benefits: "Mentoring",
+    logo: 1,
+    live: {
+      asOf: "2030-02-01",
+      version: 1,
+      closesAt: "2030-02-02T08:30:00Z",
+      expired: false,
+      channel: "redirect",
+      url: "https://example.org/jobs",
+      payType: "paid",
+      min: "2000000",
+      max: "3000000",
+      period: "month",
+    },
+  };
+  await page.route("**/api/v1/listings?*", (route) =>
+    route.fulfill({ json: { items: [job], persistent: true, nextCursor: null } }),
+  );
+  await page.goto("/jelajah");
+  await page.getByRole("searchbox").fill("SQL");
+  await expect(page.getByText("1 hari lagi")).toBeVisible();
+  await page.getByRole("link", { name: "Data Engineer" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toContainText("Rp2.000.000 – Rp3.000.000 / bulan");
+  await expect(dialog).toContainText(/15[.:]30/);
+  await expect(dialog.getByRole("link")).toHaveAttribute("href", job.live.url);
+  await page.evaluate(() => document.fonts.ready);
+  expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+  await page.screenshot({ path: info.outputPath("live.png") });
+  await page.keyboard.press("Escape");
+  job.live.expired = true;
+  await page.getByText("Perbarui katalog").click();
+  await expect(page.getByText("Ditutup", { exact: true })).toBeVisible();
+  await page.getByRole("link", { name: "Data Engineer" }).click();
+  await expect(dialog.getByRole("link")).toHaveCount(0);
+});

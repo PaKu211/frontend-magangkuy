@@ -33,6 +33,22 @@ export function Logo({ j }: { j: Pick<Job, "logo"> }) {
   );
 }
 export function money(j: Job) {
+  if (j.live?.payType === "paid") {
+    const { min, max, period } = j.live;
+    const rupiah = (n: string) => `Rp${BigInt(n).toLocaleString("id-ID")}`;
+    const amount = min
+      ? rupiah(min) + (max && min !== max ? ` – ${rupiah(max)}` : "")
+      : max
+        ? `Hingga ${rupiah(max)}`
+        : "Berbayar";
+    const unit = new Map([
+      ["month", "bulan"],
+      ["week", "minggu"],
+      ["day", "hari"],
+      ["hour", "jam"],
+    ]);
+    return period ? `${amount} / ${unit.get(period) ?? period}` : amount;
+  }
   return j.pay === null
     ? "Belum disebutkan"
     : j.pay === 0
@@ -216,21 +232,51 @@ export function Details({ j }: { j: Job }) {
       <h4>Fasilitas</h4>
       <p>{j.benefits}</p>
       <h4>Sumber dan pendaftaran</h4>
-      <p>
-        Data simulasi Magangkuy · Diperiksa {date(j.published)}.{" "}
-        {days(j) !== null && Number(days(j)) < 0
-          ? "Pendaftaran sudah ditutup."
-          : "Lowongan contoh ini tidak menerima lamaran."}
-      </p>
+      {j.live ? (
+        <div className="liveSource">
+          <strong>
+            {j.live.channel === "redirect" ? "Pendaftaran eksternal" : "Pendaftaran internal"}
+          </strong>
+          <p>
+            Terbit {date(j.published)} · {j.company}
+          </p>
+          {j.live.expired ? (
+            <p>Pendaftaran sudah ditutup.</p>
+          ) : j.live.channel === "internal" ? (
+            <p>Pengiriman internal belum diaktifkan.</p>
+          ) : j.live.url ? (
+            <a href={j.live.url} target="_blank" rel="noopener noreferrer">
+              Buka pendaftaran di {new URL(j.live.url).hostname} ↗
+            </a>
+          ) : (
+            <p>Tautan pendaftaran tidak tersedia.</p>
+          )}
+        </div>
+      ) : (
+        <p>
+          Data simulasi Magangkuy · Diperiksa {date(j.published)}.{" "}
+          {days(j) !== null && Number(days(j)) < 0
+            ? "Pendaftaran sudah ditutup."
+            : "Lowongan contoh ini tidak menerima lamaran."}
+        </p>
+      )}
     </div>
   );
 }
 const facts: [string, (j: Job) => string][] = [
   ["Lokasi", (j) => j.city],
   ["Sistem kerja", (j) => j.mode],
-  ["Durasi", (j) => `${j.durationWeeks} minggu`],
+  ["Durasi", (j) => (j.durationWeeks ? `${j.durationWeeks} minggu` : "Belum disebutkan")],
   ["Uang saku", money],
-  ["Tenggat", (j) => (j.deadline ? `${date(j.deadline)} · 23.59 WIB` : "Belum disebutkan")],
+  [
+    "Tenggat",
+    (j) =>
+      j.live?.closesAt
+        ? `${new Date(Date.parse(j.live.closesAt) - (j.live.closesAt.endsWith("T17:00:00.000Z") ? 1 : 0)).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Jakarta" })} WIB`
+        : j.deadline
+          ? `${date(j.deadline)} · 23.59 WIB`
+          : "Belum disebutkan",
+  ],
   ["Sumber", (j) => (j.verified ? "Mitra kampus" : "Sumber eksternal")],
 ];
 export function Compare({

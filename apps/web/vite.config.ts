@@ -8,6 +8,7 @@ const env = loadEnv("development", import.meta.dirname, [
   "PARTNER_ENABLED",
   "CAMPUS_ENABLED",
   "PERSONAL_ENABLED",
+  "CATALOG_ENABLED",
   "APP_ORIGIN",
   "CLERK_ISSUER",
   "DATABASE_URL",
