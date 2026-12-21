@@ -114,3 +114,11 @@ M13 dan M14 sudah digabungkan ke magangkuy. Basis M14.2 adalah 9496e33. Integras
 Lokal lulus lint, typecheck, build, 41 tes Vitest dan pnpm test:postgres pada PostgreSQL 17.12. Dua koneksi menghasilkan satu pengajuan. Kegagalan outbox diuji di PGlite. Rollback skema diuji pada data sementara menggunakan packages/db/rollback/003_domain.sql. Untuk kembali ke aplikasi sebelumnya, pertahankan data 003 dan hentikan penulisan baru.
 
 Berikutnya M14.3 dapat dimulai dengan adapter bookmark dan lamaran eksternal per pemilik, validasi sesi melalui adapter uji, pemetaan versi dan idempotensi. Lanjutkan integrasi Clerk saat akses pulih. Jangan memakai identitas browser sebagai otorisasi. Aktivasi jalur internal, storage, pekerja notifikasi dan pilot tetap menunggu validasi layanan nyata.
+
+## M14.3 · API akun · 21 Desember 2026
+
+Basis 54fc7d9 dari PR #6. Branch feat/m14-3-personal-api bergantung pada 003. Tinjau PR #6 lebih dahulu. Lihat apps/api/src/personal.ts dan personal-store.ts, packages/contracts/personal.ts, migrasi 004_personal.sql dan docs/API.md. Bookmark, lamaran eksternal, catatan, arsip serta riwayat memakai transaksi PostgreSQL per pemilik. Tidak ada migrasi cloud, perubahan data nyata, aktivasi flag atau deployment.
+
+Lokal lulus 44 tes Vitest, tiga skenario tambahan dengan PostgreSQL 17.12 lewat TLS, dua penulis bersamaan, rollback, lint, typecheck, build dan Worker dry-run. Tes browser tidak diulang lokal. Untuk rollback layanan, nonaktifkan PERSONAL_ENABLED. Risiko rollback skema ada di docs/DATABASE.md.
+
+Selanjutnya hubungkan katalog database dan UI akun setelah sesi tersedia. Jangan menyamakan ID contoh dengan ID produksi atau memindahkan isi tab otomatis. Edit metadata eksternal, agregasi dashboard, adapter dokumen, pengingat, pembersihan request_keys dan layanan mitra tetap pekerjaan lanjutan. M14.1 menunggu akses Clerk. Jalur internal dan pilot tetap nonaktif.

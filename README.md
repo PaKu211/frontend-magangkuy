@@ -145,4 +145,12 @@ Lihat [hasil N01–08](docs/QA.md#m14--hasil-lokal) dan [simulasi biaya](docs/OP
 
 Migrasi dan tes lokal tersedia di packages/db. Jalankan `pnpm test` untuk skenario PGlite. Untuk dua koneksi PostgreSQL nyata gunakan `pnpm test:postgres` sebagai pengguna biasa dengan Bash, OpenSSL, initdb, pg_ctl dan psql PostgreSQL 15+ di PATH. Skrip membuat cluster sementara pada 127.0.0.1 port 55432 dan membersihkannya setelah pengujian. Tidak memerlukan DATABASE_URL atau akun cloud.
 
-Baca [urutan migrasi dan rollback](docs/DATABASE.md) serta [cakupan tes](docs/QA.md). Antarmuka masih menggunakan simulasi. Integrasi layanan persisten akan dilakukan melalui adapter API.
+Baca [urutan migrasi dan rollback](docs/DATABASE.md) serta [cakupan tes](docs/QA.md). Antarmuka masih menggunakan simulasi. Adapter akun M14.3 dijelaskan di bawah.
+
+## M14.3 · API akun dan PostgreSQL
+
+Bookmark, lamaran eksternal, arsip, riwayat dan catatan memiliki adapter persisten. Jalankan `pnpm test` untuk validasi kontrak dan `pnpm test:postgres` untuk pengujian HTTP dengan PostgreSQL sementara melalui TLS. Uji lokal menggunakan dua akun sintetis dan tidak menghubungi Clerk. Verifikator sintetis hanya berada di berkas tes.
+
+Mode akun nonaktif secara default. Untuk lingkungan akun, terapkan migrasi 001–004 dan gunakan kredensial runtime dengan TLS terverifikasi. Server memerlukan AUTH_ENABLED=true, PERSONAL_ENABLED=true, APP_ORIGIN, CLERK_ISSUER serta DATABASE_URL atau binding HYPERDRIVE. Jangan memasukkan rahasia ke variabel frontend. Lihat [kontrak API](docs/API.md) dan [prosedur migrasi](docs/DATABASE.md).
+
+UI masih menggunakan data contoh per tab. ID katalog simulasi tidak otomatis tersedia di PostgreSQL. Menyalakan flag server tidak mengunggah data browser dan tidak mengaktifkan antarmuka login.

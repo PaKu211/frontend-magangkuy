@@ -66,7 +66,7 @@ Tanggal terakhir pada UI adalah 30 Januari. Mengirim POST events dengan toStatus
 
 GET /api/v1/listings menerima q (maksimal 160 karakter), mode, city, field, durationWeeks, payType (paid, unpaid, unknown), verified (true, false), deadline (soon, later, closed, unknown), sort (newest, closing, pay), cursor dan limit 1–50. Ulangi nama parameter untuk OR, gabungkan jenis untuk AND. Pencarian semua kata mencakup keahlian. Lowongan ditutup di akhir hasil. Cursor snapshot menggunakan ID terakhir dari kueri yang sama. Respons items, total, nextCursor dan asOf. GET /api/v1/listings/{id} memberi data dan asOf atau 404. Filter tidak dikenal pada dimensi yang didukung memberi 422.
 
-Demo memuat seluruh snapshot kecil dan memakai fungsi filter bersama di browser dan API. Untuk katalog dinamis pindahkan filter dan paging ke kueri database dengan cursor waktu dan ID. GET/PUT/DELETE bookmark akun tetap menunggu autentikasi. Saat ini browser menyimpan ID sintetis saja di sessionStorage. Jangan memasukkan catatan atau data pribadi di URL.
+Demo memuat seluruh snapshot kecil dan memakai fungsi filter bersama di browser dan API. Untuk katalog dinamis pindahkan filter dan paging ke kueri database dengan cursor waktu dan ID. GET, PUT dan DELETE bookmark akun tersedia melalui M14.3 setelah autentikasi. Saat ini browser menyimpan ID sintetis saja di sessionStorage. Jangan memasukkan catatan atau data pribadi di URL.
 
 ## M6 · Adapter lokal
 
@@ -76,7 +76,7 @@ Tiap peristiwa memiliki seq mulai 1, stage dan at UTC. UI menampilkan WIB. Catat
 
 ## M7 · F06 di browser
 
-Rute /lamaran/baru dan /lamaran/{id}/edit menggunakan Draft dan externalEntry di packages/contracts/tracker.ts. ID eksternal memakai awalan ext- dan UUID mandiri. Entry.external opsional membuat entri M6 tetap terbaca. Tidak ada listing, email, permintaan impor atau POST anonim. Endpoint POST /applications/external di atas tetap rancangan untuk mode akun.
+Rute /lamaran/baru dan /lamaran/{id}/edit menggunakan Draft dan externalEntry di packages/contracts/tracker.ts. ID eksternal memakai awalan ext- dan UUID mandiri. Entry.external opsional membuat entri M6 tetap terbaca. Tidak ada listing, email, permintaan impor atau POST anonim. Endpoint POST /applications/external tersedia di adapter M14.3.
 
 Posisi dan perusahaan masing-masing 1–140 karakter. Sumber HTTPS opsional maksimal 2.048 karakter tanpa kredensial. Duplikasi diperiksa berdasarkan pasangan posisi dan perusahaan yang dinormalisasi atau URL tanpa fragmen dan parameter pelacakan umum. Pemeriksaan mencakup arsip dan mengecualikan ID yang sedang diedit. Konfirmasi eksplisit mengizinkan entri terpisah.
 
@@ -162,3 +162,26 @@ Semua rute berikut berada di /api/v1. Wajib Bearer, AUTH_ENABLED, PARTNER_ENABLE
 Semua keputusan menyertakan reason sepanjang 1–600 karakter. Selain perubahan kemitraan, versi dikirim melalui If-Match berupa angka dalam tanda kutip. Versi hilang menghasilkan 428, prasyarat usang 412 dan input tidak sah 422. Respons sukses berisi id dan status. Alasan pada lowongan bisa dibaca mitra. Jangan mencantumkan identitas atau menyalin keterangan pelapor.
 
 CampusPort harus memuat sesi, MFA, kewenangan admin, keanggotaan aktif, konflik perusahaan dan waktu dari sumber tepercaya dalam transaksi yang sama dengan keputusan dan audit. Parameter rute hanya memilih sumber daya. Kunci baris dan keunikan pengaduan wajib ditegakkan di penyimpanan sebelum aktivasi. Adapter produksi belum tersedia.
+
+## M14.3 · Adapter akun F05–07 dan F09
+
+Semua jalur berikut menggunakan prefix /api/v1, Bearer dan respons private, no-store. Server memilih pemilik dari issuer dan subject terverifikasi. Flag AUTH_ENABLED dan PERSONAL_ENABLED harus aktif bersama. Origin yang dikirim harus sesuai APP_ORIGIN. Sesi hilang atau tidak sah menghasilkan 401, akun nonaktif 403 dan konfigurasi atau database tidak tersedia 503. Endpoint menolak field tambahan dan parameter kueri berulang.
+
+| Jalur | Perilaku |
+|---|---|
+| GET /me/bookmarks | items berisi id lowongan dan createdAt. Gunakan UUID PostgreSQL untuk mutasi. |
+| PUT atau DELETE /me/bookmarks/{id} | Tanpa badan. Respons 204 berulang. PUT memerlukan lowongan terbit yang dapat dibaca. |
+| POST /applications/external | Contoh F06 di atas. Status preparing tanpa submittedAt atau submitted dengan submittedAt tidak di masa depan. sourceUrl opsional HTTPS tanpa kredensial. Tanggal memakai precision date dan batas eksklusif tengah malam WIB. Jika posisi dan perusahaan atau URL sama, gunakan confirmDuplicate=true hanya setelah pengguna setuju. |
+| GET /applications | Filter opsional kind, status, archived=true atau false. Tanpa filter arsip, kedua kelompok disertakan. Daftar tidak berisi catatan. |
+| GET /applications/{id} | Snapshot, waktu, notes privat, version dan ETag. |
+| PATCH /applications/{id} | Badan hanya berisi archived bertipe boolean. Memerlukan If-Match. Tidak mengubah status atau menambah riwayat. |
+| GET /applications/{id}/events | Riwayat pemilik menurut seq. Setiap entri berisi fromStatus, toStatus, origin dan occurredAt. |
+| POST /applications/{id}/events | toStatus dan occurredAt opsional untuk lamaran eksternal, dengan If-Match. Waktu yang mendahului tahap pengiriman atau tahap seleksi sebelumnya ditolak. Jalur internal tetap memerlukan adapter mitra. |
+| POST /applications/{id}/notes | body berisi 1–4.000 karakter. Mengembalikan id dan versi catatan. |
+| PATCH atau DELETE /notes/{id} | If-Match memakai versi catatan. PATCH menerima body baru. DELETE tanpa badan mengembalikan 204. Baca ulang detail setelah mutasi untuk mendapatkan versi lamaran terbaru. |
+
+Daftar bookmark dan lamaran memakai limit 1–50, default 20. Teruskan nextCursor ke cursor dengan filter yang sama. Urutan UUID menaik. Kursor null menandakan halaman terakhir.
+
+Setiap POST di atas memerlukan Idempotency-Key berupa UUID. Replay memeriksa kembali pemilik dan mengembalikan tanda terima awal. Mengubah isi atau versi pada kunci yang sama menghasilkan 409. POST pembuatan mengembalikan 201 dengan Location dan ETag. Transisi berhasil mengembalikan 200. Objek asing dan tidak ada menghasilkan 404. If-Match berupa versi dalam tanda kutip. Versi hilang menghasilkan 428 dan versi usang 412. Batas JSON untuk pembuatan eksternal dan catatan adalah 32.000 byte.
+
+Rute personal memeriksa riwayat dan perubahan tahap terlebih dahulu saat aktif. Bila adapter mitra terpasang dan PARTNER_ENABLED aktif, permintaan untuk objek yang tidak ditemukan pada jalur personal diteruskan ke pemeriksaan akses mitra. Tanpa PERSONAL_ENABLED, jalur lama tetap berlaku.

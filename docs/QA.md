@@ -96,3 +96,13 @@ Jalankan pnpm test untuk seluruh Vitest atau pnpm exec vitest run packages/db/do
 - N07 memakai pnpm test:postgres untuk menjalankan EXPLAIN ANALYZE dan dua sesi PostgreSQL. Penulis pertama menunggu bukti bahwa sesi kedua tertahan pada kunci. Setelah commit, sesi kedua harus gagal pada indeks one_submission. Jumlah lamaran, event, lampiran dan entri outbox harus masing-masing satu.
 
 Pada 21 Desember 2026, skenario tersebut lulus lokal dengan PostgreSQL 17.12 dan PGlite. Pengujian sesi native memakai loopback di port 55432 dengan data sementara dan autentikasi SCRAM. Belum mencakup pooler terkelola, sesi Clerk, storage privat atau penjadwal staging.
+
+## M14.3 · Pengujian adapter akun
+
+Pada 21 Desember 2026, pnpm test lulus 44 kasus termasuk validasi input, sesi tidak sah, flag nonaktif, origin asing, batas badan, waktu dan URL. pnpm test:postgres lulus tiga skenario tambahan melalui Hono dan PostgreSQL 17.12. Klien memakai role nonpemilik dan sertifikat TLS sementara. Hanya verifikasi identitas yang diganti di pengujian.
+
+- F05 menyimpan dan menghapus bookmark berulang pada koneksi berbeda. Draf ditolak dan bookmark akun kedua tetap kosong.
+- F06–09 menguji dua POST bersamaan dengan kunci sama, konflik isi, deteksi duplikat, konfirmasi, catatan privat, penolakan lintas pemilik, status, riwayat, pagination dan dua perubahan arsip dengan versi sama. Satu berhasil dan satu menghasilkan 412.
+- F06 memeriksa tanggal pengiriman, zona dan batas eksklusif pada akun kedua. Rollback 004 dan penerapan ulang menjaga baris lamaran. Pengujian koneksi bersamaan M14.2 tetap dijalankan.
+
+Belum diuji melalui sesi Clerk nyata, pooler staging atau antarmuka pengguna akun. Pengujian ini tidak mengubah status kesiapan pilot.

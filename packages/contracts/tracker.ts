@@ -204,13 +204,13 @@ export function validateDraft(d: Draft, at: string) {
   if (d.note.length > 4000) errors.note = "Maksimal 4.000 karakter.";
   return errors;
 }
-const normalize = (s: string) =>
+export const normalizeExternal = (s: string) =>
   s
     .normalize("NFKC")
     .toLowerCase()
     .replace(/[\p{P}\s]+/gu, " ")
     .trim();
-function key(source: string) {
+export function externalSourceKey(source: string) {
   const u = sourceUrl(source.trim());
   if (!u) return "";
   u.hash = "";
@@ -220,13 +220,13 @@ function key(source: string) {
   return u.href.replace(/\/$/, "");
 }
 export function duplicate(rows: Entry[], d: Draft, ignore?: string) {
-  const link = key(d.source);
+  const link = externalSourceKey(d.source);
   return rows.find(
     (r) =>
       r.id !== ignore &&
-      ((normalize(r.title) === normalize(d.title) &&
-        normalize(r.company) === normalize(d.company)) ||
-        (link && link === key(r.external?.source ?? ""))),
+      ((normalizeExternal(r.title) === normalizeExternal(d.title) &&
+        normalizeExternal(r.company) === normalizeExternal(d.company)) ||
+        (link && link === externalSourceKey(r.external?.source ?? ""))),
   );
 }
 export function externalEntry(d: Draft, at: string, previous?: Entry): Entry {
