@@ -1,0 +1,63 @@
+# Kontrak HTTP v1
+
+Prefix /api/v1. JSON UTF-8, UUID, RFC 3339 dengan offset. Kecuali GET publik, kirim Authorization Bearer sesi Clerk. Server menetapkan aktor. Reject field asing. Cursor opaque, limit default 20 maksimum 50. Daftar mengembalikan items dan nextCursor nullable. Detail mengembalikan data dan version. Gunakan ETag versi kuat pada resource berversi. PATCH dan transisi mensyaratkan If-Match. POST pembentuk resource mensyaratkan Idempotency-Key acak unik per aksi. Replay identik mengembalikan hasil semula setelah cek ulang izin. Isi berbeda pada key sama menghasilkan 409.
+
+| ID | Operasi relatif | Masukan → hasil |
+|---|---|---|
+| F01 F02 | GET, PATCH /me | Sesi valid → profil. Patch displayName, timezone, programId, preferences |
+| F03 F04 | GET /listings dan /listings/{id} | q, mode, city, payType, durationWeeks, verified, cursor → kartu atau detail publik |
+| F05 | GET /me/bookmarks, PUT dan DELETE /me/bookmarks/{listingId} | Daftar atau keadaan target, mutasi 204 |
+| F06 | POST /applications/external | Snapshot posisi, perusahaan, status awal → 201 dan Location |
+| F07 F09 | GET /applications, GET dan PATCH /applications/{id} | filter status, archived, kind. Patch archived saja untuk internal |
+| F07 F16 | GET dan POST /applications/{id}/events | Riwayat atau toStatus, occurredAt opsional eksternal → versi baru |
+| F08 | GET /me/dashboard | counts, overdue, today, upcoming dan zona |
+| F09 | POST /applications/{id}/notes, PATCH dan DELETE /notes/{id} | body → catatan pribadi atau 204 |
+| F10 | POST /reminders, PATCH dan DELETE /reminders/{id} | applicationId atau listingId, kind, dueAt, zone, channel |
+| F10 | GET /notifications, PUT /notifications/{id}/read | Daftar atau tanda baca idempoten |
+| F11 | POST /me/privacy-requests, GET /me/privacy-requests/{id} | kind, format → 202, status dan akses sementara setelah otorisasi ulang |
+| F12 | POST /documents/uploads, POST /documents/{id}/versions, GET /documents | kind, bytes, mediaType → izin unggah terbatas. Konfirmasi objectKey terkait → quarantine |
+| F12 | POST /document-versions/{id}/access | applicationId jika perekrut → URL privat singkat atau 404 |
+| F13 | POST /imports/preview | text, locale → fields, evidence, warnings. Tidak membuat listing |
+| F14 | POST /partner/listings, PATCH /partner/listings/{id}, POST /partner/listings/{id}/submit | Payload katalog → draft atau pending |
+| F14 F18 | POST /campuses/{id}/reviews | listingId, version, decision, reason → status |
+| F15 | POST /applications/internal | listingId, documentVersionIds, consentVersion, confirmed → 201 |
+| F16 | GET /partner/listings/{id}/candidates | Hanya profil bersama, id pengajuan, status dan lampiran diizinkan |
+| F17 | POST /listings/{id}/reports, PATCH /reports/{id} | category, details atau keputusan moderator → nomor laporan |
+| F18 | PATCH /campuses/{id}/memberships/{memberId}, PATCH /campuses/{id}/partnerships/{companyId} | state, reason → status teraudit |
+| F18 | GET /campuses/{id}/summary | rentang waktu → hitungan agregat dengan pembatasan kelompok kecil |
+
+## Contoh pengujian kontrak F06
+
+~~~json
+{
+  "title": "Frontend Intern",
+  "company": "Perusahaan Contoh",
+  "sourceUrl": "https://example.org/intern",
+  "status": "preparing",
+  "closesAt": "2027-01-31T00:00:00+07:00",
+  "sourceZone": "Asia/Jakarta",
+  "precision": "date"
+}
+~~~
+
+~~~json
+{
+  "data": {
+    "id": "00000000-0000-4000-8000-000000000001",
+    "kind": "external",
+    "status": "preparing",
+    "submittedAt": null
+  },
+  "version": 1
+}
+~~~
+
+Tanggal terakhir pada UI adalah 30 Januari. Mengirim POST events dengan toStatus submitted dan waktu sah membuat versi 2. Dua klien memakai versi 1, hanya satu yang boleh berhasil.
+
+## Kesalahan
+
+~~~json
+{"error":{"code":"LISTING_CLOSED","message":"Pendaftaran sudah ditutup.","fields":{},"requestId":"example-01"}}
+~~~
+
+400 JSON rusak, 401 sesi, 403 peran, 404 objek tak ada atau privat lintas pemilik, 409 konflik bisnis, 412 versi usang, 413 terlalu besar, 415 format salah, 422 validasi bidang, 428 prasyarat versi hilang, 429 kuota dengan Retry-After, 503 layanan terganggu. Jangan membocorkan stack, token atau detail objek lain. Retry otomatis hanya untuk operasi aman atau replay dengan kunci sama. Saat implementasi, hasilkan OpenAPI dari kontrak Zod dan uji contoh ini terhadap handler aktual.

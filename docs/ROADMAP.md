@@ -1,0 +1,33 @@
+# Urutan implementasi dan batas rilis
+
+Satu perubahan kecil yang bisa diuji per PR. Tabel menunjukkan dependensi dan bukti penyelesaian, bukan persentase kemajuan.
+
+| Tahap | Dependensi | Artefak dan bukti |
+|---|---|---|
+| M0 Produk | Ringkasan riset | Tinjau P1–P5 dan asumsi dengan pengguna |
+| M1 Arsitektur | M0 | ADR, kamus data, kontrak, uji pilihan hosting |
+| M2 Desain | M0 | Token, prototype 320/390/1440, uji tugas |
+| M3 Fondasi | M1 dan token M2 | Workspace, CI, health check dan build tanpa akun cloud |
+| M4 Identitas | M3 | Clerk dev, profil dan isolasi T01–02 |
+| M5 Direktori | M4 | Fixture terkurasi, filter dan simpan T03–05 |
+| M6 Pelacakan | M4 | Mesin status, histori, catatan dan ekspor T07, T09, T11 |
+| M7 Eksternal | M6 | Input manual T06 tanpa AI |
+| M8 Beranda | M5–M7 | Agregasi dan urutan tenggat T08 |
+| M9 Pengingat | M8 | Jadwal, in-app dan retry T10. Rilis personal setelah T01–11 lulus |
+| M10 Berkas | M4 | Upload privat, karantina dan versi T12 |
+| M11 Impor | M7 | Benchmark T13 dan flag mati secara default |
+| M12 Mitra | M5, M6, M10 | Draf, pengajuan dan status T14–16 pada organisasi uji |
+| M13 Kampus | M12 | Moderasi, verifikasi, laporan T17–18. Aktifkan jalur internal hanya sesudah T14–18 lulus |
+| M14 Kualitas | Semua modul rilis | N01–08, restore, evaluasi biaya |
+| M15 Pilot | M14 dan persetujuan | Hasil KPI, daftar masalah, keputusan lanjut |
+| M16 Produksi | M15 | Akun institusi, SOP, observabilitas, rollback |
+| M17 Akademik | Evaluasi M16 | PRD baru untuk logbook, pembimbing, penilaian |
+
+## Irisan kerja pertama
+
+1. FND-01. Buat workspace produk terisolasi. Pin Node LTS dan pnpm, TypeScript strict, lint dan test. Pertahankan npm dan folder tugas lama. Uji build bersih tanpa secret.
+2. FND-02. Tambahkan Hono GET /api/v1/health yang hanya mengembalikan status, halaman React dengan token dan navigasi, kontrak Zod serta smoke test. Tanpa panggilan cloud.
+3. FND-03. Migrasi awal users, identities, organizations dan memberships pada PostgreSQL sementara. Buktikan sesi A, B dan tanpa konteks di pool yang sama.
+4. FND-04. Implementasikan satu alur vertikal dari katalog fixture ke bookmark dan kembali setelah login. Pisahkan adapter pengujian dari build produksi. Lampirkan bukti mobile dan desktop.
+
+Jika repo produk belum terpisah, gunakan direktori product/ untuk workspace dan jalankan perintah produk dari sana. Hindari nested Git repository. Saat dipindahkan, pertahankan sejarah perubahan dokumentasi dan sesuaikan jalur CI.
