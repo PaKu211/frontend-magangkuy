@@ -30,4 +30,4 @@ Satu perubahan kecil yang bisa diuji per PR. Tabel menunjukkan dependensi dan bu
 3. FND-03. Migrasi awal users, identities, organizations dan memberships pada PostgreSQL sementara. Buktikan sesi A, B dan tanpa konteks di pool yang sama.
 4. FND-04. Implementasikan satu alur vertikal dari katalog fixture ke bookmark dan kembali setelah login. Pisahkan adapter pengujian dari build produksi. Lampirkan bukti mobile dan desktop.
 
-Branch magangkuy memakai root workspace mandiri. Buka PR fitur ke magangkuy. Jangan merge branch produk ke main akademik.
+Sejak PR #5, gunakan main sebagai dasar pengembangan dan target PR produk.

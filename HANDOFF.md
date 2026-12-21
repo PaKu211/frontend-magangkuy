@@ -1,5 +1,9 @@
 # Serah terima · 21 Desember 2026
 
+## Jalur pengembangan aktif
+
+PR #5 sudah digabungkan pada e0c859b. Gunakan main untuk pengembangan dan target PR berikutnya. Referensi ke branch magangkuy di catatan sebelumnya bersifat historis. Tinjau pekerjaan backend secara berurutan dari PR #6 hingga #9.
+
 ## Posisi terakhir
 
 Paket spesifikasi 1.0 siap untuk review. Arah produk disetujui pemilik. Detail syarat penerimaan dan kebijakan institusi masih berupa usulan. M0–M2 memiliki rancangan tertulis. Validasi pengguna, pemilihan hosting melalui pengujian dan layar lengkap belum selesai. M3 memiliki fondasi yang dapat dijalankan secara lokal.
@@ -19,7 +23,7 @@ Lanjutkan M4 untuk autentikasi Clerk dan FND-04. Siapkan pengujian lima tugas ma
 
 ## Teks pembuka untuk agen baru
 
-> Baca AGENTS.md, HANDOFF.md dan MAGANGKUY.md di branch dokumentasi. Periksa kondisi Git yang aktual dan ambil tugas siap berikut di docs/ROADMAP.md. Pertahankan tugas kuliah. Implementasikan irisan terkecil yang dapat diuji, jalankan tes dan perbarui bukti serta langkah berikutnya. Jangan aktifkan layanan berbayar atau menerbitkan data pengguna.
+> Baca AGENTS.md, HANDOFF.md dan MAGANGKUY.md di main. Periksa kondisi Git yang aktual dan ambil tugas siap berikut di docs/ROADMAP.md. Pertahankan tugas kuliah. Implementasikan irisan terkecil yang dapat diuji, jalankan tes dan perbarui bukti serta langkah berikutnya. Jangan aktifkan layanan berbayar atau menerbitkan data pengguna.
 
 ## Format entri lanjutan
 

@@ -19,4 +19,4 @@
 
 Jalankan python3 tools/check_docs.py dari root paket dokumentasi. Untuk aplikasi baca scripts yang benar-benar tersedia. Sesudah M3, sediakan perintah lint, typecheck, test dan build melalui pnpm serta test:e2e untuk alur browser. Jangan melaporkan perintah yang tidak dijalankan sebagai lulus.
 
-Gunakan branch terpisah dan commit yang menjelaskan tujuan. PR memuat ID kebutuhan, ringkasan dampak, bukti tes, risiko biaya/privasi, migrasi, rollback dan bagian belum diuji. Jangan merge atau deploy di luar permintaan. Perbarui HANDOFF sebelum berhenti, termasuk jika terblokir. Jangan menyimpan isi percakapan, data pribadi, token, nama responden atau tautan akses privat dalam catatan agen.
+Mulai dari main terbaru dan arahkan PR ke main. Branch magangkuy adalah jalur lama. Gunakan commit yang menjelaskan tujuan. PR memuat ID kebutuhan, ringkasan dampak, bukti tes, risiko biaya/privasi, migrasi, rollback dan bagian belum diuji. Jangan merge atau deploy di luar permintaan. Perbarui HANDOFF sebelum berhenti, termasuk jika terblokir. Jangan menyimpan isi percakapan, data pribadi, token, nama responden atau tautan akses privat dalam catatan agen.
