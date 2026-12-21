@@ -165,7 +165,12 @@ export function partnerRoutes(verify: typeof authenticate, port?: PartnerPort) {
   app.get("/partner/assigned", handle("assigned"));
   app.get("/partner/listings/:id/candidates", handle("list"));
   app.post("/applications/internal", limit, handle("apply"));
-  app.post("/applications/:id/events", limit, handle("move"));
+  // personalRoutes enforces the shared 32 KB limit before delegating.
+  app.post(
+    "/applications/:id/events",
+    (c, next) => (c.req.raw.bodyUsed ? next() : limit(c, next)),
+    handle("move"),
+  );
   app.get("/applications/:id/events", handle("history"));
   return app;
 }
