@@ -64,3 +64,9 @@ Clerk tetap ditunda. Gunakan data sintetis satu tab, tanpa sinkronisasi, scrapin
 Basis 99e23c8. F08/T08 di /beranda menggabungkan bookmark M5 dan lamaran M6–M7 secara lokal. Lihat apps/web/src/home.tsx, packages/contracts/dashboard.ts dan docs/API.md. Tes domain di tests/core.test.ts dan browser di tests/dashboard.e2e.ts mencakup pergantian hari WIB, hari ketujuh, navigasi keyboard, pemulihan katalog dan pencegahan hitung ganda. Bukti responsif di docs/screens/dashboard-*.png. Rollback ke M7 tanpa migrasi atau perubahan penyimpanan.
 
 Clerk dan sinkronisasi tetap ditunda. Katalog M5 masih memakai tanggal simulasi tetap, sementara agenda memakai jam perangkat. Langkah berikutnya M9 pengingat T10. Pisahkan jadwal wawancara atau tes dari tenggat pendaftaran. Hentikan pengingat daftar setelah dilamar atau ditutup dan pastikan retry tidak menggandakan notifikasi. Jangan aktifkan email atau layanan produksi tanpa izin.
+
+## M9 · Pengingat dan notifikasi · 21 Desember 2026
+
+Basis 8185f5e. F10 tersedia untuk simulasi satu tab. Lihat README, docs/API.md, packages/contracts/reminders.ts dan apps/web/src/reminder-store.ts. T10 lokal mencakup dua penjadwal dalam dua dokumen seasal pada tab yang sama, kegagalan tulis sementara, hilangnya konfirmasi sesudah tulis, reload, penjadwalan ulang dan pembatalan. Bukti di tests/reminders.e2e.ts, tests/core.test.ts dan docs/screens. Rollback ke M8 tanpa migrasi DB. Tutup tab simulasi untuk membuang antrean lokal sebelum mencoba ulang.
+
+Clerk tetap ditunda. Belum ada pengiriman server, notifikasi sistem atau email. Uji dua pekerja PostgreSQL, isolasi akun dan target N06 tetap perlu dilakukan sebelum rilis personal. M10 berkas privat bergantung pada M4. Tanpa autentikasi gunakan fixture sintetis lokal saja. Jangan membuka unggahan anonim atau menyimpan CV nyata di browser.

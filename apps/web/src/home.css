@@ -287,3 +287,37 @@
     background: var(--tint) url(/journey.svg) right bottom / 100% auto no-repeat;
   }
 }
+.mySchedule {
+  margin-top: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 22px;
+}
+.mySchedule button {
+  flex: 1;
+  flex-direction: column;
+  align-items: start;
+  text-align: left;
+  gap: 4px;
+  min-width: 160px;
+  padding: 8px 12px;
+  background: var(--mk-canvas);
+}
+.mySchedule time {
+  font-size: 0.81rem;
+  color: var(--muted);
+}
+.mySchedule button:last-child {
+  flex-direction: row;
+  align-items: center;
+  background: var(--tint);
+}
+@media (max-width: 680px) {
+  .mySchedule {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px;
+  }
+}

@@ -13,6 +13,7 @@ import {
   Archive,
   ArrowLeft,
   ArrowRight,
+  BellPlus,
   BriefcaseBusiness,
   Check,
   ChevronRight,
@@ -73,7 +74,17 @@ function Badge({ row }: { row: Entry }) {
   return <span className={`stage ${current(row)}`}>{stages[current(row)]}</span>;
 }
 type OpenEditor = (mode: Editor) => void;
-function Timeline({ row, open, edit }: { row: Entry; open: OpenEditor; edit: () => void }) {
+function Timeline({
+  row,
+  open,
+  edit,
+  remind,
+}: {
+  remind: () => void;
+  row: Entry;
+  open: OpenEditor;
+  edit: () => void;
+}) {
   const active = current(row);
   return (
     <section className="record" aria-label="Rincian lamaran">
@@ -108,6 +119,12 @@ function Timeline({ row, open, edit }: { row: Entry; open: OpenEditor; edit: () 
           ) : (
             <small>Seleksi selesai</small>
           ))}
+        {!row.archived && transitions[active].length > 0 && (
+          <button type="button" onClick={remind}>
+            <BellPlus />
+            Atur pengingat
+          </button>
+        )}
         <button type="button" onClick={() => open({ kind: "archive" })}>
           {row.archived ? (
             <>
@@ -490,6 +507,7 @@ export function Tracker({
             </button>
             {selected ? (
               <Timeline
+                remind={() => go(`/notifikasi?buat=app:${selected.id}`)}
                 row={selected}
                 open={open}
                 edit={() => go(`/lamaran/${selected.id}/edit`)}
@@ -549,8 +567,8 @@ export function Tracker({
             ) : editor.kind === "clear" ? (
               <>
                 <p>
-                  Semua {rows.length} lamaran, riwayat dan catatan di tab ini akan dihapus. Tindakan
-                  ini tidak dapat dibatalkan.
+                  Semua {rows.length} lamaran, pengingat terkait, riwayat dan catatan di tab ini
+                  akan dihapus. Tindakan ini tidak dapat dibatalkan.
                 </p>
                 <div className="confirm">
                   {cancel}
@@ -611,7 +629,7 @@ export function Tracker({
                       <p>
                         {selected.archived
                           ? "Kembalikan ke daftar aktif."
-                          : "Pindahkan ke arsip tanpa menarik lamaran. Pulihkan untuk mengedit kembali."}{" "}
+                          : "Pindahkan ke arsip tanpa menarik lamaran. Pengingat terjadwal akan dibatalkan."}{" "}
                         Riwayat dan catatan tetap ada.
                       </p>
                       <div className="confirm">
@@ -645,6 +663,11 @@ export function Tracker({
                         {stage && !transitions[stage].length
                           ? "Tahap akhir ini tidak dapat diubah lagi. "
                           : ""}
+                        {stage === "submitted"
+                          ? "Pengingat pendaftaran akan berhenti. "
+                          : stage && !transitions[stage].length
+                            ? "Semua pengingat terjadwal untuk lamaran ini akan berhenti. "
+                            : ""}
                         Perubahan hanya dicatat di tab ini. Tidak ada pengiriman atau penarikan
                         lamaran ke perusahaan.
                       </p>

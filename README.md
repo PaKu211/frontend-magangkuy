@@ -2,7 +2,7 @@
 
 [Pratinjau desktop](docs/screens/catalog-1440.png) · [Pratinjau ponsel](docs/screens/catalog-390.png)
 
-Branch produk **magangkuy** · M8 Dashboard dan Beranda. Pertahankan branch ini sebagai jalur pengembangan tersendiri. Target PR produk adalah magangkuy. Jangan gabungkan seluruh branch ini ke main karena main memuat tugas kuliah dan struktur kedua branch berbeda.
+Branch produk **magangkuy** · M9 Reminder dan Notification. Pertahankan branch ini sebagai jalur pengembangan tersendiri. Target PR produk adalah magangkuy. Jangan gabungkan seluruh branch ini ke main karena main memuat tugas kuliah dan struktur kedua branch berbeda.
 
 [Indeks spesifikasi](MAGANGKUY.md) · [Panduan agen](AGENTS.md) · [Progres](HANDOFF.md) · [Tahapan](docs/ROADMAP.md)
 
@@ -72,4 +72,15 @@ Batas mode simulasi M6 tetap berlaku. CSV mengecualikan tautan dan catatan. JSON
 3. Pilih baris agenda untuk membuka detail. Mencatat posisi tersimpan tidak menggandakan tenggat. Pindah dari Persiapan ke Dilamar untuk mengeluarkan tenggat pendaftaran dari agenda. Arsip menyembunyikan lamaran dari Beranda.
 4. Ringkasan memisahkan jumlah bookmark, lamaran yang pernah dikirim dan bagian dari lamaran terkirim yang masih dalam proses. Ketiga angka ini tidak dijumlahkan. Empat perubahan tahap terbaru membuka detail lamaran terkait.
 
-Semua data pribadi simulasi tetap terbatas pada tab ini. Beranda belum mengirim notifikasi. Jika katalog tidak tersedia, data eksternal tetap tampil dan tombol Coba lagi memuat ulang katalog.
+Semua data pribadi simulasi tetap terbatas pada tab ini. Beranda menampilkan jadwal lokal dari M9. Jika katalog tidak tersedia, data eksternal tetap tampil dan tombol Coba lagi memuat ulang katalog.
+
+## M9 · Pengingat dan notifikasi
+
+[Desktop](docs/screens/notifications-1440.png) · [Tablet](docs/screens/notifications-768.png) · [Ponsel](docs/screens/notifications-390.png) · [Ponsel kecil](docs/screens/notifications-320.png) · [Edit jadwal](docs/screens/edit-reminder-390.png)
+
+1. Buka detail lamaran aktif dan pilih **Atur pengingat**. Untuk lowongan yang disimpan, buka **Tersimpan** lalu atur pengingat pendaftaran. Ikon lonceng membuka /notifikasi dari halaman mana pun.
+2. Tentukan waktu dalam WIB. Untuk mencoba, pilih satu atau dua menit dari sekarang. Pengingat pendaftaran harus sebelum penutupan. Tes, wawancara dan tindak lanjut bisa dijadwalkan terpisah pada lamaran. Jam yang dipilih adalah waktu notifikasi.
+3. Beranda menampilkan hingga tiga jadwal terdekat. Di **Terjadwal**, pilih **Ubah** atau **Batalkan**. Saat waktunya tiba, periksa **Kotak masuk**, buka detail terkait, tandai dibaca, atau pilih **Baca semua**.
+4. Setelah melamar, pengingat pendaftaran berhenti. Mengarsipkan atau mengakhiri lamaran membatalkan jadwal tersisa. Melepas bookmark menghapus pengingat dan notifikasi bookmark itu. Urungkan hanya memulihkan bookmark.
+
+Mode simulasi satu tab. Biarkan tab terbuka. Jika browser menunda timer, pemeriksaan dilanjutkan saat tab aktif. Menutup tab dapat menghapus seluruh jadwal. Gunakan data contoh. Tidak ada email, push sistem, sinkronisasi akun atau layanan pengingat latar belakang. Ekspor M6 hanya memuat data lamaran.

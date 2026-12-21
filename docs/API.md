@@ -90,3 +90,14 @@ Zona Asia/Jakarta. Untuk tahap awal submitted, tanggal kirim wajib dan tidak bol
 - Agenda memakai tanggal akhir pendaftaran katalog atau hari WIB yang memuat closesAt dikurangi satu milidetik. Nomor hari relatif negatif masuk overdue, nol masuk today, 1–7 inklusif masuk upcoming. Tenggat kosong atau lebih jauh tidak tampil. Urutan stabil menurut tanggal, posisi dan ID.
 - Satu ID katalog hanya menghasilkan satu tugas. Jika sudah dilacak, hanya entri Persiapan nonarsip yang menghasilkan tugas. Entri eksternal memiliki ID sendiri. recent berisi maksimal empat peristiwa nonarsip terbaru tanpa catatan privat.
 - UI memperbarui waktu saat tengah malam WIB, tab kembali terlihat atau jendela mendapat fokus. Untuk produksi gunakan waktu server dan otorisasi pemilik sebelum agregasi.
+
+## M9 · F10 dalam satu tab
+
+Rute /notifikasi memakai packages/contracts/reminders.ts dan apps/web/src/reminder-store.ts. Kontrak HTTP pengingat dan notifikasi di atas tetap rancangan untuk akun terautentikasi. Tidak ada akses tulis anonim. sessionStorage mk:reminders:v1 menyimpan larik kejadian simulasi.
+
+- Setiap ID kejadian terikat ke satu app:ID atau job:ID. Jenis apply, test, interview dan follow. Waktu dueAt, firedAt dan readAt berupa instan UTC. Zona Asia/Jakarta. Input manual tidak menciptakan pengingat otomatis saat tenggat kosong. Waktu lampau, duplikasi jenis dan waktu untuk target yang sama serta pendaftaran pada atau setelah penutupan ditolak.
+- Mengubah jadwal mengganti ID lama dalam satu penulisan. Pembatalan menghapus jadwal yang belum terbit. Saat waktunya tiba, event yang sama menjadi notifikasi dengan firedAt. Pembacaan ulang, penandaan dibaca berulang dan retry tidak membuat kejadian baru.
+- Pemeriksaan dilakukan saat data berubah, saat waktu tiba, setidaknya setiap menit selama timer browser berjalan, saat fokus kembali dan saat visibilitas berubah. Kegagalan penyimpanan ketika menerbitkan dicoba kembali sesudah 15 detik. Jika penyimpanan jadwal baru gagal, pengguna harus menyimpan ulang formulir. Jadwal katalog menunggu data katalog sebelum memeriksa tenggat.
+- Saat menerbitkan, cek ulang keberadaan target, status dan tenggat. Setelah pendaftaran, pengingat seleksi tetap berjalan hingga dibatalkan, diarsipkan atau mencapai tahap akhir. Penghapusan target membersihkan notifikasi terkait.
+
+Mode akun kelak memerlukan transaksi di server, otorisasi ulang saat membuka target, kunci unik pengguna dan kejadian, serta pengujian lease dan retry lintas pekerja sesuai arsitektur. Timer browser tidak menjamin N06 untuk tab yang ditangguhkan.

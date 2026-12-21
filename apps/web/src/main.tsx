@@ -1,4 +1,6 @@
-import { BriefcaseBusiness, House } from "lucide-react";
+import { allowed } from "@mk/contracts/reminders";
+import { Bell, BellPlus, BriefcaseBusiness, House } from "lucide-react";
+import { useReminders } from "./reminder-store";
 import { readEntries, track } from "./tab-store";
 import "@fontsource-variable/plus-jakarta-sans";
 import "@mk/ui/tokens.css";
@@ -44,6 +46,7 @@ import {
 import "./style.css";
 import "./tracker.css";
 
+const Notifications = lazy(() => import("./reminders"));
 const Home = lazy(() => import("./home"));
 const Tracker = lazy(() => import("./tracker").then((m) => ({ default: m.Tracker })));
 const storeKey = "mk:example:saved:v1";
@@ -108,6 +111,8 @@ function App() {
     return () => clearTimeout(t);
   }, [notice]);
   const p = url.searchParams;
+  const center = useReminders(jobs, saved, status === "ready");
+  const alerts = url.pathname === "/notifikasi";
   const home = url.pathname === "/beranda";
   const tracking = url.pathname === "/lamaran" || url.pathname.startsWith("/lamaran/");
   const [saveError, setSaveError] = useState("");
@@ -148,7 +153,12 @@ function App() {
       sessionStorage.setItem(storeKey, JSON.stringify(next));
       notify(
         saved.includes(id)
-          ? { message: "Lowongan dilepas", undo: id }
+          ? {
+              message: center.items.some((r) => r.target === `job:${id}`)
+                ? "Lowongan dilepas. Pengingatnya dihapus permanen."
+                : "Lowongan dilepas",
+              undo: id,
+            }
           : { message: "Lowongan tersimpan di tab ini" },
       );
     } catch {
@@ -172,7 +182,7 @@ function App() {
             </button>
             <button
               type="button"
-              aria-pressed={!collection && !tracking && !home}
+              aria-pressed={!collection && !tracking && !home && !alerts}
               onClick={() => go("/jelajah")}
             >
               <Compass />
@@ -193,21 +203,44 @@ function App() {
               Lamaran
             </button>
           </nav>
-          <button
-            type="button"
-            className="compare"
-            aria-label={`Bandingkan pilihan (${compared.length})`}
-            onClick={() => setPanel("compare")}
-          >
-            <Columns2 />
-            <span>Bandingkan</span>
-            {compared.length > 0 && <b>{compared.length}</b>}
-          </button>
+          <div className="topActions">
+            <button
+              type="button"
+              className="bell"
+              aria-label={`Notifikasi (${center.unread} belum dibaca)`}
+              aria-pressed={alerts}
+              onClick={() => go("/notifikasi")}
+            >
+              <Bell />
+              {center.unread > 0 && <b>{center.unread}</b>}
+            </button>
+            <button
+              type="button"
+              className="compare"
+              aria-label={`Bandingkan pilihan (${compared.length})`}
+              onClick={() => setPanel("compare")}
+            >
+              <Columns2 />
+              <span>Bandingkan</span>
+              {compared.length > 0 && <b>{compared.length}</b>}
+            </button>
+          </div>
         </div>
       </header>
-      {home ? (
+      {alerts ? (
+        <Suspense fallback={<p className="wrap">Memuat notifikasi…</p>}>
+          <Notifications
+            center={center}
+            initial={p.get("buat")}
+            go={go}
+            status={status}
+            reload={() => retry((n) => n + 1)}
+          />
+        </Suspense>
+      ) : home ? (
         <Suspense fallback={<p className="wrap">Memuat beranda…</p>}>
           <Home
+            center={center}
             jobs={jobs}
             saved={saved}
             go={go}
@@ -372,6 +405,15 @@ function App() {
                           {picked ? "Dipilih" : "Bandingkan"}
                         </button>
                       </div>
+                      {collection &&
+                        center.list.some(
+                          (t) => t.key === `job:${j.id}` && allowed(t, "apply", Date.now()),
+                        ) && (
+                          <button type="button" onClick={() => go(`/notifikasi?buat=job:${j.id}`)}>
+                            <BellPlus />
+                            Atur pengingat
+                          </button>
+                        )}
                     </article>
                   );
                 })}
@@ -401,6 +443,9 @@ function App() {
           <footer>Magangkuy · Pilihan tersimpan di tab ini saja.</footer>
         </main>
       )}
+      <div className="srAlert" role="status">
+        {center.unread > 0 ? `${center.unread} notifikasi belum dibaca` : ""}
+      </div>
       {notice && (
         <div role="status" className="toast">
           {notice.message}
@@ -411,7 +456,7 @@ function App() {
           )}
         </div>
       )}
-      {!home && !tracking && compared.length > 0 && (
+      {!alerts && !home && !tracking && compared.length > 0 && (
         <div className="tray">
           <button type="button" onClick={() => setCompared([])}>
             Reset

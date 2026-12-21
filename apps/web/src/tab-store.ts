@@ -36,6 +36,7 @@ export function writeEntries(rows: Entry[]) {
     }
   }
   memory = rows;
+  window.dispatchEvent(new Event("mk-entries"));
   return rows;
 }
 export function track(job: Job) {

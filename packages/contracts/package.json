@@ -6,6 +6,7 @@
     ".": "./index.ts",
     "./tracker": "./tracker.ts",
     "./dashboard": "./dashboard.ts",
+    "./reminders": "./reminders.ts",
     "./catalog": "./catalog.ts"
   },
   "dependencies": {

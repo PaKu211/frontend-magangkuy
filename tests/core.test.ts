@@ -237,3 +237,65 @@ it("keeps bookmarks distinct from active and historical submissions, suppressing
   expect(archived.recent).toEqual([]);
   expect(archived.upcoming).toEqual([]);
 });
+
+import { reconcile, schedule, type Target, targets } from "../packages/contracts/reminders";
+
+const start = Date.parse("2026-12-21T01:00:00Z");
+const position: Target = {
+  key: "app:ext-sample",
+  title: "Intern",
+  company: "Test",
+  apply: true,
+  inactive: false,
+  path: "/lamaran/ext-sample",
+  closes: start + 3600000,
+};
+it("validates WIB, duplicate times, closed positions and independent selection events", () => {
+  for (const value of ["", "2026-12-21T08:00", "2026-12-21T09:00", "2027-02-29T08:30"])
+    expect(() => schedule([], position, "apply", value, start)).toThrow();
+  const pending = schedule([], position, "apply", "2026-12-21T08:59", start);
+  expect(pending[0]?.dueAt).toBe("2026-12-21T01:59:00.000Z");
+  expect(() => schedule(pending, position, "apply", "2026-12-21T08:59", start)).toThrow();
+  const both = schedule(pending, position, "interview", "2026-12-21T11:00", start);
+  expect(reconcile(both, [position], [], true, start + 3600000).map((r) => r.kind)).toEqual([
+    "interview",
+  ]);
+  expect(
+    reconcile(both, [{ ...position, apply: false }], [], true, start).map((r) => r.kind),
+  ).toEqual(["interview"]);
+  expect(reconcile(both, [{ ...position, inactive: true }], [], true, start)).toEqual([]);
+});
+it("replays the same occurrence after failure and ignores a stale schedule", () => {
+  const job = schedule([], position, "test", "2026-12-21T08:10", start);
+  const moved = schedule(job, position, "test", "2026-12-21T08:30", start, job[0]?.id);
+  expect(moved[0]?.id).not.toBe(job[0]?.id);
+  expect(reconcile(moved, [position], [], true, start + 600000)[0]?.firedAt).toBeNull();
+  const run = () => reconcile(moved, [position], [], true, start + 1800000);
+  const a = run(),
+    b = run();
+  expect(a[0]?.firedAt).toBeTruthy();
+  expect(a).toEqual(b);
+  expect(reconcile(a, [position], [], true, start + 1900000)).toEqual(a);
+  expect(() =>
+    schedule(a, position, "test", "2026-12-21T08:50", start + 1800000, a[0]?.id),
+  ).toThrow();
+});
+it("waits for catalog data, respects bookmark removal and terminal stages", () => {
+  const ids = [entry.id];
+  const list = targets([entry], jobs, ids);
+  const bookmark = list.find((t) => t.key.startsWith("job:"));
+  if (!bookmark) throw Error("missing fixture");
+  expect(() => schedule([], bookmark, "test", "2026-12-21T08:30", start)).toThrow();
+  const pending = schedule([], bookmark, "apply", "2026-12-21T08:30", start);
+  expect(reconcile(pending, [], ids, false, start + 3600000)).toEqual(pending);
+  expect(reconcile(pending, [], [], false, start)).toEqual([]);
+  expect(
+    reconcile(
+      pending,
+      targets([revise(entry, 1, { type: "stage", stage: "submitted" }, time)], jobs, ids),
+      ids,
+      true,
+      start,
+    ),
+  ).toEqual([]);
+});

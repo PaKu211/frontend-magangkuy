@@ -499,3 +499,47 @@ button.danger:hover {
     display: inline;
   }
 }
+.topActions,
+.bell {
+  display: flex;
+  align-items: center;
+  justify-self: end;
+  gap: 5px;
+}
+.bell {
+  min-width: 44px;
+  padding: 0 10px;
+  position: relative;
+}
+.bell b {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-width: 19px;
+  border-radius: 14px;
+  color: white;
+  background: var(--mk-danger);
+  font-size: 0.73rem;
+  padding: 1px 4px;
+}
+@media (max-width: 1060px) {
+  .topActions .compare span {
+    display: none;
+  }
+}
+@media (max-width: 540px) {
+  .topActions {
+    gap: 0;
+  }
+  .topActions .compare {
+    min-width: 44px;
+    padding: 0 5px;
+  }
+}
+.srAlert {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}

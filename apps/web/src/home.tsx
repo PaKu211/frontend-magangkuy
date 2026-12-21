@@ -1,8 +1,10 @@
 import type { Job } from "@mk/contracts/catalog";
 import { dashboard, nextMidnight, type Task } from "@mk/contracts/dashboard";
+import { kinds } from "@mk/contracts/reminders";
 import { stages } from "@mk/contracts/tracker";
 import {
   ArrowRight,
+  Bell,
   Bookmark,
   CalendarCheck,
   CalendarDays,
@@ -16,6 +18,7 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { date } from "./panels";
+import type { Center } from "./reminder-store";
 import { readEntries, temporary } from "./tab-store";
 import "./home.css";
 
@@ -81,12 +84,14 @@ function Agenda({ label, items, go }: { label: string; items: Task[]; go: Go }) 
 }
 
 export default function Home({
+  center,
   jobs,
   saved,
   go,
   status,
   retry,
 }: {
+  center: Center;
   jobs: Job[];
   saved: string[];
   go: Go;
@@ -148,6 +153,36 @@ export default function Home({
           )}
         </div>
       </section>
+      {(center.pending.length > 0 || center.unread > 0) && (
+        <section className="mySchedule homeCard">
+          <h2>
+            <Bell />
+            Pengingat
+          </h2>
+          {center.pending.slice(0, 3).map((r) => (
+            <button key={r.id} type="button" onClick={() => go("/notifikasi")}>
+              <span>
+                {kinds[r.kind]} ·{" "}
+                {center.list.find((t) => t.key === r.target)?.title ?? "Menunggu katalog"}
+              </span>
+              <time dateTime={r.dueAt}>
+                {new Date(r.dueAt).toLocaleString("id-ID", {
+                  day: "numeric",
+                  month: "short",
+                  hour: "2-digit",
+                  minute: "2-digit",
+                  timeZone: "Asia/Jakarta",
+                })}{" "}
+                WIB
+              </time>
+            </button>
+          ))}
+          <button type="button" onClick={() => go("/notifikasi")}>
+            Lihat notifikasi ({center.unread} belum dibaca)
+            <ArrowRight />
+          </button>
+        </section>
+      )}
       {!empty && (
         <div className="homeGrid">
           <section className="homeCard deadlines">
