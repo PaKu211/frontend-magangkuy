@@ -158,3 +158,7 @@ Basis 1ad632e. Migrasi 008, pembaca PostgreSQL, API daftar dan detail, filter UI
 Basis 1c4b0fe. Admin simulasi dapat mencari posisi dan perekrut, menyaring posisi tanpa perekrut, memberi dan mencabut akses disertai alasan dan audit. Lihat README dan docs/QA.md. Kontrak HTTP diuji dengan CampusPort uji. Migrasi 009 menyediakan operasi SQL terpisah. Belum ada koneksi produksi dari portal kampus ke PostgreSQL. Jangan mengaktifkan Clerk, memindahkan sesi demo atau menjalankan migrasi cloud tanpa arahan.
 
 Berikutnya sambungkan adapter kampus dan mitra menggunakan identitas terverifikasi, uji pencabutan lintas sesi dan pastikan penangguhan organisasi membatalkan akses lama setelah aktivasi ulang. Pertahankan batas pilot katalog sampai paginasi dan filter dipindahkan ke SQL. Untuk membatalkan fitur, kembalikan perubahan aplikasi dulu lalu ikuti docs/DATABASE.md.
+
+### M14.8 · Integrasi tulis PostgreSQL
+
+Basis c23f56a. PATCH penugasan dapat menggunakan assignment-store langsung melalui TLS saat CampusPort tidak dipasang. Jalankan pnpm test:postgres untuk alur HTTP ke SQL. Hanya verifier tepercaya yang boleh menetapkan identity.mfa. Verifier bawaan tidak menetapkannya. Antrean, portal akun dan sinkronisasi kandidat lintas sesi tetap memerlukan integrasi identitas dan pembacaan data kampus. Tidak ada perubahan pengaturan cloud.

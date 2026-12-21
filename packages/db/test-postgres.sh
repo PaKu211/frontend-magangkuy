@@ -99,6 +99,12 @@ SQL
 MK_TEST_LISTING=$(query -c "select id from mk.listings where title='open'")
 MK_TEST_DRAFT=$(query -c "select id from mk.listings where title='draft'")
 export MK_TEST_LISTING MK_TEST_DRAFT
+query -c "update mk.memberships set role='campus_admin' where role='moderator';
+insert into mk.identities(user_id,issuer,subject) select id,'https://identity.example.org','user_Admin' from mk.users where display_name='Moderator'"
+MK_TEST_CAMPUS=$(query -c "select campus_id from mk.listings where title='open'")
+MK_TEST_MEMBER=$(query -c "select m.id from mk.memberships m join mk.users u on m.user_id=u.id where u.display_name='Revoked'")
+MK_TEST_VERSION=$(query -c "select version from mk.listings where title='open'")
+export MK_TEST_CAMPUS MK_TEST_MEMBER MK_TEST_VERSION
 (
   cd ../..
   NODE_EXTRA_CA_CERTS="$dir/cluster/server.crt" pnpm exec vitest run tests/personal-pg.test.ts tests/documents-pg.test.ts --maxWorkers=1

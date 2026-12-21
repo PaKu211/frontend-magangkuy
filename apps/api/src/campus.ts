@@ -11,6 +11,7 @@ import {
 import { type Actor, Denied } from "@mk/contracts/partner";
 import { type Context, Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
+import { assignRecruiter } from "./assignment-store";
 import type { authenticate, Config, Identity } from "./session";
 
 export type CampusPort = {
@@ -39,9 +40,10 @@ export function campusRoutes(verify: typeof authenticate, port?: CampusPort) {
       const token = c.req.header("Authorization")?.match(/^Bearer (\S+)$/i)?.[1];
       if (!token) return fail(401, "SESSION_REQUIRED");
       const env = c.env ?? {};
+      const url = env.HYPERDRIVE?.connectionString ?? env.DATABASE_URL;
       const { APP_ORIGIN: origin, CLERK_ISSUER: issuer } = env;
       if (
-        !port ||
+        (!port && (task !== "assignment" || !url)) ||
         env.AUTH_ENABLED !== "true" ||
         env.PARTNER_ENABLED !== "true" ||
         env.CAMPUS_ENABLED !== "true" ||
@@ -88,6 +90,12 @@ export function campusRoutes(verify: typeof authenticate, port?: CampusPort) {
         }
       }
       try {
+        if (!port) {
+          if (task !== "assignment" || !url) return fail(503, "CAMPUS_UNAVAILABLE");
+          const input = action.safeParse({ ...body, type: task, id });
+          if (!input.success || input.data.type !== "assignment") return fail(422, "INVALID_INPUT");
+          return c.json(await assignRecruiter(url, identity, campus, input.data));
+        }
         const value = await port.transaction<unknown>(
           identity,
           { resource: task, id, campus },

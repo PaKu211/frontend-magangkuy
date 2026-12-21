@@ -12,7 +12,7 @@ export type Config = FileBindings & {
   DATABASE_URL?: string;
   HYPERDRIVE?: { connectionString: string };
 };
-export type Identity = { issuer: string; subject: string };
+export type Identity = { issuer: string; subject: string; mfa?: true };
 let cache: { issuer: string; key: JWTVerifyGetKey } | undefined;
 export async function authenticate(
   token: string,

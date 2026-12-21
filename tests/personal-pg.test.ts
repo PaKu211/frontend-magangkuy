@@ -209,3 +209,37 @@ it.runIf(process.env.MK_TEST_PASSWORD)(
     });
   },
 );
+
+it("persists a verified campus assignment through HTTP and rejects stale revocation", async () => {
+  const verified = createApp(async (subject) => ({ issuer, subject, mfa: true as const }));
+  const path = `/api/v1/campuses/${process.env.MK_TEST_CAMPUS}/listings/${process.env.MK_TEST_LISTING}/assignments`;
+  const patch = (client: typeof api, version: number, grant: boolean, subject = "user_Admin") =>
+    client.request(
+      path,
+      {
+        method: "PATCH",
+        headers: {
+          Authorization: `Bearer ${subject}`,
+          "Content-Type": "application/json",
+          "If-Match": `"${version}"`,
+        },
+        body: JSON.stringify({
+          membershipId: process.env.MK_TEST_MEMBER,
+          grant,
+          reason: "Rotation",
+        }),
+      },
+      { ...env, CAMPUS_ENABLED: "true", PARTNER_ENABLED: "true" },
+    );
+  const v = Number(process.env.MK_TEST_VERSION);
+  expect((await patch(api, v, true)).status).toBe(403);
+  expect((await patch(verified, v, true, "user_A")).status).toBe(403);
+  const granted = await patch(verified, v, true);
+  expect(await granted.json()).toMatchObject({ status: "granted", version: v + 1 });
+  expect((await patch(verified, v, false)).status).toBe(412);
+  expect((await patch(verified, v + 1, true)).status).toBe(409);
+  expect(await (await patch(verified, v + 1, false)).json()).toMatchObject({
+    status: "revoked",
+    version: v + 2,
+  });
+});
