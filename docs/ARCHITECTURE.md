@@ -19,6 +19,8 @@ flowchart TD
 
 Browser tidak memegang kredensial istimewa. Konten publik dapat di-cache dengan invalidasi saat listing ditangguhkan. Semua respons personal memakai private, no-store. Jangan memasukkan data privat ke cache service worker. Berkas langsung ke storage hanya lewat izin berumur singkat yang dibuat server.
 
+Shell M14.12 berada di `/ruang-kerja`. Baca API hanya dapat dipanggil bila feature flag web dan penyedia sesi berumur pendek tersedia bersamaan. Flag itu tidak mengubah kebijakan server. Semua data personal tetap disimpan di PostgreSQL dengan identitas aktor yang diverifikasi server. Storage privat tidak boleh dibaca langsung dari browser tanpa tiket akses singkat.
+
 ## ADR-01 · Modular monolith
 
 Satu aplikasi React/TypeScript/Vite dan satu API Hono stateless. Biaya operasi rendah dan transaksi lintas modul tetap sederhana. Pertimbangkan pemisahan hanya jika pengukuran antrean, beban atau kebutuhan isolasi membenarkannya. Halaman publik penting dapat diprarender jika pengindeksan terbukti dibutuhkan. Pertahankan rute privat sebagai aplikasi interaktif.

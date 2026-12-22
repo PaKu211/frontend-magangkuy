@@ -12,6 +12,7 @@ const env = loadEnv("development", import.meta.dirname, [
   "APP_ORIGIN",
   "CLERK_ISSUER",
   "DATABASE_URL",
+  "VITE_PERSONAL_WORKSPACE_ENABLED",
 ]);
 const bridge: Connect.NextHandleFunction = async (req, res, next) => {
   if (!req.url?.startsWith("/api/")) return next();

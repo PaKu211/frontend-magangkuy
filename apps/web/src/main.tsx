@@ -1,7 +1,7 @@
 import { monitor } from "@mk/contracts/monitor";
 import { allowed } from "@mk/contracts/reminders";
 import { current, stages } from "@mk/contracts/tracker";
-import { Bell, BellPlus, BriefcaseBusiness, Files, House } from "lucide-react";
+import { Bell, BellPlus, BriefcaseBusiness, Files, House, UserRound } from "lucide-react";
 import { useReminders } from "./reminder-store";
 import { readEntries, track } from "./tab-store";
 import "@fontsource-variable/plus-jakarta-sans";
@@ -54,6 +54,7 @@ const Partner = lazy(() => import("./partner"));
 const Documents = lazy(() => import("./documents"));
 const Notifications = lazy(() => import("./reminders"));
 const Home = lazy(() => import("./home"));
+const Workspace = lazy(() => import("./workspace"));
 const Tracker = lazy(() => import("./tracker").then((m) => ({ default: m.Tracker })));
 const storeKey = "mk:example:saved:v1";
 function bookmarks(): string[] {
@@ -213,6 +214,7 @@ function App() {
   const docs = url.pathname === "/dokumen";
   const alerts = url.pathname === "/notifikasi";
   const home = url.pathname === "/beranda";
+  const workspace = url.pathname === "/ruang-kerja";
   const tracking = url.pathname === "/lamaran" || url.pathname.startsWith("/lamaran/");
   const [saveError, setSaveError] = useState("");
   const collection = url.pathname === "/tersimpan";
@@ -222,17 +224,19 @@ function App() {
   const detailId = url.pathname.startsWith("/lowongan/") ? url.pathname.slice(10) : null;
   const detail = jobs.find((j) => j.id === detailId);
   const entries = new Map(readEntries().map((row) => [row.id, row]));
-  const section = home
-    ? "Beranda"
-    : docs
-      ? "Dokumen"
-      : tracking
-        ? "Lamaran"
-        : alerts
-          ? "Notifikasi"
-          : collection
-            ? "Tersimpan"
-            : "Jelajah";
+  const section = workspace
+    ? "Ruang kerja"
+    : home
+      ? "Beranda"
+      : docs
+        ? "Dokumen"
+        : tracking
+          ? "Lamaran"
+          : alerts
+            ? "Notifikasi"
+            : collection
+              ? "Tersimpan"
+              : "Jelajah";
   useEffect(() => {
     document.title = `${detail?.title ?? section} · Magangkuy`;
   }, [detail?.title, section]);
@@ -296,9 +300,13 @@ function App() {
               <House />
               Beranda
             </button>
+            <button type="button" aria-pressed={workspace} onClick={() => go("/ruang-kerja")}>
+              <UserRound />
+              Ruang kerja
+            </button>
             <button
               type="button"
-              aria-pressed={!collection && !tracking && !home && !alerts && !docs}
+              aria-pressed={!collection && !tracking && !home && !alerts && !docs && !workspace}
               onClick={() => go("/jelajah")}
             >
               <Compass />
@@ -347,7 +355,17 @@ function App() {
           </div>
         </div>
       </header>
-      {docs ? (
+      {workspace ? (
+        <Suspense
+          fallback={
+            <p className="wrap" role="status">
+              Memuat ruang kerja…
+            </p>
+          }
+        >
+          <Workspace />
+        </Suspense>
+      ) : docs ? (
         <Suspense fallback={<p className="wrap">Memuat dokumen…</p>}>
           <Documents go={go} />
         </Suspense>

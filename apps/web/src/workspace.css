@@ -1,0 +1,142 @@
+.workspace {
+  padding-block: 3.5rem 6rem;
+  max-width: 980px;
+}
+.workspace .eyebrow {
+  color: var(--mk-brand);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+.workspace h1 {
+  max-width: 760px;
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  line-height: 1.08;
+  margin: 0.75rem 0;
+}
+.workspaceLead {
+  max-width: 660px;
+  color: var(--muted);
+  font-size: 1.08rem;
+  line-height: 1.65;
+}
+.workspaceNotice {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  margin: 2rem 0;
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--mk-surface);
+}
+.workspaceNotice > svg {
+  flex: 0 0 auto;
+  color: var(--mk-brand);
+  margin-top: 0.2rem;
+}
+.workspaceNotice h2,
+.workspaceGrid h2,
+.privacyCard h2,
+.workspaceSummary h2 {
+  font-size: 1.1rem;
+  margin: 0 0 0.45rem;
+}
+.workspaceNotice p,
+.workspaceGrid p,
+.privacyCard p,
+.workspaceSummary p {
+  color: var(--muted);
+  line-height: 1.55;
+  margin: 0.25rem 0;
+}
+.workspaceNotice button,
+.privacyActions button {
+  border: 1px solid var(--line);
+  border-radius: 0.65rem;
+  background: var(--mk-surface);
+  padding: 0.65rem 0.85rem;
+  color: inherit;
+  font: inherit;
+}
+.workspaceGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 2rem 0;
+}
+.workspaceGrid article,
+.privacyCard,
+.workspaceSummary {
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  padding: 1.15rem;
+  background: var(--mk-surface);
+}
+.stepIcon {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  color: var(--mk-brand);
+  background: color-mix(in srgb, var(--mk-brand) 10%, transparent);
+  border-radius: 0.75rem;
+  margin-bottom: 1rem;
+}
+.workspaceStatus {
+  display: inline-block;
+  margin-top: 0.8rem;
+  color: var(--muted);
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+.privacyCard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.privacyActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.privacyActions button:disabled {
+  opacity: 0.58;
+  cursor: not-allowed;
+}
+.workspaceReturn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 2rem;
+  font-weight: 750;
+}
+.workspaceFootnote {
+  max-width: 660px;
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+.workspaceState {
+  padding-block: 1rem;
+}
+@media (max-width: 700px) {
+  .workspace {
+    padding-top: 2rem;
+  }
+  .workspaceGrid {
+    grid-template-columns: 1fr;
+  }
+  .privacyCard {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .privacyActions {
+    flex-direction: column;
+  }
+  .privacyActions button {
+    width: 100%;
+    text-align: left;
+  }
+}

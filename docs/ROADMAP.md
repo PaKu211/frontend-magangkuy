@@ -44,6 +44,12 @@ Worker khusus katalog, peran pembaca, transaksi pengajuan internal dan pengujian
 
 Katalog staging, perjalanan mahasiswa per tab, pemeriksaan bucket, korelasi galat, pengujian dua aktor dan pemulihan lokal tersedia. Integrasi privat langsung tetap tertahan hingga tersedia runner dengan kredensial Storage, pemindai dan pengaturan Sentry terverifikasi. Clerk tetap ditunda. Lihat [QA](QA.md) dan [operasi](OPERATIONS.md) untuk cara mengulang pengujian. Pilot menunggu keputusan privasi, retensi, penghapusan, tanggung jawab insiden, anggaran dan pemulihan.
 
+## M14.12 · Shell ruang kerja mahasiswa
+
+UI `/ruang-kerja` menjelaskan onboarding, status integrasi, alur dokumen/lamaran, ekspor dan penghapusan. Adapter baca pribadi hanya memanggil aplikasi dan dokumen setelah sesi tersedia dan `VITE_PERSONAL_WORKSPACE_ENABLED=true`. Nilai bawaan mati; belum ada sesi Clerk atau mutasi pribadi dari UI. T19 dirancang untuk membuktikan flag mati tidak membuat permintaan privat dan halaman dapat dioperasikan dengan keyboard pada lebar ponsel.
+
+Langkah berikut, masih tanpa Clerk: integrasikan API profil dan bookmark, lalu pengingat dengan penyimpanan PostgreSQL dan RLS per pemilik. Setelah itu hubungkan upload PDF privat hanya dengan Storage dan scanner yang benar-benar tersedia. Pengajuan internal perlu persetujuan bertanggal dan versi dokumen, tanda terima idempotensi serta pembacaan status aktual. Jangan aktifkan flag untuk staging. Sebelum mengubahnya, pemilik harus menyetujui identitas, persetujuan berbagi, retensi, penghapusan/pemulihan, pemindaian dan batas biaya.
+
 ## Berikutnya · Pengalaman mahasiswa yang utuh
 
 Masukan pemilik 22 Desember 2026 menyebut aplikasi masih terasa seperti demo. Lanjutkan dengan audit pengalaman dan rencana irisan akun, ruang kerja persisten, dokumen privat, serta lamaran mahasiswa. Clerk tetap ditunda sampai pemilik mengizinkan perubahan itu. Implementasi UI atau adapter boleh disiapkan dengan flag mati dan data sintetis. Jangan mengaktifkan fitur tulis publik atau layanan berbayar. Lihat prompt agent berikutnya di [HANDOFF](../HANDOFF.md).

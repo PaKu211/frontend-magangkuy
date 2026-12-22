@@ -237,3 +237,11 @@ Di staging HTTPS, Worker memanggil GET /rest/v1/rpc/magangkuy_demo_catalog tanpa
 ## M14.11 · Korelasi galat staging
 
 Untuk respons 5xx dari API staging, Worker membuat X-Request-Id berupa 32 digit heksadesimal acak. Jika lingkungan tepat staging dan konfigurasi monitor aktif, nilai yang sama menjadi tag request_id pada catalog_failure. ID dari klien tidak dipakai. Kegagalan pengiriman telemetri tidak mengubah status katalog. Rute akun dan dokumen tetap tertutup. Tombol Siapkan lamaran membuat catatan Persiapan di tab dan tidak memanggil endpoint pengajuan.
+
+## M14.12 · Shell ruang kerja mahasiswa
+
+`/ruang-kerja` adalah shell onboarding yang terlihat oleh semua pengunjung. Secara bawaan shell hanya menampilkan bahwa akun, dokumen privat, pengiriman internal, ekspor dan penghapusan belum tersedia. Tombol privasi disabled dan bukan permintaan yang tertunda. Tautan ke ruang contoh tetap jelas menyebut bahwa data berada di tab dan tidak dikirim ke mitra.
+
+Adapter baca UI meminta sesi melalui `window.magangkuySession` hanya bila build diberi `VITE_PERSONAL_WORKSPACE_ENABLED=true`. Sesudah token tersedia, ia membaca `GET /api/v1/applications?kind=internal` dan `GET /api/v1/documents` memakai `no-store`, `redirect:error` dan `no-referrer`. Respons API tidak pernah di-cache lokal. Tidak tersedia mutasi di shell ini. Default flag mati dan staging tetap mati. Flag web bukan pengganti `AUTH_ENABLED`, `PERSONAL_ENABLED`, `DOCUMENTS_ENABLED`, otorisasi database atau sesi Clerk terverifikasi.
+
+Adapter ini belum menghubungkan onboarding profil, pengingat, ekspor/penghapusan, unggah dokumen ataupun pengajuan. Integrasi Storage dan scanner nyata belum diuji. Jangan menyalakan flag sampai UI mempunyai tindakan tulis dengan konfirmasi dan tanda terima jelas, pemulihan akun tersedia, dan T01–12 serta T19 lulus pada adapter layanan yang sesuai.

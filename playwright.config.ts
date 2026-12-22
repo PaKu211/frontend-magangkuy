@@ -3,6 +3,13 @@ import { defineConfig } from "@playwright/test";
 const chromiumOptions = process.env.CHROMIUM_PATH
   ? { executablePath: process.env.CHROMIUM_PATH }
   : {};
+const browserProjects = process.env.PLAYWRIGHT_CHROMIUM_ONLY
+  ? []
+  : (["firefox", "webkit"] as const).map((browserName) => ({
+      name: browserName,
+      testMatch: /\/(web|external|partner|campus)\.e2e\.ts$/,
+      use: { browserName, viewport: { width: 390, height: 900 } },
+    }));
 export default defineConfig({
   testMatch: "**/tests/*.e2e.ts",
   workers: 3,
@@ -13,11 +20,7 @@ export default defineConfig({
       use: { viewport: { width, height: 900 }, launchOptions: chromiumOptions },
       testIgnore: "**/performance.lab.ts",
     })),
-    ...(["firefox", "webkit"] as const).map((browserName) => ({
-      name: browserName,
-      testMatch: /\/(web|external|partner|campus)\.e2e\.ts$/,
-      use: { browserName, viewport: { width: 390, height: 900 } },
-    })),
+    ...browserProjects,
     {
       name: "lab",
       testMatch: "**/tests/performance.lab.ts",

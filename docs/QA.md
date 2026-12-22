@@ -135,6 +135,10 @@ Uji pnpm test mencakup lebih dari 1.000 hasil, penanda usang, aktivasi ulang kem
 
 Uji staging terpisah harus mencakup Worker ke database melalui role terbatas, autentikasi, tiket privat dan pemindai asli, pemulihan, aksesibilitas perangkat fisik, 10.000 posisi dengan 50 klien selama 15 menit dan kuota layanan. Uji lokal tidak memenuhi syarat pilot tersebut.
 
+## M14.12 · T19 ruang kerja mahasiswa
+
+`tests/workspace.e2e.ts` membuka `/ruang-kerja` pada 320, 390, 768 dan 1440 px. Dengan flag mati, halaman harus menjelaskan bahwa belum ada akun atau pengiriman, menonaktifkan ekspor/penghapusan, mempertahankan tautan simulasi dan tidak membuat permintaan ke endpoint personal. Uji juga fokus keyboard dasar. Halaman ini bukan bukti login, persistensi, Storage, scanner atau pengiriman nyata. Kasus tersebut tetap blocked sampai integrasi dibuka dan harus memakai dua pemilik sintetis serta akses negatif.
+
 ## M14.10
 
 Jalankan pnpm test:postgres pada klaster sementara. Periksa penolakan CV milik orang lain, replay pengiriman, akses perekrut tanpa penugasan, perubahan status dan riwayat mahasiswa. Tes dokumen memakai PostgreSQL serta respons Storage simulasi untuk tiket unduh sekali pakai dan pengulangan pembersihan. Ulangi dengan PDF sintetis dan pemindai di lingkungan privat sebelum membuka fitur. Untuk banner demo jalankan pnpm build:demo lalu pnpm exec playwright test web.e2e --project=390 --project=1440.
