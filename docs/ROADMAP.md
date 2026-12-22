@@ -43,3 +43,7 @@ Worker khusus katalog, peran pembaca, transaksi pengajuan internal dan pengujian
 ## M14.11 · Demo Hardening & Private Data Integration
 
 Katalog staging, perjalanan mahasiswa per tab, pemeriksaan bucket, korelasi galat, pengujian dua aktor dan pemulihan lokal tersedia. Integrasi privat langsung tetap tertahan hingga tersedia runner dengan kredensial Storage, pemindai dan pengaturan Sentry terverifikasi. Clerk tetap ditunda. Lihat [QA](QA.md) dan [operasi](OPERATIONS.md) untuk cara mengulang pengujian. Pilot menunggu keputusan privasi, retensi, penghapusan, tanggung jawab insiden, anggaran dan pemulihan.
+
+## Berikutnya · Pengalaman mahasiswa yang utuh
+
+Masukan pemilik 22 Desember 2026 menyebut aplikasi masih terasa seperti demo. Lanjutkan dengan audit pengalaman dan rencana irisan akun, ruang kerja persisten, dokumen privat, serta lamaran mahasiswa. Clerk tetap ditunda sampai pemilik mengizinkan perubahan itu. Implementasi UI atau adapter boleh disiapkan dengan flag mati dan data sintetis. Jangan mengaktifkan fitur tulis publik atau layanan berbayar. Lihat prompt agent berikutnya di [HANDOFF](../HANDOFF.md).

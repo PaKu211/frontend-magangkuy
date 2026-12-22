@@ -1,4 +1,4 @@
-# Serah terima Magangkuy · 21 Desember 2026
+# Serah terima Magangkuy · 22 Desember 2026
 
 ## Mulai di sini · main
 
@@ -41,6 +41,20 @@ Fungsi SECURITY DEFINER public.magangkuy_demo_catalog() dapat dipanggil langsung
 - Uji awal staging setelah perubahan konten dan UI berhasil pada 390 dan 1440 piksel. Dua putaran masing-masing 12 permintaan serial lulus. Median delapan pembacaan katalog 310 dan 302 ms, maksimum 11.373 dan 7.465 ms dari runner melalui proksi. Belum ada pengukuran kapasitas pilot. Fokus saat memuat ulang halaman kedua kemudian diperbaiki dan diuji ulang di WebKit.
 - Versi akhir staging 0dd6cea2-52c5-4193-ad12-35577ac3e3dc lulus 12 permintaan serial berikutnya (median 306 ms, maksimum 4.120 ms) dan alur lampiran pada 390 dan 1440 piksel. pnpm check lulus dengan 60 tes unit atau integrasi, 151 tes browser termasuk WebKit, pemeriksaan dokumen, biaya, lint dan build. Tiga dry-run Worker lulus. Hasil lokal tidak menggantikan CI pada commit main.
 - Tindak lanjut privat memerlukan runner dengan secret server, pemindai PDF nyata, serta pemeriksaan paket, ingest dan retensi Sentry. Probe Storage sengaja dilewati tanpa kredensial. Jangan membuka rute akun atau dokumen. Sepakati retensi, penghapusan, privasi, biaya, respons insiden dan pemulihan sebelum pilot.
+
+## Masukan pemilik · pengalaman produk · 22 Desember 2026
+
+Pemilik menilai aplikasi masih terasa seperti demo, meski katalog dan tampilan staging sudah ditingkatkan. Penyebab yang terkonfirmasi meliputi Clerk yang ditunda, data mahasiswa dan pengingat yang hanya bertahan di tab, dokumen privat yang belum dipakai aplikasi, serta tidak adanya pengiriman lamaran nyata. Tampilan login saja tidak menyelesaikan kebutuhan persistensi dan alur produk. Permintaan ini mencatat arah pengembangan, belum mengubah keputusan menunda Clerk atau mengaktifkan layanan privat.
+
+Langkah berikut adalah menyiapkan irisan pengalaman mahasiswa yang layak untuk ditinjau: login, ruang kerja personal persisten, dokumen privat, lamaran dan status yang tersambung. Sebelum mengimplementasikan Clerk, periksa status akses proyek dan konfigurasi, lalu usulkan tahap aktivasi yang aman dan biaya yang terukur. Jangan mengaktifkan Clerk, layanan berbayar, atau fitur tulis pada staging sampai keputusan pemilik eksplisit. Jika Clerk belum tersedia, lanjutkan UI dan adapter di balik flag nonaktif dengan tes sintetis. Pastikan demo tetap jelas diberi label dan alur contoh tidak menyerupai pengiriman resmi.
+
+## Prompt agent berikutnya
+
+Lanjutkan Magangkuy dari PaKu211/frontend-magangkuy pada main terbaru. Baca AGENTS.md, HANDOFF.md, MAGANGKUY.md, docs/ROADMAP.md, docs/API.md, docs/OPERATIONS.md, docs/QA.md, docs/ARCHITECTURE.md, dan seluruh docs/handbook/. Audit ulang repository serta konfigurasi Supabase, Cloudflare, Clerk dan Sentry. Masukan pemilik adalah pengalaman masih terasa seperti demo karena Clerk ditunda, data pengguna hanya per tab, dokumen privat dan pengiriman lamaran belum aktif.
+
+Susun lalu implementasikan langkah berikut menuju aplikasi mahasiswa yang utuh. Pertahankan React, Vite, TypeScript, Hono, PostgreSQL, Supabase Free Singapura dan Worker katalog baca-saja. Clerk tetap ditunda sampai pemilik mengubah keputusan secara eksplisit. Jangan aktifkan layanan berbayar, deployment produksi, atau fitur tulis publik. Jika koneksi Clerk/Storage/scanner tidak tersedia, buat UI serta adapter di balik flag mati dan uji dengan identitas sintetis. Utamakan rancangan tahap akun, penyimpanan persisten lamaran/pengingat, dokumen privat, dan transisi pengalaman dari demo ke ruang kerja pengguna.
+
+Jangan menganggap login saja cukup. Telusuri persetujuan pengguna, isolasi data per pemilik, migrasi serta rollback, onboarding, empty/loading/error states, pemulihan akun, ekspor dan penghapusan data, responsif, keyboard, serta keterangan yang jelas tentang tindakan yang benar-benar terkirim. Perbarui kontrak, tes akses negatif, dokumentasi, roadmap dan HANDOFF. Jalankan pnpm check, pnpm test:postgres dan pnpm worker:check. Verifikasi staging hanya untuk jalur baca yang sudah disetujui. Laporkan implementasi, simulasi, integrasi yang benar-benar teruji, keterbatasan dan keputusan yang masih perlu pemilik. Buat commit yang jelas, push ke main dan periksa CI untuk SHA tersebut.
 
 ### Pemeriksaan untuk agen berikut
 
