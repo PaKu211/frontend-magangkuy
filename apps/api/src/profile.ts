@@ -1,18 +1,12 @@
 import { type ProfileInput, profileResponse } from "@mk/contracts";
-import postgres from "postgres";
+import { type Database, database } from "./database";
 import type { Identity } from "./session";
 export type Mutation = {
   input: { [K in keyof ProfileInput]?: ProfileInput[K] | undefined };
   version: number;
 };
-export async function profile(url: string, identity: Identity, change?: Mutation) {
-  const sql = postgres(url, {
-    max: 1,
-    prepare: false,
-    connect_timeout: 5,
-    ssl: "verify-full",
-    fetch_types: false,
-  });
+export async function profile(url: Database, identity: Identity, change?: Mutation) {
+  const sql = database(url);
   try {
     return await sql.begin(async (tx) => {
       const [entry] =

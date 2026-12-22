@@ -1,5 +1,13 @@
 # Serah terima Magangkuy · 22 Desember 2026
 
+## M14.14 · Portal rekrutmen privat · 22 Desember 2026
+
+F01, F05, F06, F12, F15, F16, T19 dan T20. Entri utama memakai Clerk pengembangan dan API Hono. Agenda perangkat terpisah. Arahan lama untuk menunda Clerk dan langkah simulasi di bawah adalah riwayat.
+
+Migrasi 014 sudah diterapkan sekali di Supabase magangkuy-demo. Hak ketiga fungsi diperiksa untuk mk_runtime, anon dan authenticated. Hyperdrive magangkuy-private sudah dikonfigurasi dengan TLS verify-full, lima koneksi asal dan cache mati. Role backend terbatas. Tidak ada perubahan Worker staging atau rilis publik.
+
+Lulus lokal sebanyak 62 uji Vitest, 149 uji Chromium, 9 uji PostgreSQL 17 sementara beserta rollback, dan empat dry-run Wrangler. Form masuk Clerk termuat. Uji portal browser memakai respons sintetis. Belum ada sesi pengguna terautentikasi yang menguji Worker melalui Hyperdrive. Wrangler lokal memerlukan login. Lanjutkan sesuai README dan docs/OPERATIONS.md. Verifikasi anggota sebelum penugasan, hubungkan pemindai dan Storage, lalu uji rantai lengkap dengan PDF sintetis. Jangan buka tulis publik. Untuk mundur, hentikan proses privat dan ikuti rollback 014. Pertahankan agenda perangkat.
+
 ## M14.13 · 22 Desember 2026 · feat/student-discovery
 
 Basis b9c1f49. F06/T19. Halaman awal dan /ruang-kerja menawarkan pencatatan eksternal pada profil browser melalui IndexedDB saat flag akun mati. Kalender, CSV, riwayat, koreksi catatan, penolakan versi usang dan penghapusan berfungsi lokal. Tidak ada impor otomatis dari simulasi, akun atau MagangHub. /jelajah tetap katalog contoh. Data situs dapat dihapus dan profil bersama tidak mengisolasi pengguna. Jangan gunakan untuk dokumen atau data sensitif.

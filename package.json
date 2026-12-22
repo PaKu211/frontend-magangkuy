@@ -7,8 +7,11 @@
     "node": ">=24 <25"
   },
   "scripts": {
-    "dev": "vite apps/web",
-    "build": "pnpm typecheck && vite build apps/web && tsc -p apps/api",
+    "dev": "vite apps/web --mode recruitment",
+    "dev:private": "pnpm build && wrangler dev --config wrangler.private.jsonc --ip 127.0.0.1 --port 8787",
+    "dev:lab": "vite apps/web --mode lab",
+    "build:lab": "vite build apps/web --mode lab --outDir dist-lab",
+    "build": "pnpm typecheck && vite build apps/web --mode recruitment && tsc -p apps/api",
     "build:demo": "pnpm typecheck && vite build apps/web --mode demo",
     "lint": "biome check .",
     "typecheck": "tsc --noEmit",
@@ -16,8 +19,8 @@
     "benchmark:import": "vitest run tests/import-benchmark.test.ts --silent=false --reporter=verbose",
     "test:postgres": "bash packages/db/test-postgres.sh",
     "test:e2e": "playwright test",
-    "check": "python3 tools/check_docs.py && python3 -B tools/test_cost.py && pnpm lint && pnpm test && pnpm build && pnpm test:e2e",
-    "worker:check": "wrangler deploy --dry-run && wrangler deploy --dry-run --config wrangler.maintenance.jsonc && wrangler deploy --dry-run --config wrangler.staging.jsonc"
+    "check": "python3 tools/check_docs.py && python3 -B tools/test_cost.py && pnpm lint && pnpm test && pnpm build && pnpm build:lab && pnpm test:e2e",
+    "worker:check": "wrangler deploy --dry-run && wrangler deploy --dry-run --config wrangler.maintenance.jsonc && wrangler deploy --dry-run --config wrangler.staging.jsonc && wrangler deploy --dry-run --config wrangler.private.jsonc"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.3.0",

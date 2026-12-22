@@ -29,7 +29,7 @@ function deadline(r: Entry) {
     : Infinity;
 }
 type Choice = { row: Entry; stage: Stage | "delete" };
-export default function Planner() {
+export default function Planner({ connected = false }: { connected?: boolean }) {
   const [rows, setRows] = useState<Entry[]>();
   const [error, fail] = useState("");
   const [message, say] = useState("");
@@ -318,10 +318,14 @@ export default function Planner() {
           ))}
         </>
       )}
-      <p className="planInfo">
-        Akun mahasiswa belum dibuka. Daftar ini terpisah dari katalog dan lamaran contoh.{" "}
-        <a href="/beranda">Buka simulasi kampus</a>
-      </p>
+      {connected ? (
+        <p className="planInfo">Agenda ini hanya disimpan di perangkat dan terpisah dari akun.</p>
+      ) : (
+        <p className="planInfo">
+          Akun mahasiswa belum dibuka. Daftar ini terpisah dari katalog dan lamaran contoh.{" "}
+          <a href="/beranda">Buka simulasi kampus</a>
+        </p>
+      )}{" "}
       {choice && (
         <Modal
           title={

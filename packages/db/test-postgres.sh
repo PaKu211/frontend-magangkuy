@@ -80,6 +80,7 @@ query -f 010_catalog_search.sql
 query -f 011_portals.sql
 query -f 012_identity_plan.sql
 query -f 013_internal_requests.sql
+query -f 014_recruitment.sql
 query <<'SQL'
 BEGIN;
 SELECT id AS student FROM mk.users WHERE display_name='A' \gset
@@ -117,6 +118,8 @@ insert into mk.memberships(user_id,org_id,org_kind,role,state) select u.id,o.id,
 insert into mk.assignments(listing_id,membership_id) select l.id,m.id from mk.listings l join mk.memberships m on m.org_id=l.company_id where l.title='other' and m.role='recruiter'"
 MK_TEST_OTHER=$(query -c "select id from mk.listings where title='other'")
 MK_TEST_CV=$(query -c "select id from mk.document_versions where object_key='private-C1'")
+query -c "update mk.document_versions set content_digest=sha256(convert_to('synthetic','UTF8')),byte_size=9 where object_key='private-A1'"
+export MK_TEST_CV_A=$(query -c "select id from mk.document_versions where object_key='private-A1'")
 export MK_TEST_OTHER MK_TEST_CV
 (
   cd ../..
@@ -135,6 +138,7 @@ query -d mk_recovery -f staging/demo.sql -f staging/014_demo_briefs.sql
 [[ $(query -d mk_recovery -c "SELECT count(DISTINCT description) FROM mk.published_catalog WHERE company='Studio Karsa Demo'") = 24 ]]
 sed "s/undo constant boolean := false/undo constant boolean := true/" staging/014_demo_briefs.sql | query -d mk_recovery
 [[ $(query -d mk_recovery -c "SELECT count(*) FROM mk.published_catalog WHERE company='Studio Karsa Demo' AND benefits IS NULL AND title LIKE '% · Tim %'") = 24 ]]
+query -f rollback/014_recruitment.sql -f 014_recruitment.sql -f rollback/014_recruitment.sql
 query -f rollback/013_internal_requests.sql -f 013_internal_requests.sql -f rollback/013_internal_requests.sql
 query -f rollback/012_identity_plan.sql -f 012_identity_plan.sql -f rollback/012_identity_plan.sql
 query -f rollback/011_portals.sql -f 011_portals.sql -f rollback/011_portals.sql

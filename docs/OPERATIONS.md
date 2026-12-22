@@ -1,5 +1,11 @@
 # Keamanan, privasi dan operasi
 
+## Pilot privat M14.14
+
+Ikuti README untuk pnpm dev:private. Pastikan wrangler whoami menunjukkan akun yang berhak memakai Hyperdrive magangkuy-private. Konfigurasi wrangler.private.jsonc mematikan workers.dev dan preview. CLI harus terautentikasi terpisah. Pantau kuota kueri, koneksi Supabase dan transfer Storage. Hindari log token, CV dan identitas.
+
+Sesudah masuk, cocokkan identitas pengguna uji dengan anggota organisasi melalui pengelola yang berwenang. Verifikasi hubungan kampus dan perusahaan sebelum mengaktifkan peran. Jangan percaya peran dari formulir. Untuk uji dokumen gunakan origin privat HTTPS tepercaya yang sama di APP_ORIGIN dan Clerk. Mode HTTP lokal sengaja menolak unggah. Siapkan DOCUMENT_RATE_SECRET acak minimal 32 byte dan SUPABASE_STORAGE_SECRET di pengelola rahasia server serta binding PDF_SCANNER. Baru aktifkan DOCUMENTS_ENABLED secara privat dan uji karantina, hasil bersih, kegagalan pemindai serta akses setelah pencabutan. Hentikan pilot bila akses melintasi organisasi. Matikan dokumen dan rekrutmen, hentikan Worker privat dan putuskan login backend bila perlu. Rollback skema mengikuti DATABASE.md.
+
 ## Klasifikasi dan kendali
 
 | Kelas | Contoh | Kendali minimum |

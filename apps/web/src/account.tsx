@@ -2,6 +2,7 @@ import { type Stage, stages } from "@mk/contracts/tracker";
 import { ArrowLeft, BriefcaseBusiness, Mountain, RefreshCw, ShieldCheck } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Modal } from "./panels";
+import type { Api } from "./secure-api";
 import "./account.css";
 
 declare global {
@@ -64,7 +65,8 @@ async function request(path: string, init: RequestInit = {}) {
     );
   return res.json();
 }
-export default function Account() {
+export default function Account({ api }: { api?: Api }) {
+  const send: typeof request = api?.read ?? request;
   const [rows, show] = useState<Row[]>([]);
   const [error, fail] = useState("");
   const [loading, wait] = useState(true);
@@ -89,7 +91,7 @@ export default function Account() {
         let cursor: string | null = null;
         const results: Row[] = [];
         do {
-          const data = await request(
+          const data = await send(
             endpoint + (cursor ? `?cursor=${encodeURIComponent(cursor)}` : ""),
             { signal: current.signal },
           );
@@ -116,13 +118,13 @@ export default function Account() {
       document.removeEventListener("visibilitychange", load);
       window.removeEventListener("pageshow", restore);
     };
-  }, [revision]);
+  }, [revision, send]);
   async function decide(reason: string) {
     if (!editing || busy || !reason.trim()) return;
     const { job, member } = editing;
     lock(true);
     try {
-      await request(
+      await send(
         `campuses/${encodeURIComponent(resource ?? "")}/listings/${encodeURIComponent(job.id)}/assignments`,
         {
           method: "PATCH",
@@ -155,20 +157,22 @@ export default function Account() {
   );
   return (
     <div className="account">
-      <header>
-        <div className="wrap">
-          <a className="brand" href="/beranda">
-            <Mountain />
-            magangkuy
-          </a>
-          <span>
-            <ShieldCheck size={17} />
-            Ruang akun
-          </span>
-        </div>
-      </header>
+      {!api && (
+        <header>
+          <div className="wrap">
+            <a className="brand" href="/beranda">
+              <Mountain />
+              magangkuy
+            </a>
+            <span>
+              <ShieldCheck size={17} />
+              Ruang akun
+            </span>
+          </div>
+        </header>
+      )}
       <main className="wrap">
-        <a href={partner && resource ? "/akun/mitra" : "/beranda"}>
+        <a href={partner && resource ? "/akun/mitra" : api ? "/" : "/beranda"}>
           <ArrowLeft size={18} />
           {partner && resource ? "Lowongan saya" : "Beranda"}
         </a>
@@ -199,9 +203,11 @@ export default function Account() {
         {error ? (
           <article>
             <p role="alert">{error}</p>
-            <a href={campus ? "/kampus" : partner ? "/mitra" : "/simulasi-internal"}>
-              Buka simulasi
-            </a>
+            {!api && (
+              <a href={campus ? "/kampus" : partner ? "/mitra" : "/simulasi-internal"}>
+                Buka simulasi
+              </a>
+            )}
           </article>
         ) : (
           !loading && (

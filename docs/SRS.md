@@ -1,5 +1,9 @@
 # SRS · Kontrak perilaku v1
 
+## M14.14 · Portal privat
+
+F01, F05, F12, F15 dan F16 memakai identitas Clerk. Hak organisasi berasal dari database. Pengajuan membutuhkan CV siap dan konfirmasi application-v1. Perekrut hanya dapat membaca CV sesuai penugasan selama seleksi aktif. Peninjauan kampus membutuhkan kedua faktor dalam 15 menit terakhir.
+
 Berlaku untuk aplikasi web berbahasa Indonesia. Setiap baris wajib saat modul terkait diaktifkan. ID stabil menghubungkan hasil produk, pengujian dan perubahan kode. Lihat [API](API.md) untuk transport dan [database](DATABASE.md) untuk integritas.
 
 ## Kebutuhan fungsional

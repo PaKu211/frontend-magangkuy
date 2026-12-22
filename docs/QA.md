@@ -1,5 +1,11 @@
 # Matriks penerimaan dan verifikasi
 
+## T19 dan T20 · M14.14
+
+Jalankan pnpm check, pnpm test:postgres dan pnpm worker:check. tests/portal.e2e.ts memakai respons uji untuk peran mahasiswa, perusahaan dan kampus. tests/personal-pg.test.ts menguji API terhadap PostgreSQL sementara. tests/core.test.ts memeriksa token bertanda tangan dan katalog tanpa fallback.
+
+Uji penerimaan tertunda memerlukan sesi Clerk terpisah. Ajukan posisi, kembalikan, revisi, terbitkan dengan MFA dan tugaskan perekrut. Simpan dari akun mahasiswa, muat ulang pada perangkat kedua, unggah PDF sintetis, tunggu siap, kirim dan periksa tanda terima. Periksa CV dari akun yang ditugaskan dan tolak akun lain. Tarik lamaran dan pastikan akses dicabut. Ulangi dengan lamaran lain sampai keputusan tawaran.
+
 Ini rencana uji. Semua pengujian aplikasi berstatus belum dijalankan sampai ada bukti CI atau pengujian manual pada commit tertentu. Gunakan fixture [database](DATABASE.md) dan jam yang dapat dikendalikan. Setiap baris mencakup jalur berhasil dan batas yang harus diperiksa.
 
 | Tes | Hasil | SRS | Skenario dan pemeriksaan |

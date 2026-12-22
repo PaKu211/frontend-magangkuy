@@ -6,7 +6,7 @@ export type Config = Monitoring &
     AUTH_ENABLED?: string;
     IMPORT_ENABLED?: string;
     PARTNER_ENABLED?: string;
-    INTERNAL_DEMO_ENABLED?: string;
+    RECRUITMENT_ENABLED?: string;
     CAMPUS_ENABLED?: string;
     PERSONAL_ENABLED?: string;
     CATALOG_ENABLED?: string;
@@ -47,5 +47,11 @@ export async function authenticate(
     (p.sts !== undefined && p.sts !== "active")
   )
     throw Error("invalid session");
-  return { issuer, subject: p.sub };
+  const factors = p.fva;
+  const recent =
+    p.v === 2 &&
+    Array.isArray(factors) &&
+    factors.length === 2 &&
+    factors.every((age) => Number.isSafeInteger(age) && age >= 0 && age < 15);
+  return { issuer, subject: p.sub, ...(recent ? { mfa: true as const } : {}) };
 }

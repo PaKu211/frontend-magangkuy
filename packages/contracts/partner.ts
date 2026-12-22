@@ -79,7 +79,7 @@ export type Actor = {
   profile?: { name: string; program: string };
   docs: Version[];
 };
-export const policy = "sim-1";
+export const policy = "application-v1";
 export const latest = (s: Submission) => s.history.at(-1)?.stage ?? "submitted";
 export const closes = (p: Content) => Date.parse(`${p.deadline}T23:59:59.999+07:00`);
 export const consent = z.strictObject({
@@ -300,3 +300,60 @@ export function execute(original: Workspace, a: Actor, input: Operation, now = D
   }
   return result(p.id, ++p.version);
 }
+
+const postingFields = {
+  title: required.max(140),
+  city: required.max(100),
+  mode: z.enum(["onsite", "hybrid", "remote"]),
+  weeks: z.number().int().min(1).max(52),
+  deadline: z.iso.date(),
+  description: required.max(2500),
+  requirements: required.max(2000),
+};
+export const recruitmentCommand = z.union([
+  z.strictObject({
+    action: z.literal("send"),
+    companyId: z.uuid(),
+    campusId: z.uuid(),
+    ...postingFields,
+  }),
+  z.strictObject({ action: z.literal("send"), id: z.uuid(), version, ...postingFields }),
+  z.strictObject({
+    action: z.literal("review"),
+    id: z.uuid(),
+    version,
+    decision: z.enum(["published", "returned"]),
+    reason: required.max(600),
+  }),
+]);
+export const recruitmentBoard = z.strictObject({
+  partners: z.array(
+    z.strictObject({
+      companyId: z.uuid(),
+      campusId: z.uuid(),
+      campus: z.string(),
+      company: z.string(),
+    }),
+  ),
+  jobs: z.array(
+    z.strictObject({
+      id: z.uuid(),
+      version,
+      company: z.string(),
+      campus: z.string(),
+      state: z.enum(["published", "pending", "returned", "closed"]),
+      title: z.string(),
+      city: z.string().nullable(),
+      mode: postingFields.mode,
+      weeks: z.number().nullable(),
+      description: z.string(),
+      requirements: z.string(),
+      closesAt: z.iso.datetime({ offset: true }),
+      canEdit: z.boolean(),
+      canReview: z.boolean(),
+      canApply: z.boolean(),
+      reason: z.string().nullable(),
+    }),
+  ),
+});
+export type RecruitmentBoard = z.infer<typeof recruitmentBoard>;

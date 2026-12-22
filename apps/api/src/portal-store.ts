@@ -1,23 +1,18 @@
 import { Denied } from "@mk/contracts/partner";
 import { identifier } from "@mk/contracts/personal";
 import postgres from "postgres";
+import { type Database, database } from "./database";
 import type { Identity } from "./session";
 
 export async function portalRead(
-  url: string,
+  url: Database,
   identity: Identity,
   mode: "staffing" | "candidates" | "assigned",
   id: string,
 ) {
   if (mode === "staffing" && identity.mfa !== true) throw new Denied("Forbidden");
   if (mode !== "assigned" && !identifier.safeParse(id).success) throw new Denied("Invalid", 422);
-  const db = postgres(url, {
-    max: 1,
-    prepare: false,
-    connect_timeout: 5,
-    ssl: "verify-full",
-    fetch_types: false,
-  });
+  const db = database(url);
   try {
     return await db.begin(async (tx) => {
       const [user] =
@@ -47,7 +42,7 @@ export async function portalRead(
 }
 
 export async function portalWrite(
-  url: string,
+  url: Database,
   identity: Identity,
   op: Extract<import("@mk/contracts/partner").Operation, { type: "apply" | "move" }>,
 ) {
@@ -55,13 +50,7 @@ export async function portalWrite(
   const files = op.type === "apply" ? op.documentVersionIds : [];
   if (![target, ...files].every((x) => identifier.safeParse(x).success))
     throw new Denied("Invalid", 422);
-  const db = postgres(url, {
-    max: 1,
-    prepare: false,
-    connect_timeout: 5,
-    ssl: "verify-full",
-    fetch_types: false,
-  });
+  const db = database(url);
   try {
     return await db.begin(async (tx) => {
       const [user] =

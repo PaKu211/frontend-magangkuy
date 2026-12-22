@@ -1,5 +1,9 @@
 # Urutan implementasi dan batas rilis
 
+## M14.14 · Portal privat
+
+Prioritas berikutnya adalah uji sesi Clerk dengan Hyperdrive dan akun anggota terverifikasi, validasi pemindaian PDF serta siklus lamaran dua pihak. Rilis publik tetap tertutup.
+
 Satu perubahan kecil yang bisa diuji per PR. Tabel menunjukkan dependensi dan bukti penyelesaian, bukan persentase kemajuan.
 
 | Tahap | Dependensi | Artefak dan bukti |

@@ -1,4 +1,5 @@
 import postgres from "postgres";
+import { database } from "./database";
 import type { DocumentPort, Stored } from "./documents";
 import { privateFiles, type R2Files, type StorageConfig } from "./private-storage";
 import type { Config } from "./session";
@@ -23,7 +24,7 @@ export async function checksum(data: Uint8Array) {
 
 // Construct one adapter per authenticated request. Never share the principal across requests.
 export function configuredDocuments(env: Config): DocumentPort | undefined {
-  const url = env.HYPERDRIVE?.connectionString ?? env.DATABASE_URL;
+  const url = env.HYPERDRIVE ?? env.DATABASE_URL;
   const secret = env.DOCUMENT_RATE_SECRET;
   const bucket = privateFiles(env),
     scanner = env.PDF_SCANNER,
@@ -38,14 +39,7 @@ export function configuredDocuments(env: Config): DocumentPort | undefined {
     !origin?.startsWith("https://")
   )
     return;
-  const connect = () =>
-    postgres(url, {
-      max: 1,
-      prepare: false,
-      connect_timeout: 5,
-      ssl: "verify-full",
-      fetch_types: false,
-    });
+  const connect = () => database(url);
   let actor: string | undefined;
   async function transaction<T>(run: (tx: Tx) => Promise<T>) {
     const db = connect();
@@ -102,6 +96,15 @@ export function configuredDocuments(env: Config): DocumentPort | undefined {
       return transaction(async (tx) =>
         (await tx<Row[]>`select * from mk.file_metadata(null)`).map(stored),
       );
+    },
+    async shared(application, id, audit) {
+      if (!uuid.test(id) || !uuid.test(application)) return null;
+      return transaction(async (tx) => {
+        const [row] = await tx<
+          { objectKey: string; digest: string; size: number }[]
+        >`select * from mk.shared_cv(${application},${id},${audit})`;
+        return row ?? null;
+      });
     },
     async find(id) {
       return uuid.test(id) ? transaction((tx) => metadata(tx, id)) : null;
