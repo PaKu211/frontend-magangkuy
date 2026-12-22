@@ -6,7 +6,6 @@ type Metrics = { LCP: number; CLS: number; INP: number };
 declare global {
   interface Window {
     lab: Partial<Metrics>;
-    labShifts: Array<{ value: number; sources: string[] }>;
   }
 }
 test("N01 public JavaScript and five fresh visits", async ({ browser, baseURL }, info) => {
@@ -19,8 +18,6 @@ test("N01 public JavaScript and five fresh visits", async ({ browser, baseURL },
       await page.addInitScript({
         content: `${library}
  window.lab={};
- window.labShifts=[];
- new PerformanceObserver(list=>{for(const shift of list.getEntries()){if(!shift.hadRecentInput)window.labShifts.push({value:shift.value,sources:(shift.sources??[]).map(source=>{const node=source.node;const classes=typeof node?.className==="string"?node.className:"";return node?node.tagName.toLowerCase()+(classes?"."+classes.replaceAll(" ","."):"")+":"+(node.textContent??"").trim().slice(0,60):"unknown"})})}}).observe({type:"layout-shift",buffered:true});
  for (const key of ["LCP","CLS","INP"]) webVitals["on"+key](metric=>window.lab[key]=metric.value,{reportAllChanges:true});
  `,
       });
@@ -46,7 +43,6 @@ test("N01 public JavaScript and five fresh visits", async ({ browser, baseURL },
       const metrics = await page.evaluate(() => window.lab as Metrics);
       runs.push(metrics);
       console.log("N01", i + 1, bytes, metrics);
-      if (i === 0) console.log("N01 layout shifts", await page.evaluate(() => window.labShifts));
     } finally {
       await page.close();
     }

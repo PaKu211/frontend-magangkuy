@@ -200,3 +200,17 @@ test("catalogue reserves the result grid while the first page is loading", async
   await expect(page.locator(".grid[aria-busy='true'] .sk")).toHaveCount(12);
   await expect(page.getByRole("article")).toHaveCount(12);
 });
+
+test("mobile navigation stays in two rows after fonts load", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto("/jelajah");
+  await page.evaluate(() => document.fonts.ready);
+  const rows = await page
+    .locator("nav button")
+    .evaluateAll(
+      (buttons) =>
+        new Set(buttons.map((button) => Math.round(button.getBoundingClientRect().top))).size,
+    );
+  expect(rows).toBe(2);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});

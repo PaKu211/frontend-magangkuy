@@ -612,6 +612,22 @@ th .logo {
   }
 }
 @media (max-width: 680px) {
+  nav {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 4px;
+  }
+  nav button {
+    min-width: 0;
+    min-height: 48px;
+    flex-direction: column;
+    gap: 2px;
+    padding: 3px 2px;
+    font-size: 0.72rem;
+    line-height: 1.15;
+    white-space: nowrap;
+  }
   .grid {
     grid-template-columns: minmax(0, 1fr);
     gap: 14px;
