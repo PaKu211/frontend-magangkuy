@@ -115,3 +115,13 @@ Sentry menerima kode tetap dan metadata rilis melalui transport envelope minimal
 ## Batas penerapan
 
 Demo memakai data sintetis. Pilot memerlukan persetujuan kampus, kebijakan akses dan retensi, uji pemulihan serta penanggung jawab insiden. Evaluasi Azure, VPS kampus, Cloudflare berbayar atau hibrida berdasarkan biaya operasi termasuk waktu admin, dukungan, lokasi data, backup dan hasil pengujian. Keputusan produksi menunggu bukti pilot.
+
+## ADR-10 · Clerk development lokal · 22 Desember 2026
+
+**Masalah.** Workspace mahasiswa membutuhkan login yang bisa ditinjau tanpa menyalakan staging, layanan tulis publik atau memasukkan key ke Git.
+
+**Pilihan.** Gunakan `@clerk/react` hanya pada Vite development saat `VITE_CLERK_LOCAL_ENABLED=true` dan `VITE_CLERK_PUBLISHABLE_KEY` adalah development key. Simpan konfigurasi di `apps/web/.env.local` yang diabaikan Git. API lokal memakai verifier JWT yang sudah ada; identitas `(issuer, subject)` dipetakan ke UUID internal dan konteks RLS diikat dalam transaksi yang sama.
+
+**Alasan dan konsekuensi.** Tidak diperlukan migrasi skema atau aktivasi flag staging. UI menegaskan pemisahan identitas provider dari akun database. Tanpa key/issuer dan database lokal, login nyata atau data akun belum tersedia; tes sintetis memverifikasi token dan adapter. Akun lokal bukan bukti kesiapan pilot.
+
+**Pembalikan.** Hapus provider/auth UI dan dependency, lepaskan token bridge, lalu kembalikan tes/dokumen terkait. Tidak ada migrasi atau data cloud yang perlu dibalik.

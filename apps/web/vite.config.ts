@@ -4,6 +4,7 @@ import { requestLimit, responseBytes } from "./api-bridge";
 
 const env = loadEnv("development", import.meta.dirname, [
   "AUTH_ENABLED",
+  "PERSONAL_ENABLED",
   "IMPORT_ENABLED",
   "PARTNER_ENABLED",
   "CAMPUS_ENABLED",
@@ -13,6 +14,8 @@ const env = loadEnv("development", import.meta.dirname, [
   "CLERK_ISSUER",
   "DATABASE_URL",
   "VITE_PERSONAL_WORKSPACE_ENABLED",
+  "VITE_CLERK_LOCAL_ENABLED",
+  "VITE_CLERK_PUBLISHABLE_KEY",
 ]);
 const bridge: Connect.NextHandleFunction = async (req, res, next) => {
   if (!req.url?.startsWith("/api/")) return next();

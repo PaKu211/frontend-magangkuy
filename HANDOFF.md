@@ -58,6 +58,24 @@ Pemeriksaan lokal: `python3 tools/check_docs.py`, `pnpm lint`, 60 tes Vitest dan
 
 Langkah selanjutnya: lengkapi sesi Clerk hanya setelah pemilik menyetujui; tambah persisten profile/bookmark/reminder UI dan tes dua akun; lalu alur privat dokumen dengan scanner nyata, persetujuan pengajuan, status serta ekspor/hapus yang bisa dipulihkan. Ulangi T01–T12/T19, akses negatif, pemulihan PostgreSQL dan Storage, lalu verifikasi staging jalur baca. Keputusan pemilik masih dibutuhkan untuk aktivasi Clerk, kebijakan retensi/penghapusan, consent berbagi dokumen, ketersediaan scanner, ekspor, recovery dan anggaran. Rollback tanpa migrasi dengan menghapus rute/komponen `/ruang-kerja`; flag staging tetap mati.
 
+## M14.13 · Persiapan Clerk development lokal · 22 Desember 2026
+
+Branch `feat/local-clerk-dev` berangkat dari `b9c1f49875a4b671d31c27188f7192c0a7be6265`. Pemilik menyetujui checklist setup Clerk. `@clerk/react` menyediakan `ClerkProvider`, masuk/daftar/keluar dan bridge token hanya di Vite development. Production build diuji tidak memuat string/provider Clerk. Token tetap hanya di memori; server memverifikasi klaim JWT, lalu adapter database yang ada memetakan `(issuer, subject)` dan mengikat UUID internal pada transaksi. Tidak menerima owner dari browser. Data profil, Storage dan pengiriman tidak diaktifkan.
+
+Panduan [CLERK_LOCAL.md](docs/CLERK_LOCAL.md) menjelaskan `apps/web/.env.local` yang diabaikan Git tanpa nilai key. Tidak ada key, issuer, pengguna atau data riil yang dipakai. Clerk MCP tidak tersedia. Plugin `clerk/skills` dipasang lewat fallback pada Cursor dan VS Code; pemasangan untuk GitHub Copilot CLI gagal karena CLI tersebut tidak terpasang dan OpenCode tidak termasuk target installer. `clerk whoami --json` berakhir dengan kode 1 tanpa keluaran yang dipakai; CLI belum berhasil ditautkan. Login nyata menunggu pemilik menjalankan autentikasi CLI dan memberi konfigurasi lokal pada instance Development yang telah dipilih. Tidak membuat aplikasi baru.
+
+| Pemeriksaan lokal | Hasil |
+|---|---|
+| Node dan pnpm | Node `v24.21.0` aktif (memenuhi `>=24 <25`, tetapi tidak sama dengan pin `.node-version` `24.24.0`). pnpm `11.25.0` via Corepack. `pnpm install --frozen-lockfile` lulus. |
+| TypeScript dan build | `pnpm exec tsc --noEmit` dan `pnpm build` lulus. Aset produksi tidak memuat chunk/marker Clerk. |
+| Unit/integrasi PGlite | `pnpm test`: 67 tes lulus. Termasuk JWT sintetis valid/expired, `azp`/issuer salah, retry token, token dua pemilik, bridge logout, error jaringan, serta isolasi RLS dan pemetaan issuer-subject yang sudah ada. |
+| Dokumen | `python tools/check_docs.py` lulus untuk 15 Markdown. |
+| Worker | `pnpm worker:check` lulus tiga dry-run, termasuk konfigurasi staging yang tetap `AUTH_ENABLED=false`, `PERSONAL_ENABLED=false` dan `DOCUMENTS_ENABLED=false`. Tidak deploy. |
+| `pnpm check` / lint | Gagal pada `pnpm lint`: Biome melaporkan 103 masalah format/line-ending pada banyak file baseline yang tidak diubah. Tidak menjalankan formatter massal. Pemeriksaan Biome terarah atas file kode baru/berubah lulus. |
+| Browser dan PostgreSQL native | Tes ruang kerja dicoba, tetapi Chromium tidak terpasang. `pnpm test:postgres` terblokir karena WSL2 tidak dapat berjalan tanpa virtualisasi; tes PostgreSQL native tidak lulus atau dianggap terlewati. |
+
+Node aktif masih perlu disamakan dengan `.node-version` sebelum pemeriksaan akhir/CI. Bukti responsif/keyboard baru ditambahkan di Playwright tetapi belum terjalankan. Tidak ada migrasi, perubahan layanan cloud, flag staging, deploy atau push. Tinjau perubahan dan hasil blocker sebelum push apa pun; GitHub Pages berjalan otomatis pada push `main`.
+
 ## Prompt agent berikutnya
 
 Lanjutkan Magangkuy dari PaKu211/frontend-magangkuy pada main terbaru. Baca AGENTS.md, HANDOFF.md, MAGANGKUY.md, docs/ROADMAP.md, docs/API.md, docs/OPERATIONS.md, docs/QA.md, docs/ARCHITECTURE.md, dan seluruh docs/handbook/. Audit ulang repository serta konfigurasi Supabase, Cloudflare, Clerk dan Sentry. Masukan pemilik adalah pengalaman masih terasa seperti demo karena Clerk ditunda, data pengguna hanya per tab, dokumen privat dan pengiriman lamaran belum aktif.

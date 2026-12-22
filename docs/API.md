@@ -226,6 +226,12 @@ GET /api/v1/campuses/:campus/staffing mengembalikan staffing untuk admin ber-MFA
 
 Rute /akun/mahasiswa, /akun/mitra, /akun/mitra/{listing} dan /akun/kampus/{campus} memanggil API melalui penyedia sesi asinkron window.magangkuySession yang belum dipasang pada build biasa. Penyedia kelak mengembalikan token berumur pendek di memori. Tidak ada token lewat parameter URL atau penyimpanan tab. Backend memverifikasi sesi secara independen. Akses akun dan data per tab tidak pernah digabungkan. Pembaruan saat tab kembali aktif membuang hasil lama. Pencabutan berlaku pada permintaan baru, tanpa notifikasi push ke layar terbuka.
 
+### Integrasi Clerk development lokal
+
+`apps/web/src/auth.tsx` memasang `ClerkProvider` hanya saat Vite development berjalan, `VITE_CLERK_LOCAL_ENABLED=true`, dan publishable key berawalan `pk_test_`. Production build dan staging mengabaikan integrasi ini. Token sesi diminta lagi dari Clerk saat adapter privat membutuhkan API, hanya dikirim sebagai Bearer melalui HTTPS/local origin, tidak disimpan di URL atau storage browser, dan dihapus dari bridge saat sesi berakhir. Masuk, buat akun dan keluar memiliki status loading/error yang terlihat.
+
+API memverifikasi tanda tangan RS256 melalui JWKS, `iss`, `exp`, `iat`, `nbf`, `sid` dan `azp` yang harus sama persis dengan `APP_ORIGIN`. Identitas Clerk `(issuer, subject)` bukan UUID `mk.users.id`. Adapter PostgreSQL menjalankan `mk.resolve_identity(issuer, subject)` lalu mengikat UUID hasilnya ke `app.user_id` dengan `set_config(..., true)` di transaksi yang sama. Browser tidak dapat memilih pemilik. Flag akun/API dan database tetap terpisah dari flag provider UI. Panduan key lokal ada di [CLERK_LOCAL.md](CLERK_LOCAL.md).
+
 ## M14.10 · Batas layanan
 
 Worker staging memasang GET dan HEAD untuk /api/v1/health dan /api/v1/listings beserta detail. Metode tulis pada API mendapat 405. Katalog tanpa koneksi mendapat 503. Health hanya memeriksa proses.

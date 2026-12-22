@@ -121,6 +121,36 @@
 .workspaceState {
   padding-block: 1rem;
 }
+.localAuth {
+  align-items: center;
+  justify-content: space-between;
+}
+.localAuthActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.localAuthActions button {
+  min-height: 2.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.65rem;
+  background: var(--mk-surface);
+  padding: 0.65rem 0.9rem;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.localAuthActions .primary {
+  color: white;
+  background: var(--mk-brand);
+  border-color: var(--mk-brand);
+}
+.localAuthActions button:focus-visible,
+.workspaceNotice button:focus-visible {
+  outline: 3px solid var(--mk-brand);
+  outline-offset: 3px;
+}
 @media (max-width: 700px) {
   .workspace {
     padding-top: 2rem;
@@ -138,5 +168,13 @@
   .privacyActions button {
     width: 100%;
     text-align: left;
+  }
+  .localAuth {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .localAuthActions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
   }
 }
