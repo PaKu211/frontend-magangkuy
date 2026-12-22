@@ -57,6 +57,7 @@ const Home = lazy(() => import("./home"));
 const Workspace = lazy(() => import("./workspace"));
 const Tracker = lazy(() => import("./tracker").then((m) => ({ default: m.Tracker })));
 const storeKey = "mk:example:saved:v1";
+const loadingSlots = Array.from({ length: 12 }, (_, index) => `catalog-skeleton-${index}`);
 function bookmarks(): string[] {
   try {
     const raw: unknown = JSON.parse(sessionStorage.getItem(storeKey) ?? "[]");
@@ -500,9 +501,9 @@ function App() {
           )}
           {status === "loading" ? (
             <div className="grid" aria-busy="true">
-              <div className="sk" />
-              <div className="sk" />
-              <div className="sk" />
+              {loadingSlots.map((slot) => (
+                <div className="sk" aria-hidden="true" key={slot} />
+              ))}
             </div>
           ) : status === "error" ? (
             <div className="empty">

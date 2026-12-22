@@ -27,6 +27,7 @@ Ini rencana uji. Semua pengujian aplikasi berstatus belum dijalankan sampai ada 
 
 - Vitest menguji transisi, batas waktu, validasi, parser dan DTO. Integrasi memakai PostgreSQL sungguhan sementara, role runtime nonpemilik, pool lintas akun dan transaksi rollback.
 - Playwright menjalankan T01–T18 sesuai modul aktif. N01, N03, N08 meliputi performa, keyboard dan perangkat nyata. N02 dan N06 memerlukan staging. N04 dan N07 menguji isolasi dan gangguan layanan. N05 mengikuti [runbook](OPERATIONS.md).
+- Grid katalog menahan 12 placeholder saat halaman pertama dimuat, lalu menggantinya dengan 12 hasil; tes e2e memeriksa jumlah sebelum dan sesudah pemuatan untuk mencegah pergeseran layout besar.
 - Simpan hasil berupa commit, lingkungan, tanggal, fixture, expected, actual, bukti tersanitasi, status dan pemilik tindak lanjut. Pisahkan skipped dari passed.
 - Pilot P5 memerlukan semua kasus aktif lulus, tidak ada bug kritis terbuka, restore terukur dan persetujuan kampus. Kegagalan akses lintas akun menghentikan pilot. Fitur AI boleh tetap dimatikan jika T13 gagal.
 

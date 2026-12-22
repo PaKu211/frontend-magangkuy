@@ -190,3 +190,13 @@ test("live pages load on request and retry without losing the first result", asy
   await expect(page.getByRole("article")).toHaveCount(1);
   await expect(page.getByRole("article")).toContainText(fixture.items[1].title);
 });
+
+test("catalogue reserves the result grid while the first page is loading", async ({ page }) => {
+  await page.route("**/api/v1/listings?*", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    await route.continue();
+  });
+  await page.goto("/jelajah");
+  await expect(page.locator(".grid[aria-busy='true'] .sk")).toHaveCount(12);
+  await expect(page.getByRole("article")).toHaveCount(12);
+});
