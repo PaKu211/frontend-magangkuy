@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { monitor } from "@mk/contracts/monitor";
+import { monitor } from "../packages/contracts/monitor";
 
 describe("Sentry envelope adapter", () => {
   it("sends an allowlisted synthetic category and request ID only", async () => {
