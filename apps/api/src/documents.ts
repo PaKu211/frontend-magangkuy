@@ -25,6 +25,11 @@ export interface DocumentPort {
   owner(identity: Identity, source: string): Promise<string | null | { retryAfter: number }>;
   list(owner: string): Promise<Stored[]>;
   reserve(input: Reservation): Promise<{ version: Stored; uploadUrl: string } | null | "conflict">;
+  shared?(
+    application: string,
+    id: string,
+    audit: boolean,
+  ): Promise<{ objectKey: string; digest: string; size: number } | null>;
   find(id: string): Promise<Stored | null>;
   loadImmutable(key: string, maxBytes: number): Promise<Uint8Array | null>;
   writeOnce?(v: Stored, bytes: Uint8Array): Promise<boolean>;
@@ -52,6 +57,7 @@ export function documentRoutes(verify: typeof authenticate, port?: DocumentPort)
     }),
   );
   for (const prefix of [
+    "candidate-cvs",
     "documents",
     "document-versions",
     "document-downloads",
@@ -93,6 +99,25 @@ export function documentRoutes(verify: typeof authenticate, port?: DocumentPort)
       }),
     );
   }
+  app.post("/candidate-cvs/:application/:id", async (c) => {
+    const store = c.get("store");
+    if (!store.shared || c.env?.RECRUITMENT_ENABLED !== "true" || c.env.PARTNER_ENABLED !== "true")
+      return c.notFound();
+    const { application, id } = c.req.param();
+    const version = await store.shared(application, id, false);
+    if (!version) return c.notFound();
+    const bytes = await store.loadImmutable(version.objectKey, limit);
+    if (!bytes || version.size !== bytes.length || version.digest !== (await checksum(bytes)))
+      return c.notFound();
+    const current = await store.shared(application, id, true);
+    if (!current || current.objectKey !== version.objectKey || current.digest !== version.digest)
+      return c.notFound();
+    return c.body(new Uint8Array(bytes), 200, {
+      "Content-Type": "application/pdf",
+      "Content-Disposition": "attachment; filename=CV.pdf",
+      "X-Content-Type-Options": "nosniff",
+    });
+  });
   app.get("/documents", async (c) => {
     const owner = c.get("owner");
     const rows = await c.get("store").list(owner);

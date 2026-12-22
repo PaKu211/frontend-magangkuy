@@ -614,7 +614,7 @@ th .logo {
 @media (max-width: 680px) {
   nav {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     align-items: stretch;
     gap: 4px;
   }
@@ -886,5 +886,35 @@ th .logo {
   .hero {
     background-image:
       linear-gradient(to bottom, transparent 26px, var(--tint) 57px), url(/journey.svg);
+  }
+}
+.workspaceBar {
+  max-width: 1060px;
+  min-height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-block: 10px;
+}
+header .wrap.workspaceBar a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+  min-height: 44px;
+}
+header .wrap.workspaceBar a:last-child {
+  font-size: 0.85rem;
+  color: var(--green);
+  font-weight: 700;
+}
+@media (max-width: 360px) {
+  .workspaceBar .brand {
+    font-size: 1rem;
+  }
+  header .wrap.workspaceBar a:last-child {
+    font-size: 0.78rem;
   }
 }

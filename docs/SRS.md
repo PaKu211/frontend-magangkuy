@@ -1,5 +1,9 @@
 # SRS · Kontrak perilaku v1
 
+## M14.14 · Portal privat
+
+F01, F05, F12, F15 dan F16 memakai identitas Clerk. Hak organisasi berasal dari database. Pengajuan membutuhkan CV siap dan konfirmasi application-v1. Perekrut hanya dapat membaca CV sesuai penugasan selama seleksi aktif. Peninjauan kampus membutuhkan kedua faktor dalam 15 menit terakhir.
+
 Berlaku untuk aplikasi web berbahasa Indonesia. Setiap baris wajib saat modul terkait diaktifkan. ID stabil menghubungkan hasil produk, pengujian dan perubahan kode. Lihat [API](API.md) untuk transport dan [database](DATABASE.md) untuk integritas.
 
 ## Kebutuhan fungsional
@@ -62,3 +66,7 @@ Untuk eksternal, pemilik mencatat semua tahap. Untuk internal, perekrut mengelol
 | N08 | Chromium, Firefox, WebKit stabil serta Android kelas bawah | Jalankan skenario inti pada matriks perangkat, catat versi aktual |
 
 Target ini belum diukur. Pengecualian harus memuat dampak, penanggung jawab dan tanggal uji ulang.
+
+### F06 · Daftar perangkat
+
+Tanpa akun, / tanpa kueri dan /ruang-kerja membuka daftar eksternal di profil browser. Tampilkan batas akses bersama sebelum penyimpanan. Periksa versi di dalam transaksi penulisan. Perubahan terminal tetap terkunci. Pengguna dapat mengunduh tanggal tenggat WIB sebagai acara sehari penuh, mengekspor ringkasan CSV tanpa catatan atau menghapus satu entri beserta riwayatnya. Riwayat mandiri tidak menjadi status resmi. Jangan mengimpor simulasi atau menyalin catatan ke akun secara otomatis.

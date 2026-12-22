@@ -1,7 +1,7 @@
 import { type Job, keys, sorts } from "@mk/contracts/catalog";
 import { publicLink } from "@mk/contracts/imports";
 import { identifier } from "@mk/contracts/personal";
-import postgres from "postgres";
+import { type Database, database } from "./database";
 
 type Listing = {
   id: string;
@@ -68,7 +68,7 @@ type Search = {
   total: number;
   asOf: string;
 };
-export async function databaseJobs(url: string, p: URLSearchParams, id?: string) {
+export async function databaseJobs(url: Database, p: URLSearchParams, id?: string) {
   const limit = Number(p.get("limit") ?? 20),
     terms = p.get("q") ?? "",
     sort = p.get("sort") ?? "newest",
@@ -86,13 +86,7 @@ export async function databaseJobs(url: string, p: URLSearchParams, id?: string)
     [...refs, ...(cursor !== null ? [cursor] : [])].some((x) => !identifier.safeParse(x).success)
   )
     throw new RangeError();
-  const db = postgres(url, {
-    max: 1,
-    prepare: false,
-    connect_timeout: 5,
-    ssl: "verify-full",
-    fetch_types: false,
-  });
+  const db = database(url);
   try {
     return await db.begin("isolation level repeatable read read only", async (tx) => {
       const page =
@@ -144,7 +138,7 @@ export async function databaseJobs(url: string, p: URLSearchParams, id?: string)
     await db.end({ timeout: 1 });
   }
 }
-export async function catalogPage(url: string, limit = 20, after?: string) {
+export async function catalogPage(url: Database, limit = 20, after?: string) {
   if (
     !Number.isInteger(limit) ||
     limit < 1 ||
@@ -152,13 +146,7 @@ export async function catalogPage(url: string, limit = 20, after?: string) {
     (after !== undefined && !identifier.safeParse(after).success)
   )
     throw new RangeError("Invalid catalog page");
-  const sql = postgres(url, {
-    max: 1,
-    prepare: false,
-    connect_timeout: 5,
-    ssl: "verify-full",
-    fetch_types: false,
-  });
+  const sql = database(url);
   try {
     return await sql.begin("isolation level repeatable read read only", async (tx) => {
       const cursor = after ? await tx`select id from mk.published_catalog where id=${after}` : null;

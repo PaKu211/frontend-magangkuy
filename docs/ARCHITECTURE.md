@@ -1,5 +1,9 @@
 # Arsitektur sistem dan rekam keputusan
 
+## M14.14 · Portal privat
+
+Vite memilih recruitment.tsx untuk build utama. Clerk menyediakan token sesi. Hono memvalidasi issuer, origin dan masa berlaku lalu menetapkan identitas dalam transaksi PostgreSQL melalui Hyperdrive. Build lab dan staging lama memiliki jalur terpisah.
+
 ## Batas sistem
 
 ~~~mermaid

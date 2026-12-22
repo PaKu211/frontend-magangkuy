@@ -4,6 +4,7 @@ import {
   externalSourceKey as sourceKey,
 } from "@mk/contracts/tracker";
 import postgres from "postgres";
+import { type Database, database } from "./database";
 import type { Identity } from "./session";
 
 export class PersonalError extends Error {
@@ -182,17 +183,11 @@ async function run(tx: Tx, owner: string, op: PersonalOp): Promise<Output> {
 }
 
 export async function personalStore(
-  url: string,
+  url: Database,
   identity: Identity,
   op: PersonalOp,
 ): Promise<Output> {
-  const sql = postgres(url, {
-    max: 1,
-    prepare: false,
-    connect_timeout: 5,
-    ssl: "verify-full",
-    fetch_types: false,
-  });
+  const sql = database(url);
   try {
     return await sql.begin(async (tx) => {
       const [user] =

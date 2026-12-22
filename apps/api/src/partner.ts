@@ -40,7 +40,7 @@ export function partnerRoutes(verify: typeof authenticate, port?: PartnerPort) {
       const token = c.req.header("Authorization")?.match(/^Bearer (\S+)$/i)?.[1];
       if (!token) return fail("SESSION_REQUIRED", 401);
       const env = c.env ?? {};
-      const url = env.HYPERDRIVE?.connectionString ?? env.DATABASE_URL;
+      const url = env.HYPERDRIVE ?? env.DATABASE_URL;
       const { APP_ORIGIN: origin, CLERK_ISSUER: issuer } = env;
       if (
         (!port && (!url || !["list", "assigned", "apply", "move"].includes(action))) ||
@@ -126,7 +126,7 @@ export function partnerRoutes(verify: typeof authenticate, port?: PartnerPort) {
           if (
             !url ||
             (op.type !== "apply" && op.type !== "move") ||
-            env.INTERNAL_DEMO_ENABLED !== "true"
+            env.RECRUITMENT_ENABLED !== "true"
           )
             return fail("PARTNER_UNAVAILABLE", 503);
           const value = await portalWrite(url, identity, op);

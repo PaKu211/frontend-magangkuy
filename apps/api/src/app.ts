@@ -9,6 +9,7 @@ import { type ImportBudget, importRoutes } from "./imports";
 import { type PartnerPort, partnerRoutes } from "./partner";
 import { personalRoutes } from "./personal";
 import { profile } from "./profile";
+import { recruitmentRoutes } from "./recruitment";
 import { authenticate, type Config } from "./session";
 
 const patch = profileInput.partial().refine((v) => Object.keys(v).length > 0);
@@ -83,7 +84,7 @@ export function createApp(
       if (!result.success) return fail("INVALID_PROFILE", 422);
       change = { version: Number(version), input: result.data };
     }
-    const url = config.HYPERDRIVE?.connectionString ?? config.DATABASE_URL;
+    const url = config.HYPERDRIVE ?? config.DATABASE_URL;
     if (!url) return fail("PROFILE_UNAVAILABLE", 503);
     try {
       const result = await lookup(url, identity, change);
@@ -98,6 +99,7 @@ export function createApp(
   app.route("/api/v1", documentRoutes(verify, documents));
   app.route("/api/v1/imports", importRoutes(verify, budget));
   app.route("/api/v1", personalRoutes(verify, !!partners));
+  app.route("/api/v1", recruitmentRoutes(verify));
   app.route("/api/v1", partnerRoutes(verify, partners));
   app.route("/api/v1", campusRoutes(verify, campus));
   app.notFound((c) => c.json({ error: { code: "NOT_FOUND" } }, 404));

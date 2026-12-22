@@ -107,6 +107,7 @@ function App() {
   const [moreError, setMoreError] = useState(false);
   const focusAfterLoad = useRef<string | undefined>(undefined);
   const request = useRef<AbortController | null>(null);
+  const workspace = url.pathname === "/ruang-kerja" || (url.pathname === "/" && !url.search);
   const query =
     live && (["/", "/jelajah"].includes(url.pathname) || url.pathname.startsWith("/lowongan/"))
       ? url.search
@@ -118,6 +119,7 @@ function App() {
   pinned.current = [...saved, ...compared];
   // biome-ignore lint/correctness/useExhaustiveDependencies: manual refresh restarts the same query
   useEffect(() => {
+    if (workspace) return;
     const ctrl = new AbortController();
     request.current = ctrl;
     focusAfterLoad.current = undefined;
@@ -161,7 +163,7 @@ function App() {
       clearTimeout(timer);
       ctrl.abort();
     };
-  }, [query, attempt]);
+  }, [query, attempt, workspace]);
   async function more() {
     const signal = request.current?.signal;
     if (!signal || signal.aborted || !page?.nextCursor || pending) return;
@@ -215,7 +217,6 @@ function App() {
   const docs = url.pathname === "/dokumen";
   const alerts = url.pathname === "/notifikasi";
   const home = url.pathname === "/beranda";
-  const workspace = url.pathname === "/ruang-kerja";
   const tracking = url.pathname === "/lamaran" || url.pathname.startsWith("/lamaran/");
   const [saveError, setSaveError] = useState("");
   const collection = url.pathname === "/tersimpan";
@@ -286,6 +287,31 @@ function App() {
       notify({ message: "Penyimpanan tab tidak tersedia. Pilihan hanya bertahan di halaman ini." });
     }
   }
+  if (workspace)
+    return (
+      <>
+        <header>
+          <div className="wrap workspaceBar">
+            <a className="brand" href="/">
+              <Mountain />
+              magangkuy
+            </a>
+            <a href="/jelajah">
+              Katalog contoh <ArrowRight />
+            </a>
+          </div>
+        </header>
+        <Suspense
+          fallback={
+            <p className="wrap" role="status">
+              Memuat ruang kerja…
+            </p>
+          }
+        >
+          <Workspace />
+        </Suspense>
+      </>
+    );
   const compare = (id: string) =>
     setCompared((prev) => (prev.includes(id) || prev.length < 3 ? toggle(prev, id) : prev));
   return (
@@ -301,13 +327,13 @@ function App() {
               <House />
               Beranda
             </button>
-            <button type="button" aria-pressed={workspace} onClick={() => go("/ruang-kerja")}>
+            <button type="button" aria-pressed={false} onClick={() => go("/ruang-kerja")}>
               <UserRound />
               Ruang kerja
             </button>
             <button
               type="button"
-              aria-pressed={!collection && !tracking && !home && !alerts && !docs && !workspace}
+              aria-pressed={!collection && !tracking && !home && !alerts && !docs}
               onClick={() => go("/jelajah")}
             >
               <Compass />
@@ -356,17 +382,7 @@ function App() {
           </div>
         </div>
       </header>
-      {workspace ? (
-        <Suspense
-          fallback={
-            <p className="wrap" role="status">
-              Memuat ruang kerja…
-            </p>
-          }
-        >
-          <Workspace />
-        </Suspense>
-      ) : docs ? (
+      {docs ? (
         <Suspense fallback={<p className="wrap">Memuat dokumen…</p>}>
           <Documents go={go} />
         </Suspense>

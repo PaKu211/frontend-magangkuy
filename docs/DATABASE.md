@@ -1,5 +1,9 @@
 # Desain PostgreSQL · Model logis dan fisik
 
+## 014 · Rekrutmen privat
+
+Sesudah 013, terapkan 014_recruitment.sql sekali. mk.recruitment_board, mk.recruitment_write dan mk.shared_cv memakai search_path tetap dan akses mk_runtime. Periksa penolakan peran anonim dan authenticated. Penulis lowongan tidak otomatis mendapat akses kandidat. Saat rollback hentikan klien privat, nonaktifkan RECRUITMENT_ENABLED dan jalankan packages/db/rollback/014_recruitment.sql sebelum mundur ke 013. Riwayat lamaran tetap ada.
+
 Implementasi SQL berurutan di packages/db, diuji lokal pada PostgreSQL 17.12 dan PGlite. Lihat keputusan M14.2 di bagian akhir untuk perbedaan dari model awal. Pisahkan skema domain dari tabel provider. Gunakan UUID sebagai id utama setiap entitas kecuali kunci gabungan yang dinyatakan eksplisit. Semua tabel mencatat created_at timestamptz default now(). Baris yang dapat berubah memiliki updated_at dan version integer mulai 1. Tanda ? berarti nullable, → berarti FK, U berarti unik. Teks status menggunakan CHECK atau tabel referensi. Nilai waktu berupa timestamptz kecuali disebut lain.
 
 ~~~mermaid
@@ -202,4 +206,4 @@ mk.staffing memisahkan tim seleksi dari data kandidat. Perubahan status akun, an
 
 ## Migrasi 013
 
-Setelah 012 jalankan 013_internal_requests.sql. Fungsi mk.internal_request memakai transaksi yang sama untuk mengunci operasi per aktor, memeriksa akses, memanggil mk.submit_internal atau mk.advance dan menyimpan hasil di mk.request_keys. Saat mundur, matikan INTERNAL_DEMO_ENABLED lalu jalankan rollback/013_internal_requests.sql sebelum rollback 012. Lamaran dan tanda terima tetap ada. staging/catalog_role.sql adalah langkah satu kali untuk database demo. Jangan berikan keanggotaan mk_runtime kepada pembaca.
+Setelah 012 jalankan 013_internal_requests.sql. Fungsi mk.internal_request memakai transaksi yang sama untuk mengunci operasi per aktor, memeriksa akses, memanggil mk.submit_internal atau mk.advance dan menyimpan hasil di mk.request_keys. Saat mundur, matikan RECRUITMENT_ENABLED lalu jalankan rollback/013_internal_requests.sql sebelum rollback 012. Lamaran dan tanda terima tetap ada. staging/catalog_role.sql adalah langkah satu kali untuk database demo. Jangan berikan keanggotaan mk_runtime kepada pembaca.

@@ -1,0 +1,185 @@
+.planner {
+  max-width: 1060px;
+  padding-block: 32px 116px;
+}
+.planHero,
+.planRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 32%);
+  gap: 24px;
+  align-items: center;
+  border-radius: 20px;
+  padding: clamp(20px, 4vw, 44px);
+}
+.planHero {
+  color: white;
+  background: radial-gradient(ellipse at top right, #0e7664, transparent 65%), var(--mk-pressed);
+}
+.planHero small,
+.planActions,
+.planActions a,
+.planTools,
+.planHero li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.planHero small {
+  color: var(--mk-accent);
+  font-weight: 750;
+  letter-spacing: 0.06em;
+  font-size: 0.74rem;
+}
+.planHero h1 {
+  font-size: clamp(1.8rem, 4vw, 3.25rem);
+  line-height: 1.14;
+  letter-spacing: -0.035em;
+  margin: 14px 0;
+}
+.planHero p {
+  max-width: 54ch;
+  line-height: 1.65;
+}
+.planHero button {
+  background: var(--mk-accent);
+  color: var(--mk-pressed);
+}
+.planHero button:hover {
+  background: white;
+}
+.planHero a {
+  color: white;
+  padding: 10px;
+  font-weight: 650;
+  font-size: 0.9rem;
+}
+.planHero :focus-visible {
+  outline-color: white;
+}
+.planHero ol {
+  list-style: none;
+  margin: 0;
+  padding: 8px 20px;
+  background: #ffffff15;
+  border: 1px solid #ffffff45;
+  border-radius: 16px;
+}
+.planHero li,
+.planTools {
+  justify-content: space-between;
+}
+.planHero li {
+  padding: 12px 0;
+  font-size: 0.95rem;
+}
+.planHero li + li {
+  border-top: 1px solid #ffffff45;
+}
+.planHero strong {
+  font-size: 1.5rem;
+  color: var(--mk-accent);
+}
+.planHero .planActions {
+  margin-top: 24px;
+}
+.planInfo,
+.planEmpty p,
+.planRow p {
+  color: var(--muted);
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+.planInfo {
+  margin: 18px 0 26px;
+}
+.planInfo a {
+  text-decoration: underline;
+  color: var(--green);
+}
+.planRow,
+.planEmpty {
+  background: white;
+  border: 1px solid var(--line);
+  margin-top: 16px;
+  border-radius: 16px;
+  padding: 24px;
+}
+.planEmpty {
+  text-align: center;
+  padding-block: 40px;
+}
+.planEmpty svg {
+  width: 32px;
+  height: 32px;
+  color: var(--green);
+}
+.planner h2 {
+  font-size: 1.25rem;
+  margin: 10px 0;
+}
+.planEmpty p {
+  max-width: 56ch;
+  margin: auto;
+}
+.planTools {
+  margin-top: 14px;
+}
+.planner input,
+.planner select {
+  background: white;
+  border: 1px solid var(--mk-control);
+  border-radius: 10px;
+  min-height: 44px;
+  padding: 8px 12px;
+  min-width: 0;
+  max-width: 100%;
+}
+.planner input {
+  flex: 1 1 240px;
+}
+.planRow {
+  gap: 16px;
+}
+.planRow h3 {
+  margin-top: 8px;
+}
+.planRow span:first-child {
+  color: var(--green);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.planRow summary {
+  cursor: pointer;
+  font-weight: 650;
+  color: var(--green);
+  padding: 12px 0;
+}
+.planRow details p {
+  white-space: pre-wrap;
+}
+.planRow .planActions button {
+  color: var(--mk-danger);
+}
+@media (max-width: 720px) {
+  .planHero,
+  .planRow {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 18px;
+  }
+  .planHero li {
+    padding: 5px 0;
+  }
+  .planHero strong {
+    font-size: 1.1rem;
+  }
+  .planner {
+    padding-top: 16px;
+  }
+  .planTools select {
+    flex: 1 1 auto;
+  }
+}
+.planner .planHero p {
+  color: white;
+}

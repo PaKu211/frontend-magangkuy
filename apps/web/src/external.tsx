@@ -62,9 +62,11 @@ export function ExternalForm({
   row,
   cancel,
   saved,
+  device,
 }: {
   row: Entry | undefined;
   cancel: () => void;
+  device?: (entry: Entry, draft: Draft, confirmed?: string) => Promise<Entry | undefined>;
   saved: (rows: Entry[], entry: Entry) => void;
 }) {
   const [d, set] = useState<Draft>({
@@ -74,7 +76,7 @@ export function ExternalForm({
     deadline: row?.external?.closesAt ? wib(end(row.external.closesAt)) : "",
     sent: "",
     stage: "preparing",
-    note: "",
+    note: device ? (row?.notes[0]?.body ?? "") : "",
   });
   const [errors, setErrors] = useState<ReturnType<typeof validateDraft>>({});
   const [match, setMatch] = useState<Entry>();
@@ -89,13 +91,35 @@ export function ExternalForm({
       return next;
     });
   }
-  function submit() {
+  const [busy, setBusy] = useState(false);
+  async function submit() {
+    if (busy) return;
     const now = new Date().toISOString();
     const issues = validateDraft(d, now);
     setErrors(issues);
     const first = Object.keys(issues)[0];
     if (first) {
       document.getElementById(first)?.focus();
+      return;
+    }
+    if (device) {
+      setBusy(true);
+      setMatch(undefined);
+      try {
+        const entry = externalEntry(d, now, row);
+        if (row && d.note.trim() !== row.notes[0]?.body) {
+          entry.notes = d.note.trim()
+            ? [{ id: row.notes[0]?.id ?? crypto.randomUUID(), body: d.note.trim(), updated: now }]
+            : [];
+        }
+        const other = await device(entry, d, match?.id);
+        if (other) setMatch(other);
+        else saved([], entry);
+      } catch (e) {
+        fail((e as Error).message);
+      } finally {
+        setBusy(false);
+      }
       return;
     }
     const rows = readEntries();
@@ -154,10 +178,14 @@ export function ExternalForm({
     <main className="external wrap">
       <button type="button" onClick={cancel}>
         <ArrowLeft />
-        Kembali ke {row ? "detail" : "lamaran"}
+        Kembali ke {device ? "ruang kerja" : row ? "detail" : "lamaran"}
       </button>
       <h1>{row ? "Edit lowongan eksternal" : "Tambah lamaran eksternal"}</h1>
-      <p>Catat posisi dari situs karier, media sosial, atau rekomendasi teman.</p>
+      <p>
+        {device
+          ? "Simpan di browser pribadi ini. Pengguna lain di profil browser yang sama bisa membaca daftar ini. Hindari data sensitif."
+          : "Catat posisi dari situs karier, media sosial, atau rekomendasi teman."}
+      </p>
       {!row && (
         <ImportStart
           draft={d}
@@ -217,7 +245,7 @@ export function ExternalForm({
           {d.deadline && d.deadline < today && (
             <small className="past">Tenggat sudah lewat. Kamu tetap bisa mencatat riwayat.</small>
           )}
-          {!row && (
+          {(!row || device) && (
             <div className="field">
               <label htmlFor="note">
                 Catatan pribadi <span>· opsional</span>
@@ -245,14 +273,28 @@ export function ExternalForm({
           </div>
           <p>
             <LockKeyhole />
-            Gunakan data contoh.{" "}
-            {temporary() ? "Data hilang saat dimuat ulang." : "Data hanya tersimpan di tab ini."}{" "}
+            {device ? (
+              "Tersimpan di perangkat ini sampai data situs dihapus."
+            ) : (
+              <>
+                Gunakan data contoh.{" "}
+                {temporary()
+                  ? "Data hilang saat dimuat ulang."
+                  : "Data hanya tersimpan di tab ini."}
+              </>
+            )}{" "}
             Tidak ada lamaran yang dikirim atau dipublikasikan.
           </p>
           {failure && <p role="alert">{failure}</p>}
-          <button type="submit" className="primary">
+          <button type="submit" disabled={busy} className="primary">
             <Check />
-            {row ? "Simpan perubahan" : "Simpan lamaran"}
+            {busy
+              ? "Menyimpan…"
+              : row
+                ? "Simpan perubahan"
+                : device
+                  ? "Simpan di perangkat"
+                  : "Simpan lamaran"}
           </button>
           <button type="button" onClick={cancel}>
             Batal

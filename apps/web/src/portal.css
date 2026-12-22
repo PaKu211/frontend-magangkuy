@@ -1,0 +1,193 @@
+.signPage,
+.portalGrid,
+.portal form,
+.portalSearch {
+  display: grid;
+  gap: 18px;
+}
+.signPage {
+  min-height: 95vh;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
+  align-items: center;
+  gap: 6vw;
+  max-width: 1060px;
+  padding: 32px 0;
+}
+.signPage h1 {
+  font-size: clamp(2rem, 4vw, 3.7rem);
+  line-height: 1.13;
+  letter-spacing: -0.04em;
+  margin: 32px 0 18px;
+}
+.signPage p {
+  line-height: 1.65;
+  color: var(--muted);
+  margin-bottom: 24px;
+}
+.signPage a,
+.portal a {
+  color: var(--green);
+  text-decoration: underline;
+}
+.signPage .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+.signPage .cl-rootBox,
+.signPage .cl-cardBox {
+  max-width: 100%;
+  min-width: 0;
+}
+.portal {
+  max-width: 1060px;
+  padding: 28px 0 90px;
+}
+.portal h1,
+.portal h2,
+.portal h3 {
+  line-height: 1.25;
+  margin: 10px 0;
+}
+.portal h1 {
+  font-size: clamp(1.7rem, 4vw, 2.8rem);
+}
+.portal h2 {
+  font-size: 1.25rem;
+}
+.portal h3 {
+  font-size: 1.13rem;
+}
+.portal p {
+  margin: 8px 0;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+.portalHero,
+.portalActions,
+.portal a {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.portalHero {
+  border-radius: 20px;
+  padding: clamp(20px, 4vw, 40px);
+  justify-content: space-between;
+  background: linear-gradient(110deg, var(--mk-pressed), var(--green));
+  color: white;
+}
+.portal .portalHero p {
+  color: white;
+}
+.portalHero small {
+  color: var(--mk-accent);
+  letter-spacing: 0.12em;
+  font-weight: 750;
+}
+.portalHero button {
+  background: white;
+}
+.portalActions {
+  margin: 14px 0;
+}
+.portalActions button:not(.primary) {
+  border: 1px solid var(--line);
+}
+.portalActions button[aria-pressed="true"] {
+  border-color: var(--green);
+}
+.portal .portalSearch {
+  display: flex;
+  align-items: center;
+  background: white;
+  border: 1px solid var(--line);
+  padding: 10px 16px;
+  border-radius: 14px;
+  margin: 24px 0;
+}
+.portalSearch input {
+  min-width: 0;
+  min-height: 44px;
+  flex: 1;
+}
+.portalGrid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+}
+.portalCard {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: clamp(16px, 2vw, 26px);
+  margin-top: 12px;
+  min-width: 0;
+}
+.portal .portalCard p,
+.portalCard small {
+  color: var(--muted);
+}
+.portalCard small {
+  font-weight: 700;
+}
+.portalCard svg {
+  vertical-align: middle;
+  margin-right: 4px;
+}
+.portalCard summary {
+  color: var(--green);
+  font-weight: 700;
+  cursor: pointer;
+  padding: 12px 0;
+}
+.portal form label {
+  font-size: 0.94rem;
+  font-weight: 650;
+}
+.portal form input:not([type="checkbox"]),
+.portal form textarea,
+.portal select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin-top: 6px;
+  padding: 10px;
+  border: 1px solid var(--mk-control);
+  border-radius: 10px;
+  min-height: 44px;
+  font: inherit;
+  font-weight: 400;
+  color: inherit;
+}
+.portal form textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+.portal [role="alert"] {
+  color: var(--mk-danger);
+  font-weight: 650;
+}
+@media (max-width: 760px) {
+  .signPage {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    padding: 20px 0;
+    min-height: 0;
+  }
+  .signPage h1 {
+    font-size: 1.65rem;
+    margin-top: 16px;
+  }
+  .portal .portalSearch {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .portalSearch input {
+    flex-basis: 80%;
+    font-size: 0.9rem;
+  }
+  .portal form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

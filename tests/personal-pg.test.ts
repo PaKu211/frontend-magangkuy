@@ -288,13 +288,13 @@ it.runIf(process.env.MK_TEST_PASSWORD)(
           },
           body: JSON.stringify(data),
         },
-        { ...env, PARTNER_ENABLED: "true", INTERNAL_DEMO_ENABLED: String(enabled) },
+        { ...env, PARTNER_ENABLED: "true", RECRUITMENT_ENABLED: String(enabled) },
       );
     const data = {
       listingId: process.env.MK_TEST_OTHER,
       documentVersionIds: [process.env.MK_TEST_CV],
       confirmed: true,
-      consentVersion: "sim-1",
+      consentVersion: "application-v1",
     };
     const key = uuid(),
       path = "applications/internal",
@@ -318,6 +318,158 @@ it.runIf(process.env.MK_TEST_PASSWORD)(
     expect((await read("applications", student)).items).toMatchObject([
       { id: receipt.id, status: "screening" },
     ]);
+  },
+  30000,
+);
+
+it.runIf(process.env.MK_TEST_PASSWORD)(
+  "recruitment across company, moderator, assigned recruiter and student",
+  async () => {
+    const verified = createApp(async (subject) => ({ issuer, subject, mfa: true as const }));
+    const admin = "user_Admin",
+      staff = "user_Staff",
+      student = "user_Owner";
+    const call = (
+      user: string,
+      body?: object,
+      path = "recruitment",
+      version = 1,
+      key = uuid(),
+      client = verified,
+    ) =>
+      client.request(
+        `/api/v1/${path}`,
+        {
+          method: !body ? "GET" : path.endsWith("assignments") ? "PATCH" : "POST",
+          headers: {
+            Authorization: `Bearer ${user}`,
+            "Content-Type": "application/json",
+            "If-Match": `"${version}"`,
+            "Idempotency-Key": key,
+          },
+          ...(body ? { body: JSON.stringify(body) } : {}),
+        },
+        { ...env, CAMPUS_ENABLED: "true", PARTNER_ENABLED: "true", RECRUITMENT_ENABLED: "true" },
+      );
+    const board = async (user: string) => {
+      const res = await call(user);
+      expect(res.status).toBe(200);
+      return (await res.json()) as import("../packages/contracts/partner").RecruitmentBoard;
+    };
+    const partner = (await board(staff)).partners[0];
+    if (!partner) throw Error("missing partner");
+    const data = {
+      action: "send",
+      companyId: partner.companyId,
+      campusId: partner.campusId,
+      title: "Frontend engineer",
+      city: "Serpong",
+      mode: "hybrid",
+      weeks: 12,
+      description: "Build software",
+      requirements: "React",
+      deadline: "2099-01-02",
+    };
+    expect((await call(student, data)).status).toBe(403);
+    expect((await call(staff, { ...data, role: "campus_admin" })).status).toBe(422);
+    const key = uuid();
+    const create = () => call(staff, data, "recruitment", 1, key);
+    const first = await create();
+    expect(first.status).toBe(200);
+    const { id } = (await first.json()) as { id: string };
+    expect(await (await create()).json()).toEqual({ id, version: 1 });
+    expect((await board(student)).jobs.some((j) => j.id === id)).toBe(false);
+    expect((await board(admin)).jobs.find((j) => j.id === id)?.canReview).toBe(true);
+    const review = {
+      action: "review",
+      id,
+      version: 1,
+      decision: "returned",
+      reason: "Clarify duties",
+    };
+    expect((await call(staff, review)).status).toBe(403);
+    expect((await call(admin, review, "recruitment", 1, uuid(), api)).status).toBe(403);
+    expect((await call(admin, review)).status).toBe(200);
+    expect((await board(staff)).jobs.find((j) => j.id === id)?.reason).toBe(review.reason);
+    const { companyId, campusId, ...fields } = data;
+    expect(
+      (await call(staff, { ...fields, id, version: 2, description: "Build accessible UI" })).status,
+    ).toBe(200);
+    expect((await call(admin, review)).status).toBe(412);
+    expect(
+      (await call(admin, { ...review, version: 3, decision: "published", reason: "Approved" }))
+        .status,
+    ).toBe(200);
+    const candidates = `partner/listings/${id}/candidates`;
+    expect((await call(staff, undefined, candidates)).status).toBe(404);
+    expect(
+      (
+        await call(
+          admin,
+          { membershipId: process.env.MK_TEST_MEMBER, grant: true, reason: "Interview" },
+          `campuses/${campusId}/listings/${id}/assignments`,
+          4,
+        )
+      ).status,
+    ).toBe(200);
+    const job = (await board(student)).jobs.find((j) => j.id === id);
+    if (!job) throw Error("missing listing");
+    expect(job.canApply).toBe(true);
+    const receipt = await call(
+      student,
+      {
+        listingId: id,
+        documentVersionIds: [process.env.MK_TEST_CV_A],
+        confirmed: true,
+        consentVersion: "application-v1",
+      },
+      "applications/internal",
+      job.version,
+    );
+    expect(receipt.status).toBe(201);
+    const application = (await receipt.json()) as { id: string };
+    expect((await board(student)).jobs.find((j) => j.id === id)?.canApply).toBe(false);
+    expect(await (await call(staff, undefined, candidates)).json()).toMatchObject({
+      items: [{ id: application.id, stage: "submitted" }],
+    });
+    let stored = "synthetic";
+    const getCv = (user: string) =>
+      verified.request(
+        `/api/v1/candidate-cvs/${application.id}/${process.env.MK_TEST_CV_A}`,
+        {
+          method: "POST",
+          headers: { Authorization: `Bearer ${user}`, "CF-Connecting-IP": "192.0.2.10" },
+        },
+        {
+          ...env,
+          PARTNER_ENABLED: "true",
+          RECRUITMENT_ENABLED: "true",
+          DOCUMENTS_ENABLED: "true",
+          DOCUMENT_RATE_SECRET: uuid(),
+          PDF_SCANNER: { fetch: async () => Response.json({ clean: true }) },
+          PRIVATE_DOCUMENTS: {
+            get: async () => ({
+              size: 9,
+              arrayBuffer: async () => new TextEncoder().encode(stored).buffer,
+            }),
+            put: async () => null,
+            delete: async () => {},
+          },
+        },
+      );
+    expect((await getCv(student)).status).toBe(404);
+    expect((await getCv("user_Interviewer")).status).toBe(404);
+    expect(await (await getCv(staff)).text()).toBe("synthetic");
+    stored = "tamper123";
+    expect((await getCv(staff)).status).toBe(404);
+    stored = "synthetic";
+    const events = `applications/${application.id}/events`;
+    expect((await call(staff, { toStatus: "offered" }, events)).status).toBe(200);
+    expect((await call(student, { toStatus: "accepted" }, events, 2)).status).toBe(200);
+    expect((await getCv(staff)).status).toBe(404);
+    expect(await (await call(staff, undefined, candidates)).json()).toMatchObject({
+      items: [{ stage: "accepted" }],
+    });
   },
   30000,
 );

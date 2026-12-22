@@ -5,7 +5,7 @@ test("catalogue, session bookmarks and health", async ({ page, request }, info) 
   page.on("pageerror", (e) => errors.push(e.message));
   const res = await request.get("/api/v1/health");
   expect(await res.json()).toEqual({ status: "ok" });
-  await page.goto("/");
+  await page.goto("/jelajah");
   await expect(page.getByRole("article")).toHaveCount(12);
   await page.evaluate(() => document.fonts.ready);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -52,7 +52,7 @@ test("combine filters, sort, return to exact results and undo removal", async ({
   await expect(page.getByRole("article")).toHaveCount(1);
 });
 test("comparison limit and narrow viewport", async ({ page }, info) => {
-  await page.goto("/");
+  await page.goto("/jelajah");
   for (const name of ["Frontend Developer", "Product Designer", "Data Analyst"]) {
     await page.getByRole("button", { name: `Bandingkan ${name}` }).click();
   }

@@ -297,8 +297,10 @@ export const catalog = new Hono<{ Bindings: Config }>();
 catalog.on("GET", ["/", "/:id"], async (c) => {
   const id = c.req.param("id");
   const path = (id ? `/${encodeURIComponent(id)}` : "/") + new URL(c.req.url).search;
+  if (c.env?.CATALOG_ENABLED !== "true" && c.env?.RECRUITMENT_ENABLED === "true")
+    return c.json({ error: { code: "CATALOG_UNAVAILABLE" } }, 503, { "Cache-Control": "no-store" });
   if (c.env?.CATALOG_ENABLED !== "true") return demo.request(path);
-  const url = c.env.HYPERDRIVE?.connectionString ?? c.env.DATABASE_URL;
+  const url = c.env.HYPERDRIVE ?? c.env.DATABASE_URL;
   try {
     if (!url) throw Error();
     const page = await databaseJobs(

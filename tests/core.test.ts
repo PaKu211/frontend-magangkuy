@@ -426,3 +426,58 @@ it("issues only owner-scoped ready downloads and rechecks expiration and revocat
   v.state = "purged";
   expect((await send(url, "A", "GET")).status).toBe(404);
 });
+
+import { authenticate } from "../apps/api/src/session";
+
+it("accepts only fresh Clerk v2 second-factor claims and the configured origin", async () => {
+  const pair = await crypto.subtle.generateKey(
+    {
+      name: "RSASSA-PKCS1-v1_5",
+      modulusLength: 2048,
+      publicExponent: new Uint8Array([1, 0, 1]),
+      hash: "SHA-256",
+    },
+    false,
+    ["sign", "verify"],
+  );
+  const now = Math.floor(Date.now() / 1000);
+  const encode = (value: unknown) => Buffer.from(JSON.stringify(value)).toString("base64url");
+  const verify = async (fva: unknown, azp = origin, v = 2) => {
+    const body = [
+      encode({ alg: "RS256", typ: "JWT" }),
+      encode({
+        iss: env.CLERK_ISSUER,
+        sub: "user_Test",
+        sid: "sess_Test",
+        iat: now,
+        exp: now + 60,
+        nbf: now - 5,
+        v,
+        azp,
+        fva,
+      }),
+    ].join(".");
+    const signature = await crypto.subtle.sign(
+      "RSASSA-PKCS1-v1_5",
+      pair.privateKey,
+      new TextEncoder().encode(body),
+    );
+    return authenticate(
+      `${body}.${Buffer.from(signature).toString("base64url")}`,
+      env.CLERK_ISSUER,
+      origin,
+      async () => pair.publicKey,
+    );
+  };
+  expect((await verify([1, 0])).mfa).toBe(true);
+  for (const fva of [undefined, [0, -1], [0, 15], [0, "1"], [0], [0, 0, 0]])
+    expect((await verify(fva)).mfa).toBeUndefined();
+  expect((await verify([0, 0], origin, 1)).mfa).toBeUndefined();
+  await expect(verify([0, 0], "https://other.example.org")).rejects.toThrow();
+});
+
+it("never substitutes teaching data when the recruitment catalog is offline", async () => {
+  const r = await api.request("/api/v1/listings", {}, { RECRUITMENT_ENABLED: "true" });
+  expect(r.status).toBe(503);
+  expect(await r.json()).toEqual({ error: { code: "CATALOG_UNAVAILABLE" } });
+});

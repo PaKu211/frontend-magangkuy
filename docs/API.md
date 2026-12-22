@@ -1,5 +1,11 @@
 # Kontrak HTTP v1
 
+## Rekrutmen privat M14.14
+
+GET /api/v1/recruitment memuat papan sesuai identitas Clerk dan keanggotaan aktif. POST pada rute yang sama menerima JSON hingga 32.000 byte dengan Idempotency-Key UUID. Kontrak recruitmentCommand di packages/contracts/partner.ts menetapkan send untuk posisi baru atau revisi berversi dan review untuk terbit atau kembali dengan alasan. AUTH_ENABLED, PARTNER_ENABLED dan RECRUITMENT_ENABLED wajib aktif. Review juga memerlukan CAMPUS_ENABLED dan MFA terbaru. Versi usang memberi 412. Saat katalog privat mati, GET /api/v1/listings memberi 503.
+
+POST /api/v1/candidate-cvs/{application}/{id} mengirim berkas hanya kepada perekrut aktif untuk posisi tersebut selama seleksi. API memeriksa akses sebelum dan sesudah pengambilan serta integritas berkas. Tidak ada URL publik.
+
 Prefix /api/v1. JSON UTF-8, UUID, RFC 3339 dengan offset. Kecuali GET publik, kirim Authorization Bearer sesi Clerk. Server menetapkan aktor. Reject field asing. Cursor opaque, limit default 20 maksimum 50. Daftar mengembalikan items dan nextCursor nullable. Detail mengembalikan data dan version. Gunakan ETag versi kuat pada resource berversi. PATCH dan transisi mensyaratkan If-Match. POST pembentuk resource mensyaratkan Idempotency-Key acak unik per aksi. Replay identik mengembalikan hasil semula setelah cek ulang izin. Isi berbeda pada key sama menghasilkan 409.
 
 | ID | Operasi relatif | Masukan → hasil |
@@ -135,7 +141,7 @@ Semua mutasi memakai JSON hingga 32.000 byte. POST memerlukan Idempotency-Key UU
 | POST /partner/listings | org dan data. Data memuat title, city, mode, weeks (1–52), pay, description, requirements, deadline (YYYY-MM-DD, akhir hari WIB). Mode Hybrid, Di kantor atau Jarak jauh |
 | PATCH /partner/listings/{id} | data lengkap. Ubah menjadi draf baru pada ID yang sama. Tolak saat pending atau closed |
 | POST /partner/listings/{id}/submit | Objek kosong. Hanya draf yang belum lewat tenggat dapat masuk pending |
-| POST /applications/internal | listingId, documentVersionIds, consentVersion dan confirmed true. Kebijakan sim-1 hanya untuk pengujian. Satu CV wajib, maksimal satu versi siap per jenis |
+| POST /applications/internal | listingId, documentVersionIds, consentVersion dan confirmed true. Kebijakan application-v1. Satu CV wajib, maksimal satu versi siap per jenis |
 | GET /partner/listings/{id}/candidates | items berisi id, name, program, version, stage, files (id, kind, revision). Tanpa catatan, arsip, identitas akun, URL unduhan atau riwayat privat |
 | POST /applications/{id}/events | toStatus sesuai tabel transisi SRS. Hanya perekrut yang ditugaskan atau mahasiswa pemilik sesuai tahap |
 | GET /applications/{id}/events | items berisi at, stage, by. Khusus mahasiswa pemilik pada kampus terkait |
@@ -230,7 +236,7 @@ Rute /akun/mahasiswa, /akun/mitra, /akun/mitra/{listing} dan /akun/kampus/{campu
 
 Worker staging memasang GET dan HEAD untuk /api/v1/health dan /api/v1/listings beserta detail. Metode tulis pada API mendapat 405. Katalog tanpa koneksi mendapat 503. Health hanya memeriksa proses.
 
-Pada API lengkap, gunakan AUTH_ENABLED, PARTNER_ENABLED dan INTERNAL_DEMO_ENABLED dengan nilai true, sesi terverifikasi dan koneksi mk_runtime khusus pengujian. POST /api/v1/applications/internal menerima listingId, documentVersionIds, confirmed bernilai true serta consentVersion sim-1. Gunakan If-Match berisi versi lowongan dalam tanda kutip dan Idempotency-Key UUID. Respons 201 memuat id dan version. Untuk POST /api/v1/applications/{id}/events kirim toStatus, versi lamaran dan kunci baru. Keberhasilan memberi 200. Pengulangan identik mengembalikan tanda terima semula selama akses masih sah. Konflik kunci memberi 409 dan versi usang 412. Gunakan GET untuk membaca keadaan terbaru.
+Pada API lengkap, gunakan AUTH_ENABLED, PARTNER_ENABLED dan RECRUITMENT_ENABLED dengan nilai true, sesi terverifikasi dan koneksi mk_runtime khusus pengujian. POST /api/v1/applications/internal menerima listingId, documentVersionIds, confirmed bernilai true serta consentVersion application-v1. Gunakan If-Match berisi versi lowongan dalam tanda kutip dan Idempotency-Key UUID. Respons 201 memuat id dan version. Untuk POST /api/v1/applications/{id}/events kirim toStatus, versi lamaran dan kunci baru. Keberhasilan memberi 200. Pengulangan identik mengembalikan tanda terima semula selama akses masih sah. Konflik kunci memberi 409 dan versi usang 412. Gunakan GET untuk membaca keadaan terbaru.
 
 Di staging HTTPS, Worker memanggil GET /rest/v1/rpc/magangkuy_demo_catalog tanpa argumen, menolak redirect dan memproses pencarian, ref, filter serta cursor di Worker. Mode ini menghasilkan persistent=true dan selalu membaca data sintetis. Mode fixture menghasilkan persistent=false. Pilihan mode tetap eksplisit saat deploy.
 
@@ -245,3 +251,7 @@ Untuk respons 5xx dari API staging, Worker membuat X-Request-Id berupa 32 digit 
 Adapter baca UI meminta sesi melalui `window.magangkuySession` hanya bila build diberi `VITE_PERSONAL_WORKSPACE_ENABLED=true`. Sesudah token tersedia, ia membaca `GET /api/v1/applications?kind=internal` dan `GET /api/v1/documents` memakai `no-store`, `redirect:error` dan `no-referrer`. Respons API tidak pernah di-cache lokal. Tidak tersedia mutasi di shell ini. Default flag mati dan staging tetap mati. Flag web bukan pengganti `AUTH_ENABLED`, `PERSONAL_ENABLED`, `DOCUMENTS_ENABLED`, otorisasi database atau sesi Clerk terverifikasi.
 
 Adapter ini belum menghubungkan onboarding profil, pengingat, ekspor/penghapusan, unggah dokumen ataupun pengajuan. Integrasi Storage dan scanner nyata belum diuji. Jangan menyalakan flag sampai UI mempunyai tindakan tulis dengan konfirmasi dan tanda terima jelas, pemulihan akun tersedia, dan T01–12 serta T19 lulus pada adapter layanan yang sesuai.
+
+### F06 · Mode perangkat
+
+Daftar perangkat tidak menggunakan endpoint HTTP. IndexedDB magangkuy-device-v1 menyimpan entri eksternal pada list/entries. Klien lain pada origin yang sama menerima sinyal perubahan tanpa isi melalui BroadcastChannel dan membaca ulang daftar. CSV dan kalender dibuat di browser. Tautan sumber dibuka atas tindakan pengguna. Tidak ada integrasi API dengan MagangHub.

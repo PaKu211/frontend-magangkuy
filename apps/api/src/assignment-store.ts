@@ -1,15 +1,16 @@
 import type { CampusAction } from "@mk/contracts/campus";
 import { Denied } from "@mk/contracts/partner";
 import postgres from "postgres";
+import { type Database, database } from "./database";
 import type { Identity } from "./session";
 
 export async function assignRecruiter(
-  url: string,
+  url: Database,
   identity: Identity,
   campus: string,
   op: Extract<CampusAction, { type: "assignment" }>,
 ) {
-  // Only the server's verifier can attest MFA. The default verifier does not yet do so.
+  // Only the server's verifier can attest MFA.
   if (identity.mfa !== true) throw new Denied("Forbidden");
   if (
     ![campus, op.id, op.membershipId].every((id) =>
@@ -18,13 +19,7 @@ export async function assignRecruiter(
     op.version > 2147483647
   )
     throw new Denied("Invalid", 422);
-  const sql = postgres(url, {
-    max: 1,
-    prepare: false,
-    connect_timeout: 5,
-    ssl: "verify-full",
-    fetch_types: false,
-  });
+  const sql = database(url);
   try {
     return await sql.begin(async (tx) => {
       const [user] =

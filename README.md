@@ -1,26 +1,25 @@
 # Magangkuy
 
-[Pratinjau desktop](docs/screens/live-catalog-1440.png) · [Pratinjau ponsel](docs/screens/live-catalog-390.png)
+Portal rekrutmen privat untuk mahasiswa, perusahaan dan kampus. Build utama membuka Clerk. Mahasiswa dapat menata profil, menyimpan posisi, memilih CV siap pakai dan melacak lamaran. Perusahaan mengajukan lowongan dan memproses kandidat sesuai penugasan. Kampus meninjau posisi dan mengatur penugasan. Akses bergantung pada keanggotaan aktif yang sudah diverifikasi pengelola.
 
-Branch utama Magangkuy adalah **main** · M14.12 Shell ruang kerja mahasiswa. Mulai perubahan dari main terbaru dan arahkan pull request produk ke main. Versi tugas React sebelum integrasi tersedia di [0c70f8a](https://github.com/PaKu211/frontend-magangkuy/tree/0c70f8afc423640598e17bdcef75edd9dda7348b).
+[Status integrasi](HANDOFF.md) · [Operasi](docs/OPERATIONS.md) · [Indeks spesifikasi](MAGANGKUY.md) · [Panduan agen](AGENTS.md)
 
-[Buka Magangkuy staging](https://magangkuy-staging.mlar.workers.dev/beranda) · Pilih posisi terbuka, siapkan lamaran, buat CV contoh dan pantau tahapnya. Gunakan data fiktif. Pilihan hanya tersimpan di tab ini dan tidak dikirim ke perusahaan.
+## Menjalankan portal privat
 
-`/ruang-kerja` memperlihatkan rencana onboarding akun dan status integrasi. Akun mahasiswa belum dibuka. Tidak ada login, penyimpanan privat atau pengiriman dari halaman tersebut.
-
-[Indeks spesifikasi](MAGANGKUY.md) · [Panduan agen](AGENTS.md) · [Progres](HANDOFF.md) · [Tahapan](docs/ROADMAP.md)
-
-## Menjalankan lokal
-
-Gunakan Node sesuai .node-version, pnpm 11.25.0 dan Python 3. Dari root branch produk, jalankan perintah berikut tanpa kredensial.
+Gunakan Node 24 sesuai .node-version, pnpm 11.25.0 dan Python 3. Dari root proyek jalankan langkah berikut sekali untuk salinan baru.
 
 ~~~sh
-npm install -g pnpm@11.25.0
 pnpm install --frozen-lockfile
-pnpm dev
+cp -n apps/web/.env.example apps/web/.env.recruitment.local
 ~~~
 
-Buka http://127.0.0.1:5173 lalu cari Bandung, simpan Product Designer, buka Tersimpan dan lepaskan bookmark. Katalog memakai 12 lowongan sintetis. Bookmark tersimpan di sessionStorage selama tab terbuka dan tetap ada setelah refresh. Tidak ada sinkronisasi lintas perangkat. GET /api/v1/health harus menghasilkan hanya status ok. Bridge Vite meneruskan header terpilih dan body maksimal 4 KiB. Login ditunda, AUTH_ENABLED nonaktif secara default.
+Isi VITE_CLERK_PUBLISHABLE_KEY dengan kunci publik aplikasi pengembangan Clerk yang sesuai dengan CLERK_ISSUER. Masuk ke akun Cloudflare proyek menggunakan `pnpm exec wrangler login`, lalu jalankan `pnpm dev:private`. Buka http://127.0.0.1:8787 dengan alamat persis ini agar origin token cocok. Koneksi Hyperdrive mengarah ke Supabase magangkuy-demo yang sudah ada. Perubahan portal privat tersimpan di sana. Gunakan akun dan data uji yang disetujui. Unggah CV masih dinonaktifkan sampai penyimpanan dan pemindai tersedia sehingga lamaran baru tanpa CV siap akan tertahan.
+
+Alternatif pengembangan dengan PostgreSQL terotorisasi melalui DATABASE_URL di lingkungan proses server adalah `pnpm dev` pada http://127.0.0.1:5173. Jangan gunakan awalan VITE_ untuk rahasia. Tanpa koneksi database, login saja tidak memberikan akses ke data. Agenda /perangkat tetap lokal dan tidak disalin ke akun.
+
+## Jalur terpisah
+
+`pnpm dev:lab` menjalankan materi kelas dengan data sintetis. `pnpm build:lab` menghasilkan dist-lab. [Staging](https://magangkuy-staging.mlar.workers.dev/beranda) tetap memakai katalog baca-saja. Bagian riwayat di bawah mencatat tahapan sebelumnya.
 
 ## Pemeriksaan
 
@@ -30,14 +29,9 @@ pnpm check
 pnpm worker:check
 ~~~
 
-Gunakan CHROMIUM_PATH bila memakai biner Chromium lokal. Pada Linux baru tambahkan --with-deps saat memasang browser jika diperlukan. Perintah check menjalankan validasi dokumen, lint, Vitest, TypeScript, build Vite dan Playwright. Test browser memakai dist dari build. Bukti layar sintetis tersedia dalam test-results. Workflow GitHub hanya untuk push dan PR ke magangkuy. Tidak ada deploy otomatis.
+Gunakan CHROMIUM_PATH bila memakai biner Chromium lokal. Pada Linux baru tambahkan --with-deps saat memasang browser jika diperlukan. Perintah check menjalankan validasi dokumen, lint, Vitest, TypeScript, build Vite dan Playwright. Playwright menguji dist-lab serta komponen portal dengan respons uji. Bukti layar sintetis tersedia dalam test-results. Workflow GitHub hanya untuk push dan PR ke main. Tidak ada deploy otomatis.
 
-## Fondasi dan batas implementasi
-
-- apps/web adalah React dan Vite. Tampilan memakai token lokal dan ilustrasi SVG. Dua tab tersedia, navigasi lengkap mengikuti milestone produk.
-- apps/api memuat entrypoint Hono. Wrangler membundel TypeScript sumber dan aset web setelah build. worker:check hanya dry-run. workers.dev dan URL preview dinonaktifkan. Belum ada route publik, domain, database atau binding cloud.
-- packages/contracts memuat kontrak Zod. packages/ui mengimpor token kanonis dari docs. packages/db berisi migrasi SQL 001–003 serta tes PGlite dan PostgreSQL. Tes membuat role mk_runtime terbatas pada database sementara. Migrasi perlu role tersebut sebelum dijalankan dan tidak boleh diterapkan langsung ke produksi.
-- M4 perlu pemetaan identitas tepercaya, koneksi PostgreSQL sesungguhnya, uji pool dan kebijakan tulis sebelum akses akun. Tidak ada bypass autentikasi demo.
+## Riwayat pengembangan
 
 ## M5 · Jelajah tanpa akun
 
