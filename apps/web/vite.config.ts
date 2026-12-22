@@ -16,6 +16,10 @@ const env = loadEnv("development", import.meta.dirname, [
   "VITE_PERSONAL_WORKSPACE_ENABLED",
   "VITE_CLERK_LOCAL_ENABLED",
   "VITE_CLERK_PUBLISHABLE_KEY",
+  "SENTRY_DSN",
+  "SENTRY_ENVIRONMENT",
+  "SENTRY_RELEASE",
+  "SENTRY_SAMPLE_RATE",
 ]);
 const bridge: Connect.NextHandleFunction = async (req, res, next) => {
   if (!req.url?.startsWith("/api/")) return next();
