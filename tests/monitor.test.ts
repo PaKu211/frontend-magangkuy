@@ -22,7 +22,7 @@ describe("Sentry envelope adapter", () => {
     expect(send).toBeDefined();
     await send?.("api_failure", "b".repeat(32));
     expect(urls).toEqual(["https://o123.ingest.de.sentry.io/api/456/envelope/"]);
-    const lines = bodies[0]?.trim().split("\n").map((line) => JSON.parse(line));
+    const lines = bodies[0]\n      ?.trim()\n      .split("\n")\n      .map((line) => JSON.parse(line));
     expect(lines?.[2]).toMatchObject({
       environment: "demo",
       release: "abcdef1",
