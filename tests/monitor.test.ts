@@ -22,7 +22,10 @@ describe("Sentry envelope adapter", () => {
     expect(send).toBeDefined();
     await send?.("api_failure", "b".repeat(32));
     expect(urls).toEqual(["https://o123.ingest.de.sentry.io/api/456/envelope/"]);
-    const lines = bodies[0]\n      ?.trim()\n      .split("\n")\n      .map((line) => JSON.parse(line));
+    const lines = bodies[0]
+      ?.trim()
+      .split("\n")
+      .map((line) => JSON.parse(line));
     expect(lines?.[2]).toMatchObject({
       environment: "demo",
       release: "abcdef1",
@@ -42,10 +45,12 @@ describe("Sentry envelope adapter", () => {
       SENTRY_DSN: `https://${"a".repeat(32)}@o123.ingest.de.sentry.io/456`,
       SENTRY_RELEASE: "abcdef1",
     };
-    expect(monitor({ ...base, SENTRY_ENVIRONMENT: "demo", SENTRY_SAMPLE_RATE: "0" }, transport))
-      .toBeUndefined();
-    expect(monitor({ ...base, SENTRY_ENVIRONMENT: "local", SENTRY_SAMPLE_RATE: "1" }, transport))
-      .toBeUndefined();
+    expect(
+      monitor({ ...base, SENTRY_ENVIRONMENT: "demo", SENTRY_SAMPLE_RATE: "0" }, transport),
+    ).toBeUndefined();
+    expect(
+      monitor({ ...base, SENTRY_ENVIRONMENT: "local", SENTRY_SAMPLE_RATE: "1" }, transport),
+    ).toBeUndefined();
     expect(calls).toBe(0);
   });
 });
