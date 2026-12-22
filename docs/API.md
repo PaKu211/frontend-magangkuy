@@ -245,3 +245,7 @@ Untuk respons 5xx dari API staging, Worker membuat X-Request-Id berupa 32 digit 
 Adapter baca UI meminta sesi melalui `window.magangkuySession` hanya bila build diberi `VITE_PERSONAL_WORKSPACE_ENABLED=true`. Sesudah token tersedia, ia membaca `GET /api/v1/applications?kind=internal` dan `GET /api/v1/documents` memakai `no-store`, `redirect:error` dan `no-referrer`. Respons API tidak pernah di-cache lokal. Tidak tersedia mutasi di shell ini. Default flag mati dan staging tetap mati. Flag web bukan pengganti `AUTH_ENABLED`, `PERSONAL_ENABLED`, `DOCUMENTS_ENABLED`, otorisasi database atau sesi Clerk terverifikasi.
 
 Adapter ini belum menghubungkan onboarding profil, pengingat, ekspor/penghapusan, unggah dokumen ataupun pengajuan. Integrasi Storage dan scanner nyata belum diuji. Jangan menyalakan flag sampai UI mempunyai tindakan tulis dengan konfirmasi dan tanda terima jelas, pemulihan akun tersedia, dan T01–12 serta T19 lulus pada adapter layanan yang sesuai.
+
+### F06 · Mode perangkat
+
+Daftar perangkat tidak menggunakan endpoint HTTP. IndexedDB magangkuy-device-v1 menyimpan entri eksternal pada list/entries. Klien lain pada origin yang sama menerima sinyal perubahan tanpa isi melalui BroadcastChannel dan membaca ulang daftar. CSV dan kalender dibuat di browser. Tautan sumber dibuka atas tindakan pengguna. Tidak ada integrasi API dengan MagangHub.

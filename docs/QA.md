@@ -136,9 +136,9 @@ Uji pnpm test mencakup lebih dari 1.000 hasil, penanda usang, aktivasi ulang kem
 
 Uji staging terpisah harus mencakup Worker ke database melalui role terbatas, autentikasi, tiket privat dan pemindai asli, pemulihan, aksesibilitas perangkat fisik, 10.000 posisi dengan 50 klien selama 15 menit dan kuota layanan. Uji lokal tidak memenuhi syarat pilot tersebut.
 
-## M14.12 · T19 ruang kerja mahasiswa
+## M14.13 · T19 ruang kerja mahasiswa
 
-`tests/workspace.e2e.ts` membuka `/ruang-kerja` pada 320, 390, 768 dan 1440 px. Dengan flag mati, halaman harus menjelaskan bahwa belum ada akun atau pengiriman, menonaktifkan ekspor/penghapusan, mempertahankan tautan simulasi dan tidak membuat permintaan ke endpoint personal. Uji juga fokus keyboard dasar. Halaman ini bukan bukti login, persistensi, Storage, scanner atau pengiriman nyata. Kasus tersebut tetap blocked sampai integrasi dibuka dan harus memakai dua pemilik sintetis serta akses negatif.
+Uji tests/workspace.e2e.ts pada 320, 390, 768 dan 1440 px. Buka / dengan flag akun mati, masuk lewat keyboard, tolak URL berbahaya dan simpan entri sintetis. Periksa tanggal kalender WIB, konflik dua tab, status setelah reload, CSV dan penghapusan. Jika IndexedDB diblokir, tampilkan galat dan cegah penyimpanan. Tidak boleh ada permintaan API. N03 juga memeriksa /ruang-kerja. Katalog memiliki jalur eksplisit /jelajah. Sesi akun, pemindai dan pengajuan resmi tetap membutuhkan pengujian tersendiri.
 
 ## M14.10
 

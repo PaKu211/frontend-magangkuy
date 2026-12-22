@@ -132,6 +132,9 @@ export default function Home({
                 : "Jadwal katalog belum lengkap."}
         </p>
         <div>
+          <button type="button" className="lightAction" onClick={() => go("/ruang-kerja")}>
+            Buka daftar perangkat
+          </button>
           {empty && (
             <button type="button" className="primary" onClick={() => go("/jelajah")}>
               <Compass />

@@ -7,6 +7,7 @@ import {
   ShieldAlert,
 } from "lucide-react";
 import { useEffect, useState } from "react";
+import Planner from "./planner";
 import "./workspace.css";
 
 declare global {
@@ -74,6 +75,7 @@ export default function Workspace({
     return () => controller.abort();
   }, [enabled, retry]);
 
+  if (!enabled) return <Planner />;
   return (
     <main className="wrap workspace" aria-labelledby="workspace-title">
       <p className="eyebrow">RUANG MAHASISWA</p>

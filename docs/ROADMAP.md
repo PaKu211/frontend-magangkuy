@@ -53,3 +53,7 @@ Langkah berikut, masih tanpa Clerk: integrasikan API profil dan bookmark, lalu p
 ## Berikutnya · Pengalaman mahasiswa yang utuh
 
 Masukan pemilik 22 Desember 2026 menyebut aplikasi masih terasa seperti demo. Lanjutkan dengan audit pengalaman dan rencana irisan akun, ruang kerja persisten, dokumen privat, serta lamaran mahasiswa. Clerk tetap ditunda sampai pemilik mengizinkan perubahan itu. Implementasi UI atau adapter boleh disiapkan dengan flag mati dan data sintetis. Jangan mengaktifkan fitur tulis publik atau layanan berbayar. Lihat prompt agent berikutnya di [HANDOFF](../HANDOFF.md).
+
+## M14.13 · Daftar perangkat (F06, T19)
+
+Halaman awal menyediakan agenda lowongan eksternal tanpa akun. Data berasal dari input pengguna. Katalog contoh tetap di /jelajah. Saat integrasi akun siap, pertahankan akses ke daftar lokal dan minta persetujuan terpisah sebelum memindahkan data ke server. Prioritas berikutnya adalah login setelah persetujuan pemilik, isolasi dua akun, pemindai dokumen, persetujuan per versi CV, bukti pengajuan dan pembaruan status resmi.

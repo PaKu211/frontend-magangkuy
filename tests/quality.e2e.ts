@@ -9,6 +9,7 @@ declare global {
 
 const routes = [
   "/jelajah",
+  "/ruang-kerja",
   "/beranda",
   "/lamaran",
   "/lamaran/baru",
