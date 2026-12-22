@@ -13,9 +13,9 @@ test("ruang kerja menjelaskan status akun dan tidak mengirim data privat saat fl
     page.getByRole("heading", { name: "Satu ruang untuk perjalanan magangmu" }),
   ).toBeVisible();
   await expect(page.getByRole("heading", { name: "Akun mahasiswa belum dibuka" })).toBeVisible();
-  await expect(
-    page.getByRole("heading", { name: "Login lokal belum dikonfigurasi" }),
-  ).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Login lokal belum dikonfigurasi" })).toHaveCount(
+    0,
+  );
   await expect(page.getByRole("button", { name: "Masuk" })).toHaveCount(0);
   await expect(
     page.getByText(/Clerk, penyimpanan dokumen dan pengiriman lamaran belum aktif/),
