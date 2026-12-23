@@ -76,11 +76,19 @@ Panduan [CLERK_LOCAL.md](docs/CLERK_LOCAL.md) menjelaskan `apps/web/.env.local` 
 
 Node aktif masih perlu disamakan dengan `.node-version` sebelum pemeriksaan akhir/CI. Bukti responsif/keyboard baru ditambahkan di Playwright tetapi belum terjalankan. Tidak ada migrasi, perubahan layanan cloud, flag staging atau deploy. Commit `4f48b79e0de5cd48252911e936126baed5283d7c` sudah dipush ke `origin/feat/local-clerk-dev`. PR untuk ditinjau: https://github.com/PaKu211/frontend-magangkuy/pull/new/feat/local-clerk-dev. Jangan push ke `main`; GitHub Pages berjalan otomatis pada push `main`.
 
+## M14.14 · Login Clerk development dan penghentian Funnel · 23 Desember 2026
+
+Basis `6d2258a` pada branch `feat/local-clerk-dev`. Clerk memakai aplikasi Development Magangkuy yang sudah dipilih pemilik; tidak membuat aplikasi/pengguna uji dan tidak mengubah pengaturan staging/produksi. Pemilik mengonfirmasi login melalui browser berhasil.
+
+Untuk membantu login, Tailscale Funnel sempat diminta dan diaktifkan ke server Vite lokal. Sesudah pemilik mengonfirmasi login, Funnel dihentikan dengan `sudo tailscale funnel --https=443 off`. Pemeriksaan `tailscale funnel status` dan `tailscale serve status` sama-sama menunjukkan tidak ada konfigurasi. Setelah itu proses Vite yang dikelola sesi dihentikan; port lokal 5173 tidak lagi listen. `APP_ORIGIN` lokal dikembalikan ke `http://127.0.0.1:5173`; tidak ada tautan akses privat atau key yang dicatat di sini. Tidak menjalankan ulang suite tes atas permintaan pemilik; perubahan diperiksa dengan `git diff --check` dan validasi dokumen sebelum push.
+
+Tidak ada migrasi, deployment, fitur tulis publik atau perubahan data layanan. Setelah sesi ini, akses Clerk tetap hanya untuk development lokal sampai pemilik meminta akses jaringan lagi. Pertahankan aplikasi Clerk yang sama; jangan jalankan `init` atau mengaktifkan staging/produksi.
+
 Pemilik kini telah menghubungkan plugin Sentry dan membuat proyek `magangkuy`; cakupan yang dipilih adalah frontend React serta Cloudflare Worker. Kode memakai adapter envelope minimal yang sudah ada, bukan SDK: hanya kategori galat tetap dan ID korelasi, tanpa stack trace, URL, body, token, identitas atau isi dokumen. DSN proyek tidak dimasukkan ke Git. Pengaturan lokal disediakan di [SENTRY.md](docs/SENTRY.md). Tidak ada perubahan konfigurasi Cloudflare atau staging, dan sampling staging tetap nol.
 
 ### Instruksi kelanjutan agent
 
-Tinjau PR M14.13 dan CI untuk SHA `4f48b79e0de5cd48252911e936126baed5283d7c`. Jangan merge. Samakan Node dengan `.node-version`, pasang browser Playwright bila tersedia, lalu ulangi pemeriksaan unit, e2e keyboard/responsif, lint terarah, typecheck, build, dokumentasi dan Worker dry-run. Untuk PostgreSQL native, gunakan runner dengan virtualisasi/WSL2 yang berfungsi. Catat hasil, jangan menyebut tes terblokir sebagai lulus. Login Clerk nyata hanya setelah pemilik memilih instance Development dan mengonfigurasi publishable key/issuer lokal; jangan meminta secret di chat, jangan membuat aplikasi, dan jangan mengaktifkan flag staging, migrasi, fitur tulis atau deploy. Untuk Sentry, gunakan panduan `docs/SENTRY.md`; ingest runtime belum diuji dan jangan mengubah konfigurasi staging atau deploy.
+Tinjau PR M14.13 dan CI untuk commit terbaru pada branch `feat/local-clerk-dev`. Jangan merge. Samakan Node dengan `.node-version`, pasang browser Playwright bila tersedia, lalu ulangi pemeriksaan unit, e2e keyboard/responsif, lint terarah, typecheck, build, dokumentasi dan Worker dry-run. Untuk PostgreSQL native, gunakan runner dengan virtualisasi/WSL2 yang berfungsi. Catat hasil, jangan menyebut tes terblokir sebagai lulus. Login Clerk Development telah dikonfirmasi berhasil pada 23 Desember 2026 menggunakan aplikasi yang sudah dipilih; jangan jalankan `init`, membuat aplikasi/pengguna, atau meminta key di chat. Pertahankan flag staging/produksi, migrasi, fitur tulis dan deploy tetap tidak aktif kecuali ada persetujuan pemilik. Untuk Sentry, gunakan panduan `docs/SENTRY.md`; ingest runtime belum diuji dan jangan mengubah konfigurasi staging atau deploy.
 
 ## Prompt agent berikutnya
 
