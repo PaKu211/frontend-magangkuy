@@ -58,6 +58,38 @@ Pemeriksaan lokal: `python3 tools/check_docs.py`, `pnpm lint`, 60 tes Vitest dan
 
 Langkah selanjutnya: lengkapi sesi Clerk hanya setelah pemilik menyetujui; tambah persisten profile/bookmark/reminder UI dan tes dua akun; lalu alur privat dokumen dengan scanner nyata, persetujuan pengajuan, status serta ekspor/hapus yang bisa dipulihkan. Ulangi T01–T12/T19, akses negatif, pemulihan PostgreSQL dan Storage, lalu verifikasi staging jalur baca. Keputusan pemilik masih dibutuhkan untuk aktivasi Clerk, kebijakan retensi/penghapusan, consent berbagi dokumen, ketersediaan scanner, ekspor, recovery dan anggaran. Rollback tanpa migrasi dengan menghapus rute/komponen `/ruang-kerja`; flag staging tetap mati.
 
+## M14.13 · Persiapan Clerk development lokal · 22 Desember 2026
+
+Branch `feat/local-clerk-dev` berangkat dari `b9c1f49875a4b671d31c27188f7192c0a7be6265`. Pemilik menyetujui checklist setup Clerk. `@clerk/react` menyediakan `ClerkProvider`, masuk/daftar/keluar dan bridge token hanya di Vite development. Production build diuji tidak memuat string/provider Clerk. Token tetap hanya di memori; server memverifikasi klaim JWT, lalu adapter database yang ada memetakan `(issuer, subject)` dan mengikat UUID internal pada transaksi. Tidak menerima owner dari browser. Data profil, Storage dan pengiriman tidak diaktifkan.
+
+Panduan [CLERK_LOCAL.md](docs/CLERK_LOCAL.md) menjelaskan `apps/web/.env.local` yang diabaikan Git tanpa nilai key. Tidak ada key, issuer, pengguna atau data riil yang dipakai. Clerk MCP tidak tersedia. Plugin `clerk/skills` dipasang lewat fallback pada Cursor dan VS Code; pemasangan untuk GitHub Copilot CLI gagal karena CLI tersebut tidak terpasang dan OpenCode tidak termasuk target installer. `clerk whoami --json` berakhir dengan kode 1 tanpa keluaran yang dipakai; CLI belum berhasil ditautkan. Login nyata menunggu pemilik menjalankan autentikasi CLI dan memberi konfigurasi lokal pada instance Development yang telah dipilih. Tidak membuat aplikasi baru.
+
+| Pemeriksaan lokal | Hasil |
+|---|---|
+| Node dan pnpm | Node `v24.21.0` aktif (memenuhi `>=24 <25`, tetapi tidak sama dengan pin `.node-version` `24.24.0`). pnpm `11.25.0` via Corepack. `pnpm install --frozen-lockfile` lulus. |
+| TypeScript dan build | `pnpm exec tsc --noEmit` dan `pnpm build` lulus. Aset produksi tidak memuat chunk/marker Clerk. |
+| Unit/integrasi PGlite | `pnpm test`: 67 tes lulus. Termasuk JWT sintetis valid/expired, `azp`/issuer salah, retry token, token dua pemilik, bridge logout, error jaringan, serta isolasi RLS dan pemetaan issuer-subject yang sudah ada. |
+| Dokumen | `python tools/check_docs.py` lulus untuk 15 Markdown. |
+| Worker | `pnpm worker:check` lulus tiga dry-run, termasuk konfigurasi staging yang tetap `AUTH_ENABLED=false`, `PERSONAL_ENABLED=false` dan `DOCUMENTS_ENABLED=false`. Tidak deploy. |
+| `pnpm check` / lint | Gagal pada `pnpm lint`: Biome melaporkan 103 masalah format/line-ending pada banyak file baseline yang tidak diubah. Tidak menjalankan formatter massal. Pemeriksaan Biome terarah atas file kode baru/berubah lulus. |
+| Browser dan PostgreSQL native | Tes ruang kerja dicoba, tetapi Chromium tidak terpasang. `pnpm test:postgres` terblokir karena WSL2 tidak dapat berjalan tanpa virtualisasi; tes PostgreSQL native tidak lulus atau dianggap terlewati. |
+
+Node aktif masih perlu disamakan dengan `.node-version` sebelum pemeriksaan akhir/CI. Bukti responsif/keyboard baru ditambahkan di Playwright tetapi belum terjalankan. Tidak ada migrasi, perubahan layanan cloud, flag staging atau deploy. Commit `4f48b79e0de5cd48252911e936126baed5283d7c` sudah dipush ke `origin/feat/local-clerk-dev`. PR untuk ditinjau: https://github.com/PaKu211/frontend-magangkuy/pull/new/feat/local-clerk-dev. Jangan push ke `main`; GitHub Pages berjalan otomatis pada push `main`.
+
+## M14.14 · Login Clerk development dan penghentian Funnel · 23 Desember 2026
+
+Basis `6d2258a` pada branch `feat/local-clerk-dev`. Clerk memakai aplikasi Development Magangkuy yang sudah dipilih pemilik; tidak membuat aplikasi/pengguna uji dan tidak mengubah pengaturan staging/produksi. Pemilik mengonfirmasi login melalui browser berhasil.
+
+Untuk membantu login, Tailscale Funnel sempat diminta dan diaktifkan ke server Vite lokal. Sesudah pemilik mengonfirmasi login, Funnel dihentikan dengan `sudo tailscale funnel --https=443 off`. Pemeriksaan `tailscale funnel status` dan `tailscale serve status` sama-sama menunjukkan tidak ada konfigurasi. Setelah itu proses Vite yang dikelola sesi dihentikan; port lokal 5173 tidak lagi listen. `APP_ORIGIN` lokal dikembalikan ke `http://127.0.0.1:5173`; tidak ada tautan akses privat atau key yang dicatat di sini. Tidak menjalankan ulang suite tes atas permintaan pemilik; perubahan diperiksa dengan `git diff --check` dan validasi dokumen sebelum push.
+
+Tidak ada migrasi, deployment, fitur tulis publik atau perubahan data layanan. Setelah sesi ini, akses Clerk tetap hanya untuk development lokal sampai pemilik meminta akses jaringan lagi. Pertahankan aplikasi Clerk yang sama; jangan jalankan `init` atau mengaktifkan staging/produksi.
+
+Pemilik kini telah menghubungkan plugin Sentry dan membuat proyek `magangkuy`; cakupan yang dipilih adalah frontend React serta Cloudflare Worker. Kode memakai adapter envelope minimal yang sudah ada, bukan SDK: hanya kategori galat tetap dan ID korelasi, tanpa stack trace, URL, body, token, identitas atau isi dokumen. DSN proyek tidak dimasukkan ke Git. Pengaturan lokal disediakan di [SENTRY.md](docs/SENTRY.md). Tidak ada perubahan konfigurasi Cloudflare atau staging, dan sampling staging tetap nol.
+
+### Instruksi kelanjutan agent
+
+Tinjau PR M14.13 dan CI untuk commit terbaru pada branch `feat/local-clerk-dev`. Jangan merge. Samakan Node dengan `.node-version`, pasang browser Playwright bila tersedia, lalu ulangi pemeriksaan unit, e2e keyboard/responsif, lint terarah, typecheck, build, dokumentasi dan Worker dry-run. Untuk PostgreSQL native, gunakan runner dengan virtualisasi/WSL2 yang berfungsi. Catat hasil, jangan menyebut tes terblokir sebagai lulus. Login Clerk Development telah dikonfirmasi berhasil pada 23 Desember 2026 menggunakan aplikasi yang sudah dipilih; jangan jalankan `init`, membuat aplikasi/pengguna, atau meminta key di chat. Pertahankan flag staging/produksi, migrasi, fitur tulis dan deploy tetap tidak aktif kecuali ada persetujuan pemilik. Untuk Sentry, gunakan panduan `docs/SENTRY.md`; ingest runtime belum diuji dan jangan mengubah konfigurasi staging atau deploy.
+
 ## Prompt agent berikutnya
 
 Lanjutkan Magangkuy dari PaKu211/frontend-magangkuy pada main terbaru. Baca AGENTS.md, HANDOFF.md, MAGANGKUY.md, docs/ROADMAP.md, docs/API.md, docs/OPERATIONS.md, docs/QA.md, docs/ARCHITECTURE.md, dan seluruh docs/handbook/. Audit ulang repository serta konfigurasi Supabase, Cloudflare, Clerk dan Sentry. Masukan pemilik adalah pengalaman masih terasa seperti demo karena Clerk ditunda, data pengguna hanya per tab, dokumen privat dan pengiriman lamaran belum aktif.

@@ -13,6 +13,10 @@ test("ruang kerja menjelaskan status akun dan tidak mengirim data privat saat fl
     page.getByRole("heading", { name: "Satu ruang untuk perjalanan magangmu" }),
   ).toBeVisible();
   await expect(page.getByRole("heading", { name: "Akun mahasiswa belum dibuka" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Login lokal belum dikonfigurasi" })).toHaveCount(
+    0,
+  );
+  await expect(page.getByRole("button", { name: "Masuk" })).toHaveCount(0);
   await expect(
     page.getByText(/Clerk, penyimpanan dokumen dan pengiriman lamaran belum aktif/),
   ).toBeVisible();
@@ -25,4 +29,21 @@ test("ruang kerja menjelaskan status akun dan tidak mengirim data privat saat fl
   await page.keyboard.press("Tab");
   await expect(page.locator(":focus")).toBeVisible();
   expect(privateRequests).toEqual([]);
+});
+
+test("ruang kerja responsif dan dapat dijalankan dengan keyboard", async ({ page }) => {
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/ruang-kerja");
+    await expect(
+      page.getByRole("heading", { name: "Satu ruang untuk perjalanan magangmu" }),
+    ).toBeVisible();
+    const dimensions = await page.evaluate(() => ({
+      client: document.documentElement.clientWidth,
+      scroll: document.documentElement.scrollWidth,
+    }));
+    expect(dimensions.scroll).toBeLessThanOrEqual(dimensions.client + 1);
+    await page.keyboard.press("Tab");
+    await expect(page.locator(":focus")).toBeVisible();
+  }
 });

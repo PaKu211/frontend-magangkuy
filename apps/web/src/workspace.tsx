@@ -6,8 +6,14 @@ import {
   KeyRound,
   ShieldAlert,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
+import { privateRequest, SessionClientError } from "./session-client";
+import { useLocalAuth } from "./session-context";
 import "./workspace.css";
+
+const AuthControls = import.meta.env.DEV
+  ? lazy(() => import("./auth").then((module) => ({ default: module.AuthControls })))
+  : () => null;
 
 declare global {
   interface Window {
@@ -22,21 +28,10 @@ type WorkspaceData = {
 
 type Props = { enabled?: boolean };
 
-async function privateRequest(path: string, token: string, signal: AbortSignal) {
-  const response = await fetch(`/api/v1/${path}`, {
-    headers: { Authorization: `Bearer ${token}` },
-    cache: "no-store",
-    redirect: "error",
-    referrerPolicy: "no-referrer",
-    signal,
-  });
-  if (!response.ok) throw new Error(response.status === 401 ? "session" : "service");
-  return response.json();
-}
-
 export default function Workspace({
   enabled = import.meta.env.VITE_PERSONAL_WORKSPACE_ENABLED === "true",
 }: Props) {
+  const auth = useLocalAuth();
   const [data, setData] = useState<WorkspaceData | null>(null);
   const [state, setState] = useState<"paused" | "loading" | "ready" | "signed-out" | "error">(
     "paused",
@@ -54,20 +49,25 @@ export default function Workspace({
       setState("loading");
       setData(null);
       try {
-        const token = await window.magangkuySession?.();
-        if (!token) {
-          setState("signed-out");
-          return;
-        }
         const [apps, docs] = await Promise.all([
-          privateRequest("applications?kind=internal", token, controller.signal),
-          privateRequest("documents", token, controller.signal),
+          privateRequest(
+            "applications?kind=internal",
+            window.magangkuySession,
+            fetch,
+            controller.signal,
+          ),
+          privateRequest("documents", window.magangkuySession, fetch, controller.signal),
         ]);
         if (controller.signal.aborted) return;
         setData({ applications: apps.items ?? [], documents: docs.items ?? [] });
         setState("ready");
-      } catch {
-        if (!controller.signal.aborted) setState("error");
+      } catch (error) {
+        if (!controller.signal.aborted)
+          setState(
+            error instanceof SessionClientError && error.kind === "session"
+              ? "signed-out"
+              : "error",
+          );
       }
     }
     void load();
@@ -81,8 +81,11 @@ export default function Workspace({
       <p className="workspaceLead">
         Simpan progres, siapkan dokumen, kirim lamaran ke mitra, lalu pantau statusnya dari akunmu.
       </p>
+      <Suspense fallback={<p role="status">Memuat kontrol login lokal…</p>}>
+        <AuthControls />
+      </Suspense>
 
-      {state === "paused" && (
+      {state === "paused" && !auth.enabled && (
         <section className="workspaceNotice" aria-labelledby="account-state-title">
           <KeyRound aria-hidden="true" />
           <div>
@@ -94,7 +97,7 @@ export default function Workspace({
           </div>
         </section>
       )}
-      {state === "signed-out" && (
+      {state === "signed-out" && auth.enabled && (
         <section className="workspaceNotice" role="status">
           <KeyRound aria-hidden="true" />
           <div>

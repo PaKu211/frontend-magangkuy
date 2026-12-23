@@ -764,21 +764,32 @@ if (import.meta.env.MODE === "demo") {
   document.body.prepend(banner);
 }
 const root = document.getElementById("root");
-if (root)
+const LocalAuthProvider = import.meta.env.DEV
+  ? lazy(() => import("./auth").then((module) => ({ default: module.LocalAuthProvider })))
+  : null;
+if (root) {
+  const app = location.pathname.startsWith("/akun/") ? (
+    <Suspense fallback={<p role="status">Memuat ruang akun…</p>}>
+      <Account />
+    </Suspense>
+  ) : ["/kampus", "/mitra", "/simulasi-internal"].includes(location.pathname) ? (
+    <Suspense fallback={<p role="status">Memuat ruang simulasi…</p>}>
+      {location.pathname === "/kampus" ? (
+        <Campus />
+      ) : (
+        <Partner student={location.pathname === "/simulasi-internal"} />
+      )}
+    </Suspense>
+  ) : (
+    <App />
+  );
   createRoot(root).render(
-    location.pathname.startsWith("/akun/") ? (
-      <Suspense fallback={<p role="status">Memuat ruang akun…</p>}>
-        <Account />
-      </Suspense>
-    ) : ["/kampus", "/mitra", "/simulasi-internal"].includes(location.pathname) ? (
-      <Suspense fallback={<p role="status">Memuat ruang simulasi…</p>}>
-        {location.pathname === "/kampus" ? (
-          <Campus />
-        ) : (
-          <Partner student={location.pathname === "/simulasi-internal"} />
-        )}
+    LocalAuthProvider ? (
+      <Suspense fallback={<p role="status">Menyiapkan sesi lokal…</p>}>
+        <LocalAuthProvider>{app}</LocalAuthProvider>
       </Suspense>
     ) : (
-      <App />
+      app
     ),
   );
+}

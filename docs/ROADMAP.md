@@ -53,3 +53,7 @@ Langkah berikut, masih tanpa Clerk: integrasikan API profil dan bookmark, lalu p
 ## Berikutnya · Pengalaman mahasiswa yang utuh
 
 Masukan pemilik 22 Desember 2026 menyebut aplikasi masih terasa seperti demo. Lanjutkan dengan audit pengalaman dan rencana irisan akun, ruang kerja persisten, dokumen privat, serta lamaran mahasiswa. Clerk tetap ditunda sampai pemilik mengizinkan perubahan itu. Implementasi UI atau adapter boleh disiapkan dengan flag mati dan data sintetis. Jangan mengaktifkan fitur tulis publik atau layanan berbayar. Lihat prompt agent berikutnya di [HANDOFF](../HANDOFF.md).
+
+### Persiapan Clerk lokal
+
+Provider development, kontrol masuk/keluar dan adapter token disiapkan pada branch lokal. Perluasan hanya berlaku untuk Vite dev dan key `pk_test_`; staging tetap mati. Login Clerk sungguhan menunggu pemilik mengautentikasi CLI dan memasang publishable key serta issuer ke `apps/web/.env.local`. Jangan mengaktifkan `VITE_PERSONAL_WORKSPACE_ENABLED`, flag API, migrasi, upload atau submit untuk langkah ini.
