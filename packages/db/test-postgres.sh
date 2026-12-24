@@ -120,7 +120,7 @@ MK_TEST_CV=$(query -c "select id from mk.document_versions where object_key='pri
 export MK_TEST_OTHER MK_TEST_CV
 (
   cd ../..
-  NODE_EXTRA_CA_CERTS="$dir/cluster/server.crt" pnpm exec vitest run tests/personal-pg.test.ts tests/documents-pg.test.ts --maxWorkers=1
+  NODE_EXTRA_CA_CERTS="$dir/cluster/server.crt" npm exec -- vitest run tests/personal-pg.test.ts tests/documents-pg.test.ts --maxWorkers=1
 )
 # Restore a consistent snapshot into an independent database before rollback.
 pg_dump -Fc --file="$dir/snapshot" postgres
