@@ -101,7 +101,7 @@
   flex-wrap: wrap;
   gap: 0.5rem;
 }
-.privacyActions button:disabled {
+:where(.privacyActions) button:disabled {
   opacity: 0.58;
   cursor: not-allowed;
 }
@@ -121,7 +121,411 @@
 .workspaceState {
   padding-block: 1rem;
 }
+.workspaceGuide {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  font-weight: 700;
+}
+.workspaceAccount {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 1.5rem;
+  margin-block: 2rem;
+  align-items: start;
+}
+.profileCard {
+  padding: 1.5rem;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  min-width: 0;
+}
+.profileHeading {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.profileHeading h2 {
+  margin-block: 0.5rem;
+  font-size: 1.3rem;
+}
+.profileCard fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.profileCard label {
+  display: block;
+  font-weight: 700;
+  font-size: 0.9rem;
+  margin-block: 1.25rem 0.5rem;
+}
+.profileCard input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.7rem;
+  border: 1px solid var(--mk-control);
+  border-radius: 0.6rem;
+  background: white;
+  color: inherit;
+  font: inherit;
+}
+.profileCard button,
+.workspaceSummary button {
+  min-height: 44px;
+  padding: 0.65rem 0.85rem;
+  border-radius: 0.6rem;
+  border: 1px solid var(--line);
+  font: inherit;
+  cursor: pointer;
+}
+:where(.profileCard) button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.profileCard [role="alert"] {
+  color: #81320c;
+}
+.profileConflict {
+  padding: 1rem;
+  background: #fff5e7;
+  border: 1px solid #d0ac7b;
+  border-radius: 0.75rem;
+  margin-block: 1rem;
+  overflow-wrap: anywhere;
+}
+.profileConflict h3 {
+  font-size: 1rem;
+  margin-top: 0;
+}
+.workspaceApplications {
+  padding: 0;
+  list-style: none;
+}
+.workspaceApplications li {
+  display: grid;
+  gap: 0.35rem;
+  padding-block: 0.85rem;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.workspaceApplications span {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.workspaceApplications b {
+  font-size: 0.8rem;
+  color: var(--mk-brand);
+}
+.workspaceSummary h3 {
+  font-size: 1rem;
+  margin-top: 1.5rem;
+}
+.workspaceSummary a {
+  display: inline-block;
+  margin-block: 0.5rem;
+}
+.workspaceSummary button {
+  margin-top: 1rem;
+}
+.authPage {
+  min-height: 100svh;
+  padding: 0 clamp(1rem, 5vw, 5rem);
+  color: var(--mk-ink);
+  background:
+    radial-gradient(ellipse at 16% 48%, rgb(189 238 232 / 38%), transparent 33rem), var(--mk-canvas);
+}
+.authHeader,
+.authFooter {
+  width: min(1180px, 100%);
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.authHeader {
+  min-height: 80px;
+  background: transparent;
+  border: 0;
+}
+.authBrand,
+.authGuide,
+.authBack {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 44px;
+  font-weight: 750;
+}
+.authBrand {
+  color: var(--mk-brand);
+  font-size: 1.35rem;
+  letter-spacing: -0.05em;
+}
+.authBrand svg {
+  width: 34px;
+  height: 34px;
+  padding: 6px;
+  color: var(--mk-accent);
+  background: var(--mk-pressed);
+  border-radius: 11px;
+}
+.authGuide {
+  color: var(--mk-brand);
+  font-size: 0.9rem;
+}
+.authGuide svg,
+.authBack svg {
+  width: 18px;
+  height: 18px;
+}
+.authLayout {
+  width: min(1060px, 100%);
+  min-height: min(690px, calc(100svh - 142px));
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(350px, 0.85fr);
+  align-items: center;
+  gap: clamp(2rem, 7vw, 6rem);
+  padding-block: 1.25rem 2rem;
+}
+.authStory {
+  position: relative;
+  min-width: 0;
+  padding: clamp(1rem, 2vw, 2rem) 0;
+}
+.authEyebrow,
+.authPanelKicker {
+  color: var(--mk-brand);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+.authStory h1 {
+  margin-top: 1rem;
+  max-width: 640px;
+  color: var(--mk-pressed);
+  font-size: clamp(2.5rem, 5vw, 4.25rem);
+  line-height: 1.06;
+  letter-spacing: -0.065em;
+}
+.authIntro {
+  max-width: 540px;
+  margin-top: 1.25rem;
+  color: var(--mk-muted);
+  font-size: 1.05rem;
+  line-height: 1.7;
+}
+.authHighlights {
+  display: grid;
+  gap: 0.8rem;
+  margin-top: 2rem;
+}
+.authHighlights > div {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+.authHighlightIcon {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: var(--mk-brand);
+  background: white;
+  border: 1px solid var(--mk-divider);
+  border-radius: 14px;
+}
+.authHighlightIcon svg {
+  width: 20px;
+  height: 20px;
+}
+.authHighlights strong,
+.authHighlights small {
+  display: block;
+}
+.authHighlights strong {
+  font-size: 0.92rem;
+}
+.authHighlights small {
+  margin-top: 0.15rem;
+  color: var(--mk-muted);
+  font-size: 0.82rem;
+}
+.authIllustration {
+  display: block;
+  width: min(100%, 430px);
+  height: 145px;
+  object-fit: cover;
+  object-position: center 58%;
+  margin-top: 1.7rem;
+  border-radius: 1rem;
+  mix-blend-mode: multiply;
+}
+.authPanel {
+  min-width: 0;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  background: var(--mk-surface);
+  border: 1px solid var(--mk-divider);
+  border-radius: 1.4rem;
+  box-shadow: 0 18px 50px rgb(16 54 115 / 9%);
+}
+.authBack {
+  margin-bottom: 1.15rem;
+  color: var(--mk-muted);
+  font-size: 0.85rem;
+}
+.authPanelKicker {
+  margin: 0 0 0.75rem;
+  letter-spacing: 0.04em;
+}
+.authPanel .cl-rootBox {
+  width: 100%;
+}
+.authPanel .cl-cardBox,
+.authPanel .cl-card {
+  width: 100%;
+  box-shadow: none;
+  border: 0;
+  background: transparent;
+}
+.authPanel .cl-headerTitle {
+  color: var(--mk-pressed);
+  font-size: 1.6rem;
+  letter-spacing: -0.04em;
+}
+.authPanel .cl-headerSubtitle {
+  color: var(--mk-muted);
+}
+.authPanel .cl-socialButtonsBlockButton,
+.authPanel .cl-formFieldInput {
+  min-height: 48px;
+  border-radius: 0.75rem;
+}
+.authPanel .cl-formButtonPrimary {
+  min-height: 48px;
+  border-radius: 0.75rem;
+  box-shadow: none;
+}
+.authNotice {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  margin-top: 1.3rem;
+  padding: 0.9rem;
+  color: var(--mk-muted);
+  background: #f2f6fc;
+  border: 1px solid var(--mk-divider);
+  border-radius: 0.8rem;
+}
+.authNotice > span {
+  display: grid;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  place-items: center;
+  color: white;
+  background: var(--mk-brand);
+  border-radius: 50%;
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+.authNotice p,
+.authSignedIn p {
+  color: var(--mk-muted);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+.authSignedIn {
+  display: grid;
+  gap: 0.85rem;
+}
+.authSignedIn h2 {
+  font-size: 1.6rem;
+  letter-spacing: -0.04em;
+}
+.authSignedIn > a {
+  color: var(--mk-brand);
+  font-weight: 700;
+}
+.authLoading {
+  min-height: 210px;
+  display: grid;
+  place-items: center;
+  color: var(--mk-muted);
+}
+.authFooter {
+  min-height: 62px;
+  gap: 1rem;
+  color: var(--mk-muted);
+  font-size: 0.78rem;
+}
+.authFooter a {
+  color: var(--mk-brand);
+  font-weight: 700;
+}
+@media (max-width: 850px) {
+  .authLayout {
+    min-height: auto;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  .authStory {
+    padding: 0;
+  }
+  .authIllustration {
+    display: none;
+  }
+}
 @media (max-width: 700px) {
+  .authPage {
+    padding-inline: 1.1rem;
+  }
+  .authHeader {
+    min-height: 68px;
+  }
+  .authLayout {
+    min-height: auto;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    padding-block: 1.5rem 2rem;
+  }
+  .authStory {
+    padding: 0;
+  }
+  .authStory h1 {
+    margin-top: 0.65rem;
+    font-size: clamp(2.25rem, 10vw, 3rem);
+  }
+  .authIntro {
+    margin-top: 0.8rem;
+    font-size: 0.95rem;
+  }
+  .authHighlights,
+  .authIllustration {
+    display: none;
+  }
+  .authPanel {
+    padding: 1.15rem;
+    border-radius: 1.1rem;
+  }
+  .authBack {
+    margin-bottom: 0.6rem;
+  }
+  .authFooter {
+    align-items: flex-start;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.25rem;
+    padding-block: 0.75rem;
+  }
+  .workspaceAccount {
+    grid-template-columns: 1fr;
+  }
   .workspace {
     padding-top: 2rem;
   }

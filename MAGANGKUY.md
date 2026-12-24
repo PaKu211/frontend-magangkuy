@@ -11,6 +11,8 @@ Acuan produk 1.0 · 21 Desember 2026 · Draf untuk tinjauan pemilik. Nomor versi
 | Bagaimana pengalaman pengguna? | [Design system](DESIGN.md) dan [token CSS](docs/tokens.css) |
 | Apa batas akses dan prosedur pemulihan? | [Keamanan dan operasi](docs/OPERATIONS.md) |
 | Bagaimana melanjutkan pekerjaan? | [Panduan agen](AGENTS.md), [status](HANDOFF.md), [tahapan](docs/ROADMAP.md) |
+| Apa yang perlu diselesaikan sebelum kampus memakai layanan? | [Kesiapan produksi](docs/PRODUCTION-READINESS.md) |
+| Bagaimana membaca database dengan bahasa sederhana? | [Panduan database](docs/DATABASE-GUIDE.md) |
 
 ## Cara meninjau
 

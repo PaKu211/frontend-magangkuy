@@ -140,6 +140,16 @@ Uji staging terpisah harus mencakup Worker ke database melalui role terbatas, au
 
 `tests/workspace.e2e.ts` membuka `/ruang-kerja` pada 320, 390, 768 dan 1440 px. Dengan flag mati, halaman harus menjelaskan bahwa belum ada akun atau pengiriman, menonaktifkan ekspor/penghapusan, mempertahankan tautan simulasi dan tidak membuat permintaan ke endpoint personal. Uji juga fokus keyboard dasar. Halaman ini bukan bukti login, persistensi, Storage, scanner atau pengiriman nyata. Kasus tersebut tetap blocked sampai integrasi dibuka dan harus memakai dua pemilik sintetis serta akses negatif.
 
+## M14.13 · Profil akun dan panduan mahasiswa
+
+`tests/personal-client.test.ts` mencakup sesi hilang, respons rusak, 401/503, pembatalan saat token sedang diperoleh, pergantian pemilik sebelum mutasi, If-Match, konflik tanpa replay otomatis dan modul opsional tidak tersedia.
+
+Untuk UI akun lokal, bangun dengan `VITE_PERSONAL_WORKSPACE_ENABLED=true`, kemudian jalankan `MK_WORKSPACE_E2E=1 pnpm exec playwright test workspace-account`. Pada PowerShell, tetapkan variabel dengan `$env:VITE_PERSONAL_WORKSPACE_ENABLED='true'` sebelum build dan `$env:MK_WORKSPACE_E2E='1'` sebelum tes. Setelah selesai hapus kedua variabel lingkungan dan jalankan `pnpm build` agar flag kembali ke default. Jangan deploy build pengujian ini.
+
+Tes browser menyuntikkan sesi dan respons HTTP sintetis, menguji penyimpanan profil, konflik antarsesi tanpa kehilangan isian, konfirmasi ulang dengan keyboard, logout dan batas lebar halaman. `tests/guide.e2e.ts` menguji FAQ dengan Enter, tautan pencarian dan referensi MagangHub. Chromium memakai 320/390/768/1440 px; Firefox dan WebKit memakai 390 px. Bukti tampilan disimpan di `docs/screens/guide-*.png` dan `docs/screens/profile-*.png`.
+
+Workflow memeriksa build default terlebih dahulu dan menjalankan build berflag aktif terpisah setelah dry-run Worker. Skenario akun sengaja skipped pada build default, bukan dilaporkan lulus. Bukti ini tidak menggantikan pengujian sesi Clerk dan koneksi PostgreSQL nyata.
+
 ## M14.10
 
 Jalankan pnpm test:postgres pada klaster sementara. Periksa penolakan CV milik orang lain, replay pengiriman, akses perekrut tanpa penugasan, perubahan status dan riwayat mahasiswa. Tes dokumen memakai PostgreSQL serta respons Storage simulasi untuk tiket unduh sekali pakai dan pengulangan pembersihan. Ulangi dengan PDF sintetis dan pemindai di lingkungan privat sebelum membuka fitur. Untuk banner demo jalankan pnpm build:demo lalu pnpm exec playwright test web.e2e --project=390 --project=1440.

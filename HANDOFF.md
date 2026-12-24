@@ -1,4 +1,31 @@
-# Serah terima Magangkuy · 22 Desember 2026
+# Serah terima Magangkuy · 24 Desember 2026
+
+## Status terbaru · audit layanan, profil dan identitas ITTS
+
+### Penyempurnaan katalog dan keyboard
+
+24 Desember, basis `b9c1f49` di main. F03/F08, N03/N08: hierarki judul katalog diperjelas; pencarian, kartu dan beranda memakai batas warna token ITTS. Tombol lewati navigasi memindahkan fokus ke konten utama lalu pencarian. Uji keyboard baru berjalan pada 320/390/768/1440 px dan menghasilkan `docs/screens/catalog-upgrade-*.png`. `pnpm check` lulus 69 tes unit/integrasi dan 179 tes browser; enam tes profil aktif dilewati pada build default. Bukti ini tidak mencakup Clerk nyata. Perubahan lokal belum dideploy atau di-commit.
+
+Produksi masih terblokir domain/instance Clerk production, lingkungan database terpisah dari demo, konfigurasi koneksi privat, scanner dan pemulihan lintas layanan. Domain, pemilik operasi, batas anggaran dan retensi perlu keputusan pemilik; jangan menganggap status UI sebagai persetujuan pengolahan data nyata. Rollback UI tidak memerlukan migrasi.
+
+Baseline kode `b9c1f49` pada `main`. Perubahan masih lokal, belum di-commit atau di-push. **Build staging versi `a9463d8f-7e93-44c1-8cce-836800459c51` sudah live** pada 24 Desember; deployment `ce4f3cea-19ac-47f7-ad95-1a35b4ebb5e4`.
+
+- `/panduan` menyediakan tahapan mahasiswa, FAQ keyboard dan penjelasan ruang contoh/akun. Palet biru–navy dengan aksen toska, pita nama Institut Teknologi Tangerang Selatan dan ilustrasi diselaraskan; lihat [desain](DESIGN.md).
+- Clerk React sekarang memakai aplikasi Magangkuy instance development. Rute `/masuk` memuat komponen SignIn Clerk berbahasa Indonesia, provider bertema ITTS, dan penghubung sesi yang membatalkan data saat sesi berubah. Path Clerk diarahkan ke `/masuk` dan `/beranda`. Staging telah dibangun dengan publishable key development yang cocok; tidak ada secret Clerk pada klien. Ini hanya login development, bukan penerimaan data nyata.
+- Profil akun di `/ruang-kerja` dapat disunting di balik flag: validasi DTO, token per operasi, pemeriksaan pemilik, batas waktu, konflik versi dengan isian dipertahankan, dan penutupan data saat sesi berubah. Provider sesi nyata belum terpasang; wajib memancarkan `magangkuy:session-changed` sebelum perubahan akun/logout.
+- [Panduan database](docs/DATABASE-GUIDE.md), [audit kesiapan](docs/PRODUCTION-READINESS.md) dan `tools/audit-database.sql` menjelaskan struktur, akses dan batas bukti dengan bahasa operasional.
+- Audit Supabase: 28 tabel `mk` ber-RLS, anon/authenticated tanpa USAGE, role aplikasi tanpa superuser/BYPASSRLS; bucket privat PDF 5 MiB masih kosong. Tidak ada migrasi atau perubahan database; koneksi personal dan scanner tetap tertutup.
+- Worker staging tetap katalog demo. Cloudflare observability kini aktif: sampling 10%, query string disamarkan, log sampling 10% tanpa persistensi, invocation logs, traces dan issues mati; Logpush tetap mati. `AUTH_ENABLED`, `PERSONAL_ENABLED`, dan `DOCUMENTS_ENABLED` masih false.
+- Sentry DSN lama tersedia, tetapi event `ui_exception` yang ada tetap tanpa stack dan IP pernah tercatat. Konektor tidak menyediakan pengaturan privasi proyek; sign-in dashboard Sentry dialihkan ke autentikasi. Jangan anggap konfigurasi IP sudah diperbaiki atau Sentry backend sudah menerima event baru.
+- Upload awal aset memakai MIME keliru sehingga browser menampilkan HTML sebagai teks. Sudah diperbaiki dengan upload ulang metadata MIME dan redeploy versi `a9463d8f-7e93-44c1-8cce-836800459c51`. Browser kini merender form Clerk Bahasa Indonesia pada `/masuk`, konsol bersih; `/api/v1/health` dan katalog mengembalikan 200. Jalur Wrangler lokal tetap belum terautentikasi; rilis staging dilakukan lewat API Cloudflare. Tiga dry-run Worker sukses.
+
+**Bukti lokal:** `npx --yes pnpm@11.25.0 check` lulus pemeriksaan dokumen, dua tes biaya, lint, 69 tes unit/integrasi, typecheck, build dan 175 tes browser (enam tes profil aktif sengaja dilewati pada build default). Build dengan flag personal aktif lalu enam tes profil terpisah lulus pada Chromium 320/390/768/1440, Firefox dan WebKit, termasuk pemeriksaan axe. Build default telah dikembalikan. `worker:check` lulus tiga dry-run; ini bukti packaging, bukan koneksi layanan. Bukti visual panduan/profil tersedia di `docs/screens/`. Normalisasi LF melalui `.gitattributes` menjaga hasil formatter lintas Windows/Linux.
+
+**Pembaruan UI `/masuk` · 24 Desember:** UI diperbarui menjadi layout dua kolom desktop dan satu kolom mobile, dengan identitas Magangkuy/ITTS, ilustrasi lokal, jalur bantuan, teks Clerk berbahasa Indonesia yang eksplisit, dan peringatan akun uji. Tidak mengubah alur autentikasi atau mengaktifkan data personal. `ui-ux-pro-max` dipasang di `.opencode/skills/`; plugin Ponytail dipasang pada konfigurasi OpenCode pengguna. Sumber skill dikecualikan dari Biome karena berkas pihak ketiga tidak mengikuti formatter proyek. Setelah perubahan ini, lint, typecheck, build, dan pemeriksaan dokumen lulus. Login belum diverifikasi visual di browser lokal karena environment build tidak memuat publishable key Clerk development; tidak ada deployment baru.
+
+**Batas verifikasi:** suite PostgreSQL native terblokir WSL2 (`HCS_E_HYPERV_NOT_INSTALLED`); perlu runner dengan PostgreSQL. Respons profil browser sintetis. Sesi Clerk, koneksi personal Worker, scanner PDF, pemulihan lintas layanan dan perjalanan personal utuh belum dibuktikan. Aplikasi belum siap menerima data mahasiswa nyata.
+
+**Lanjutan:** pengguna dapat meninjau `/masuk` staging dengan akun Clerk development. Jangan pakai akun/data mahasiswa sungguhan. Selanjutnya pasang konfigurasi verifikasi Clerk di backend dan endpoint JWKS/issuer/APP_ORIGIN melalui secret manager setelah uji token nyata. Buktikan isolasi dua akun serta persistensi sebelum membuka flag personal. Lengkapi bookmark/pengingat akun, unggah/pengajuan dan pemulihan. Minta login dashboard Sentry untuk meninjau IP/retensi. Keputusan kampus tentang domain, anggaran, retensi, consent, scanner dan operator tetap dibutuhkan. Rollback UI tanpa migrasi dengan Worker deploy sebelumnya dan membuang variabel build Clerk.
 
 ## Mulai di sini · main
 

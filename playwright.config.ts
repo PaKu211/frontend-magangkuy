@@ -7,7 +7,7 @@ const browserProjects = process.env.PLAYWRIGHT_CHROMIUM_ONLY
   ? []
   : (["firefox", "webkit"] as const).map((browserName) => ({
       name: browserName,
-      testMatch: /\/(web|external|partner|campus)\.e2e\.ts$/,
+      testMatch: /[\\/](web|external|partner|campus|guide|workspace|workspace-account)\.e2e\.ts$/,
       use: { browserName, viewport: { width: 390, height: 900 } },
     }));
 export default defineConfig({

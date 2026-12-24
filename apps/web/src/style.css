@@ -90,6 +90,80 @@ svg {
   width: min(1180px, 92%);
   margin: auto;
 }
+.skipContent {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 100;
+  clip-path: inset(50%);
+  pointer-events: none;
+  background: var(--mk-surface);
+  border: 2px solid var(--mk-brand);
+}
+.skipContent:focus-visible {
+  clip-path: none;
+  pointer-events: auto;
+}
+.catalogEyebrow {
+  display: block;
+  margin-bottom: 14px;
+  color: var(--mk-brand);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+.campusIdentity {
+  background: var(--mk-pressed);
+  color: white;
+  border-bottom: 3px solid var(--mk-accent);
+}
+.campusIdentity > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 42px;
+}
+.campusIdentityName {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+.campusIdentityName b {
+  font-weight: 850;
+  letter-spacing: 0.1em;
+  font-size: 0.8rem;
+}
+.campusIdentity a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.75rem;
+  min-height: 44px;
+  flex-shrink: 0;
+}
+:where(.campusIdentity) a:focus-visible {
+  outline-color: var(--mk-accent);
+}
+@media (max-width: 480px) {
+  .campusIdentity > div {
+    gap: 0.75rem;
+    padding-block: 0.25rem;
+  }
+  .campusIdentityName {
+    gap: 0.5rem;
+    font-size: 0.65rem;
+  }
+  .campusIdentity a {
+    font-size: 0.65rem;
+  }
+  .campusIdentity a svg {
+    width: 14px;
+    height: 14px;
+  }
+}
 .bar,
 .brand,
 nav,
@@ -164,6 +238,7 @@ nav button[aria-pressed="false"] {
   border-radius: 24px;
   overflow: hidden;
   padding: 42px 4%;
+  border: 1px solid var(--mk-divider);
 }
 h1 {
   font-size: clamp(1.75rem, 3vw, 2.32rem);
@@ -186,7 +261,7 @@ caption {
   margin-top: 24px;
   background: white;
   padding: 7px 7px 7px 18px;
-  border: 1px solid #c7ded5;
+  border: 1px solid var(--mk-control);
   border-radius: 15px;
   max-width: 545px;
   box-shadow: 0 5px 12px #12332808;
@@ -277,8 +352,11 @@ article {
   box-shadow: 0 2px 5px #12332803;
 }
 article:hover {
-  border-color: #90bdab;
+  border-color: var(--mk-brand);
   box-shadow: var(--mk-shadow);
+}
+article:focus-within {
+  border-color: var(--mk-brand);
 }
 article a:after {
   content: "";

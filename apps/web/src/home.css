@@ -5,6 +5,7 @@
   padding: 30px 36px;
   border-radius: 22px;
   background: var(--tint) url(/journey.svg) right bottom / auto 100% no-repeat;
+  border: 1px solid var(--mk-divider);
 }
 .homeHero p:where(:first-child),
 .homeHero > div,
@@ -34,7 +35,7 @@
 }
 .lightAction {
   background: white;
-  border: 1px solid #add1c9;
+  border: 1px solid var(--mk-divider);
 }
 .homeGrid {
   display: grid;

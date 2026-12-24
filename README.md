@@ -2,11 +2,24 @@
 
 [Pratinjau desktop](docs/screens/live-catalog-1440.png) · [Pratinjau ponsel](docs/screens/live-catalog-390.png)
 
-Branch utama Magangkuy adalah **main** · M14.12 Shell ruang kerja mahasiswa. Mulai perubahan dari main terbaru dan arahkan pull request produk ke main. Versi tugas React sebelum integrasi tersedia di [0c70f8a](https://github.com/PaKu211/frontend-magangkuy/tree/0c70f8afc423640598e17bdcef75edd9dda7348b).
+Magangkuy membantu mahasiswa menemukan peluang, menyiapkan berkas dan mengikuti perjalanan lamaran. **Status saat ini: evaluasi demo, belum produksi untuk data mahasiswa nyata.** Branch utama adalah `main`.
+
+## Mulai sesuai kebutuhanmu
+
+| Kamu ingin… | Buka |
+|---|---|
+| Memahami apa yang sudah berjalan dan penghambat produksi | [Kesiapan layanan kampus](docs/PRODUCTION-READINESS.md) |
+| Memahami tabel dan alur data tanpa membaca SQL | [Panduan database](docs/DATABASE-GUIDE.md) |
+| Menjalankan aplikasi | Langkah lokal di bawah |
+| Mengembangkan atau mengambil alih proyek | [Handoff](HANDOFF.md), [arsitektur](docs/ARCHITECTURE.md), [API](docs/API.md) |
+| Mengoperasikan, mencadangkan dan memulihkan | [Panduan operasi](docs/OPERATIONS.md) |
+| Meninjau kebutuhan kampus dan bukti uji | [SRS](docs/SRS.md), [QA](docs/QA.md) |
+
+Versi tugas React sebelum integrasi tetap tersedia di [arsip akademik](https://github.com/PaKu211/frontend-magangkuy/tree/0c70f8afc423640598e17bdcef75edd9dda7348b).
 
 [Buka Magangkuy staging](https://magangkuy-staging.mlar.workers.dev/beranda) · Pilih posisi terbuka, siapkan lamaran, buat CV contoh dan pantau tahapnya. Gunakan data fiktif. Pilihan hanya tersimpan di tab ini dan tidak dikirim ke perusahaan.
 
-`/ruang-kerja` memperlihatkan rencana onboarding akun dan status integrasi. Akun mahasiswa belum dibuka. Tidak ada login, penyimpanan privat atau pengiriman dari halaman tersebut.
+`/panduan` menjelaskan empat langkah mahasiswa dan FAQ, dengan referensi pola informasi [MagangHub Kemnaker](https://maganghub.kemnaker.go.id/). `/ruang-kerja` menampilkan status akun. Dengan flag default mati, tidak ada panggilan API privat. Di lingkungan pengujian berflag aktif, formulir profil memakai API, memeriksa versi dan menutup data ketika sesi berubah. Penyedia sesi nyata dan alur produksi lengkap masih memerlukan integrasi.
 
 [Indeks spesifikasi](MAGANGKUY.md) · [Panduan agen](AGENTS.md) · [Progres](HANDOFF.md) · [Tahapan](docs/ROADMAP.md)
 
@@ -20,6 +33,8 @@ pnpm install --frozen-lockfile
 pnpm dev
 ~~~
 
+Jika tidak ingin memasang pnpm global, ganti setiap `pnpm` dengan `npx --yes pnpm@11.25.0`. Windows dapat menjalankan frontend dan browser tests secara native. Tes PostgreSQL memakai Bash dan utilitas PostgreSQL; gunakan runner Linux jika WSL tidak tersedia.
+
 Buka http://127.0.0.1:5173 lalu cari Bandung, simpan Product Designer, buka Tersimpan dan lepaskan bookmark. Katalog memakai 12 lowongan sintetis. Bookmark tersimpan di sessionStorage selama tab terbuka dan tetap ada setelah refresh. Tidak ada sinkronisasi lintas perangkat. GET /api/v1/health harus menghasilkan hanya status ok. Bridge Vite meneruskan header terpilih dan body maksimal 4 KiB. Login ditunda, AUTH_ENABLED nonaktif secara default.
 
 ## Pemeriksaan
@@ -30,14 +45,18 @@ pnpm check
 pnpm worker:check
 ~~~
 
-Gunakan CHROMIUM_PATH bila memakai biner Chromium lokal. Pada Linux baru tambahkan --with-deps saat memasang browser jika diperlukan. Perintah check menjalankan validasi dokumen, lint, Vitest, TypeScript, build Vite dan Playwright. Test browser memakai dist dari build. Bukti layar sintetis tersedia dalam test-results. Workflow GitHub hanya untuk push dan PR ke magangkuy. Tidak ada deploy otomatis.
+Gunakan CHROMIUM_PATH bila memakai biner Chromium lokal. Pada Linux baru tambahkan --with-deps saat memasang browser jika diperlukan. Perintah check menjalankan validasi dokumen, lint, Vitest, TypeScript, build Vite dan Playwright. Test browser memakai dist dari build. Workflow GitHub berjalan untuk push dan PR ke `main`; tidak ada deploy otomatis. Pengujian profil berflag aktif dijelaskan di [QA](docs/QA.md).
 
-## Fondasi dan batas implementasi
+## Struktur aplikasi saat ini
 
-- apps/web adalah React dan Vite. Tampilan memakai token lokal dan ilustrasi SVG. Dua tab tersedia, navigasi lengkap mengikuti milestone produk.
-- apps/api memuat entrypoint Hono. Wrangler membundel TypeScript sumber dan aset web setelah build. worker:check hanya dry-run. workers.dev dan URL preview dinonaktifkan. Belum ada route publik, domain, database atau binding cloud.
-- packages/contracts memuat kontrak Zod. packages/ui mengimpor token kanonis dari docs. packages/db berisi migrasi SQL 001–003 serta tes PGlite dan PostgreSQL. Tes membuat role mk_runtime terbatas pada database sementara. Migrasi perlu role tersebut sebelum dijalankan dan tidak boleh diterapkan langsung ke produksi.
-- M4 perlu pemetaan identitas tepercaya, koneksi PostgreSQL sesungguhnya, uji pool dan kebijakan tulis sebelum akses akun. Tidak ada bypass autentikasi demo.
+- `apps/web`: React, Vite, antarmuka mahasiswa, panduan dan portal evaluasi.
+- `apps/api`: API Hono lengkap dan entrypoint staging terpisah khusus katalog.
+- `packages/contracts`: validasi Zod dan aturan domain bersama; `packages/ui`: token tampilan.
+- `packages/db`: migrasi SQL 001–013, fixture, rollback dan pengujian PGlite/PostgreSQL.
+- `tests`: skenario unit, HTTP, database dan browser; `tools`: pemeriksaan dokumen, biaya, staging dan audit metadata database.
+- Demo cloud menggunakan Supabase dan Cloudflare. Jalur akun tetap memerlukan sesi nyata, koneksi personal, scanner dan verifikasi lintas layanan.
+
+Bagian milestone berikut adalah catatan perkembangan dan cara mencoba fitur. Untuk status operasional terbaru, dahulukan [kesiapan produksi](docs/PRODUCTION-READINESS.md) dan [handoff](HANDOFF.md).
 
 ## M5 · Jelajah tanpa akun
 
@@ -183,7 +202,7 @@ Di satu tab simulasi, buka /kampus → Perekrut. Cari posisi terbit, pilih Tugas
 
 [Handbook](docs/handbook/README.mdx) · [Arsitektur](docs/ARCHITECTURE.md) · [Runbook staging](docs/OPERATIONS.md)
 
-Jalankan pnpm dev untuk mencoba simulasi lokal. Di /jelajah, katalog persisten memuat 18 posisi per halaman saat CATALOG_ENABLED aktif dengan koneksi PostgreSQL. Mode contoh tetap menjadi bawaan lokal. /akun/mahasiswa menampilkan lamaran akun, /akun/mitra menampilkan penugasan dan /akun/kampus/{uuid} mengelola perekrut. Tanpa sesi, layar akun menawarkan tautan terpisah ke simulasi. Clerk ditunda. Tidak ada token demo yang diterima API produksi.
+Jalankan pnpm dev untuk mencoba simulasi lokal. Di /jelajah, katalog persisten memuat 18 posisi per halaman saat CATALOG_ENABLED aktif dengan koneksi PostgreSQL. Mode contoh tetap menjadi bawaan lokal. `/masuk` memakai Clerk development bila `VITE_CLERK_PUBLISHABLE_KEY` disediakan; tanpa variabel itu tidak ada provider/login. `/akun/mahasiswa`, `/akun/mitra`, dan `/akun/kampus/{uuid}` masih merupakan alur backend terpisah dan belum menjadi layanan personal publik.
 
 Pratinjau dari tes browser dengan data sintetis
 
@@ -199,4 +218,4 @@ Pratinjau dari tes browser dengan data sintetis
 
 ## M14.12 · Ruang kerja mahasiswa
 
-Buka `/ruang-kerja` untuk melihat onboarding dan batas akun. Login Clerk tetap ditunda. Flag UI `VITE_PERSONAL_WORKSPACE_ENABLED` default mati. Jika dimatikan, halaman tidak meminta data aplikasi atau dokumen dan semua tindakan ekspor/penghapusan ditandai belum tersedia. Tautan Coba ruang contoh tetap menuju data per tab yang tidak dikirim ke mitra. Adapter hanya menyiapkan pembacaan setelah sesi tersedia; belum ada mutasi akun dari UI.
+Buka `/masuk` untuk sesi Clerk development dan `/ruang-kerja` untuk onboarding serta batas akun. Untuk build lokal, gunakan `VITE_CLERK_PUBLISHABLE_KEY` development dari environment aman (nilai publishable bukan secret); jangan gunakan kunci development pada rilis produksi. Build staging 24 Desember telah diuji dan dideploy dengan instance tersebut. CI/build ulang perlu diberi environment variable yang sama jika rute login harus tetap tersedia. Flag `VITE_PERSONAL_WORKSPACE_ENABLED` default mati; API personal staging tetap ditutup. Login belum mengaktifkan persistensi data, dokumen, pengajuan, ekspor atau penghapusan.

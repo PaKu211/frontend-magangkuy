@@ -1,16 +1,16 @@
 :root {
-  --mk-ink: #122f36;
-  --mk-muted: #52656c;
-  --mk-brand: #08685c;
-  --mk-hover: #05554b;
-  --mk-pressed: #043e38;
-  --mk-accent: #e5f9b2;
-  --mk-tint: #e5f4ef;
-  --mk-canvas: #f6f9f8;
+  --mk-ink: #172f4b;
+  --mk-muted: #4d6078;
+  --mk-brand: #1555b6;
+  --mk-hover: #104494;
+  --mk-pressed: #103673;
+  --mk-accent: #bdeee8;
+  --mk-tint: #eaf2ff;
+  --mk-canvas: #f5f8fc;
   --mk-surface: #ffffff;
-  --mk-divider: #dce6e4;
-  --mk-control: #657b78;
-  --mk-focus: #174ea6;
+  --mk-divider: #dbe4ef;
+  --mk-control: #62758a;
+  --mk-focus: #963d0b;
   --mk-danger: #a22530;
   --mk-warning: #825100;
   --mk-success: #126341;

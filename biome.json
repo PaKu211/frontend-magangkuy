@@ -7,7 +7,8 @@
       "!!**/node_modules",
       "!!pnpm-lock.yaml",
       "!!**/*.md",
-      "!!**/.wrangler"
+      "!!**/.wrangler",
+      "!!.opencode/skills"
     ]
   },
   "formatter": { "indentStyle": "space", "lineWidth": 100 },

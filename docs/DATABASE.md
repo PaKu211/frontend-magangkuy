@@ -1,5 +1,7 @@
 # Desain PostgreSQL · Model logis dan fisik
 
+Baru mengambil alih proyek? Mulai dari [panduan database untuk pengelola](DATABASE-GUIDE.md), lalu gunakan dokumen ini untuk rincian teknis. Status cloud dan tindak lanjut ada di [kesiapan produksi](PRODUCTION-READINESS.md).
+
 Implementasi SQL berurutan di packages/db, diuji lokal pada PostgreSQL 17.12 dan PGlite. Lihat keputusan M14.2 di bagian akhir untuk perbedaan dari model awal. Pisahkan skema domain dari tabel provider. Gunakan UUID sebagai id utama setiap entitas kecuali kunci gabungan yang dinyatakan eksplisit. Semua tabel mencatat created_at timestamptz default now(). Baris yang dapat berubah memiliki updated_at dan version integer mulai 1. Tanda ? berarti nullable, → berarti FK, U berarti unik. Teks status menggunakan CHECK atau tabel referensi. Nilai waktu berupa timestamptz kecuali disebut lain.
 
 ~~~mermaid

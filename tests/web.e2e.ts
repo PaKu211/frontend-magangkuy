@@ -204,6 +204,7 @@ test("catalogue reserves the result grid while the first page is loading", async
 test("mobile navigation stays in two rows after fonts load", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 900 });
   await page.goto("/jelajah");
+  await expect(page.locator("nav button")).toHaveCount(6);
   await page.evaluate(() => document.fonts.ready);
   const rows = await page
     .locator("nav button")
