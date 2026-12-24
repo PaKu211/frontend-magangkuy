@@ -122,7 +122,11 @@ function App() {
       ? url.search
       : "";
   const initialDetail = useRef(
-    location.pathname.startsWith("/lowongan/") ? location.pathname.slice(10) : "",
+    location.pathname.startsWith("/lowongan/")
+      ? location.pathname.slice(10)
+      : location.pathname === "/ruang-kerja"
+        ? (url.searchParams.get("lowongan") ?? "")
+        : "",
   );
   const pinned = useRef<string[]>([]);
   pinned.current = [...saved, ...compared];
@@ -418,7 +422,9 @@ function App() {
             </p>
           }
         >
-          <Workspace />
+          <Workspace
+            selected={live ? jobs.find((job) => job.id === p.get("lowongan")) : undefined}
+          />
         </Suspense>
       ) : docs ? (
         <Suspense fallback={<p className="wrap">Memuat dokumen…</p>}>
@@ -824,6 +830,17 @@ function App() {
           {detail ? (
             <>
               <Details j={detail} />
+              {live && import.meta.env.VITE_PERSONAL_WORKSPACE_ENABLED === "true" && (
+                <a
+                  className="workspaceGuide"
+                  href={`/ruang-kerja?lowongan=${encodeURIComponent(detail.id)}`}
+                >
+                  {import.meta.env.VITE_INTERNAL_DEMO_ENABLED === "true" &&
+                  detail.live?.channel === "internal"
+                    ? "Tinjau lamaran internal"
+                    : "Kelola simpanan akun"}
+                </a>
+              )}
               {saveError && <p role="alert">{saveError}</p>}
               <div className="actions">
                 <button type="button" onClick={close}>

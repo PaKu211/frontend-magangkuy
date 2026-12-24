@@ -68,3 +68,33 @@
     padding: 16px;
   }
 }
+
+.publishingPage details summary {
+  min-height: 44px;
+  padding-block: 0.75rem;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.publishingPage details fieldset {
+  min-width: 0;
+}
+.publishingPage details input[type="checkbox"] {
+  display: inline-block;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.listingWorkspace,
+.listingWorkspace fieldset {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.listingWorkspace :is(input:not([type="checkbox"]), textarea, select) {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  font: inherit;
+  margin-block: 0.25rem 0.75rem;
+}
+.listingWorkspace textarea {
+  min-height: 7rem;
+}

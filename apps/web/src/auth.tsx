@@ -3,7 +3,7 @@ import { ClerkProvider, SignIn, UserButton, useClerk, useUser } from "@clerk/rea
 import { Info } from "lucide-react";
 import { type ReactNode, useLayoutEffect } from "react";
 import { AuthShell } from "./login-page";
-import { sessionChanged } from "./personal-client";
+import { bridgeSession } from "./session-bridge";
 import "./workspace.css";
 
 const localization = {
@@ -19,34 +19,15 @@ const localization = {
   },
 };
 
-function SessionBridge() {
+function SessionBridge({ children }: { children: ReactNode }) {
+  const { isLoaded } = useUser();
   const clerk = useClerk();
-  useLayoutEffect(() => {
-    let activeId: string | null | undefined;
-    const sync = () => {
-      const next = clerk.session?.id ?? null;
-      if (next === activeId) return;
-      window.dispatchEvent(new Event(sessionChanged));
-      activeId = next;
-    };
-    const token = async () => {
-      sync();
-      const current = clerk.session;
-      if (current?.status !== "active") return null;
-      const value = await current.getToken();
-      if (clerk.session?.id !== current.id) return null;
-      return value;
-    };
-    window.magangkuySession = token;
-    const unsubscribe = clerk.addListener(sync);
-    sync();
-    return () => {
-      unsubscribe();
-      window.dispatchEvent(new Event(sessionChanged));
-      if (window.magangkuySession === token) delete window.magangkuySession;
-    };
-  }, [clerk]);
-  return null;
+  useLayoutEffect(() => bridgeSession(clerk), [clerk]);
+  const privatePage =
+    ["/ruang-kerja", "/portal", "/publikasi"].includes(location.pathname) ||
+    location.pathname.startsWith("/akun/");
+  if (privatePage && !isLoaded) return <p role="status">Memeriksa sesi akun…</p>;
+  return children;
 }
 
 function AccountAccess() {
@@ -66,7 +47,7 @@ function AccountAccess() {
           <p className="authEyebrow">SESI AKTIF</p>
           <h2>Akun terhubung</h2>
           <p>Kelola sesi atau keluar melalui tombol profil.</p>
-          <a href="/ruang-kerja">Lihat kesiapan ruang kerja</a>
+          <a href="/ruang-kerja">Buka ruang kerja</a>
           <a href="/portal">Buka portal sesuai peran</a>
         </div>
       ) : (
@@ -103,8 +84,7 @@ export default function Auth({ children }: { children: ReactNode }) {
         },
       }}
     >
-      <SessionBridge />
-      {location.pathname === "/masuk" ? <AccountAccess /> : children}
+      <SessionBridge>{location.pathname === "/masuk" ? <AccountAccess /> : children}</SessionBridge>
     </ClerkProvider>
   );
 }

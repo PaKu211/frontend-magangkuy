@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { type Connect, defineConfig, loadEnv } from "vite";
 import api from "../api/src/index";
 import { requestLimit, responseBytes } from "./api-bridge";
@@ -5,6 +6,7 @@ import { requestLimit, responseBytes } from "./api-bridge";
 const env = loadEnv("development", import.meta.dirname, [
   "AUTH_ENABLED",
   "IMPORT_ENABLED",
+  "INTERNAL_DEMO_ENABLED",
   "PARTNER_ENABLED",
   "CAMPUS_ENABLED",
   "PERSONAL_ENABLED",
@@ -18,7 +20,14 @@ const bridge: Connect.NextHandleFunction = async (req, res, next) => {
   if (!req.url?.startsWith("/api/")) return next();
   try {
     const headers = new Headers();
-    for (const name of ["authorization", "origin", "if-match", "content-type", "idempotency-key"]) {
+    for (const name of [
+      "authorization",
+      "origin",
+      "sec-fetch-site",
+      "if-match",
+      "content-type",
+      "idempotency-key",
+    ]) {
       const value = req.headers[name];
       if (typeof value === "string") headers.set(name, value);
     }
@@ -47,7 +56,18 @@ const bridge: Connect.NextHandleFunction = async (req, res, next) => {
     next(error);
   }
 };
+const assetHeaders = Object.fromEntries(
+  readFileSync(new URL("./public/_headers", import.meta.url), "utf8")
+    .trim()
+    .split("\n")
+    .slice(1)
+    .map((line) => {
+      const index = line.indexOf(":");
+      return [line.slice(0, index).trim(), line.slice(index + 1).trim()];
+    }),
+);
 export default defineConfig({
+  preview: { headers: assetHeaders },
   plugins: [
     {
       name: "local-api",
@@ -59,6 +79,6 @@ export default defineConfig({
       },
     },
   ],
-  server: { host: "0.0.0.0", port: 3000, allowedHosts: true, strictPort: true },
+  server: { host: "127.0.0.1", port: 3000, strictPort: true },
   esbuild: { jsx: "automatic" },
 });

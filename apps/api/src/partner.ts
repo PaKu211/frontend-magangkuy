@@ -2,10 +2,12 @@ import {
   type Actor,
   candidates,
   Denied,
+  draftCreate,
   execute,
   operation,
   type Workspace,
 } from "@mk/contracts/partner";
+import { identifier } from "@mk/contracts/personal";
 import { type Context, Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { portalRead, portalWrite } from "./portal-store";
@@ -29,7 +31,16 @@ export function partnerRoutes(verify: typeof authenticate, port?: PartnerPort) {
       c.json({ error: { code: "TOO_LARGE" } }, 413, { "Cache-Control": "private, no-store" }),
   });
   function handle(
-    action: "assigned" | "create" | "edit" | "submit" | "apply" | "move" | "list" | "history",
+    action:
+      | "drafts"
+      | "assigned"
+      | "create"
+      | "edit"
+      | "submit"
+      | "apply"
+      | "move"
+      | "list"
+      | "history",
   ) {
     return async (c: Context<Env>) => {
       c.header("Cache-Control", "private, no-store");
@@ -43,7 +54,7 @@ export function partnerRoutes(verify: typeof authenticate, port?: PartnerPort) {
       const url = env.HYPERDRIVE?.connectionString ?? env.DATABASE_URL;
       const { APP_ORIGIN: origin, CLERK_ISSUER: issuer } = env;
       if (
-        (!port && (!url || !["list", "assigned", "apply", "move"].includes(action))) ||
+        (!port && !url) ||
         env.PARTNER_ENABLED !== "true" ||
         env.AUTH_ENABLED !== "true" ||
         !origin ||
@@ -60,6 +71,10 @@ export function partnerRoutes(verify: typeof authenticate, port?: PartnerPort) {
       }
       const id = c.req.param("id") ?? "";
       try {
+        if (action === "drafts") {
+          if (!url || env.INTERNAL_DEMO_ENABLED !== "true") return fail("PARTNER_UNAVAILABLE", 503);
+          return c.json(await portalRead(url, identity, "drafts", ""));
+        }
         if ((!port && action === "list") || action === "assigned") {
           if (!url || (action !== "assigned" && action !== "list"))
             return fail("PARTNER_UNAVAILABLE", 503);
@@ -113,6 +128,20 @@ export function partnerRoutes(verify: typeof authenticate, port?: PartnerPort) {
         const version = Number(c.req.header("If-Match")?.match(/^"([1-9]\d{0,8})"$/)?.[1]);
         if (action !== "create" && !version) return fail("VERSION_REQUIRED", 428);
         if (action !== "edit" && !key) return fail("KEY_REQUIRED", 400);
+        if (!port && action === "create") {
+          if (!url || env.INTERNAL_DEMO_ENABLED !== "true") return fail("PARTNER_UNAVAILABLE", 503);
+          const input = draftCreate.safeParse(body);
+          const parsedKey = identifier.safeParse(key);
+          if (!input.success || !parsedKey.success) return fail("INVALID_INPUT", 422);
+          const result = await portalWrite(url, identity, {
+            type: "create",
+            key: parsedKey.data,
+            ...input.data,
+          });
+          if (!("version" in result)) throw Error("Missing draft version");
+          c.header("ETag", `"${result.version}"`);
+          return c.json(result, 201);
+        }
         const result = operation.safeParse({
           ...body,
           type: action,
@@ -125,11 +154,15 @@ export function partnerRoutes(verify: typeof authenticate, port?: PartnerPort) {
         if (!port) {
           if (
             !url ||
-            (op.type !== "apply" && op.type !== "move") ||
+            (op.type !== "apply" &&
+              op.type !== "move" &&
+              op.type !== "edit" &&
+              op.type !== "submit") ||
             env.INTERNAL_DEMO_ENABLED !== "true"
           )
             return fail("PARTNER_UNAVAILABLE", 503);
           const value = await portalWrite(url, identity, op);
+          if (!("version" in value)) throw Error("Missing application version");
           c.header("ETag", `"${value.version}"`);
           return c.json(value, op.type === "apply" ? 201 : 200);
         }
@@ -159,6 +192,7 @@ export function partnerRoutes(verify: typeof authenticate, port?: PartnerPort) {
       }
     };
   }
+  app.get("/partner/drafts", handle("drafts"));
   app.post("/partner/listings", limit, handle("create"));
   app.patch("/partner/listings/:id", limit, handle("edit"));
   app.post("/partner/listings/:id/submit", limit, handle("submit"));

@@ -48,7 +48,7 @@ importers:
   apps/api:
     dependencies:
       '@mk/contracts':
-        specifier: workspace:*
+        specifier: '*'
         version: link:../../packages/contracts
       hono:
         specifier: ^4.11.0
@@ -72,10 +72,10 @@ importers:
         specifier: ^5.2.0
         version: 5.3.1
       '@mk/contracts':
-        specifier: workspace:*
+        specifier: '*'
         version: link:../../packages/contracts
       '@mk/ui':
-        specifier: workspace:*
+        specifier: '*'
         version: link:../../packages/ui
       lucide-react:
         specifier: ^1.0.0

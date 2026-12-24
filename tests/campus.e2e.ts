@@ -141,6 +141,10 @@ test("account refresh removes revoked candidates and never falls back to lab dat
   await page.route("**/api/v1/**", (route) => {
     const req = route.request();
     if (req.headers().authorization !== "Bearer synthetic") return route.fulfill({ status: 401 });
+    if (req.url().endsWith("/me"))
+      return route.fulfill({
+        json: { data: { id, displayName: "Mitra", timezone: "UTC", memberships: [] }, version: 1 },
+      });
     if (req.url().endsWith("/staffing"))
       return route.fulfill({
         json: {
@@ -164,7 +168,13 @@ test("account refresh removes revoked candidates and never falls back to lab dat
       return route.fulfill({ json: { version: 2 } });
     }
     if (req.url().endsWith("/candidates") && enabled)
-      return route.fulfill({ json: { items: [{ id, name: "Alya Contoh", stage: "submitted" }] } });
+      return route.fulfill({
+        json: {
+          items: [
+            { id, name: "Alya Contoh", stage: "submitted", version: 1, program: null, files: [] },
+          ],
+        },
+      });
     return route.fulfill({ status: 404 });
   });
   await page.goto(`/akun/kampus/${id}`);
@@ -178,7 +188,13 @@ test("account refresh removes revoked candidates and never falls back to lab dat
   await page.getByRole("button", { name: "Simpan keputusan" }).press("Enter");
   await expect(page.getByText("Memiliki akses")).toBeVisible();
   await page.goto(`/akun/mitra/${id}`);
-  await expect(page.getByText("Alya Contoh")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Alya Contoh" })).toBeVisible();
+  await page.getByRole("searchbox").fill("Alya");
+  await page.evaluate(() => window.dispatchEvent(new Event("magangkuy:session-changed")));
+  await expect(page.getByText("Alya Contoh")).toHaveCount(0);
+  await expect(page.getByRole("alert")).toContainText("Sesi akun belum tersedia");
+  await page.getByRole("button", { name: "Perbarui" }).press("Enter");
+  await expect(page.getByRole("searchbox")).toHaveValue("");
   enabled = false;
   await page.getByRole("button", { name: "Perbarui" }).click();
   await expect(page.getByRole("alert")).toContainText("Akses tidak tersedia");

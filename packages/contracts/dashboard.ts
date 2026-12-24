@@ -1,5 +1,6 @@
+import { current, type Entry, stages, transitions, wib } from "@mk/contracts/tracker";
+import { z } from "zod";
 import type { Job } from "./catalog";
-import { current, type Entry, transitions, wib } from "./tracker";
 
 const day = 86400000;
 export function nextMidnight(now: number) {
@@ -60,3 +61,31 @@ export function dashboard(rows: Entry[], jobs: Job[], saved: string[], now: numb
     empty: !visible.length && !bookmarks.size,
   };
 }
+
+const count = z.number().int().nonnegative();
+const deadline = z.object({
+  id: z.uuid(),
+  title: z.string(),
+  company: z.string(),
+  deadline: z.iso.date(),
+  tracked: z.boolean(),
+});
+export const accountDashboard = z.object({
+  zone: z.literal("Asia/Jakarta"),
+  todayDate: z.iso.date(),
+  empty: z.boolean(),
+  counts: z.object({ bookmarks: count, submitted: count, active: count }),
+  overdue: z.array(deadline),
+  today: z.array(deadline),
+  upcoming: z.array(deadline),
+  recent: z
+    .array(
+      z.object({
+        id: z.uuid(),
+        title: z.string(),
+        stage: z.enum(Object.keys(stages) as (keyof typeof stages)[]),
+        at: z.iso.datetime({ offset: true }),
+      }),
+    )
+    .max(4),
+});

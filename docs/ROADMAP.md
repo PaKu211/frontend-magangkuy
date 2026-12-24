@@ -67,3 +67,23 @@ Audit langsung menemukan layanan demo sehat, konektor Clerk belum terautentikasi
 ## M14.14 · Penyegaran UI/UX, Kanban, cadangan dan pratinjau PDF
 
 Palet warna diperbarui ke biru laut–teal di [token CSS](tokens.css), katalog sintetis lokal diperluas ke 18 posisi dengan filter cepat dinamis (`mode`, `field`, **Berbayar**, dan **≤ 7 hari**), serta `/lamaran/baru` mendukung sampul default SVG atau foto kustom aman. Halaman `/lamaran` menambahkan tampilan **Papan tahap (Kanban)** enam kolom dan modal **Cadangan** (ekspor CSV/JSON serta impor JSON tervalidasi dengan gabungkan/ganti semua). Halaman `/dokumen` menambahkan badge versi yang lebih jelas dan **Pratinjau PDF** (ringkasan dokumen atau tampilan PDF asli). Seluruh data simulasi tetap berada di `sessionStorage` per tab; bukti uji lokal dan batasannya dicatat di [HANDOFF](../HANDOFF.md).
+
+## M14.16 · Simpanan dan tracker akun
+
+F05–07: `/ruang-kerja` menyediakan simpan/lepas dari katalog persisten, catatan lamaran eksternal dan perubahan tahap pribadi melalui API, terpisah dari simulasi tab. Supabase demo sudah menerima 014. Lanjutan: uji integrasi dua akun Clerk development → Worker utama → PostgreSQL terbatas pada lingkungan terisolasi, paginasi ringkasan, histori dan pemulihan konflik tanpa kehilangan isian. Jangan mengaktifkan Worker katalog untuk data pribadi.
+
+## M14.17 · DevSecOps dan akun lokal
+
+Paginasi, riwayat, tambah catatan privat, arsip/pulihkan dan unggahan versi PDF terhubung ke API akun dalam build lokal. CI memakai lockfile pnpm, audit dependensi dan pemeriksaan target Worker. Berikutnya uji login Clerk dan pemindai nyata pada lingkungan yang disetujui, pengingat persisten, reautentikasi ekspor dan permintaan penghapusan, lalu pengajuan internal dan moderasi. Operasi pemusnahan tetap memerlukan kebijakan retensi.
+
+## M14.19 · F10 pengingat akun
+
+Jadwal, penjadwalan ulang, pembatalan dan notifikasi baca tersedia lokal di `/ruang-kerja`. Worker pemeliharaan mendukung `REMINDERS_ENABLED=true` dengan koneksi khusus, bawaan mati. Tanpa cron, ruang kerja memeriksa saat dibuka dan setiap menit selama aktif. Belum menerapkan 015 ke Supabase atau menguji N06. Lanjutkan F11 dengan reautentikasi; jangan memusnahkan data tanpa keputusan retensi.
+
+## M14.20 · F11 privasi akun
+
+Implementasi lokal permintaan, verifikasi ulang, tanda terima dan ekspor. Migrasi 016 belum diterapkan; verifikasi ditunda sampai tahap final. Tidak ada pemusnahan otomatis atau keputusan retensi. Berikutnya F12 dan F14–18.
+
+## M14.22 · Alur perusahaan dan moderator
+
+Kode lokal F14 menghubungkan portal, layanan mitra, tinjauan kampus dan PostgreSQL 019. Tindakan internal tetap khusus pengujian. Migrasi 016–019, pengujian penerimaan F11–18 dan uji dua akun nyata masih menjadi prasyarat sebelum pilot. Aturan akademik, peran operator, retensi dan kebijakan persetujuan produksi menunggu keputusan kampus.

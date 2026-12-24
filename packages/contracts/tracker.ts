@@ -1,3 +1,4 @@
+import { csvCell } from "@mk/contracts/csv";
 import type { Job } from "./catalog";
 export const stages = {
   preparing: "Persiapan",
@@ -126,10 +127,6 @@ export function sample(jobs: Job[], now: number) {
     return row;
   });
 }
-function cell(text: string) {
-  const safe = /^[\s\uFEFF]*[=+@-]/u.test(text) ? `'${text}` : text;
-  return `"${safe.replaceAll('"', '""')}"`;
-}
 export function csv(rows: Entry[]) {
   const table = [
     [
@@ -162,7 +159,7 @@ export function csv(rows: Entry[]) {
         .join(""),
     ]),
   ];
-  return `\uFEFF${table.map((line) => line.map(cell).join(",")).join("\r\n")}`;
+  return `\uFEFF${table.map((line) => line.map(csvCell).join(",")).join("\r\n")}`;
 }
 
 export type Draft = {

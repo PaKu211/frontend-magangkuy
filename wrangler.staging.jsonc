@@ -5,6 +5,9 @@
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": false,
   "preview_urls": false,
+  "ratelimits": [
+    { "name": "API_LIMIT", "namespace_id": "141702", "simple": { "limit": 120, "period": 60 } }
+  ],
   "assets": {
     "directory": "apps/web/dist",
     "not_found_handling": "single-page-application",

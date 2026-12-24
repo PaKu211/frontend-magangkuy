@@ -1,9 +1,11 @@
 // Public synthetic demo. Private endpoints and account verifiers are not in this bundle.
+
 import { health, healthPath } from "@mk/contracts";
 import { monitor } from "@mk/contracts/monitor";
 import { Hono } from "hono";
 import { catalog, createCatalog } from "./catalog";
 import { asJob } from "./catalog-store";
+import { apiSecurity } from "./security";
 import type { Config } from "./session";
 
 const demo = new Hono<{
@@ -13,6 +15,7 @@ const demo = new Hono<{
     DEMO_PUBLISHABLE_KEY?: string;
   };
 }>();
+demo.use("*", apiSecurity);
 demo.use("*", async (c, next) => {
   await next();
   if (c.res.status < 500) return;
@@ -31,7 +34,6 @@ demo.use("*", async (c, next) => {
 demo.use("*", async (c, next) => {
   c.header("Cache-Control", "no-store");
   c.header("X-Robots-Tag", "noindex, nofollow");
-  c.header("X-Content-Type-Options", "nosniff");
   if (!["GET", "HEAD"].includes(c.req.method))
     return c.json({ error: { code: "DEMO_READ_ONLY" } }, 405);
   if (c.req.url.length > 4096) return c.json({ error: { code: "QUERY_TOO_LONG" } }, 414);

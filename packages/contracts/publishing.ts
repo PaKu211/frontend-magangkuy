@@ -29,6 +29,20 @@ export const httpsUrl = z
   });
 export const publication = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("announcement"), title, body: text, reason }),
+  z.strictObject({
+    kind: z.literal("correct"),
+    id: z.uuid(),
+    version: z.number().int().positive(),
+    title,
+    body: text,
+    reason,
+  }),
+  z.strictObject({
+    kind: z.literal("withdraw"),
+    id: z.uuid(),
+    version: z.number().int().positive(),
+    reason,
+  }),
   z.strictObject({ kind: z.literal("company"), name: title, reason }),
   z.strictObject({
     kind: z.literal("listing"),
@@ -52,6 +66,17 @@ export const publishingContext = z.strictObject({
   userId: z.uuid(),
   role: applicationRole.nullable(),
   mfa: z.boolean(),
+  announcements: z
+    .array(
+      z.strictObject({
+        id: z.uuid(),
+        campusId: z.uuid(),
+        version: z.number().int().positive(),
+        title,
+        body: text,
+      }),
+    )
+    .optional(),
   campuses: z.array(
     z.strictObject({
       id: z.uuid(),

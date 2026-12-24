@@ -320,3 +320,20 @@ export const complaint = z.strictObject({
 export const period = z
   .strictObject({ from: z.iso.date(), to: z.iso.date() })
   .refine((v) => v.from <= v.to);
+
+export const reportQueue = z.object({
+  reports: z.array(
+    z.object({
+      id: z.uuid(),
+      listingId: z.uuid(),
+      category: z.string(),
+      details: z.string().nullable(),
+      state: z.enum(["open", "investigating"]),
+      version,
+    }),
+  ),
+});
+
+export const campusSummary = z.strictObject({
+  participantCount: z.number().int().min(5).nullable(),
+});

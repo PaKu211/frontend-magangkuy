@@ -1,4 +1,4 @@
-import { stages } from "@mk/contracts/tracker";
+import type { Job } from "@mk/contracts/catalog";
 import {
   ArrowRight,
   BadgeCheck,
@@ -7,16 +7,21 @@ import {
   KeyRound,
   ShieldAlert,
 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import AccountJourney from "./account-journey";
 import { PersonalClientError, readWorkspace, sessionChanged } from "./personal-client";
+import PrivateDocuments from "./private-documents";
 import ProfileEditor from "./profile-editor";
 import "./workspace.css";
 
+const PrivacyActions = lazy(() => import("./privacy-actions"));
+
 type WorkspaceData = Awaited<ReturnType<typeof readWorkspace>>;
 
-type Props = { enabled?: boolean };
+type Props = { enabled?: boolean; selected?: Job | undefined };
 
 export default function Workspace({
+  selected,
   enabled = import.meta.env.VITE_PERSONAL_WORKSPACE_ENABLED === "true",
 }: Props) {
   const [data, setData] = useState<WorkspaceData | null>(null);
@@ -114,6 +119,7 @@ export default function Workspace({
               Sesi berakhir atau akun berubah. Data pribadi telah ditutup. Setelah masuk kembali,
               muat ulang ruang kerja.
             </p>
+            <a href="/masuk">Masuk ke akun</a>
             <button type="button" onClick={() => refresh((value) => value + 1)}>
               Periksa sesi kembali
             </button>
@@ -179,34 +185,22 @@ export default function Workspace({
           )}
           <aside className="workspaceSummary" aria-label="Ringkasan akun">
             <h2>Perjalanan di akunmu</h2>
-            <h3>Lamaran internal</h3>
-            {data.applications ? (
-              <>
-                {!data.applications.items.length && <p>Belum ada lamaran internal di akun ini.</p>}
-                <ul className="workspaceApplications">
-                  {data.applications.items.map((item) => (
-                    <li key={item.id}>
-                      <strong>{item.title}</strong>
-                      <span>{item.company}</span>
-                      <b>{stages[item.status]}</b>
-                    </li>
-                  ))}
-                </ul>
-                {data.applications.nextCursor && <p>Menampilkan 50 lamaran pertama.</p>}
-                <a href="/akun/mahasiswa">
-                  Lihat semua lamaran akun <ArrowRight size={16} aria-hidden="true" />
-                </a>
-              </>
-            ) : (
-              <p>Layanan lamaran belum tersedia. Data profil tetap dapat digunakan.</p>
+            {active.current && (
+              <AccountJourney
+                data={data}
+                selected={selected}
+                signal={active.current.signal}
+                invalidate={invalidate}
+              />
             )}
             <h3>Dokumen privat</h3>
-            {data.documents ? (
-              <p>
-                {data.documents.items.length
-                  ? `${data.documents.items.length} versi dokumen pada akun ini.`
-                  : "Belum ada dokumen pada akun ini."}
-              </p>
+            {data.documents && active.current ? (
+              <PrivateDocuments
+                userId={data.profile.data.id}
+                documents={data.documents.items}
+                signal={active.current.signal}
+                invalidate={invalidate}
+              />
             ) : (
               <p>
                 Layanan dokumen belum tersedia. Unggahan tetap ditutup sampai penyimpanan dan
@@ -225,14 +219,27 @@ export default function Workspace({
           <h2>Privasi dan pemulihan akun</h2>
           <p>Ekspor, penghapusan dan pemulihan harus menggunakan sesi terverifikasi.</p>
         </div>
-        <div className="privacyActions">
-          <button type="button" disabled aria-disabled="true">
-            Ekspor data — belum tersedia
-          </button>
-          <button type="button" disabled aria-disabled="true">
-            Hapus akun — belum tersedia
-          </button>
-        </div>
+        {state === "ready" &&
+        data &&
+        active.current &&
+        import.meta.env.VITE_CLERK_PUBLISHABLE_KEY ? (
+          <Suspense fallback={<p role="status">Memuat privasi akun…</p>}>
+            <PrivacyActions
+              userId={data.profile.data.id}
+              signal={active.current.signal}
+              invalidate={invalidate}
+            />
+          </Suspense>
+        ) : (
+          <div className="privacyActions">
+            <button type="button" disabled aria-disabled="true">
+              Ekspor data — belum tersedia
+            </button>
+            <button type="button" disabled aria-disabled="true">
+              Hapus akun — belum tersedia
+            </button>
+          </div>
+        )}
       </section>
 
       <a className="workspaceReturn" href="/beranda">

@@ -11,7 +11,7 @@ export function monitor(config: Monitoring, transport = fetch) {
   const match = dsn?.match(
     /^https:\/\/([a-f0-9]{32})@(o[0-9]+\.ingest(?:\.[a-z]+)?\.sentry\.io)\/([0-9]+)$/,
   );
-  const rate = Number(config.SENTRY_SAMPLE_RATE ?? "0.05");
+  const rate = Number(config.SENTRY_SAMPLE_RATE ?? "0");
   if (
     !match ||
     !["demo", "staging", "production"].includes(environment ?? "") ||

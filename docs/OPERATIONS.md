@@ -104,3 +104,9 @@ Flag build `VITE_PERSONAL_WORKSPACE_ENABLED` harus tidak disetel atau `false` un
 Read-only SQL mengonfirmasi `magangkuy-private` tidak publik, membatasi tipe PDF dan ukuran 5 MiB; `storage.objects` memiliki nol baris saat audit. Ini tidak membuktikan akses upload, download, pemindaian atau penghapusan objek.
 
 Jangan menganggap UI ini sudah mengaktifkan penyimpanan lintas sesi. Sampai sesi terverifikasi, upload scanner dan kontrak privasi siap, gunakan data contoh saja. Penghapusan akun perlu alur permintaan yang memeriksa dependensi serta pemulihan sebelum penghapusan; tombolnya sengaja tidak operasional.
+
+## M14.17 · Batas lokal dan pemeriksaan sebelum deploy
+
+`pnpm dev` mengikat loopback. Jangan membuka Vite ke jaringan untuk melewati pemeriksaan host. Sampling Sentry tanpa nilai eksplisit adalah nol. Periksa pemrosesan IP penyedia sebelum mengaktifkan pengiriman. `apps/web/public/_headers` berlaku untuk aset statis, direplikasi pada pratinjau Vite. CSP aset membatasi frame, objek, base dan handler inline; allowlist skrip Clerk belum diberlakukan. Uji OAuth dan MFA sebelum memperketat script-src.
+
+Gunakan `cf` untuk pemeriksaan Cloudflare. Sebelum mengaktifkan limiter, periksa keunikan namespace, biaya, privasi alamat sumber yang menjadi kunci sementara di edge, dan dampak NAT kampus. Jangan catat IP atau header otorisasi. Verifikasi `API_LIMIT` di kedua bundle melalui `pnpm worker:check` (dry-run Wrangler lokal). Untuk rollback gunakan versi Worker terakhir yang teruji tanpa mengaktifkan rute privat pada demo. Pemeriksaan ini tidak menyetujui deploy.

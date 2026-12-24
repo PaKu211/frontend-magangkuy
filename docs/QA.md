@@ -175,3 +175,42 @@ Pada 24 Desember 2026 dijalankan verifikasi frontend lokal dengan data sintetis 
 - `npx vitest run tests/core.test.ts`: 20/20 lulus (termasuk paginasi `nextCursor` untuk 18 lowongan sintetis).
 - Pemeriksaan visual dan responsif `playwright-cli` pada `1440×900`, `390×844` dan `320×740`: filter cepat **Berbayar** (18 → 16 lowongan), tampilan **Papan tahap** 6 kolom (aksi cepat `Wawancara` → `Ke Penawaran`), modal **Cadangan**, modal **Pratinjau PDF** (CV v1), dan halaman **Notifikasi**. Nol error konsol dan nol luapan horizontal (`scrollWidth === innerWidth`).
 - Build produksi dan lint Biome lulus dengan 0 error (17 peringatan `noDescendingSpecificity` CSS lama). Pengujian ini belum mencakup Clerk backend nyata, PostgreSQL native, scanner PDF produksi atau staging deployment.
+
+## F01–02 · Sesi dan penonaktifan akun (T01–02, N04)
+
+Jalankan `pnpm exec vitest run apps/api/src/session.test.ts`. Dua JWT sintetis bertanda tangan melewati verifikasi API dan kueri profil pada satu sesi PGlite dengan peran `mk_runtime`. Login ulang A mempertahankan ID, perubahan zona A tidak memengaruhi B, perubahan peran ditolak. Versi lama menghasilkan 412 untuk akun aktif, tetapi setelah akun A dinonaktifkan GET dan PATCH harus menghasilkan 403, sedangkan B tetap dapat membaca profilnya. Kunci verifikasi lokal dan koneksi PGlite menggantikan JWKS Clerk serta koneksi PostgreSQL jaringan.
+
+`pnpm exec vitest run tests/personal-client.test.ts` memeriksa bahwa penyedia sesi tidak meneruskan token yang diminta sebelum sesi dinonaktifkan, berpindah A → B → A atau dilepas. Status nonaktif harus memicu `magangkuy:session-changed` meski ID tetap sama.
+
+## F05–07 · Simpanan dan tracker akun
+
+Bangun dengan `VITE_PERSONAL_WORKSPACE_ENABLED=true pnpm build`, lalu jalankan `MK_WORKSPACE_E2E=1 pnpm test:e2e tests/workspace-account.e2e.ts --project=320 --project=768`. Sesi dan API browser sintetis. T05: gagal simpan tidak mengubah daftar, Enter mengulang, simpan tidak membuat lamaran dan lepas tidak menghapus lamaran. T06–07: respons hilang memakai kembali kunci yang sama, perubahan tahap memeriksa versi dan bertahan setelah muat ulang, pergantian sesi membersihkan ringkasan. `tests/personal-client.test.ts` menolak mutasi akun lain dan UUID tidak valid. Ulangi `pnpm test:postgres` untuk memeriksa proyeksi bookmark lewat koneksi PostgreSQL native. Kembalikan build demo tanpa flag.
+
+## M14.17 · Gerbang DevSecOps dan akun lokal
+
+- `python3 tools/check_security.py`: target Worker berbeda, tanpa preview publik, demo tetap terisolasi, binding limiter dan nama berkas sensitif terlacak. Ini bukan pemindaian isi rahasia. `pnpm audit --audit-level=high` mencakup dependensi pembangunan dan runtime.
+- `pnpm test:postgres`: T01–02 menggunakan JWT RS256 sintetis dan koneksi TLS native sementara melalui bentuk binding Hyperdrive. Dua ID terpisah, sesi kedaluwarsa, perubahan peran, versi usang dan login ulang. Bandingkan ID pengguna sebelum/sesudah rollback.
+- `tests/readiness.test.ts`: N04 uji sumber edge hilang, limiter gagal, 429, larangan lintas situs, header galat, telemetri tanpa sampling. `tests/campus.e2e.ts` memeriksa pembersihan kandidat dan pencarian setelah perubahan sesi.
+- `tests/workspace-account.e2e.ts` dengan flag aktif: T09 riwayat, catatan, arsip dan pulihkan tanpa mengubah status. T12 PDF sintetis, pemblokiran dan gagal versi berikutnya. Uji browser tidak membuktikan scanner produksi.
+
+## M14.18 · T01, T02, T08
+
+`pnpm test:postgres` memeriksa identitas terpisah, simpanan idempoten, lamaran aktif dan arsip, penutupan tepat pukul 00.00 WIB, serta batas hari -1, 0, 7 dan 8. `tests/personal.test.ts` menolak dashboard tanpa sesi, flag mati dan parameter pemilik. `tests/workspace-account.e2e.ts` memeriksa angka dan agenda dengan respons sintetis.
+
+Untuk uji interaktif di mesin lokal yang memiliki perangkat PostgreSQL, gunakan `pnpm dev:clerk` dengan `VITE_CLERK_PUBLISHABLE_KEY` instance development dari lingkungan lokal. Skrip membuat klaster sementara di loopback, menerapkan migrasi dan fixture, lalu membuka Vite di `http://127.0.0.1:3000/masuk`. Tidak memakai URL basis data remote. Gunakan dua profil browser dan akun uji, jangan data mahasiswa. Buka ruang kerja, ubah profil A dan simpan lamaran fiktif. Periksa dashboard dan muat ulang; pastikan B tidak melihat data A, lalu kembali ke A. Login Clerk saja belum membuktikan akses API. Hentikan dengan Ctrl+C; data PostgreSQL sementara hilang, akun Clerk tidak dihapus.
+
+## T10 · Pengingat akun
+
+`pnpm test:postgres` menjalankan dua koneksi pekerja bersamaan, mengulang pekerjaan, memeriksa satu notifikasi, penggantian ID, rollback saat target pengganti ditolak, isolasi pemilik, penandaan baca berulang dan pembatalan saat arsip. `tests/personal.test.ts` memeriksa isian lampau, pemilik tambahan, kanal dan target tidak sah. `tests/workspace-account.e2e.ts` menggunakan API sintetis, Enter, kontrol waktu WIB dan pemeriksaan lebar layar. Belum menyimulasikan crash proses di tengah transaksi atau mengukur N06 di staging.
+
+## T11 · Privasi
+
+Pengujian lokal API dan PostgreSQL sudah dijalankan pada M14.23, bukan verifikasi ulang lewat browser. Periksa JWT tanpa fva, batas menit 4/5, umur token, pembatalan verifikasi, akun berubah selama dialog, isian asing, kunci ulang dan konflik. Verifikasi isolasi unduhan A/B, kedaluwarsa 10 menit, CSV formula, JSON tanpa rahasia, respons no-store, permintaan penghapusan ganda dan migrasi data lama beserta rollback. Uji keyboard dan lebar ponsel/desktop dengan Clerk development serta data sintetis. Periksa penggunaan memori untuk ekspor besar.
+
+## M14.21–22 · Daftar uji final (hasil terarah di M14.23)
+
+`pnpm test:postgres` memasang sampai 019, memeriksa data lama dan rollback. `tests/personal-pg.test.ts` menambahkan T14 create dengan key yang sama, submit, tolak tinjauan sendiri dan versi usang, persetujuan independen, edit menjadi draft dan pengembalian disertai alasan; T17–18 antrean rahasia, duplikasi, MFA dan kelompok kecil. `packages/db/publishing.test.ts` menambahkan koreksi dan penarikan, konflik versi, lintas kampus dan rollback. Periksa juga penangguhan kemitraan di antara baca dan tulis, dokumen tidak siap, pembatalan pengguna, perubahan sesi, dua pengajuan serentak, akses perekrut setelah pencabutan, serta keyboard dan responsivitas di portal mitra, ruang kerja dan penerbitan. Gunakan data sintetis dan konfigurasi uji, bukan Worker katalog.
+
+## M14.23 · Integrasi draf mitra
+
+Bangun aplikasi dengan `VITE_PERSONAL_WORKSPACE_ENABLED=true VITE_INTERNAL_DEMO_ENABLED=true VITE_CAMPUS_REPORTS_ENABLED=true pnpm build`. Jalankan `MK_INTERNAL_E2E=1 pnpm test:e2e tests/role-portal.e2e.ts tests/campus.e2e.ts --project=320 --project=1440 -g 'F14 draf|account refresh'`. Chromium sintetis 4/4 lulus. Uji PostgreSQL terpisah memeriksa pengajuan, penolakan konflik peran, versi lama, terbit, koreksi dan pengembalian. `pnpm build:demo` mengembalikan aset tanpa flag uji.

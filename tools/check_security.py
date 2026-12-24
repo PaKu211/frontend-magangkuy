@@ -1,0 +1,44 @@
+"""Guard deployment boundaries and repository hygiene without reading secret values."""
+import json
+import subprocess
+from pathlib import Path
+
+root = Path(__file__).resolve().parents[1]
+
+
+def require(condition, message):
+    if not condition:
+        raise SystemExit(message)
+
+
+def unique_keys(pairs):
+    require(len(pairs) == len(dict(pairs)), 'Duplicate Worker configuration key')
+    return dict(pairs)
+
+
+targets = {
+    'wrangler.jsonc': ('magangkuy-foundation', 'index'),
+    'wrangler.staging.jsonc': ('magangkuy-staging', 'staging'),
+    'wrangler.maintenance.jsonc': ('magangkuy-document-maintenance', 'document-maintenance'),
+}
+for file, (name, entry) in targets.items():
+    config = json.loads((root / file).read_text(), object_pairs_hook=unique_keys)
+    require(config['name'] == name and config['main'] == f'apps/api/src/{entry}.ts', file)
+    require(config['workers_dev'] is False and config['preview_urls'] is False, file)
+    if entry != 'document-maintenance':
+        require(config['ratelimits'][0]['name'] == 'API_LIMIT', 'Missing edge API limiter')
+    if entry == 'staging':
+        require(not {'hyperdrive', 'r2_buckets', 'services', 'routes', 'route'}.intersection(config), file)
+        for flag in ('AUTH', 'DOCUMENTS', 'PARTNER', 'PERSONAL', 'CAMPUS'):
+            require(config['vars'][flag + '_ENABLED'] == 'false', f'Private staging flag: {flag}')
+        require(config['vars']['SENTRY_SAMPLE_RATE'] == '0', 'Demo telemetry must be off')
+
+tracked = subprocess.check_output(['git', 'ls-files', '-z'], cwd=root).split(b'\0')
+for path in tracked:
+    name = path.rsplit(b'/', 1)[-1].lower()
+    if name == b'.env.example':
+        continue
+    require(not (name.startswith((b'.env', b'.dev.vars')) or name.endswith((b'.pem', b'.key', b'.p12', b'.pfx'))
+                 or name in (b'credentials.json', b'auth.json', b'mcp-auth.json')),
+            'Sensitive file tracked; remove from index and review exposure')
+print('OK: Worker targets, demo isolation, sensitive filenames')

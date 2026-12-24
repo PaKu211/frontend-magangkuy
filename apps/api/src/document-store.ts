@@ -153,9 +153,28 @@ export function configuredDocuments(env: Config): DocumentPort | undefined {
         result.headers.get("content-type")?.split(";")[0] !== "application/json"
       )
         return false;
-      const verdict: unknown = await result.json();
+      if (!result.body) return false;
+      const reader = result.body.getReader();
+      const decoder = new TextDecoder("utf-8", { fatal: true });
+      let text = "",
+        size = 0;
+      for (;;) {
+        const part = await reader.read();
+        if (part.done) break;
+        size += part.value.byteLength;
+        if (size > 1024) {
+          await reader.cancel();
+          return false;
+        }
+        text += decoder.decode(part.value, { stream: true });
+      }
+      const verdict: unknown = JSON.parse(text + decoder.decode());
       return (
-        !!verdict && typeof verdict === "object" && "clean" in verdict && verdict.clean === true
+        !!verdict &&
+        typeof verdict === "object" &&
+        Object.keys(verdict).length === 1 &&
+        "clean" in verdict &&
+        verdict.clean === true
       );
     },
     async finish(id, key, state, digest) {

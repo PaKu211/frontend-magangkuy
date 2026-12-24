@@ -36,4 +36,4 @@ Saat ini penerbitan adalah tambah-saja. Penarikan darurat pengumuman dilakukan o
 
 ## Batas produksi
 
-Clerk yang tersambung hanya instance development. Belum ada migrasi remote, deployment baru, uji sesi/MFA nyata atau koneksi tulis Worker ke database. Instans production memerlukan domain yang ditentukan pemilik dan konfigurasi terpisah. Lulus tes sintetis tidak berarti layanan sudah live atau siap menerima data mahasiswa.
+Clerk yang tersambung hanya instance development. Migrasi 014 diterapkan pada Supabase demo. Belum ada deployment baru, uji sesi/MFA nyata atau koneksi tulis Worker ke database. Instans production memerlukan domain yang ditentukan pemilik dan konfigurasi terpisah. Lulus tes sintetis tidak berarti layanan sudah live atau siap menerima data mahasiswa.

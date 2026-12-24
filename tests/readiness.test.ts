@@ -66,6 +66,13 @@ it("only reports fixed codes, release, environment and opaque request ids", asyn
     SENTRY_RELEASE: "a123456",
     SENTRY_SAMPLE_RATE: "1",
   };
+  expect(
+    monitor({
+      SENTRY_DSN: config.SENTRY_DSN,
+      SENTRY_ENVIRONMENT: "demo",
+      SENTRY_RELEASE: config.SENTRY_RELEASE,
+    }),
+  ).toBeUndefined();
   expect(monitor({ ...config, SENTRY_SAMPLE_RATE: "0" })).toBeUndefined();
   let body = "";
   const notify = monitor(config, async (input, init) => {
@@ -155,4 +162,46 @@ it("correlates a staging outage without forwarding request contents or mixing en
   } finally {
     vi.unstubAllGlobals();
   }
+});
+
+it("protects both Workers on errors and rejects cross-site writes before dispatch", async () => {
+  const { default: main } = await import("../apps/api/src/index");
+  for (const worker of [main, demo]) {
+    const blocked = await worker.request("/api/v1/me", {
+      method: "PATCH",
+      headers: { "Sec-Fetch-Site": "cross-site" },
+    });
+    expect(blocked.status).toBe(403);
+    for (const response of [
+      blocked,
+      await worker.request("/api/v1/health"),
+      await worker.request("/api/v1/missing"),
+    ]) {
+      expect(response.headers.get("content-security-policy")).toContain("frame-ancestors 'none'");
+      expect(response.headers.get("x-content-type-options")).toBe("nosniff");
+      expect(response.headers.get("referrer-policy")).toBe("no-referrer");
+      expect(response.headers.get("cache-control")).toContain("no-store");
+    }
+  }
+});
+
+it("applies the edge limit before database work and never trusts forwarded IPs", async () => {
+  const api = createApp();
+  const limit = vi.fn(async (_input: { key: string }) => ({ success: false }));
+  const env = { API_LIMIT: { limit } };
+  const headers = { "CF-Connecting-IP": "192.0.2.1", "X-Forwarded-For": "192.0.2.2" };
+  const path = "/api/v1/me";
+  expect(
+    (await api.request(path, { headers: { "X-Forwarded-For": "192.0.2.1" } }, env)).status,
+  ).toBe(503);
+  expect(limit).not.toHaveBeenCalled();
+  const blocked = await api.request(path, { method: "PATCH", headers }, env);
+  expect(blocked.status).toBe(429);
+  expect(blocked.headers.get("Retry-After")).toBe("60");
+  expect(limit).toHaveBeenCalledWith({ key: "write:192.0.2.1" });
+  limit.mockRejectedValueOnce(Error("unavailable"));
+  expect((await api.request(path, { headers }, env)).status).toBe(503);
+  limit.mockResolvedValueOnce({ success: true });
+  expect((await api.request(path, { headers }, env)).status).toBe(401);
+  expect((await api.request("/api/v1/health", {}, env)).status).toBe(200);
 });

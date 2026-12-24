@@ -116,3 +116,16 @@
     gap: 5px;
   }
 }
+
+.account form select {
+  display: block;
+  max-width: 100%;
+  min-height: 44px;
+  font: inherit;
+}
+.account form input[type="checkbox"] {
+  display: inline-block;
+  width: 1.25rem;
+  height: 1.25rem;
+  vertical-align: middle;
+}

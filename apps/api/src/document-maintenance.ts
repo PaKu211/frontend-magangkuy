@@ -4,6 +4,7 @@ import { type StorageConfig, supabase } from "./private-storage";
 
 type Maintenance = Monitoring &
   StorageConfig & {
+    REMINDERS_ENABLED?: string;
     DOCUMENT_CLEANUP_ENABLED?: string;
     CLEANUP_DATABASE_URL?: string;
     PRIVATE_DOCUMENTS?: { delete(key: string): Promise<void> };
@@ -48,10 +49,28 @@ export async function sweep(env: Maintenance) {
     await db.end({ timeout: 1 });
   }
 }
+export async function deliverReminders(env: Maintenance) {
+  if (env.REMINDERS_ENABLED !== "true") return 0;
+  if (!env.CLEANUP_DATABASE_URL) throw Error("Missing maintenance database");
+  const db = postgres(env.CLEANUP_DATABASE_URL, {
+    max: 1,
+    prepare: false,
+    connect_timeout: 5,
+    ssl: "verify-full",
+    fetch_types: false,
+  });
+  try {
+    const [row] = await db`select mk.deliver_reminders() as delivered`;
+    return Number(row?.delivered);
+  } finally {
+    await db.end({ timeout: 1 });
+  }
+}
 export default {
   async scheduled(_controller: unknown, env: Maintenance) {
     try {
-      await sweep(env);
+      const results = await Promise.allSettled([deliverReminders(env), sweep(env)]);
+      if (results.some((r) => r.status === "rejected")) throw Error("Maintenance failed");
     } catch {
       await monitor(env)?.("cleanup_failure");
       throw Error("Document maintenance failed");

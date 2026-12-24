@@ -88,3 +88,68 @@ it("rejects malformed writes, untrusted fields, repeated filters and missing pre
     expect((await app.request(`/applications?${query}`, { headers }, env)).status).toBe(422);
   }
 });
+
+it("F08 rejects anonymous requests and client-selected dashboard owners", async () => {
+  const path = "/me/dashboard";
+  expect((await app.request(path, {}, env)).status).toBe(401);
+  expect((await app.request(`${path}?owner=user_B`, { headers }, env)).status).toBe(422);
+  const off = await app.request(path, { headers }, { ...env, PERSONAL_ENABLED: "false" });
+  expect(off.status).toBe(503);
+  expect(off.headers.get("cache-control")).toContain("no-store");
+});
+
+it("F10 validates future schedules and never accepts a supplied owner or email delivery", async () => {
+  const valid = {
+    kind: "apply",
+    listingId: crypto.randomUUID(),
+    zone: "Asia/Jakarta",
+    channel: "in_app",
+    dueAt: new Date(Date.now() + 60000).toISOString(),
+  };
+  for (const patch of [
+    { channel: "email" },
+    { ownerId: crypto.randomUUID() },
+    { dueAt: "2020-01-01T00:00:00Z" },
+    { applicationId: crypto.randomUUID() },
+    { kind: "interview" },
+    { zone: "UTC" },
+  ]) {
+    expect(
+      (
+        await app.request(
+          "/reminders",
+          { method: "POST", headers, body: JSON.stringify({ ...valid, ...patch }) },
+          env,
+        )
+      ).status,
+    ).toBe(422);
+  }
+  expect((await app.request("/notifications", {}, env)).status).toBe(401);
+});
+
+it("F11 refuses stale verification, unconfirmed erasure, extra owner and unknown format", async () => {
+  const path = "/me/privacy-requests";
+  const post = (body: unknown) =>
+    app.request(path, { method: "POST", headers, body: JSON.stringify(body) }, env);
+  for (const body of [
+    { kind: "erase" },
+    { kind: "erase", confirm: false },
+    { kind: "erase", confirm: true, ownerId: crypto.randomUUID() },
+    { kind: "export", format: "pdf" },
+  ]) {
+    expect((await post(body)).status).toBe(422);
+  }
+  for (const body of [
+    { kind: "erase", confirm: true },
+    { kind: "export", format: "csv" },
+  ]) {
+    const res = await post(body);
+    expect(res.status).toBe(403);
+    expect(await res.json()).toMatchObject({ error: { code: "REVERIFICATION_REQUIRED" } });
+  }
+  expect(
+    (await app.request(`${path}/${crypto.randomUUID()}/download`, { method: "POST", headers }, env))
+      .status,
+  ).toBe(403);
+  expect((await app.request(path, {}, env)).status).toBe(401);
+});

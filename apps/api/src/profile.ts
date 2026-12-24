@@ -20,15 +20,18 @@ export async function profile(url: string, identity: Identity, change?: Mutation
       if (!entry) throw Error("mapping failed");
       const id = entry.id as string;
       await tx`select set_config('app.user_id',${id}::text,true)`;
+      let conflict = false;
       if (change) {
         const result =
           await tx`update mk.users set display_name=coalesce(${change.input.displayName ?? null},display_name),
  timezone=coalesce(${change.input.timezone ?? null},timezone) where id=${id} and version=${change.version} returning id`;
-        if (!result.length) return "conflict" as const;
+        conflict = !result.length;
       }
       const [user] =
         await tx`select id,display_name as "displayName",timezone,version from mk.users where id=${id}`;
+      // RLS also hides suspended accounts from UPDATE, even with a valid version.
       if (!user) return "denied" as const;
+      if (conflict) return "conflict" as const;
       const memberships =
         await tx`select m.org_id as "orgId",m.role from mk.memberships m join mk.organizations o on o.id=m.org_id where m.user_id=${id}`;
       return profileResponse.parse({

@@ -11,6 +11,7 @@ import { type PartnerPort, partnerRoutes } from "./partner";
 import { personalRoutes } from "./personal";
 import { profile } from "./profile";
 import { publishingRoutes } from "./publishing";
+import { apiSecurity } from "./security";
 import { authenticate, type Config } from "./session";
 
 const patch = profileInput.partial().refine((v) => Object.keys(v).length > 0);
@@ -26,6 +27,7 @@ export function createApp(
   app.onError((_error, c) =>
     c.json({ error: { code: "INTERNAL_ERROR" } }, 500, { "Cache-Control": "no-store" }),
   );
+  app.use("*", apiSecurity);
   app.use("*", async (c, next) => {
     await next();
     if (c.res.status < 500) return;

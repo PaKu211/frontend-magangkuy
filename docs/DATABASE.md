@@ -12,6 +12,8 @@ Fungsi `publish_campus` memeriksa aktor aktif, konteks peran/MFA yang dipasang s
 
 Migrasi ini terpisah dari `staging/014_demo_briefs.sql` (pembaruan isi demo lama). Terapkan hanya setelah 013 pada database target terisolasi. Uji `packages/db/publishing.test.ts` memakai data lama, role nonpemilik, replay, penolakan lintas kampus dan rollback. Uji PGlite tidak menggantikan PostgreSQL native.
 
+Pada 24 Desember 2026, Supabase demo mencatat `20261224132600_mk_014_campus_publishing`. Verifikasi metadata: 30/30 tabel `mk` ber-RLS, `mk_runtime` dapat membaca view tetapi tidak dapat langsung menyisipkan pengumuman. `anon` dan `authenticated` tidak dapat memanggil `mk.publish_campus`. Ini bukan aktivasi fitur publikasi pada Worker.
+
 Rollback: ekspor pengumuman, receipt dan audit dahulu, hentikan penerbitan, lalu gunakan [rollback 014](../packages/db/rollback/014_campus_publishing.sql). Rollback menghapus tabel pengumuman/receipt baru, tetapi mempertahankan organisasi, kemitraan, lowongan dan audit yang telah dibuat. Jangan menjalankan rollback tanpa salinan data.
 
 ~~~mermaid
@@ -215,3 +217,17 @@ mk.staffing memisahkan tim seleksi dari data kandidat. Perubahan status akun, an
 ## Migrasi 013
 
 Setelah 012 jalankan 013_internal_requests.sql. Fungsi mk.internal_request memakai transaksi yang sama untuk mengunci operasi per aktor, memeriksa akses, memanggil mk.submit_internal atau mk.advance dan menyimpan hasil di mk.request_keys. Saat mundur, matikan INTERNAL_DEMO_ENABLED lalu jalankan rollback/013_internal_requests.sql sebelum rollback 012. Lamaran dan tanda terima tetap ada. staging/catalog_role.sql adalah langkah satu kali untuk database demo. Jangan berikan keanggotaan mk_runtime kepada pembaca.
+
+## 015 · Pengingat akun
+
+Sesudah 014, jalankan `packages/db/015_reminders.sql` sebagai pemilik skema di lingkungan terisolasi. Memakai tabel dan RLS 003, tanpa menulis ulang data lama. `mk.deliver_reminders()` memilih maksimal 100 baris dengan `FOR UPDATE SKIP LOCKED`, memeriksa ulang pemilik, tahap dan tenggat, serta menulis status dan notifikasi unik dalam satu transaksi. Runtime hanya untuk aktor aktif. Hanya login terpisah anggota `mk_document_maintenance` yang boleh memproses seluruh antrean tanpa aktor. Jangan beri role tersebut ke login HTTP. Trigger membatalkan jadwal lamaran saat arsip. Rollback: matikan penjadwal, hentikan akses fitur dan jalankan `packages/db/rollback/015_reminders.sql` sebelum rollback 014. Jadwal dan notifikasi yang ada dipertahankan.
+
+## 016 · Privasi
+
+Setelah 015, migrasi `packages/db/016_privacy.sql` menambah kolom nullable untuk format dan idempotensi, mempertahankan tanda terima lama serta RLS `my_privacy`. Runtime hanya mendapat akses baca format tambahan dan eksekusi fungsi terbatas, bukan tulis langsung. Fungsi mengambil pemilik dari mk.actor(), memerlukan konteks verifikasi transaksi, mengunci permintaan per pemilik dan mencatat audit atomik. Tidak ada pekerjaan penghapusan otomatis. Sebelum rollback, hentikan permintaan, cadangkan format dan kunci, lalu gunakan `packages/db/rollback/016_privacy.sql` sebelum rollback 015. Metadata baru hilang saat rollback; tanda terima dan audit tetap ada.
+
+## 017–019 · Moderasi dan penerbitan
+
+Sesudah 016, terapkan `017_report_resolution.sql`, `018_announcement_changes.sql`, lalu `019_partner_drafts.sql` sebagai pemilik skema pada lingkungan uji. Tidak ada tabel baru. RLS lama dipertahankan; fungsi SECURITY DEFINER dengan search_path tetap, eksekusi publik dicabut. 017 menyelesaikan laporan secara atomik dan membatasi hitungan, 018 mengubah atau menarik pengumuman tanpa menghapus catatan, 019 mengelola draf, penugasan pembuat dan tinjauan independen. Draf lama tanpa audit listing.create tidak otomatis masuk jalur 019. Uang saku deskriptif disimpan di benefits. Jangan memberikan hak maintenance kepada aplikasi.
+
+Sebelum rollback, hentikan penulisan, cadangkan dan tinjau draf, keputusan, penugasan, tanda terima serta audit. Kembalikan kode lama lalu jalankan berkas `packages/db/rollback/` bernama sama, urutan 019 → 018 → 017. Fungsi dihapus, data dan status terakhir tidak dikembalikan otomatis. Pastikan posisi yang belum disetujui tidak diterbitkan saat pemulihan.

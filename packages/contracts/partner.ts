@@ -300,3 +300,64 @@ export function execute(original: Workspace, a: Actor, input: Operation, now = D
   }
   return result(p.id, ++p.version);
 }
+
+export const portalReceipt = z.strictObject({ id: z.uuid(), version });
+export const candidatePage = z.object({
+  items: z.array(
+    z.object({
+      id: z.uuid(),
+      version,
+      name: z.string(),
+      program: z.string().nullable(),
+      stage: z.enum(Object.keys(transitions) as Stage[]),
+      files: z.array(
+        z.object({
+          id: z.uuid(),
+          kind: z.enum(["cv", "portfolio", "letter", "transcript"]),
+          revision: version,
+        }),
+      ),
+    }),
+  ),
+});
+
+export const draftCreate = z.strictObject({ org: z.uuid(), campus: z.uuid(), data: content });
+export const draftWorkspace = z.object({
+  scopes: z.array(z.object({ org: z.uuid(), company: required, campus: z.uuid(), name: required })),
+  listings: z.array(
+    content.extend({
+      id: z.uuid(),
+      version,
+      state: z.enum(["draft", "pending", "published", "returned"]),
+      reason: z.string().nullable(),
+      company: required,
+      campusName: required,
+    }),
+  ),
+});
+export const reviewQueue = z.array(
+  z.object({
+    id: z.uuid(),
+    version,
+    title: required,
+    description: required,
+    requirements: required,
+    company: required,
+    city: required,
+    mode: z.enum(["onsite", "remote", "hybrid"]),
+    weeks: z.number().int().positive(),
+    pay: required,
+    closesAt: z.iso.datetime({ offset: true }),
+  }),
+);
+export type DraftChange =
+  | (z.infer<typeof draftCreate> & { type: "create"; key: string })
+  | Extract<Operation, { type: "edit" | "submit" }>
+  | {
+      type: "review";
+      id: string;
+      campus: string;
+      decision: "published" | "returned";
+      reason: string;
+      version: number;
+    };

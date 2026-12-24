@@ -1,9 +1,18 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  accountApplications,
+  addPrivateNote,
+  advanceExternal,
+  applicationJournal,
+  archiveApplication,
+  moreBookmarks,
   publishCampus,
   readProfile,
   readWorkspace,
   saveProfile,
+  setBookmark,
+  trackExternal,
+  uploadPrivatePdf,
 } from "../apps/web/src/personal-client";
 
 const first = {
@@ -118,6 +127,7 @@ describe("private profile transport", () => {
     await expect(readWorkspace(signal())).resolves.toEqual({
       profile: first,
       applications: null,
+      bookmarks: null,
       documents: null,
     });
   });
@@ -129,4 +139,109 @@ describe("private profile transport", () => {
       .mockResolvedValueOnce(response({ items: [] }));
     await expect(readWorkspace(signal())).rejects.toMatchObject({ kind: "session" });
   });
+});
+
+import { bridgeSession } from "../apps/web/src/session-bridge";
+
+it("discards pending tokens when a session becomes inactive, switches back or unmounts", async () => {
+  vi.stubGlobal("window", new EventTarget());
+  const changed = vi.fn();
+  window.addEventListener("magangkuy:session-changed", changed);
+  let notify = () => {};
+  const session = { id: "A", status: "active", getToken: async () => "synthetic" };
+  const cleanup = bridgeSession({
+    session,
+    addListener(listener) {
+      notify = listener;
+      return () => {};
+    },
+  });
+  expect(await window.magangkuySession?.()).toBe("synthetic");
+  const pending = window.magangkuySession?.();
+  session.status = "ended";
+  expect(await pending).toBeNull();
+  expect(await window.magangkuySession?.()).toBeNull();
+  expect(changed).toHaveBeenCalledTimes(2);
+  session.status = "active";
+  notify();
+  const switched = window.magangkuySession?.();
+  session.id = "B";
+  notify();
+  session.id = "A";
+  notify();
+  expect(await switched).toBeNull();
+  const last = window.magangkuySession?.();
+  cleanup();
+  expect(await last).toBeNull();
+  expect(window.magangkuySession).toBeUndefined();
+});
+
+it("blocks bookmark and tracker writes from a previous account before mutation", async () => {
+  const fetcher = setup().mockImplementation(async () => response(second));
+  const id = first.data.id;
+  const input = { title: "QA", company: "Contoh", status: "preparing" };
+  for (const write of [
+    () => applicationJournal(id, id, signal()),
+    () => accountApplications(id, true, null, signal()),
+    () => moreBookmarks(id, id, signal()),
+    () => archiveApplication(id, id, 1, true, signal()),
+    () => addPrivateNote(id, id, "Pribadi", crypto.randomUUID(), signal()),
+    () => setBookmark(id, id, true, signal()),
+    () => setBookmark(id, id, false, signal()),
+    () => trackExternal(id, input, crypto.randomUUID(), signal()),
+    () => advanceExternal(id, id, 1, "submitted", crypto.randomUUID(), signal()),
+  ]) {
+    await expect(write()).rejects.toMatchObject({ kind: "session" });
+  }
+  expect(fetcher.mock.calls.map(([url]) => url)).toEqual(Array(9).fill("/api/v1/me"));
+  await expect(setBookmark(id, "../me", true, signal())).rejects.toMatchObject({ kind: "invalid" });
+  await expect(
+    trackExternal(id, { ...input, ownerId: id }, crypto.randomUUID(), signal()),
+  ).rejects.toMatchObject({ kind: "invalid" });
+  expect(fetcher).toHaveBeenCalledTimes(9);
+});
+
+it("F12 sends only valid PDFs to same-origin quarantine and rejects untrusted targets or switched sessions", async () => {
+  const fetcher = setup();
+  Object.assign(window, { location: { origin: "https://app.example.org" } });
+  const file = new File(["%PDF-1.7\nsynthetic\n%%EOF"], "private.pdf", { type: "application/pdf" });
+  const id = first.data.id;
+  const version = {
+    id,
+    documentId: second.data.id,
+    kind: "cv",
+    size: file.size,
+    revision: 1,
+    state: "quarantine",
+  };
+  const path = `/api/v1/document-uploads/${id}`;
+  const send = (input = file) =>
+    uploadPrivatePdf(id, "cv", null, input, crypto.randomUUID(), signal());
+  await expect(
+    send(new File(["invalid"], "bad.pdf", { type: "application/pdf" })),
+  ).rejects.toMatchObject({ kind: "invalid" });
+  expect(fetcher).not.toHaveBeenCalled();
+  fetcher.mockResolvedValueOnce(response(second));
+  await expect(send()).rejects.toMatchObject({ kind: "session" });
+  fetcher
+    .mockResolvedValueOnce(response(first))
+    .mockResolvedValueOnce(
+      response({ version, uploadUrl: `https://other.example.org${path}` }, 201),
+    );
+  await expect(send()).rejects.toMatchObject({ kind: "invalid" });
+  expect(fetcher).toHaveBeenCalledTimes(3);
+  fetcher
+    .mockResolvedValueOnce(response(first))
+    .mockResolvedValueOnce(response({ version, uploadUrl: `https://app.example.org${path}` }, 201))
+    .mockResolvedValueOnce(new Response(null, { status: 204 }))
+    .mockResolvedValueOnce(response({ ...version, state: "blocked" }));
+  await expect(send()).resolves.toMatchObject({ state: "blocked" });
+  expect(fetcher.mock.calls[5]?.[0]).toBe(path);
+  expect(fetcher.mock.calls[5]?.[1]).toMatchObject({
+    body: file,
+    method: "PUT",
+    redirect: "error",
+    credentials: "omit",
+  });
+  expect(fetcher.mock.calls[4]?.[1]?.body).not.toContain(file.name);
 });

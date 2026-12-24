@@ -163,7 +163,10 @@
   font-size: 0.9rem;
   margin-block: 1.25rem 0.5rem;
 }
-.profileCard input {
+.profileCard input,
+.workspaceSummary textarea,
+.workspaceSummary input,
+.workspaceSummary select {
   width: 100%;
   min-height: 44px;
   padding: 0.7rem;
@@ -210,7 +213,6 @@
   gap: 0.35rem;
   padding-block: 0.85rem;
   border-bottom: 1px solid var(--line);
-  overflow-wrap: anywhere;
 }
 .workspaceApplications span {
   font-size: 0.85rem;
@@ -220,6 +222,21 @@
   font-size: 0.8rem;
   color: var(--mk-brand);
 }
+.workspaceSummary,
+.workspaceApplications li {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.workspaceSummary label {
+  display: block;
+  margin-top: 0.75rem;
+}
+.workspaceSummary button {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  margin-top: 1rem;
+}
 .workspaceSummary h3 {
   font-size: 1rem;
   margin-top: 1.5rem;
@@ -227,9 +244,6 @@
 .workspaceSummary a {
   display: inline-block;
   margin-block: 0.5rem;
-}
-.workspaceSummary button {
-  margin-top: 1rem;
 }
 .authPage {
   min-height: 100svh;
@@ -829,4 +843,19 @@
     width: 100%;
     text-align: left;
   }
+}
+.privacyControls {
+  min-width: 0;
+  max-width: 40rem;
+  overflow-wrap: anywhere;
+}
+.privacyControls .privacyActions,
+.privacyControls li {
+  margin-block: 0.75rem;
+}
+
+.workspaceSummary input[type="checkbox"] {
+  width: 1.25rem;
+  min-height: 1.25rem;
+  vertical-align: middle;
 }

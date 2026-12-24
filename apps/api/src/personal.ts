@@ -1,3 +1,4 @@
+import { reminderInput } from "@mk/contracts/account-reminders";
 import {
   archiveInput,
   eventInput,
@@ -8,6 +9,7 @@ import {
   type PersonalOp,
   paging,
 } from "@mk/contracts/personal";
+import { privacyInput } from "@mk/contracts/privacy";
 import { type Context, Hono, type Next } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { PersonalError, personalStore } from "./personal-store";
@@ -57,7 +59,19 @@ export function personalRoutes(
         return fail("INVALID_SESSION", 401);
       }
       const id = c.req.param("id") ?? "";
-      if (!["bookmarks", "list", "external"].includes(task) && !identifier.safeParse(id).success)
+      if (
+        ![
+          "privacyRequest",
+          "privacyList",
+          "schedule",
+          "inbox",
+          "dashboard",
+          "bookmarks",
+          "list",
+          "external",
+        ].includes(task) &&
+        !identifier.safeParse(id).success
+      )
         return bad();
       const params = c.req.queries();
       if (
@@ -66,13 +80,27 @@ export function personalRoutes(
       )
         return bad();
       const key = c.req.header("Idempotency-Key") ?? "";
-      if (["external", "note", "stage"].includes(task) && !identifier.safeParse(key).success)
+      if (
+        ["privacyRequest", "external", "note", "stage"].includes(task) &&
+        !identifier.safeParse(key).success
+      )
         return fail("KEY_REQUIRED", 400);
       const version = Number(c.req.header("If-Match")?.match(/^"([1-9]\d{0,8})"$/)?.[1]);
       if (["archive", "stage", "editNote", "deleteNote"].includes(task) && !version)
         return fail("VERSION_REQUIRED", 428);
       let body: unknown;
-      if (["external", "note", "stage", "archive", "editNote"].includes(task)) {
+      if (
+        [
+          "privacyRequest",
+          "schedule",
+          "reschedule",
+          "external",
+          "note",
+          "stage",
+          "archive",
+          "editNote",
+        ].includes(task)
+      ) {
         if (c.req.header("Content-Type")?.split(";")[0] !== "application/json")
           return fail("JSON_REQUIRED", 415);
         try {
@@ -83,6 +111,29 @@ export function personalRoutes(
       } else if (c.req.raw.body && (await c.req.text()).length) return bad();
       let op: PersonalOp;
       switch (task) {
+        case "privacyRequest": {
+          const input = privacyInput.safeParse(body);
+          if (!input.success) return bad();
+          op = { type: task, data: input.data, requestKey: key };
+          break;
+        }
+        case "privacyList":
+          op = { type: task };
+          break;
+        case "schedule":
+        case "reschedule": {
+          const input = reminderInput.safeParse(body);
+          if (!input.success || Date.parse(input.data.dueAt) <= Date.now()) return bad();
+          op =
+            task === "schedule"
+              ? { type: task, data: input.data }
+              : { type: task, data: input.data, id };
+          break;
+        }
+        case "inbox":
+        case "dashboard":
+          op = { type: task };
+          break;
         case "bookmarks": {
           const page = paging.safeParse(c.req.query());
           if (!page.success) return bad();
@@ -130,11 +181,22 @@ export function personalRoutes(
           op = { type: task, id };
       }
       try {
+        if ((task === "privacyRequest" || task === "privacyDownload") && !identity.reverified)
+          return fail("REVERIFICATION_REQUIRED", 403);
         const result = await store(url, identity, op);
+        if (result.file) {
+          const { format, content } = result.file;
+          c.header("Content-Disposition", `attachment; filename="magangkuy.${format}"`);
+          c.header(
+            "Content-Type",
+            format === "json" ? "application/json; charset=utf-8" : "text/csv; charset=utf-8",
+          );
+          return c.body(content);
+        }
         if (result.version) c.header("ETag", `"${result.version}"`);
         if (result.location) c.header("Location", result.location);
         if (!result.body) return c.body(null, 204);
-        return c.json(result.body, result.location ? 201 : 200);
+        return c.json(result.body, task === "privacyRequest" ? 202 : result.location ? 201 : 200);
       } catch (e) {
         if (e instanceof PersonalError) {
           if (
@@ -150,6 +212,16 @@ export function personalRoutes(
       }
     };
   }
+  app.post("/me/privacy-requests", limit, handle("privacyRequest"));
+  app.get("/me/privacy-requests", handle("privacyList"));
+  app.get("/me/privacy-requests/:id", handle("privacyStatus"));
+  app.post("/me/privacy-requests/:id/download", limit, handle("privacyDownload"));
+  app.post("/reminders", limit, handle("schedule"));
+  app.patch("/reminders/:id", limit, handle("reschedule"));
+  app.delete("/reminders/:id", limit, handle("cancelReminder"));
+  app.get("/notifications", handle("inbox"));
+  app.put("/notifications/:id/read", limit, handle("markRead"));
+  app.get("/me/dashboard", handle("dashboard"));
   app.get("/me/bookmarks", handle("bookmarks"));
   app.put("/me/bookmarks/:id", limit, handle("save"));
   app.delete("/me/bookmarks/:id", limit, handle("remove"));

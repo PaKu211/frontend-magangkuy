@@ -86,3 +86,114 @@ test("unassigned or revoked roles cannot see privileged navigation; failures hav
   await page.getByRole("button", { name: "Muat ulang hak akses" }).click();
   await expect(page.getByRole("alert")).toContainText("Hak akses akun belum tersedia");
 });
+
+test("F14 draf perusahaan, pengajuan dan tinjauan kampus dengan keyboard", async ({ page }) => {
+  test.skip(!process.env.MK_INTERNAL_E2E, "Build internal diperlukan");
+  const campus = "00000000-0000-4000-8000-000000000003",
+    id = "00000000-0000-4000-8000-000000000004";
+  let admin = false,
+    state = "draft",
+    version = 1;
+  let data: Record<string, unknown> | undefined;
+  await page.addInitScript(() => {
+    window.magangkuySession = async () => "synthetic";
+  });
+  await page.route("**/api/v1/me", (r) =>
+    r.fulfill({
+      json: {
+        data: { id: userId, displayName: "Uji", timezone: "UTC", memberships: [] },
+        version: 1,
+      },
+    }),
+  );
+  await page.route("**/api/v1/me/access", (r) =>
+    r.fulfill({
+      json: {
+        userId,
+        role: admin ? "campus_admin" : "company",
+        mfa: true,
+        memberships: [
+          { orgId: admin ? campus : orgId, role: admin ? "campus_admin" : "recruiter" },
+        ],
+      },
+    }),
+  );
+  await page.route("**/api/v1/partner/drafts", (r) =>
+    r.fulfill({
+      json: {
+        scopes: [{ org: orgId, campus, company: "Demo", name: "Kampus" }],
+        listings: data
+          ? [{ ...data, id, version, state, reason: null, company: "Demo", campusName: "Kampus" }]
+          : [],
+      },
+    }),
+  );
+  await page.route("**/api/v1/partner/listings", (r) => {
+    const body = r.request().postDataJSON();
+    expect(body).toMatchObject({ org: orgId, campus });
+    data = body.data;
+    return r.fulfill({ status: 201, json: { id, version } });
+  });
+  await page.route(`**/api/v1/partner/listings/${id}/submit`, (r) => {
+    expect(r.request().headers()["if-match"]).toBe('"1"');
+    state = "pending";
+    version++;
+    return r.fulfill({ json: { id, version } });
+  });
+  await page.route(`**/api/v1/campuses/${campus}/reviews`, (r) => {
+    if (r.request().method() === "GET")
+      return r.fulfill({
+        json: {
+          items:
+            state === "pending"
+              ? [
+                  {
+                    ...data,
+                    id,
+                    version,
+                    company: "Demo",
+                    mode: "hybrid",
+                    closesAt: "2099-01-01T17:00:00Z",
+                  },
+                ]
+              : [],
+        },
+      });
+    expect(r.request().postDataJSON()).toEqual({
+      listingId: id,
+      decision: "published",
+      reason: "Valid",
+    });
+    expect(r.request().headers()["if-match"]).toBe('"2"');
+    state = "published";
+    return r.fulfill({ json: { id, version: ++version } });
+  });
+  const press = (name: string) => page.getByRole("button", { name, exact: true }).press("Enter");
+  await page.goto("/portal");
+  await press("Kelola draf perusahaan");
+  await page.getByText("Buat draf lowongan").press("Enter");
+  await page.getByLabel("Perusahaan dan kampus").selectOption(`${orgId}:${campus}`);
+  for (const [field, value] of Object.entries({
+    title: "Analis",
+    city: "Bandung",
+    weeks: "12",
+    pay: "Contoh",
+    description: "Tugas",
+    requirements: "Syarat",
+    deadline: "2099-01-01",
+  }))
+    await page.locator(`form [name=${field}]`).fill(value);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await press("Simpan draf");
+  await press("Ajukan versi tersimpan ke kampus");
+  await expect(page.getByText("Analis · Dalam tinjauan")).toBeVisible();
+  admin = true;
+  await page.reload();
+  await press("Muat pengajuan lowongan");
+  await page.locator("select[name=decision]").selectOption("published");
+  await page.getByLabel("Alasan keputusan").fill("Valid");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await press("Simpan keputusan");
+  await expect(page.getByText("Tidak ada pengajuan untuk ditinjau.")).toBeVisible();
+  expect(state).toBe("published");
+});

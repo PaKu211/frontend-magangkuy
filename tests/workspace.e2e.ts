@@ -8,7 +8,9 @@ test("ruang kerja menjelaskan status akun dan tidak mengirim data privat saat fl
     if (/\/api\/v1\/(applications|documents|me)(\/|\?|$)/.test(request.url()))
       privateRequests.push(`${request.method()} ${new URL(request.url()).pathname}`);
   });
-  await page.goto("/ruang-kerja");
+  const response = await page.goto("/ruang-kerja");
+  expect(response?.headers()["x-frame-options"]).toBe("DENY");
+  expect(response?.headers()["content-security-policy"]).toContain("object-src 'none'");
   await expect(
     page.getByRole("heading", { name: "Satu ruang untuk perjalanan magangmu" }),
   ).toBeVisible();

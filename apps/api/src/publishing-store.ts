@@ -38,16 +38,23 @@ export async function publishingStore(
       if (!user?.id) throw new Denied("Forbidden");
       await tx`select set_config('app.user_id',${user.id}::text,true),set_config('app.mfa',${String(identity.mfa === true)},true),set_config('app.role',${identity.role ?? ""},true)`;
       if (task.type === "context") {
-        const [row] = await tx`select mk.publishing_context() as campuses`;
+        const [row] =
+          await tx`select mk.publishing_context() as campuses,mk.editable_announcements() as announcements`;
         return publishingContext.parse({
           userId: user.id,
           role: identity.role ?? null,
           mfa: identity.mfa === true,
           campuses: row?.campuses,
+          announcements: row?.announcements,
         });
       }
+      if (task.input.kind === "correct" || task.input.kind === "withdraw") {
+        const [receipt] =
+          await tx`select * from mk.change_announcement(${task.campus}::uuid,${task.key}::uuid,${JSON.stringify(task.input)}::text::jsonb)`;
+        return publicationReceipt.parse(receipt);
+      }
       const [row] =
-        await tx`select * from mk.publish_campus(${task.campus}::uuid,${task.key}::uuid,${JSON.stringify(task.input)}::jsonb)`;
+        await tx`select * from mk.publish_campus(${task.campus}::uuid,${task.key}::uuid,${JSON.stringify(task.input)}::text::jsonb)`;
       return publicationReceipt.parse(row);
     });
   } catch (error) {

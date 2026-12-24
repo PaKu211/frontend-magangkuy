@@ -223,6 +223,113 @@ function PublishForm({
   );
 }
 
+function ManageAnnouncements({ context, signal }: { context: Context; signal: AbortSignal }) {
+  const [items, setItems] = useState(context.announcements ?? []);
+  const [message, say] = useState("");
+  const [busy, wait] = useState(false);
+  const request = useRef<{ body: string; key: string } | null>(null);
+  if (!context.announcements) return null;
+  return (
+    <section aria-label="Pengumuman yang diterbitkan">
+      <h2>Kelola pengumuman</h2>
+      <p role="status">{message}</p>
+      {!items.length && <p>Tidak ada pengumuman aktif pada daftar ini.</p>}
+      {items.map((item) => (
+        <details key={`${item.id}:${item.version}`}>
+          <summary>
+            {context.campuses.find((c) => c.id === item.campusId)?.name} · {item.title}
+          </summary>
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (busy || signal.aborted) return;
+              const fields = new FormData(e.currentTarget);
+              const withdraw = fields.has("withdraw");
+              const input = publication.safeParse({
+                id: item.id,
+                version: item.version,
+                reason: fields.get("reason"),
+                ...(withdraw
+                  ? { kind: "withdraw" }
+                  : { kind: "correct", title: fields.get("title"), body: fields.get("body") }),
+              });
+              if (!input.success) {
+                say("Periksa isian dan alasan perubahan.");
+                return;
+              }
+              const body = JSON.stringify(input.data);
+              if (request.current?.body !== body)
+                request.current = { body, key: crypto.randomUUID() };
+              wait(true);
+              say("");
+              try {
+                const result = await publishCampus(
+                  context.userId,
+                  item.campusId,
+                  input.data,
+                  request.current.key,
+                  signal,
+                );
+                if (signal.aborted) return;
+                if (result.id !== item.id || result.version !== item.version + 1)
+                  throw new PersonalClientError("invalid");
+                const change = input.data;
+                if (change.kind === "withdraw")
+                  setItems((rows) => rows.filter((row) => row.id !== item.id));
+                if (change.kind === "correct")
+                  setItems((rows) =>
+                    rows.map((row) =>
+                      row.id === item.id
+                        ? {
+                            ...row,
+                            title: change.title,
+                            body: change.body,
+                            version: result.version,
+                          }
+                        : row,
+                    ),
+                  );
+                request.current = null;
+                say(
+                  withdraw ? "Pengumuman ditarik dari halaman publik." : "Pengumuman diperbarui.",
+                );
+              } catch (error) {
+                if (!signal.aborted)
+                  say(
+                    error instanceof PersonalClientError ? messages[error.kind] : messages.service,
+                  );
+              } finally {
+                if (!signal.aborted) wait(false);
+              }
+            }}
+          >
+            <fieldset disabled={busy}>
+              <legend>Perubahan versi {item.version}</legend>
+              <label>
+                Judul pengumuman
+                <input name="title" defaultValue={item.title} maxLength={140} required />
+              </label>
+              <label>
+                Isi pengumuman
+                <textarea name="body" defaultValue={item.body} maxLength={4000} required />
+              </label>
+              <label>
+                Alasan perubahan (privat)
+                <input name="reason" required maxLength={600} />
+              </label>
+              <label>
+                <input type="checkbox" name="withdraw" /> Tarik dari halaman publik, bukan
+                mengoreksi teks.
+              </label>
+              <button type="submit">Konfirmasi perubahan</button>
+            </fieldset>
+          </form>
+        </details>
+      ))}
+    </section>
+  );
+}
+
 export default function Publishing() {
   const [context, set] = useState<Context | null>(null);
   const [error, fail] = useState("");
@@ -300,12 +407,18 @@ export default function Publishing() {
             </>
           ) : (
             active.current && (
-              <PublishForm
-                key={revision}
-                context={context}
-                signal={active.current.signal}
-                refresh={() => refresh((v) => v + 1)}
-              />
+              <>
+                <button type="button" onClick={() => refresh((v) => v + 1)}>
+                  Muat ulang daftar pengumuman
+                </button>
+                <ManageAnnouncements context={context} signal={active.current.signal} />
+                <PublishForm
+                  key={revision}
+                  context={context}
+                  signal={active.current.signal}
+                  refresh={() => refresh((v) => v + 1)}
+                />
+              </>
             )
           )}
         </>

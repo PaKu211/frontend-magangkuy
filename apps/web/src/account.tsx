@@ -1,14 +1,13 @@
+import { type Kind, kinds } from "@mk/contracts/documents";
+import { candidatePage } from "@mk/contracts/partner";
 import { type Stage, stages } from "@mk/contracts/tracker";
 import { ArrowLeft, BriefcaseBusiness, Mountain, RefreshCw, ShieldCheck } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { InternalDecision } from "./internal-application";
 import { Modal } from "./panels";
+import { internalDecision, readProfile, sessionChanged } from "./personal-client";
 import "./account.css";
 
-declare global {
-  interface Window {
-    magangkuySession?: () => Promise<string | null>;
-  }
-}
 type Member = { id: string; name: string; enabled: boolean };
 type Row = {
   id: string;
@@ -21,6 +20,7 @@ type Row = {
   name?: string;
   program?: string;
   stage?: Stage;
+  files?: { id: string; kind: Kind; revision: number }[];
 };
 const [, , role, resource] = location.pathname.split("/");
 const campus = role === "kampus";
@@ -44,12 +44,14 @@ const inactive =
 class PortalError extends Error {}
 async function request(path: string, init: RequestInit = {}) {
   const token = await window.magangkuySession?.();
+  init.signal?.throwIfAborted();
   if (!token) throw new PortalError(inactive);
   const headers = new Headers(init.headers);
   headers.set("Authorization", `Bearer ${token}`);
   const res = await fetch(`/api/v1/${path}`, {
     ...init,
     headers,
+    credentials: "omit",
     cache: "no-store",
     redirect: "error",
     referrerPolicy: "no-referrer",
@@ -65,6 +67,8 @@ async function request(path: string, init: RequestInit = {}) {
   return res.json();
 }
 export default function Account() {
+  const [actor, setActor] = useState("");
+  const mutation = useRef<AbortController | null>(null);
   const [rows, show] = useState<Row[]>([]);
   const [error, fail] = useState("");
   const [loading, wait] = useState(true);
@@ -86,6 +90,11 @@ export default function Account() {
       edit(null);
       if (document.hidden) return;
       try {
+        if (partner && resource && import.meta.env.VITE_INTERNAL_DEMO_ENABLED === "true") {
+          const profile = await readProfile(current.signal);
+          if (current.signal.aborted) return;
+          setActor(profile.data.id);
+        }
         let cursor: string | null = null;
         const results: Row[] = [];
         do {
@@ -94,6 +103,17 @@ export default function Account() {
             { signal: current.signal },
           );
           if (current.signal.aborted) return;
+          if (partner && resource) {
+            const page = candidatePage.parse(data);
+            show(
+              page.items.map(({ program, ...row }) => ({
+                ...row,
+                title: row.name,
+                ...(program ? { program } : {}),
+              })),
+            );
+            return;
+          }
           results.push(...(data.staffing ?? data.items));
           cursor = data.nextCursor ?? null;
         } while (cursor);
@@ -105,27 +125,65 @@ export default function Account() {
         if (!current.signal.aborted) wait(false);
       }
     };
+    const clearSession = () => {
+      controller?.abort();
+      mutation.current?.abort();
+      show([]);
+      setActor("");
+      search("");
+      edit(null);
+      say("");
+      lock(false);
+      wait(false);
+      fail(inactive);
+    };
     const restore = (e: PageTransitionEvent) => {
       if (e.persisted) void load();
     };
+    window.addEventListener(sessionChanged, clearSession);
+    window.addEventListener("pagehide", clearSession);
     void load();
     document.addEventListener("visibilitychange", load);
     window.addEventListener("pageshow", restore);
     return () => {
       controller?.abort();
+      mutation.current?.abort();
+      window.removeEventListener(sessionChanged, clearSession);
+      window.removeEventListener("pagehide", clearSession);
       document.removeEventListener("visibilitychange", load);
       window.removeEventListener("pageshow", restore);
     };
   }, [revision]);
+  async function move(row: Row, next: Stage) {
+    if (busy || !actor) return;
+    const current = new AbortController();
+    mutation.current = current;
+    lock(true);
+    try {
+      await internalDecision(actor, row.id, row.version, next, crypto.randomUUID(), current.signal);
+      if (!current.signal.aborted) say("Tahap kandidat diperbarui.");
+    } catch {
+      if (!current.signal.aborted)
+        say("Keputusan belum terkonfirmasi. Periksa status terbaru dan penugasan.");
+    } finally {
+      if (!current.signal.aborted) {
+        lock(false);
+        refresh((n) => n + 1);
+      }
+    }
+  }
   async function decide(reason: string) {
     if (!editing || busy || !reason.trim()) return;
     const { job, member } = editing;
+    const current = new AbortController();
+    mutation.current = current;
     lock(true);
     try {
       await request(
         `campuses/${encodeURIComponent(resource ?? "")}/listings/${encodeURIComponent(job.id)}/assignments`,
         {
           method: "PATCH",
+          signal: current.signal,
           headers: { "Content-Type": "application/json", "If-Match": `"${job.version}"` },
           body: JSON.stringify({
             membershipId: member.id,
@@ -134,17 +192,20 @@ export default function Account() {
           }),
         },
       );
-      say(member.enabled ? "Akses dicabut." : "Perekrut ditugaskan.");
+      if (!current.signal.aborted) say(member.enabled ? "Akses dicabut." : "Perekrut ditugaskan.");
     } catch (e) {
+      if (current.signal.aborted) return;
       say(
         e instanceof PortalError && e.message.startsWith("Penugasan")
           ? e.message
           : "Keputusan belum terkonfirmasi. Periksa kembali daftar.",
       );
     } finally {
-      edit(null);
-      lock(false);
-      refresh((n) => n + 1);
+      if (!current.signal.aborted) {
+        edit(null);
+        lock(false);
+        refresh((n) => n + 1);
+      }
     }
   }
   const filtered = rows.filter((r) =>
@@ -236,6 +297,23 @@ export default function Account() {
                       <strong>{stages[(r.status ?? r.stage) as Stage]}</strong>
                     ) : null}
                   </div>
+                  {partner && resource && r.files && (
+                    <p>
+                      Lampiran yang dibagikan:{" "}
+                      {r.files.map((file) => `${kinds[file.kind]} v${file.revision}`).join(", ") ||
+                        "tidak ada"}
+                    </p>
+                  )}
+                  {partner && resource && actor && r.stage && (
+                    <InternalDecision
+                      key={r.version}
+                      stage={r.stage}
+                      student={false}
+                      label={r.title}
+                      busy={busy}
+                      decide={(next) => void move(r, next)}
+                    />
+                  )}
                   {r.team?.map((member) => (
                     <div className="accountRow" key={member.id}>
                       <div>

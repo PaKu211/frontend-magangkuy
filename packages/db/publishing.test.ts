@@ -99,6 +99,38 @@ it("publishes without a partner account, isolates campuses and upgrades populate
     expect(
       (await db.query("select * from mk.audit_events where action='campus.publish'")).rows,
     ).toHaveLength(3);
+    await db.exec(sql("018_announcement_changes"));
+    const correction = {
+      id: first.rows[0]?.id,
+      version: 1,
+      title: "Judul baru",
+      body: "Isi baru",
+      reason: "Ralat",
+      kind: "correct",
+    };
+    const change = (input: object, key = crypto.randomUUID()) =>
+      db.query("select * from mk.change_announcement($1,$2,$3::jsonb)", [
+        ids.a,
+        key,
+        JSON.stringify(input),
+      ]);
+    await asUser("Moderator", "campus_admin", "false");
+    await expect(change(correction)).rejects.toThrow();
+    await asUser("Other");
+    await expect(change(correction)).rejects.toThrow();
+    await asUser("Moderator");
+    const correctionKey = crypto.randomUUID();
+    expect((await change(correction, correctionKey)).rows).toEqual([
+      { id: correction.id, version: 2 },
+    ]);
+    expect((await change(correction, correctionKey)).rows).toEqual([
+      { id: correction.id, version: 2 },
+    ]);
+    await expect(change(correction)).rejects.toThrow();
+    await change({ id: correction.id, version: 2, reason: "Tidak berlaku lagi", kind: "withdraw" });
+    expect((await db.query("select * from mk.public_announcements")).rows).toHaveLength(0);
+    await db.exec("reset role");
+    await db.exec(sql("rollback/018_announcement_changes"));
     await db.exec("update mk.memberships set state='revoked' where role='campus_admin'");
     await asUser("Moderator");
     await expect(publish(announcement)).rejects.toThrow();

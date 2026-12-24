@@ -12,7 +12,7 @@ import { type Actor, Denied } from "@mk/contracts/partner";
 import { type Context, Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { assignRecruiter } from "./assignment-store";
-import { portalRead } from "./portal-store";
+import { portalRead, portalWrite } from "./portal-store";
 import type { authenticate, Config, Identity } from "./session";
 
 export type CampusPort = {
@@ -23,7 +23,7 @@ export type CampusPort = {
   ): Promise<T>;
 };
 type Env = { Bindings: Config };
-type Task = "staffing" | CampusAction["type"] | "queue" | "summary" | "report";
+type Task = "reviews" | "staffing" | CampusAction["type"] | "queue" | "summary" | "report";
 export function campusRoutes(verify: typeof authenticate, port?: CampusPort) {
   const app = new Hono<Env>();
   const limit = bodyLimit({
@@ -44,7 +44,13 @@ export function campusRoutes(verify: typeof authenticate, port?: CampusPort) {
       const url = env.HYPERDRIVE?.connectionString ?? env.DATABASE_URL;
       const { APP_ORIGIN: origin, CLERK_ISSUER: issuer } = env;
       if (
-        (task === "staffing" ? !url : !port && (task !== "assignment" || !url)) ||
+        (task === "staffing"
+          ? !url
+          : !port &&
+            (!["assignment", "report", "resolve", "queue", "summary", "reviews", "review"].includes(
+              task,
+            ) ||
+              !url)) ||
         env.AUTH_ENABLED !== "true" ||
         env.PARTNER_ENABLED !== "true" ||
         env.CAMPUS_ENABLED !== "true" ||
@@ -62,15 +68,18 @@ export function campusRoutes(verify: typeof authenticate, port?: CampusPort) {
       }
       const campus = c.req.param("campus") ?? "";
       let id = c.req.param("id") ?? "";
-      if (task === "staffing" && url) {
+      if ((task === "staffing" || task === "reviews") && url) {
         try {
-          return c.json(await portalRead(url, identity, "staffing", campus));
+          if (task === "reviews" && env.INTERNAL_DEMO_ENABLED !== "true")
+            return fail(503, "CAMPUS_UNAVAILABLE");
+          return c.json(await portalRead(url, identity, task, campus));
         } catch (e) {
           return e instanceof Denied
             ? fail(e.status, e.status === 422 ? "INVALID_INPUT" : "FORBIDDEN")
             : fail(503, "CAMPUS_UNAVAILABLE");
         }
       }
+      if (task === "reviews") return fail(503, "CAMPUS_UNAVAILABLE");
       let body: Record<string, unknown> = {};
       if (task !== "queue" && task !== "summary") {
         if (c.req.header("Content-Type")?.split(";")[0] !== "application/json")
@@ -101,7 +110,34 @@ export function campusRoutes(verify: typeof authenticate, port?: CampusPort) {
       }
       try {
         if (!port) {
-          if (task !== "assignment" || !url) return fail(503, "CAMPUS_UNAVAILABLE");
+          if (!url) return fail(503, "CAMPUS_UNAVAILABLE");
+          if (task === "review") {
+            if (env.INTERNAL_DEMO_ENABLED !== "true") return fail(503, "CAMPUS_UNAVAILABLE");
+            const input = action.safeParse({ ...body, type: task, id });
+            if (!input.success || input.data.type !== "review") return fail(422, "INVALID_INPUT");
+            return c.json(await portalWrite(url, identity, { ...input.data, campus }));
+          }
+          if (task === "summary") {
+            const q = period.safeParse(c.req.query());
+            if (!q.success || Object.values(c.req.queries()).some((values) => values.length !== 1))
+              return fail(422, "INVALID_INPUT");
+            return c.json(await portalRead(url, identity, "summary", campus, q.data));
+          }
+          if (task === "queue") return c.json(await portalRead(url, identity, "queue", campus));
+          if (task === "report") {
+            const input = complaint.safeParse(body);
+            if (!input.success) return fail(422, "INVALID_INPUT");
+            return c.json(
+              await portalWrite(url, identity, { type: "report", id, ...input.data }),
+              201,
+            );
+          }
+          if (task === "resolve") {
+            const input = action.safeParse({ ...body, type: task, id });
+            if (!input.success || input.data.type !== "resolve") return fail(422, "INVALID_INPUT");
+            return c.json(await portalWrite(url, identity, input.data));
+          }
+          if (task !== "assignment") return fail(503, "CAMPUS_UNAVAILABLE");
           const input = action.safeParse({ ...body, type: task, id });
           if (!input.success || input.data.type !== "assignment") return fail(422, "INVALID_INPUT");
           return c.json(await assignRecruiter(url, identity, campus, input.data));
@@ -155,6 +191,7 @@ export function campusRoutes(verify: typeof authenticate, port?: CampusPort) {
   app.get("/campuses/:campus/staffing", handle("staffing"));
   app.get("/campuses/:campus/queue", handle("queue"));
   app.get("/campuses/:campus/summary", handle("summary"));
+  app.get("/campuses/:campus/reviews", handle("reviews"));
   app.post("/campuses/:campus/reviews", limit, handle("review"));
   app.patch("/campuses/:campus/listings/:id/assignments", limit, handle("assignment"));
   app.patch("/campuses/:campus/listings/:id", limit, handle("close"));

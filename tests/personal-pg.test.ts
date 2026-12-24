@@ -65,8 +65,17 @@ it.runIf(process.env.MK_TEST_PASSWORD)(
     );
     const path = `me/bookmarks/${id}`;
     for (let i = 0; i < 2; i++) expect((await request(path, "PUT")).status).toBe(204);
-    expect((await read("me/bookmarks")).items).toMatchObject([{ id }]);
+    expect((await read("me/bookmarks")).items).toMatchObject([
+      { id, title: expect.any(String), company: expect.any(String) },
+    ]);
     expect((await read("me/bookmarks", "user_B")).items).toEqual([]);
+    expect(await read("me/dashboard")).toMatchObject({
+      counts: { bookmarks: 1, submitted: 0, active: 0 },
+    });
+    expect(await read("me/dashboard", "user_B")).toMatchObject({
+      empty: true,
+      counts: { bookmarks: 0, submitted: 0, active: 0 },
+    });
     expect((await request(`me/bookmarks/${process.env.MK_TEST_DRAFT}`, "PUT")).status).toBe(404);
     for (let i = 0; i < 2; i++) expect((await request(path, "DELETE")).status).toBe(204);
     expect((await read("me/bookmarks")).items).toEqual([]);
@@ -141,11 +150,20 @@ it.runIf(process.env.MK_TEST_PASSWORD)(
         )
       ).status,
     ).toBe(422);
+    expect(await read("me/dashboard")).toMatchObject({
+      counts: { bookmarks: 0, submitted: 1, active: 1 },
+      recent: expect.arrayContaining([expect.objectContaining({ stage: "submitted" })]),
+    });
     const archive = () => request(path, "PATCH", { archived: true }, "user_A", uuid(), 5);
     expect((await Promise.all([archive(), archive()])).map((r) => r.status).sort()).toEqual([
       200, 412,
     ]);
     expect((await read(events)).items).toHaveLength(2);
+    expect(await read("me/dashboard")).toMatchObject({
+      empty: true,
+      recent: [],
+      counts: { submitted: 0, active: 0 },
+    });
     expect(
       (await read("applications?archived=true&kind=external&status=submitted")).items,
     ).toHaveLength(1);
@@ -320,4 +338,319 @@ it.runIf(process.env.MK_TEST_PASSWORD)(
     ]);
   },
   30000,
+);
+
+it.runIf(process.env.MK_TEST_PASSWORD)(
+  "T08 groups exclusive midnight deadlines by database time in WIB",
+  async () => {
+    const user = "user_Agenda";
+    const dashboard = async () => (await request("me/dashboard", "GET", undefined, user)).json();
+    const { todayDate } = await dashboard();
+    for (const day of [-1, 0, 7, 8]) {
+      const closesAt = new Date(
+        Date.parse(`${todayDate}T00:00:00+07:00`) + (day + 1) * 86400000,
+      ).toISOString();
+      const res = await request(
+        "applications/external",
+        "POST",
+        { title: `T${day}`, company: "Demo", status: "preparing", precision: "date", closesAt },
+        user,
+      );
+      expect(res.status).toBe(201);
+    }
+    expect(await dashboard()).toMatchObject({
+      overdue: [{ title: "T-1" }],
+      today: [{ title: "T0" }],
+      upcoming: [{ title: "T7" }],
+      counts: { submitted: 0, active: 0 },
+    });
+    expect(JSON.stringify(await read("me/dashboard", "user_B"))).not.toContain("T-1");
+  },
+);
+
+import { deliverReminders } from "../apps/api/src/document-maintenance";
+
+it.runIf(process.env.MK_TEST_PASSWORD)(
+  "T10 two scheduled workers and inbox replay deliver once; reschedule and owners stay isolated",
+  async () => {
+    const user = "user_Agenda";
+    const created = await request(
+      "applications/external",
+      "POST",
+      { title: "Reminder", company: "Demo", status: "preparing" },
+      user,
+    );
+    const applicationId = (await created.json()).data.id;
+    const input = {
+      applicationId,
+      kind: "apply",
+      channel: "in_app",
+      zone: "Asia/Jakarta",
+      dueAt: new Date(Date.now() + 60000).toISOString(),
+    };
+    const inbox = async (actor = user) =>
+      (await request("notifications", "GET", undefined, actor)).json();
+    expect((await request("reminders", "POST", input, "user_B")).status).toBe(404);
+    const first = await request("reminders", "POST", input, user);
+    expect(first.status).toBe(201);
+    expect((await request("reminders", "POST", input, user)).status).toBe(409);
+    const path = `reminders/${(await first.json()).id}`;
+    expect((await request(path, "DELETE", undefined, "user_B")).status).toBe(404);
+    expect((await request(path, "PATCH", { ...input, applicationId: uuid() }, user)).status).toBe(
+      404,
+    );
+    expect((await inbox()).scheduled).toHaveLength(1);
+    const dueAt = new Date(Date.now() + 1500).toISOString();
+    expect((await request(path, "PATCH", { ...input, dueAt }, user)).status).toBe(200);
+    expect((await request(path, "DELETE", undefined, user)).status).toBe(404);
+    await new Promise((resolve) => setTimeout(resolve, 1600));
+    const worker = () =>
+      deliverReminders({
+        REMINDERS_ENABLED: "true",
+        CLEANUP_DATABASE_URL: env.DATABASE_URL.replace("mk_test_api:", "mk_test_cleanup:"),
+      });
+    expect((await Promise.all([worker(), worker()])).sort()).toEqual([0, 1]);
+    expect(await worker()).toBe(0);
+    const result = await inbox();
+    expect(result.scheduled).toEqual([]);
+    expect(result.notifications).toHaveLength(1);
+    expect((await inbox("user_B")).notifications).toEqual([]);
+    const readPath = `notifications/${result.notifications[0].id}/read`;
+    expect((await request(readPath, "PUT", undefined, "user_B")).status).toBe(404);
+    for (let i = 0; i < 2; i++)
+      expect((await request(readPath, "PUT", undefined, user)).status).toBe(204);
+    const pending = await request("reminders", "POST", input, user);
+    expect(pending.status).toBe(201);
+    expect(
+      (await request(`applications/${applicationId}`, "PATCH", { archived: true }, user)).status,
+    ).toBe(200);
+    expect((await inbox()).scheduled).toEqual([]);
+    expect((await request("reminders", "POST", input, user)).status).toBe(404);
+    expect((await inbox()).notifications[0].readAt).toBeTruthy();
+  },
+  15000,
+);
+
+it.runIf(process.env.MK_TEST_PASSWORD)(
+  "T11 private exports and erasure receipts are owner-scoped and replayable",
+  async () => {
+    const verified = createApp(async (subject) => ({ issuer, subject, reverified: true }));
+    const base = "/api/v1/me/privacy-requests";
+    const call = (user: string, path = "", input?: object, key = uuid()) =>
+      verified.request(
+        base + path,
+        {
+          method: input || path.endsWith("/download") ? "POST" : "GET",
+          headers: {
+            Authorization: `Bearer ${user}`,
+            "Content-Type": "application/json",
+            "Idempotency-Key": key,
+          },
+          ...(input ? { body: JSON.stringify(input) } : {}),
+        },
+        env,
+      );
+    const key = uuid();
+    const erase = { kind: "erase", confirm: true };
+    const results = await Promise.all([
+      call("user_A", "", erase, key),
+      call("user_A", "", erase, key),
+    ]);
+    const ids = await Promise.all(
+      results.map(async (r) => {
+        expect(r.status).toBe(202);
+        const { data } = await r.json();
+        expect(data.state).toBe("pending");
+        return data.id;
+      }),
+    );
+    expect(new Set(ids).size).toBe(1);
+    expect((await call("user_B", `/${ids[0]}`)).status).toBe(404);
+    expect((await call("user_A", "", { kind: "export", format: "csv" }, key)).status).toBe(409);
+    for (const format of ["csv", "json"]) {
+      const receipt = await call("user_A", "", { kind: "export", format });
+      expect(receipt.status).toBe(202);
+      const { data } = await receipt.json();
+      const path = `/${data.id}/download`;
+      expect((await call("user_B", path)).status).toBe(404);
+      const download = await call("user_A", path);
+      expect(download.status).toBe(200);
+      expect(download.headers.get("cache-control")).toContain("no-store");
+      expect(download.headers.get("content-disposition")).toContain(`magangkuy.${format}`);
+      const content = await download.text();
+      expect(content).not.toMatch(
+        /user_A|object_key|shared_profile|actor_id|owner_id|content_digest/,
+      );
+      if (format === "json") expect(JSON.parse(content)).toHaveProperty("notes");
+      else expect(content).toContain('"Posisi"');
+    }
+  },
+);
+
+it.runIf(process.env.MK_TEST_PASSWORD)(
+  "T17–18 protects reporters, restricts resolution and suppresses small cohorts",
+  async () => {
+    const campus = process.env.MK_TEST_CAMPUS;
+    const listing = process.env.MK_TEST_LISTING;
+    const call = (subject: string, path: string, method = "GET", body?: object, mfa = true) =>
+      createApp(async () => ({
+        issuer,
+        subject,
+        role: subject === "user_Admin" ? "campus_admin" : "student",
+        ...(mfa ? { mfa: true as const } : {}),
+      })).request(
+        `/api/v1/${path}`,
+        {
+          method,
+          headers: {
+            Authorization: `Bearer ${subject}`,
+            "If-Match": '"1"',
+            "Content-Type": "application/json",
+          },
+          ...(body ? { body: JSON.stringify(body) } : {}),
+        },
+        { ...env, CAMPUS_ENABLED: "true", PARTNER_ENABLED: "true" },
+      );
+    const report = () =>
+      call("user_Owner", `listings/${listing}/reports`, "POST", {
+        category: "Informasi tidak akurat",
+        details: "Keterangan sintetis",
+      });
+    const initial = await report();
+    expect(initial.status).toBe(201);
+    const { id } = await initial.json();
+    expect((await report()).status).toBe(409);
+    const queue = `campuses/${campus}/queue`;
+    expect((await call("user_Owner", queue)).status).toBe(403);
+    expect((await call("user_Admin", queue, "GET", undefined, false)).status).toBe(403);
+    const visible = await (await call("user_Admin", queue)).json();
+    expect(visible.reports).toContainEqual(expect.objectContaining({ id, version: 1 }));
+    expect(JSON.stringify(visible)).not.toMatch(/reporter|user_Owner|ownerId/);
+    const resolve = (actor: string) =>
+      call(actor, `reports/${id}`, "PATCH", { reason: "Ditinjau" });
+    expect((await resolve("user_Owner")).status).toBe(403);
+    expect((await resolve("user_Admin")).status).toBe(200);
+    expect((await resolve("user_Admin")).status).toBe(412);
+    const summary = `campuses/${campus}/summary?from=2025-01-01&to=2099-01-01`;
+    expect((await call("user_Owner", summary)).status).toBe(403);
+    expect(await (await call("user_Admin", summary)).json()).toEqual({ participantCount: null });
+  },
+);
+
+it.runIf(process.env.MK_TEST_PASSWORD)(
+  "T14 verified company drafts need independent campus approval and material edits return to draft",
+  async () => {
+    const recruiter = "user_Interviewer",
+      admin = "user_Admin";
+    const client = createApp(async (subject) => ({
+      issuer,
+      subject,
+      role: subject === admin ? "campus_admin" : "company",
+      mfa: true as const,
+    }));
+    const call = (
+      user: string,
+      path: string,
+      method = "GET",
+      body?: object,
+      version = 1,
+      key = uuid(),
+    ) =>
+      client.request(
+        `/api/v1/${path}`,
+        {
+          method,
+          headers: {
+            Authorization: `Bearer ${user}`,
+            "Content-Type": "application/json",
+            "If-Match": `"${version}"`,
+            "Idempotency-Key": key,
+          },
+          ...(body ? { body: JSON.stringify(body) } : {}),
+        },
+        { ...env, INTERNAL_DEMO_ENABLED: "true", CAMPUS_ENABLED: "true", PARTNER_ENABLED: "true" },
+      );
+    const campus = process.env.MK_TEST_CAMPUS;
+    const drafts = await (await call(recruiter, "partner/drafts")).json();
+    const scope = drafts.scopes.find((s: { campus: string }) => s.campus === campus);
+    expect(scope).toBeTruthy();
+    const data = {
+      title: "Data QA",
+      city: "Bandung",
+      mode: "Hybrid",
+      weeks: 12,
+      pay: "Diskusi",
+      description: "Tugas",
+      requirements: "Syarat",
+      deadline: "2099-01-01",
+    };
+    const key = uuid();
+    const create = () =>
+      call(recruiter, "partner/listings", "POST", { org: scope.org, campus, data }, 1, key);
+    const first = await create();
+    expect(first.status).toBe(201);
+    const { id } = await first.json();
+    expect(await (await create()).json()).toEqual({ id, version: 1 });
+    const path = `partner/listings/${id}`;
+    expect((await call(recruiter, `${path}/submit`, "POST", {})).status).toBe(200);
+    const queue = `campuses/${campus}/reviews`;
+    const decision = { listingId: id, decision: "published", reason: "Diperiksa" };
+    expect((await call(recruiter, queue, "POST", decision, 2)).status).toBe(403);
+    expect(await (await call(admin, queue)).json()).toMatchObject({ items: [{ id, version: 2 }] });
+    expect((await call(admin, queue, "POST", decision, 1)).status).toBe(412);
+    expect((await call(admin, queue, "POST", decision, 2)).status).toBe(200);
+    expect(
+      (await call(recruiter, path, "PATCH", { data: { ...data, title: "Ralat" } }, 3)).status,
+    ).toBe(200);
+    expect((await (await call(recruiter, "partner/drafts")).json()).listings).toContainEqual(
+      expect.objectContaining({ id, state: "draft", version: 4 }),
+    );
+    expect((await call(recruiter, `${path}/submit`, "POST", {}, 4)).status).toBe(200);
+    expect(
+      (await call(admin, queue, "POST", { ...decision, decision: "returned" }, 5)).status,
+    ).toBe(200);
+    expect((await (await call(recruiter, "partner/drafts")).json()).listings).toContainEqual(
+      expect.objectContaining({ id, state: "returned", reason: "Diperiksa" }),
+    );
+  },
+  30000,
+);
+
+it.runIf(process.env.MK_TEST_PASSWORD)(
+  "T18 publication JSON reaches native functions as objects and withdrawal removes the public item",
+  async () => {
+    const client = createApp(async (subject) => ({
+      issuer,
+      subject,
+      role: "campus_admin",
+      mfa: true as const,
+    }));
+    const bindings = { ...env, CAMPUS_ENABLED: "true" };
+    const publish = (input: object) =>
+      client.request(
+        `/api/v1/campuses/${process.env.MK_TEST_CAMPUS}/publications`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: "Bearer user_Admin",
+            "Content-Type": "application/json",
+            "Idempotency-Key": uuid(),
+          },
+          body: JSON.stringify(input),
+        },
+        bindings,
+      );
+    const original = { kind: "announcement", title: "Uji", body: "Isi", reason: "Sintetis" };
+    const created = await publish(original);
+    expect(created.status).toBe(201);
+    const { id } = await created.json();
+    const update = await publish({ ...original, id, version: 1, kind: "correct", title: "Ralat" });
+    expect(await update.json()).toEqual({ id, version: 2 });
+    const list = async () => (await client.request("/api/v1/announcements", {}, bindings)).json();
+    expect(await list()).toMatchObject({ items: [{ id, title: "Ralat" }] });
+    expect((await publish({ id, version: 2, kind: "withdraw", reason: "Selesai" })).status).toBe(
+      201,
+    );
+    expect(await list()).toEqual({ items: [] });
+  },
 );

@@ -1,5 +1,7 @@
 import { roleLabels } from "@mk/contracts/publishing";
 import { useEffect, useState } from "react";
+import CampusReports from "./campus-reports";
+import ListingWorkspace from "./listing-workspace";
 import { PersonalClientError, readAccess, sessionChanged } from "./personal-client";
 import "./publishing.css";
 
@@ -84,6 +86,10 @@ export default function RolePortal() {
       window.removeEventListener(sessionChanged, invalidate);
     };
   }, [revision]);
+  function clear() {
+    setAccess(null);
+    setError("Akses berakhir. Periksa kembali sesi dan MFA.");
+  }
   const role = access?.role;
   const content = role ? roleContent[role] : null;
   const campuses = access?.memberships.filter((m) => m.role === "campus_admin") ?? [];
@@ -136,6 +142,9 @@ export default function RolePortal() {
                   Verifikasi MFA terbaru diperlukan sebelum menerbitkan atau mengubah penugasan.
                 </p>
               )}
+              {role === "company" && import.meta.env.VITE_INTERNAL_DEMO_ENABLED === "true" && (
+                <ListingWorkspace key={access.userId} userId={access.userId} clear={clear} />
+              )}
               <div className="portalCards">
                 {content.links.map(([href, title, description]) => (
                   <section className="announcement" key={href}>
@@ -157,6 +166,16 @@ export default function RolePortal() {
                         Berikan atau cabut akses posisi tertentu, bukan akses seluruh data
                         mahasiswa.
                       </p>
+                      {access.mfa && import.meta.env.VITE_INTERNAL_DEMO_ENABLED === "true" && (
+                        <ListingWorkspace
+                          userId={access.userId}
+                          campus={campus.orgId}
+                          clear={clear}
+                        />
+                      )}
+                      {access.mfa && import.meta.env.VITE_CAMPUS_REPORTS_ENABLED === "true" && (
+                        <CampusReports campus={campus.orgId} userId={access.userId} clear={clear} />
+                      )}
                     </section>
                   ))}
               </div>

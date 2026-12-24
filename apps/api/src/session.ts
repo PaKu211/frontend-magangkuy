@@ -4,6 +4,7 @@ import { createRemoteJWKSet, type JWTVerifyGetKey, jwtVerify } from "jose";
 import type { FileBindings } from "./document-store";
 export type Config = Monitoring &
   FileBindings & {
+    API_LIMIT?: { limit(input: { key: string }): Promise<{ success: boolean }> };
     AUTH_ENABLED?: string;
     IMPORT_ENABLED?: string;
     PARTNER_ENABLED?: string;
@@ -20,6 +21,7 @@ export type Identity = {
   issuer: string;
   subject: string;
   mfa?: true;
+  reverified?: true;
   role?: "student" | "campus_admin" | "company";
 };
 let cache: { issuer: string; key: JWTVerifyGetKey } | undefined;
@@ -60,10 +62,20 @@ export async function authenticate(
     p.fva.length === 2 &&
     p.fva.every((age) => Number.isInteger(age) && age >= 0) &&
     p.fva[1] < 10;
+  const reverified =
+    Array.isArray(p.fva) &&
+    p.fva.length === 2 &&
+    p.fva.every((age) => Number.isInteger(age) && age >= -1) &&
+    p.fva[0] >= 0 &&
+    p.fva[0] < 5 &&
+    typeof p.iat === "number" &&
+    p.iat <= Date.now() / 1000 &&
+    Date.now() / 1000 - p.iat < 60;
   return {
     issuer,
     subject: p.sub,
     ...(role.success ? { role: role.data } : {}),
+    ...(reverified ? { reverified: true as const } : {}),
     ...(mfa ? { mfa: true as const } : {}),
   };
 }

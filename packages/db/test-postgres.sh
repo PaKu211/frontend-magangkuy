@@ -80,7 +80,7 @@ query -f 010_catalog_search.sql
 query -f 011_portals.sql
 query -f 012_identity_plan.sql
 query -f 013_internal_requests.sql
-query -f 014_campus_publishing.sql
+query -f 014_campus_publishing.sql -f 015_reminders.sql -f 016_privacy.sql -f 017_report_resolution.sql -f 018_announcement_changes.sql -f 019_partner_drafts.sql
 query <<'SQL'
 BEGIN;
 SELECT id AS student FROM mk.users WHERE display_name='A' \gset
@@ -104,6 +104,23 @@ SQL
 MK_TEST_LISTING=$(query -c "select id from mk.listings where title='open'")
 MK_TEST_DRAFT=$(query -c "select id from mk.listings where title='draft'")
 export MK_TEST_LISTING MK_TEST_DRAFT
+if [[ ${1:-} == --clerk-local ]]; then
+  # Never attach development logins to the synthetic privileged identities below.
+  [[ ${VITE_CLERK_PUBLISHABLE_KEY:-} =~ ^pk_test_[[:alnum:]_-]+={0,2}$ ]] || { echo 'Clerk development key required' >&2; exit 1; }
+  CLERK_ISSUER=$(node -e '
+    const host=Buffer.from(process.env.VITE_CLERK_PUBLISHABLE_KEY.slice(8),"base64").toString().replace(/\$$/,"");
+    if(!/^[a-z0-9-]+\.clerk\.accounts\.dev$/.test(host))process.exit(1);
+    console.log("https://"+host)')
+  export CLERK_ISSUER APP_ORIGIN=http://127.0.0.1:3000
+  export DATABASE_URL="postgres://mk_test_api:$MK_TEST_PASSWORD@127.0.0.1:$PGPORT/postgres"
+  export NODE_EXTRA_CA_CERTS="$dir/cluster/server.crt"
+  export AUTH_ENABLED=true PERSONAL_ENABLED=true CATALOG_ENABLED=true VITE_PERSONAL_WORKSPACE_ENABLED=true
+  export CAMPUS_ENABLED=false PARTNER_ENABLED=false IMPORT_ENABLED=false VITE_SENTRY_SAMPLE_RATE=0
+  unset MK_TEST_PASSWORD PGPASSFILE PGUSER PGDATABASE PGHOST PGPORT
+  cd ../..
+  pnpm dev
+  exit 0
+fi
 query -c "update mk.memberships set role='campus_admin' where role='moderator';
 insert into mk.identities(user_id,issuer,subject) select id,'https://identity.example.org','user_Admin' from mk.users where display_name='Moderator';
 insert into mk.identities(user_id,issuer,subject) select id,'https://identity.example.org','user_Staff' from mk.users where display_name='Revoked';
@@ -121,8 +138,10 @@ MK_TEST_CV=$(query -c "select id from mk.document_versions where object_key='pri
 export MK_TEST_OTHER MK_TEST_CV
 (
   cd ../..
-  NODE_EXTRA_CA_CERTS="$dir/cluster/server.crt" npm exec -- vitest run tests/personal-pg.test.ts tests/documents-pg.test.ts --maxWorkers=1
+  NODE_EXTRA_CA_CERTS="$dir/cluster/server.crt" npm exec -- vitest run apps/api/src/session-pg.test.ts tests/personal-pg.test.ts tests/documents-pg.test.ts --maxWorkers=1
 )
+query -c 'SELECT id FROM mk.users ORDER BY id' > "$dir/users-before"
+[[ $(wc -l < "$dir/users-before") == 12 ]]
 # Restore a consistent snapshot into an independent database before rollback.
 pg_dump -Fc --file="$dir/snapshot" postgres
 createdb mk_recovery
@@ -136,6 +155,11 @@ query -d mk_recovery -f staging/demo.sql -f staging/014_demo_briefs.sql
 [[ $(query -d mk_recovery -c "SELECT count(DISTINCT description) FROM mk.published_catalog WHERE company='Studio Karsa Demo'") = 24 ]]
 sed "s/undo constant boolean := false/undo constant boolean := true/" staging/014_demo_briefs.sql | query -d mk_recovery
 [[ $(query -d mk_recovery -c "SELECT count(*) FROM mk.published_catalog WHERE company='Studio Karsa Demo' AND benefits IS NULL AND title LIKE '% · Tim %'") = 24 ]]
+query -f rollback/019_partner_drafts.sql -f 019_partner_drafts.sql -f rollback/019_partner_drafts.sql
+query -f rollback/018_announcement_changes.sql -f 018_announcement_changes.sql -f rollback/018_announcement_changes.sql
+query -f rollback/017_report_resolution.sql -f 017_report_resolution.sql -f rollback/017_report_resolution.sql
+query -f rollback/016_privacy.sql -f 016_privacy.sql -f rollback/016_privacy.sql
+query -f rollback/015_reminders.sql -f 015_reminders.sql -f rollback/015_reminders.sql
 query -f rollback/014_campus_publishing.sql -f 014_campus_publishing.sql -f rollback/014_campus_publishing.sql
 query -f rollback/013_internal_requests.sql -f 013_internal_requests.sql -f rollback/013_internal_requests.sql
 query -f rollback/012_identity_plan.sql -f 012_identity_plan.sql -f rollback/012_identity_plan.sql
@@ -153,5 +177,6 @@ query -f rollback/004_personal.sql -f 004_personal.sql
 echo "OK: personal API rollback and upgrade preserved applications."
 query -f rollback/004_personal.sql
 query -f rollback/003_domain.sql -f 003_domain.sql
-[[ $(query -c 'SELECT count(*) FROM mk.users') == 9 ]]
+query -c 'SELECT id FROM mk.users ORDER BY id' > "$dir/users-after"
+cmp "$dir/users-before" "$dir/users-after"
 echo "OK: two sessions, one submission, event, attachment and outbox row. Rollback and upgrade passed."

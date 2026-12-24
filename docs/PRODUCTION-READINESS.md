@@ -8,7 +8,7 @@ Dokumen ini membedakan bukti aktual, pekerjaan teknis dan keputusan kampus. Pand
 
 | Bagian | Bukti aktual | Makna |
 |---|---|---|
-| Supabase | Proyek demo aktif, Singapura, PostgreSQL 17; 28 tabel `mk` ber-RLS | Infrastruktur database tersedia untuk evaluasi |
+| Supabase | Proyek demo aktif, Singapura, PostgreSQL 17; 30 tabel `mk` ber-RLS setelah migrasi 014 | Infrastruktur database tersedia untuk evaluasi |
 | Izin database | `anon` dan `authenticated` tidak mempunyai USAGE skema `mk`; role aplikasi tanpa superuser/BYPASSRLS dan bukan pemilik tabel | Batas akses dasar sesuai rancangan; belum menggantikan uji dua akun melalui layanan |
 | Login SQL | `mk_portal_backend` dapat login dan hanya mewarisi `mk_runtime` tanpa admin option | Ada persiapan koneksi personal; kredensial tidak dibaca dan koneksi Worker belum terbukti |
 | Integritas skema | Nol constraint belum tervalidasi; nol fungsi definer di `mk` tanpa konfigurasi search_path | Pemeriksaan metadata lulus; bukan audit penuh setiap fungsi |

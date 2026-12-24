@@ -2,6 +2,78 @@
 
 ## Status terbaru · audit layanan, profil dan identitas ITTS
 
+### M14.23 · Verifikasi integrasi lokal F11–18
+
+Validasi pada klaster PostgreSQL sementara terpisah hingga 019. Perbaikan: constraint privasi menerima permintaan erase tanpa format, payload publikasi dan perubahan draf melalui cast text sebelum jsonb, AbortSignal formulir pengumuman, fixture JWT menjaga waktu penerbitan yang sedang diuji. `pnpm test:postgres` 15/15 termasuk uji HTTP pengumuman, restore dan rollback; `pnpm test` 83/83; typecheck dan lint lulus (18 peringatan). Build akun dengan tiga flag uji dan build demo lulus. Chromium sintetis: draf dan pencabutan akses 4/4 pada 320/1440, ruang kerja dan publikasi 8/8 pada 320. CI ditambah skenario F14. Dry-run tiga Worker dan pemeriksaan keamanan lokal lulus.
+
+Belum final produksi. Belum membuktikan dua login Clerk nyata hingga database, verifikasi ulang F11 di browser, scanner nyata, seluruh matriks browser, beban dan CI remote. Tidak ada perubahan layanan atau klaster interaktif; 016–019 hanya diuji pada klaster sekali pakai. Sebelum pilot, periksa kebijakan retensi, persetujuan dan peran kampus.
+
+### M14.22 · F14 tersambung di kode lokal · 25 Desember 2026
+
+Melanjutkan M14.21: `packages/db/019_partner_drafts.sql` kini tersambung ke kontrak partner, portal-store, rute partner/campus dan `apps/web/src/listing-workspace.tsx` melalui `/portal`. Scope dari kemitraan aktif, draf dan penugasan awal, daftar pengajuan, keputusan dan alasan, versi, idempotensi serta audit. UI di balik VITE_INTERNAL_DEMO_ENABLED. Skrip `packages/db/test-postgres.sh` memasang hingga 019 dan rollback berurutan. Skenario T14 ditambahkan ke `tests/personal-pg.test.ts`. Petunjuk di API, DATABASE dan QA. Catatan 019 belum tersambung pada M14.21 adalah riwayat lama.
+
+Belum menjalankan tes aplikasi, lint, typecheck atau build untuk M14.20–22. Belum menerapkan 016–019 ke klaster interaktif ataupun remote. Sebelum menyatakan final, validasi semua perubahan di database sementara terpisah, periksa protokol pemindai dan MFA, UI keyboard dan dua sesi nyata. Tidak ada deploy. Jangan mengganggu klaster interaktif atau membuka data nyata di demo.
+
+### M14.21 · F12, F14–18 · pekerjaan berlangsung, belum diuji
+
+Basis `main` 9f4083f; perubahan lokal kumulatif belum di-commit. F12 memperketat jawaban scanner JSON maksimal 1 KiB dan hanya `clean:true`; belum ada scanner nyata. F15–16: formulir lamaran, pilihan versi berkas siap dan keputusan pemilik/perekrut di balik `VITE_INTERNAL_DEMO_ENABLED` (sim-1, bukan kebijakan produksi). F17–18: `VITE_CAMPUS_REPORTS_ENABLED` untuk laporan, antrean, keputusan dan statistik. Migrasi 017 menyediakan resolusi dan agregat minimal lima orang. Migrasi 018 menambah koreksi dan penarikan pengumuman di `/publikasi`, memakai versi, MFA dan idempotensi. Konteks publikasi baru memerlukan migrasi 018. Skrip PostgreSQL sementara memasang sampai 018. Migrasi 016–018 belum diterapkan pada klaster interaktif, tetap di 015; demo remote tetap di 014. Jangan mengganggu klaster interaktif.
+
+F14 belum selesai: `packages/db/019_partner_drafts.sql` dan rollback baru berupa draf, belum disambungkan ke API, UI, runner atau kontrak. Lanjutkan `mk.partner_workspace()`, `mk.pending_listings(uuid)`, `mk.partner_change(jsonb)` melalui `apps/api/src/portal-store.ts`, `apps/api/src/partner.ts`, `apps/api/src/campus.ts`. Operasi create perlu campus dan org, review perlu campus, reason dan version. Periksa konflik kepentingan dan otorisasi ulang sebelum perubahan. Perbarui QA dan kontrak. Pengujian aplikasi ditunda hingga tahap final; tidak ada hasil baru sejak M14.19. Verifikasi dahulu tipe dan lint, migrasi/rollback data lama, API negatif, sesi dua akun, scanner, keyboard dan browser. Tidak ada deploy.
+
+### M14.20 · F11 · implementasi lokal belum diuji
+
+Ekspor CSV/JSON, tanda terima dan pengajuan penghapusan tersedia dalam kode ruang kerja ber-Clerk. API memeriksa faktor pertama baru, pemilik dan masa unduh. Permintaan penghapusan hanya dicatat untuk peninjauan retensi, tanpa pemusnahan. Migrasi `packages/db/016_privacy.sql` dan rollback disiapkan, belum diterapkan ke klaster aktif maupun remote. Basis sementara interaktif masih di 015. Jangan memulai ulang atau menghapus data uji tanpa koordinasi. Skrip klaster baru mencakup 016.
+
+Skenario T11 ditambahkan, belum dijalankan. Tunda pengujian aplikasi hingga tahap final; angka kelulusan M14.19 tidak mencakup perubahan ini. Periksa Clerk useReverification, masa berlaku, isolasi antar akun, memori ekspor besar, aksesibilitas, upgrade dan rollback. Selanjutnya F12 serta F14–18.
+
+### M14.19 · 25 Desember 2026 · F10 pengingat akun
+
+Migrasi `packages/db/015_reminders.sql` diterapkan hanya ke PostgreSQL sementara pengujian lokal tanpa memulai ulang klaster. API dan UI ruang kerja menjadwalkan, mengganti, membatalkan, menampilkan dan menandai notifikasi dibaca. `/notifikasi` tetap simulasi tab. Worker pemeliharaan memakai koneksi terbatas terpisah, REMINDERS_ENABLED mati secara bawaan. Tidak ada deploy atau migrasi remote. Klaster lokal `dev:clerk` tetap sementara; verifikasi terakhir identitas Clerk lokal masih nol. Jangan menyimpulkan login ujung ke ujung berhasil.
+
+Bukti: Vitest 82/82, native PostgreSQL 11/11 dengan dua pekerja, restore dan rollback, Playwright Chromium akun 10/10 pada 320/768 dan skenario T10 juga lulus pada 1440. Build akun dan lint lulus (17 peringatan CSS lama). Belum menguji crash paksa, beban N06, MFA nyata atau persetujuan retensi. Berikutnya F11 reautentikasi dan privasi akun, lalu verifikasi pemindai serta alur mitra.
+
+### M14.18 · F08, uji layanan dan login lokal
+
+`GET /api/v1/me/dashboard` menggunakan satu snapshot RLS untuk jumlah, agenda WIB, arsip dan empat aktivitas tanpa catatan. Tampilan akun ada di `/ruang-kerja`, dengan tenggat opsional pada lamaran eksternal. `/beranda` tetap simulasi. `pnpm dev:clerk` menyediakan Clerk development dengan PostgreSQL TLS sementara di loopback, bukan Worker publik. Rute privat menunggu Clerk siap. Jangan me-restart klaster saat pengujian berlangsung.
+
+Uji staging katalog nyata: `node tools/check-demo.mjs` 12 permintaan, 24 posisi unik, 8 sampel daftar median 96 ms dan maksimum 1.188 ms; bukan uji beban. Clerk development JWKS HTTP 200 dan formulir login dirender. Supabase demo 30/30 tabel mk ber-RLS; mk_runtime bisa membaca kolom histori yang diperlukan, bukan actor_id. Cloudflare Access masih tanpa aplikasi. Tidak ada deploy. Verifikasi akun nyata belum lengkap: agregat database sementara saat pengecekan awal belum menunjukkan identitas Clerk; cek ulang setelah membuka ruang kerja. Chromium dengan respons Clerk ditahan menunjukkan halaman menunggu sesi sebelum menyatakan keluar. PostgreSQL native 10/10, restore dan rollback lulus (12 pengguna fixture), 38 tes terarah dan 8 Playwright 320/768 lulus. Berikutnya validasi sesi A/B di API, lalu F10 pengingat akun.
+
+### M14.17 · DevSecOps, F01–02, F05–09, F12 dan N04 · lokal
+
+Lingkungan pengujian tetap lokal. `cf` menemukan satu Hyperdrive dengan cache mati, asal proyek demo dan login runtime terbatas. Tidak ada aplikasi Cloudflare Access saat pemeriksaan. `cf deploy --dry-run` di root tidak mengenali target monorepo; deteksi di apps/api menyarankan perubahan stack yang tidak diterapkan. Tidak mengaktifkan binding remote, tidak deploy. Jangan membuka Worker katalog untuk akun.
+
+CI menggunakan pnpm 11.8.0, instalasi beku tanpa lifecycle, audit high/critical serta `tools/check_security.py`. API utama dan demo menolak mutasi lintas situs bertanda Fetch Metadata, memakai header proteksi dan binding API_LIMIT terpisah. Vite hanya loopback, pratinjau memakai header aset. Telemetri tanpa sampling eksplisit mati. Portal akun membersihkan pencarian, hasil dan dialog saat sesi berganti. Ruang kerja memuat halaman berikutnya, riwayat, catatan privat, arsip/pulihkan, unggah PDF sintetis dan versi melalui karantina bila layanan tersedia. Tidak ada pemindai nyata baru.
+
+Bukti lokal: audit pnpm tanpa advisory, lint 17 peringatan CSS lama, Vitest 80/80, build akun dan demo, dry-run tiga Worker. Uji Chromium terarah 320/768/1440 sesuai skenario (lihat QA). PostgreSQL native 17.12 sementara dengan client 18.6 di luar repo: 9/9 tes TLS, dua JWT sintetis, konkurensi, restore dan rollback lulus. Dua pengguna baru membuat total 11; verifikasi ulang ID sebelum/sesudah rollback. Biner bukan instalasi sistem. Belum menjalankan seluruh matriks browser, GitHub Actions, sesi nyata Clerk, pemindai produksi atau beban N02. Lanjutan lokal: F08/F10 dashboard dan pengingat persisten, F11 reautentikasi dan permintaan privasi, F14–18 serta validasi akses lintas organisasi. Keputusan kampus tetap diperlukan untuk retensi dan modul akademik.
+
+### Pemeriksaan Cloudflare CLI dan kesiapan pilot
+
+Gunakan Cloudflare CLI `cf` untuk pemeriksaan layanan. `cf auth whoami --json` menunjukkan autentikasi valid (CLI 1.4.0). `cf workers scripts search --name magangkuy` menemukan hanya `magangkuy-staging` di akun aktif; `cf workers deployments list --worker magangkuy-staging` menunjukkan deployment aktif 24 Desember 2026 pukul 04:48 UTC dengan satu versi melayani 100% trafik. Ini bukan bukti bahwa perubahan lokal sudah tayang. Pemeriksaan hanya baca, tanpa perubahan konfigurasi atau deploy. Prioritas tetap lingkungan personal terisolasi dan uji dua akun sebelum data nyata; lihat [kriteria pilot](docs/PRODUCTION-READINESS.md).
+
+### M14.16 · Supabase demo dan ruang kerja akun (F05–07)
+
+Migrasi `packages/db/014_campus_publishing.sql` diterapkan ke Supabase **demo** sebagai `20261224132600_mk_014_campus_publishing` setelah uji migrasi data lama, rollback dan restore lokal. Riwayat migrasi dan 30/30 tabel `mk` ber-RLS diverifikasi. `anon`/`authenticated` tidak mendapat EXECUTE publikasi. `mk_runtime` dapat memanggil fungsi tetapi tidak dapat INSERT langsung ke pengumuman. `EXPLAIN` kueri bookmark berhasil. Rollback bersyarat ekspor ada di [database](docs/DATABASE.md). Tidak mengubah konfigurasi Clerk, Worker, atau data pengguna.
+
+Dengan flag ruang kerja, detail lowongan persisten → Kelola simpanan akun → konfirmasi simpan/lepas. `/ruang-kerja` membaca profil, simpanan, lamaran nonarsip internal/eksternal dan dokumen. Catat eksternal menerima Persiapan atau Sudah dilamar dengan waktu WIB. Hanya tahap eksternal dapat diubah. Mutasi memeriksa pemilik dengan token yang sama. Tidak mengimpor simulasi tab. Ringkasan dibatasi 50 item per jenis; histori lengkap, paginasi dan penyelesaian konflik tahap masih perlu dilanjutkan.
+
+Verifikasi: build berflag dan typecheck, 77 tes Vitest, lint tanpa galat (17 peringatan lama), Chromium profil dan tracker 320/768 serta tracker 1440 lulus. Respons browser sintetis. Belum ada uji PostgreSQL native (pg_config tidak tersedia), login nyata dua akun atau deploy. Langkah berikutnya: buktikan dua akun development pada Worker utama terisolasi dengan koneksi runtime terbatas, bukan Worker staging katalog.
+
+### T01 · Token saat pergantian sesi
+
+`apps/web/src/session-bridge.ts` membatalkan hasil permintaan token yang masih berjalan ketika sesi menjadi tidak aktif meskipun ID sama, berganti A → B → A, atau komponen dilepas. `pnpm exec vitest run tests/personal-client.test.ts` lulus 11 kasus. Build lokal dengan flag ruang kerja aktif lulus termasuk typecheck. Playwright profil pada Chromium 320/768 lulus 2/2 (keyboard, konflik, pergantian sesi dan aksesibilitas). Browser memakai sesi sintetis, bukan login Clerk. Tidak mengubah layanan remote.
+
+### F01–02 / N04 · Isolasi profil dan pencabutan akses
+
+Regresi T01–02 direproduksi: PATCH profil akun yang dinonaktifkan mendapat 412 karena RLS menyembunyikan baris. `apps/api/src/profile.ts` kini memeriksa visibilitas sebelum menyatakan konflik: 403 untuk akun nonaktif, 412 untuk versi usang akun aktif. Uji JWT lokal dua akun → API → PGlite dengan peran terbatas ada di `apps/api/src/session.test.ts` dan `packages/db/profile-fixture.ts`. `pnpm typecheck`, 25 uji terarah dan `pnpm test` (75/75) lulus; lint tanpa galat dengan 17 peringatan lama.
+
+Pemeriksaan MCP tanpa mutasi: Supabase melaporkan 28 tabel `mk`, RLS aktif untuk users, identities, memberships dan organizations; nama migrasi terakhir `private_recruitment_workflow`. Jangan menyimpulkan kesetaraan dengan migrasi lokal 014 tanpa membandingkan skema. Proyek Sentry ditemukan, ingest belum diuji. Setelah autentikasi ulang, MCP Clerk mengonfirmasi satu instance development, klaim `mk_role` dari `user.public_metadata.magangkuy_role`, authenticator app dan backup code aktif, MFA tidak wajib global. Berikutnya verifikasi sesi nyata di development dan PostgreSQL terisolasi. Cloudflare tidak diperiksa.
+
+### M3 / M14.10 · Workspace dan pemisahan target Worker
+
+Pada `main` `9f4083f`, Biome menolak dua kunci `name` di `wrangler.jsonc`. Target utama kembali `magangkuy-foundation` (`index.ts`); untuk katalog `magangkuy-staging` gunakan **hanya** `wrangler.staging.jsonc` (`staging.ts`). Jika build Cloudflare mengharapkan nama staging, periksa pilihan berkas konfigurasi di pengaturan build, bukan mengganti nama Worker utama. Belum memeriksa pengaturan remote atau deploy.
+
+`pnpm-workspace.yaml` mencakup `apps/*` dan `packages/*`. Tiga specifier lokal di lockfile mengikuti `*` dari manifest yang dipakai npm CI; tautan lokal dan versi tetap. Verifikasi Node 24 / pnpm 11: `pnpm install --offline --frozen-lockfile` dengan cache lokal mengenali enam proyek, `pnpm lint` tanpa galat (17 peringatan CSS), `pnpm test` 74/74, `pnpm build:demo` termasuk typecheck dan `pnpm worker:check` tiga dry-run lulus. Instalasi npm tidak selesai dalam batas waktu. Belum mengulang E2E, PostgreSQL native atau sesi Clerk nyata. Berikutnya: verifikasi T01–02 dengan dua akun sintetis pada lingkungan terisolasi sebelum membuka akses personal.
+
 ### Portal tiap peran, blueprint database dan penerbitan kampus · 24 Desember 2026
 
 Basis main `a26c426`. F14/F18 diperluas: admin kampus dapat membuat pengumuman publik dan lowongan redirect titipan mitra, termasuk registrasi organisasi mitra tanpa akun. Kontrak, kebutuhan, database, QA dan desain diperbarui bersamaan. UI tersedia di `/publikasi` dan `/pengumuman`; API utama memakai penyimpanan PostgreSQL melalui migrasi `packages/db/014_campus_publishing.sql`. Worker demo khusus katalog tidak otomatis mendapat endpoint ini.

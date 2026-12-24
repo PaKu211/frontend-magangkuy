@@ -1,4 +1,10 @@
-import { Denied } from "@mk/contracts/partner";
+import {
+  Denied,
+  type DraftChange,
+  draftWorkspace,
+  portalReceipt,
+  reviewQueue,
+} from "@mk/contracts/partner";
 import { identifier } from "@mk/contracts/personal";
 import postgres from "postgres";
 import type { Identity } from "./session";
@@ -6,11 +12,19 @@ import type { Identity } from "./session";
 export async function portalRead(
   url: string,
   identity: Identity,
-  mode: "staffing" | "candidates" | "assigned",
+  mode: "staffing" | "candidates" | "assigned" | "queue" | "summary" | "drafts" | "reviews",
   id: string,
+  range?: { from: string; to: string },
 ) {
+  if (
+    (mode === "queue" || mode === "summary" || mode === "reviews") &&
+    (identity.role !== "campus_admin" || !identity.mfa)
+  )
+    throw new Denied("Forbidden");
   if (mode === "staffing" && identity.mfa !== true) throw new Denied("Forbidden");
-  if (mode !== "assigned" && !identifier.safeParse(id).success) throw new Denied("Invalid", 422);
+  if (mode === "drafts" && identity.role !== "company") throw new Denied("Forbidden");
+  if (mode !== "assigned" && mode !== "drafts" && !identifier.safeParse(id).success)
+    throw new Denied("Invalid", 422);
   const db = postgres(url, {
     max: 1,
     prepare: false,
@@ -24,6 +38,35 @@ export async function portalRead(
         await tx`select mk.resolve_identity(${identity.issuer},${identity.subject}) as id`;
       if (!user?.id) throw new Denied("Forbidden");
       await tx`select set_config('app.user_id',${user.id}::text,true),set_config('app.mfa',${identity.mfa === true ? "true" : "false"},true)`;
+      if (mode === "drafts" || mode === "reviews") {
+        await tx`select set_config('app.role',${identity.role ?? ""},true)`;
+        if (mode === "drafts") {
+          const [row] = await tx`select mk.partner_workspace() as workspace`;
+          if (!row?.workspace) throw new Denied("Forbidden");
+          return draftWorkspace.parse(row.workspace);
+        }
+        const [member] =
+          await tx`select m.id from mk.memberships m join mk.organizations o on o.id=m.org_id where m.user_id=mk.actor() and m.org_id=${id} and m.role='campus_admin' and m.state='active' and o.state='active'`;
+        if (!member) throw new Denied("Forbidden");
+        const [row] = await tx`select mk.pending_listings(${id}) as items`;
+        return { items: reviewQueue.parse(row?.items) };
+      }
+      if (mode === "summary") {
+        if (!range) throw new Denied("Invalid", 422);
+        await tx`select set_config('app.role','campus_admin',true)`;
+        const [row] =
+          await tx`select mk.campus_participants(${id},${range.from},${range.to}) as count`;
+        return { participantCount: row?.count ?? null };
+      }
+      if (mode === "queue") {
+        const [member] =
+          await tx`select m.id from mk.memberships m join mk.organizations o on o.id=m.org_id
+          where m.user_id=mk.actor() and m.org_id=${id} and m.role in ('moderator','campus_admin') and m.state='active' and o.state='active'`;
+        if (!member) throw new Denied("Forbidden");
+        const reports =
+          await tx`select id,listing_id as "listingId",category,details,state,version from mk.report_queue(${id}) where state in ('open','investigating') order by id`;
+        return { reports };
+      }
       if (mode === "staffing") {
         const [row] = await tx`select mk.staffing(${id}) as staffing`;
         return { staffing: row?.staffing };
@@ -49,9 +92,14 @@ export async function portalRead(
 export async function portalWrite(
   url: string,
   identity: Identity,
-  op: Extract<import("@mk/contracts/partner").Operation, { type: "apply" | "move" }>,
+  op:
+    | DraftChange
+    | Extract<import("@mk/contracts/partner").Operation, { type: "apply" | "move" }>
+    | { type: "report"; id: string; category: string; details: string }
+    | { type: "resolve"; id: string; version: number; reason: string },
 ) {
-  const target = op.type === "apply" ? op.listingId : op.id;
+  const target = op.type === "apply" ? op.listingId : op.type === "create" ? op.org : op.id;
+  if ("campus" in op && !identifier.safeParse(op.campus).success) throw new Denied("Invalid", 422);
   const files = op.type === "apply" ? op.documentVersionIds : [];
   if (![target, ...files].every((x) => identifier.safeParse(x).success))
     throw new Denied("Invalid", 422);
@@ -68,6 +116,36 @@ export async function portalWrite(
         await tx`select mk.resolve_identity(${identity.issuer},${identity.subject}) as id`;
       if (!user?.id) throw new Denied("Forbidden");
       await tx`select set_config('app.user_id',${user.id}::text,true)`;
+      if (
+        op.type === "create" ||
+        op.type === "edit" ||
+        op.type === "submit" ||
+        op.type === "review"
+      ) {
+        if (
+          op.type === "review"
+            ? identity.role !== "campus_admin" || !identity.mfa
+            : identity.role !== "company"
+        )
+          throw new Denied("Forbidden");
+        await tx`select set_config('app.role',${identity.role ?? ""},true),set_config('app.mfa',${String(identity.mfa === true)},true)`;
+        const [receipt] =
+          await tx`select * from mk.partner_change(${JSON.stringify(op)}::text::jsonb)`;
+        return portalReceipt.parse(receipt);
+      }
+      if (op.type === "report") {
+        if (identity.role !== "student") throw new Denied("Forbidden");
+        const [receipt] = await tx`insert into mk.reports(listing_id,reporter_id,category,details)
+          select id,mk.actor(),${op.category},${op.details} from mk.published_catalog where id=${op.id} returning id`;
+        if (!receipt) throw new Denied("Missing", 404);
+        return { id: receipt.id };
+      }
+      if (op.type === "resolve") {
+        if (identity.role !== "campus_admin" || !identity.mfa) throw new Denied("Forbidden");
+        await tx`select set_config('app.mfa','true',true),set_config('app.role','campus_admin',true)`;
+        await tx`select mk.resolve_report(${op.id},${op.version},${op.reason})`;
+        return { id: op.id, status: "resolved" };
+      }
       const [row] = await tx<
         { id: string; version: number }[]
       >`select * from mk.internal_request(${op.key},${target},${op.version},${op.type === "apply" ? op.consentVersion : null},ARRAY(SELECT jsonb_array_elements_text(${JSON.stringify(files)}::text::jsonb)::uuid),${op.type === "move" ? op.toStatus : null})`;

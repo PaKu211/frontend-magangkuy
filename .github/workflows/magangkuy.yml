@@ -19,18 +19,29 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
-      - run: npm install
-      - run: npx playwright install --with-deps chromium firefox webkit
-      - run: npm run check
+      - name: Install locked dependencies without lifecycle scripts
+        run: |
+          npm install -g pnpm@11.8.0 --ignore-scripts
+          pnpm install --frozen-lockfile --ignore-scripts
+      - name: Check dependencies for high and critical advisories
+        run: pnpm audit --audit-level=high
+      - run: pnpm exec playwright install --with-deps chromium firefox webkit
+      - run: pnpm check
       - name: Test concurrent PostgreSQL submissions
-        run: PATH="$(pg_config --bindir):$PATH" npm run test:postgres
-      - run: npm run worker:check
+        run: PATH="$(pg_config --bindir):$PATH" pnpm test:postgres
+      - run: pnpm worker:check
       - name: Build private workspace for synthetic browser tests
-        run: npm run build
+        run: pnpm build
         env:
           VITE_PERSONAL_WORKSPACE_ENABLED: "true"
+          VITE_INTERNAL_DEMO_ENABLED: "true"
+          VITE_CAMPUS_REPORTS_ENABLED: "true"
+      - name: Test partner drafts and independent campus approval
+        run: pnpm exec playwright test tests/role-portal.e2e.ts tests/campus.e2e.ts --project=320 --project=1440 -g 'F14 draf|account refresh'
+        env:
+          MK_INTERNAL_E2E: "1"
       - name: Test profile conflicts and session changes
-        run: npx playwright test workspace-account
+        run: pnpm exec playwright test workspace-account
         env:
           MK_WORKSPACE_E2E: "1"
       - uses: actions/upload-artifact@v4
