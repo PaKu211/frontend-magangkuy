@@ -1,4 +1,5 @@
 import type { Monitoring } from "@mk/contracts/monitor";
+import { applicationRole } from "@mk/contracts/publishing";
 import { createRemoteJWKSet, type JWTVerifyGetKey, jwtVerify } from "jose";
 import type { FileBindings } from "./document-store";
 export type Config = Monitoring &
@@ -15,7 +16,12 @@ export type Config = Monitoring &
     DATABASE_URL?: string;
     HYPERDRIVE?: { connectionString: string };
   };
-export type Identity = { issuer: string; subject: string; mfa?: true };
+export type Identity = {
+  issuer: string;
+  subject: string;
+  mfa?: true;
+  role?: "student" | "campus_admin" | "company";
+};
 let cache: { issuer: string; key: JWTVerifyGetKey } | undefined;
 export async function authenticate(
   token: string,
@@ -47,5 +53,17 @@ export async function authenticate(
     (p.sts !== undefined && p.sts !== "active")
   )
     throw Error("invalid session");
-  return { issuer, subject: p.sub };
+  const role = applicationRole.safeParse(p.mk_role);
+  // Clerk fva is measured in minutes; privileged actions require a recent second factor.
+  const mfa =
+    Array.isArray(p.fva) &&
+    p.fva.length === 2 &&
+    p.fva.every((age) => Number.isInteger(age) && age >= 0) &&
+    p.fva[1] < 10;
+  return {
+    issuer,
+    subject: p.sub,
+    ...(role.success ? { role: role.data } : {}),
+    ...(mfa ? { mfa: true as const } : {}),
+  };
 }

@@ -11,6 +11,7 @@
     "./imports": "./imports.ts",
     "./partner": "./partner.ts",
     "./campus": "./campus.ts",
+    "./publishing": "./publishing.ts",
     "./personal": "./personal.ts",
     "./local-model": "./local-model.ts",
     "./monitor": "./monitor.ts",

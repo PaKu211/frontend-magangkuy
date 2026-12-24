@@ -8,7 +8,7 @@
     "build:demo": "npm run typecheck && vite build apps/web --mode demo",
     "lint": "biome check .",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run tests/personal-client.test.ts tests/readiness.test.ts tests/bridge.test.ts tests/personal.test.ts tests/quality.test.ts tests/core.test.ts tests/partner.test.ts tests/campus.test.ts tests/import-benchmark.test.ts packages/db/catalog.test.ts packages/db/domain.test.ts packages/db/isolation.test.ts packages/db/restore.test.ts",
+    "test": "vitest run tests/personal-client.test.ts tests/readiness.test.ts tests/bridge.test.ts tests/personal.test.ts tests/quality.test.ts tests/core.test.ts tests/partner.test.ts tests/campus.test.ts tests/import-benchmark.test.ts tests/publishing.test.ts apps/api/src/session.test.ts packages/db/publishing.test.ts packages/db/catalog.test.ts packages/db/domain.test.ts packages/db/isolation.test.ts packages/db/restore.test.ts",
     "benchmark:import": "vitest run tests/import-benchmark.test.ts --silent=false --reporter=verbose",
     "test:postgres": "bash packages/db/test-postgres.sh",
     "test:e2e": "playwright test",

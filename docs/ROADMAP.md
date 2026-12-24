@@ -32,6 +32,10 @@ Satu perubahan kecil yang bisa diuji per PR. Tabel menunjukkan dependensi dan bu
 
 Sejak PR #5, gunakan main sebagai dasar pengembangan dan target PR produk.
 
+## M14.15 · Peran dan penerbitan kampus
+
+F14/F18: pemetaan peran aplikasi Clerk, MFA server, API publikasi persisten, mitra tanpa akun, lowongan redirect dan pengumuman publik tersedia secara lokal. Panduan aktivasi ada di [peran Clerk](CLERK-ROLES.md). Lanjutan: tentukan akun admin/institusi, uji Clerk nyata, migrasi database terisolasi dan koneksi Worker, serta UI koreksi/penarikan sebelum operasional mandiri. Produksi belum diaktifkan.
+
 ## M14.9 · Kesiapan integrasi
 
 Katalog berpaginasi, proyeksi portal, pencabutan akses, pilihan storage privat, pelaporan galat terbatas dan konfigurasi staging tersedia di main. Lihat HANDOFF.md untuk batas verifikasi. Pilot tetap menunggu keputusan institusi. Aktivasi autentikasi, verifikasi koneksi Worker, pemindai dan Sentry, uji beban dan latihan pemulihan staging mendahului pengolahan data mahasiswa.

@@ -1,5 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { readProfile, readWorkspace, saveProfile } from "../apps/web/src/personal-client";
+import {
+  publishCampus,
+  readProfile,
+  readWorkspace,
+  saveProfile,
+} from "../apps/web/src/personal-client";
 
 const first = {
   data: {
@@ -23,6 +28,23 @@ function setup() {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("private profile transport", () => {
+  it("prevents a stale publishing form from writing as another account", async () => {
+    const fetcher = setup();
+    fetcher.mockResolvedValue(
+      response({ userId: second.data.id, role: "campus_admin", mfa: true, campuses: [] }),
+    );
+    await expect(
+      publishCampus(
+        first.data.id,
+        first.data.id,
+        { kind: "announcement", title: "Info", body: "Sample", reason: "Approved" },
+        crypto.randomUUID(),
+        signal(),
+      ),
+    ).rejects.toMatchObject({ kind: "session" });
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(fetcher.mock.calls[0]?.[1]?.method).not.toBe("POST");
+  });
   it("rejects absent sessions without issuing a request", async () => {
     const fetcher = setup();
     vi.stubGlobal("window", {});

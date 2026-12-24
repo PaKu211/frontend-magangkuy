@@ -4,6 +4,10 @@ Versi 2 · Portal mahasiswa ITTS · [Token CSS](docs/tokens.css) menjadi sumber 
 
 ## Prinsip interaksi
 
+Penerbitan kampus: `/publikasi` memakai formulir satu kolom dengan label eksplisit, state memuat/gagal/sukses, ringkasan galat yang menerima fokus, dan tombol publikasi yang menjelaskan visibilitas publik. `/pengumuman` menampilkan institusi, waktu WIB dan teks biasa. Peran yang tidak berhak mendapat penjelasan tanpa formulir. Komponen mengikuti token yang ada dan lebar 320–1440 px.
+
+`/portal` memakai judul, penjelasan dan kartu tindakan berbeda untuk tiga peran. Navigasi publik tetap tersedia; menu istimewa hanya tampil bila role dan membership cocok. Status belum ditetapkan, membership tidak aktif, layanan gagal dan sesi berubah ditampilkan eksplisit dengan tindakan masuk/muat ulang. Tidak ada pilihan “masuk sebagai admin” yang dapat menaikkan hak pengguna.
+
 1. Tampilkan tindakan terdekat. Beranda mendahulukan jadwal hari ini sebelum statistik.
 2. Nyatakan sumber. Pisahkan “Dicatat sendiri”, “Diperbarui mitra” dan “Mitra kampus” karena ketiganya menjawab pertanyaan berbeda.
 3. Tampilkan ketidakpastian. Tanpa nominal berarti “Belum disebutkan”. Gunakan “Tanpa uang saku” hanya jika dikonfirmasi.

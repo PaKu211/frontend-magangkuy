@@ -25,6 +25,10 @@ Ini rencana uji. Semua pengujian aplikasi berstatus belum dijalankan sampai ada 
 
 ## Lapisan uji
 
+Perluasan T14/T18 (F14/F18), 24 Desember 2026: `tests/publishing.test.ts` memeriksa role, MFA, origin, validasi dan idempotency key pada HTTP. `apps/api/src/session.test.ts` memeriksa klaim sesi bertanda tangan, sumber role dan umur MFA. `packages/db/publishing.test.ts` memeriksa migrasi data lama, RLS, lintas kampus, mitra tanpa akun, replay, audit atomik, pencabutan membership dan rollback. `tests/publishing.e2e.ts` memeriksa keyboard, retry dengan key sama, zona WIB, penghapusan formulir saat sesi berubah, teks pengumuman dan layar 320/1440. Bukti aktual ada di HANDOFF; MFA browser dan respons API pada tes e2e bersifat sintetis.
+
+Portal peran: `tests/core.test.ts` memeriksa `/me/access` mengambil role dari sesi dan membership database, menolak role tulis/query, akun tidak aktif dan sesi kosong, serta berjalan tanpa flag penerbitan. `tests/role-portal.e2e.ts` memeriksa menu tiga peran, membership kosong, pergantian sesi, kegagalan API, keyboard dan overflow. Tes publikasi juga memastikan kampus/jenis pilihan tetap benar setelah menyimpan dua mitra berurutan.
+
 - Vitest menguji transisi, batas waktu, validasi, parser dan DTO. Integrasi memakai PostgreSQL sungguhan sementara, role runtime nonpemilik, pool lintas akun dan transaksi rollback.
 - Playwright menjalankan T01–T18 sesuai modul aktif. N01, N03, N08 meliputi performa, keyboard dan perangkat nyata. N02 dan N06 memerlukan staging. N04 dan N07 menguji isolasi dan gangguan layanan. N05 mengikuti [runbook](OPERATIONS.md).
 - Grid katalog menahan 12 placeholder saat halaman pertama dimuat, lalu menggantinya dengan 12 hasil. Navigasi ponsel memakai kisi empat kolom dua baris; tes e2e memeriksa jumlah placeholder, kestabilan baris sesudah font dimuat, dan overflow horizontal.

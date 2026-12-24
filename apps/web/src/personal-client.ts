@@ -5,6 +5,13 @@ import {
   profileResponse,
 } from "@mk/contracts";
 import { workspaceApplicationPage, workspaceDocumentList } from "@mk/contracts/personal";
+import {
+  type Publication,
+  portalAccess,
+  publication,
+  publicationReceipt,
+  publishingContext,
+} from "@mk/contracts/publishing";
 
 declare global {
   interface Window {
@@ -54,7 +61,7 @@ async function request(
         ? "session"
         : response.status === 403
           ? "access"
-          : response.status === 412
+          : response.status === 412 || response.status === 409
             ? "conflict"
             : "service";
     throw new PersonalClientError(kind);
@@ -75,6 +82,35 @@ function parse<T>(
 
 export async function readProfile(signal: AbortSignal): Promise<ProfileResponse> {
   return parse(profileResponse, await request("me", await session(signal), signal));
+}
+
+export async function readPublishing(signal: AbortSignal) {
+  return parse(publishingContext, await request("me/publishing", await session(signal), signal));
+}
+
+export async function readAccess(signal: AbortSignal) {
+  return parse(portalAccess, await request("me/access", await session(signal), signal));
+}
+
+export async function publishCampus(
+  userId: string,
+  campus: string,
+  input: Publication,
+  key: string,
+  signal: AbortSignal,
+) {
+  const body = parse(publication, input);
+  const token = await session(signal);
+  const context = parse(publishingContext, await request("me/publishing", token, signal));
+  if (context.userId !== userId) throw new PersonalClientError("session");
+  return parse(
+    publicationReceipt,
+    await request(`campuses/${encodeURIComponent(campus)}/publications`, token, signal, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Idempotency-Key": key },
+      body: JSON.stringify(body),
+    }),
+  );
 }
 
 export async function saveProfile(

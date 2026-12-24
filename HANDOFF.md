@@ -2,6 +2,20 @@
 
 ## Status terbaru · audit layanan, profil dan identitas ITTS
 
+### Portal tiap peran, blueprint database dan penerbitan kampus · 24 Desember 2026
+
+Basis main `a26c426`. F14/F18 diperluas: admin kampus dapat membuat pengumuman publik dan lowongan redirect titipan mitra, termasuk registrasi organisasi mitra tanpa akun. Kontrak, kebutuhan, database, QA dan desain diperbarui bersamaan. UI tersedia di `/publikasi` dan `/pengumuman`; API utama memakai penyimpanan PostgreSQL melalui migrasi `packages/db/014_campus_publishing.sql`. Worker demo khusus katalog tidak otomatis mendapat endpoint ini.
+
+- Peran aplikasi `student`, `campus_admin`, `company` berasal dari klaim Clerk `mk_role`, dengan keanggotaan/assignment database tetap menentukan cakupan. Bukan custom Organization Roles; konektor tidak mendukung pembuatan katalog role tersebut. Panduan operator dan pemetaan ada di [peran Clerk](docs/CLERK-ROLES.md).
+- Perubahan remote yang benar-benar dilakukan hanya pada Clerk **development**: klaim `mk_role` dari `user.public_metadata.magangkuy_role`, serta opsi authenticator app dan backup codes. Konfigurasi dibaca, dipreview dry-run, diterapkan, lalu dibaca ulang. Tidak menetapkan metadata peran pada akun pengguna mana pun.
+- Publikasi memerlukan admin aktif pada kampus terkait, klaim admin, MFA faktor kedua kurang dari 10 menit, alasan, audit atomik dan idempotensi. Mitra tanpa akun menggunakan pendaftaran eksternal HTTPS; tidak menerima CV lewat Magangkuy. UI membuang formulir saat sesi berubah dan mempertahankan isian pada kegagalan jaringan.
+- `/portal` kini punya kartu/navigasi khusus siswa, admin kampus dan perusahaan berdasarkan `/me/access`; membership diambil dari database, akses objek tetap dicek API. Diagram ERD, matriks, sequence dan rekomendasi ada di `docs/PORTAL-BLUEPRINT.md`. Panduan clone dan batas perpindahan akun/data ada di `docs/DEVELOPMENT-TRANSFER.md`.
+- Koreksi readiness katalog 12 → 18 dari pekerjaan sebelumnya tetap disertakan.
+
+**Verifikasi aktual:** test restore dengan migrasi 014 lulus satu kasus. Tes terarah akhir lima file lulus 39 kasus. Typecheck dan build Vite lulus. Empat belas tes Playwright portal/publikasi pada 320/1440 lulus; mencakup tiga role, membership hilang, retry, pergantian sesi, keyboard dan overflow. Build browser perlu dibuat ulang sebelum Playwright. `python3 tools/check_docs.py` lulus 19 dokumen. Biome pada file implementasi lulus setelah impor disusun.
+
+**Batas / lanjutan:** belum ada instance Clerk production, penetapan akun admin/institusi, migrasi remote atau deploy. Belum membuktikan sesi/MFA Clerk nyata maupun koneksi tulis Worker–PostgreSQL; native PostgreSQL masih perlu runner yang mendukung. Portal simulasi lama dan data tracker per tab belum dimigrasi ke akun. Publikasi baru tambah-saja; koreksi/penarikan UI perlu tindak lanjut sebelum operasional mandiri. Kegagalan e2e baseline lama belum ditangani dalam irisan ini. `npm run check` tidak dijalankan. Rollback database dijelaskan di DATABASE; rollback konfigurasi Clerk menghapus klaim tambahan dan mengembalikan opsi MFA ke konfigurasi sebelumnya setelah memeriksa dampak pengguna.
+
 ### Penyegaran UI/UX, palet biru laut–teal, Kanban, cadangan dan pratinjau dokumen · 24 Desember 2026
 
 Pembaruan frontend lokal untuk alur simulasi per tab (`sessionStorage` tetap tidak berubah; tidak ada aktivasi produksi, layanan berbayar atau perubahan backend/DB):

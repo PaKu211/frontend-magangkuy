@@ -80,6 +80,7 @@ query -f 010_catalog_search.sql
 query -f 011_portals.sql
 query -f 012_identity_plan.sql
 query -f 013_internal_requests.sql
+query -f 014_campus_publishing.sql
 query <<'SQL'
 BEGIN;
 SELECT id AS student FROM mk.users WHERE display_name='A' \gset
@@ -135,6 +136,7 @@ query -d mk_recovery -f staging/demo.sql -f staging/014_demo_briefs.sql
 [[ $(query -d mk_recovery -c "SELECT count(DISTINCT description) FROM mk.published_catalog WHERE company='Studio Karsa Demo'") = 24 ]]
 sed "s/undo constant boolean := false/undo constant boolean := true/" staging/014_demo_briefs.sql | query -d mk_recovery
 [[ $(query -d mk_recovery -c "SELECT count(*) FROM mk.published_catalog WHERE company='Studio Karsa Demo' AND benefits IS NULL AND title LIKE '% · Tim %'") = 24 ]]
+query -f rollback/014_campus_publishing.sql -f 014_campus_publishing.sql -f rollback/014_campus_publishing.sql
 query -f rollback/013_internal_requests.sql -f 013_internal_requests.sql -f rollback/013_internal_requests.sql
 query -f rollback/012_identity_plan.sql -f 012_identity_plan.sql -f rollback/012_identity_plan.sql
 query -f rollback/011_portals.sql -f 011_portals.sql -f rollback/011_portals.sql

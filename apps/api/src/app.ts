@@ -1,5 +1,6 @@
 import { health, healthPath, profileInput } from "@mk/contracts";
 import { monitor } from "@mk/contracts/monitor";
+import { portalAccess } from "@mk/contracts/publishing";
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { type CampusPort, campusRoutes } from "./campus";
@@ -9,6 +10,7 @@ import { type ImportBudget, importRoutes } from "./imports";
 import { type PartnerPort, partnerRoutes } from "./partner";
 import { personalRoutes } from "./personal";
 import { profile } from "./profile";
+import { publishingRoutes } from "./publishing";
 import { authenticate, type Config } from "./session";
 
 const patch = profileInput.partial().refine((v) => Object.keys(v).length > 0);
@@ -50,7 +52,10 @@ export function createApp(
     "/api/v1/me",
     bodyLimit({ maxSize: 4096, onError: (c) => c.json({ error: { code: "TOO_LARGE" } }, 413) }),
   );
-  app.on(["GET", "PATCH"], "/api/v1/me", async (c) => {
+  app.on(["GET", "PATCH"], ["/api/v1/me", "/api/v1/me/access"], async (c) => {
+    c.header("Cache-Control", "private, no-store");
+    const access = c.req.path === "/api/v1/me/access";
+    if (access && c.req.method !== "GET") return c.notFound();
     const fail = (code: string, status: 400 | 401 | 403 | 412 | 415 | 422 | 428 | 503) =>
       c.json({ error: { code } }, status);
     const config = c.env ?? {};
@@ -89,6 +94,15 @@ export function createApp(
       const result = await lookup(url, identity, change);
       if (result === "denied") return fail("FORBIDDEN", 403);
       if (result === "conflict") return fail("VERSION_CONFLICT", 412);
+      if (access)
+        return c.json(
+          portalAccess.parse({
+            userId: result.data.id,
+            role: identity.role ?? null,
+            mfa: identity.mfa === true,
+            memberships: result.data.memberships,
+          }),
+        );
       c.header("ETag", `"${result.version}"`);
       return c.json(result);
     } catch {
@@ -100,6 +114,7 @@ export function createApp(
   app.route("/api/v1", personalRoutes(verify, !!partners));
   app.route("/api/v1", partnerRoutes(verify, partners));
   app.route("/api/v1", campusRoutes(verify, campus));
+  app.route("/api/v1", publishingRoutes(verify));
   app.notFound((c) => c.json({ error: { code: "NOT_FOUND" } }, 404));
   return app;
 }

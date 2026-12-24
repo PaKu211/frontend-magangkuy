@@ -1,0 +1,70 @@
+.publishingPage {
+  max-width: 850px;
+  padding-block: 32px;
+  overflow-wrap: anywhere;
+}
+.publishingPage nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.publishingPage h1 {
+  font-size: clamp(1.7rem, 5vw, 2.5rem);
+}
+.publishingPage a {
+  color: var(--mk-brand);
+  text-decoration: underline;
+}
+.publishingForm,
+.announcement {
+  padding: 24px;
+  margin-block: 24px;
+  background: white;
+  border: 1px solid var(--mk-divider);
+  border-radius: 16px;
+}
+.publishingForm fieldset,
+.publishingFields {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+.publishingForm fieldset {
+  border: 0;
+  padding: 16px 0;
+}
+.publishingForm label {
+  display: grid;
+  gap: 8px;
+  font-weight: 600;
+}
+.publishingForm input,
+.publishingForm textarea,
+.publishingForm select {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  padding: 12px;
+  border: 1px solid var(--mk-muted);
+  border-radius: 8px;
+  background: white;
+  color: var(--mk-ink);
+  font: inherit;
+}
+.publishingPage button {
+  min-height: 44px;
+  white-space: normal;
+}
+.publishingPage [role="alert"] {
+  color: var(--mk-danger);
+}
+.announcementBody {
+  white-space: pre-wrap;
+}
+@media (max-width: 480px) {
+  .publishingForm,
+  .announcement {
+    padding: 16px;
+  }
+}
