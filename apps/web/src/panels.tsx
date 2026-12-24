@@ -22,6 +22,7 @@ import {
   X,
 } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
+import { JobCover } from "./job-cover";
 
 const icons = [Orbit, Layers, Boxes, Sprout, Sun, ShieldCheck];
 export function Logo({ j }: { j: Pick<Job, "logo"> }) {
@@ -207,6 +208,7 @@ export function Filters({
 export function Details({ j }: { j: Job }) {
   return (
     <div className="panelbody detail">
+      <JobCover src={j.coverImage} field={j.field} company={j.company} size="detail" />
       <div className="identity">
         <Logo j={j} />
         <div>

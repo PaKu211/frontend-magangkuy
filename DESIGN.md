@@ -52,11 +52,11 @@ Urutan tetap Beranda, Jelajah, Tersimpan, Lamaran, Profil. Pengunjung mulai di J
 | /jelajah | Kolom cari, filter aktif dan hapus semua, jumlah hasil, urutkan, kartu. Simpan parameter di URL kecuali data privat |
 | /lowongan/:id | Posisi, organisasi, verifikasi, tenggat, mode, kompensasi, tugas, persyaratan, sumber, tanggal periksa, laporkan. CTA mengikuti channel |
 | /tersimpan | Urutkan tenggat terdekat, kelompok kedaluwarsa, lepaskan dengan urungkan. Tampilkan dampak pada pengingat |
-| /lamaran | Tab aktif dan arsip, filter tahap, tambah eksternal. Daftar default, alternatif Kanban setelah pilot |
-| /lamaran/baru | Posisi dan perusahaan, sumber, sudah melamar, tanggal bersyarat, tenggat, catatan. Impor teks berada di panel opsional |
+| /lamaran | Tab aktif dan arsip, pengalih tampilan Daftar atau Papan tahap (Kanban 6 kolom), filter tahap/sumber, tambah eksternal, serta modal Cadangan (ekspor CSV/JSON dan impor JSON tervalidasi) |
+| /lamaran/baru | Posisi dan perusahaan, sumber, sudah melamar, tanggal bersyarat, tenggat, sampul default atau foto kustom opsional (`https://` atau lokal ≤ 400 KB), catatan. Impor teks berada di panel opsional |
 | /lamaran/:id | Status dan asal, tindakan berikut, timeline, lampiran, catatan privat, arsip. Bedakan tarik dan arsip |
 | /ajukan/:id | Tinjau penerima dan versi PDF, persetujuan tidak tercentang, Kirim lamaran, bukti dengan nomor dan lihat riwayat |
-| /dokumen | M10 simulasi menempatkan Dokumen di menu kelima selama Profil ditunda. Kategori di kiri pada desktop atau kisi dua kolom di ponsel. Riwayat versi menandai pemakaian di lamaran |
+| /dokumen | M10 simulasi menempatkan Dokumen di menu kelima selama Profil ditunda. Kategori di kiri pada desktop atau kisi dua kolom di ponsel. Riwayat versi menampilkan badge `v{n}`, `Terbaru`, pemakaian di lamaran, serta modal Pratinjau PDF (ringkasan dokumen atau iframe PDF asli) |
 | /profil | Identitas, dokumen, pengingat, privasi, ekspor, keluar. Pisahkan penghapusan akun |
 | /mitra | Pilih organisasi, draf posisi, status moderasi, kandidat yang ditugaskan, perubahan tahap dengan ringkasan |
 | /kampus | Antrean verifikasi, laporan, keputusan dengan alasan, ringkasan agregat dan jejak audit sesuai izin |
@@ -93,9 +93,9 @@ Urutan tetap Beranda, Jelajah, Tersimpan, Lamaran, Profil. Pengunjung mulai di J
 
 ### Identitas ITTS
 
-[Situs publik ITTS](https://www.itts.ac.id/) ditinjau langsung: biru dominan dan toska pada identitas kampus menjadi arah palet. Brand utama Magangkuy memakai `#1555b6`, navy `#103673`, aksen `#bdeee8`, serta latar `#f5f8fc`. Biru utama diperdalam agar teks putih terbaca. Status sukses tetap hijau dan peringatan tetap memiliki warna semantik sendiri.
+[Situs publik ITTS](https://www.itts.ac.id/) ditinjau sebagai arah identitas awal; pada 24 Desember 2026 palet diperbarui ke kombinasi biru laut–teal di [token CSS](docs/tokens.css): utama `--mk-brand` (`#105d77`), hover `--mk-hover` (`#003f64`), tekan/navy `--mk-pressed` (`#023263`), teal `--mk-teal` (`#019a9f`), aksen `--mk-accent` (`#d8ffff`), tint `--mk-tint` (`#ebf9fa`), dan kanvas `--mk-canvas` (`#f3f9fa`). Teks utama memakai `--mk-ink` (`#0a223c`) dan sekunder `--mk-muted` (`#456074`). Seluruh pasangan warna teks di atas permukaan tetap menjaga rasio kontras ≥4,5:1 dan kontrol ≥3:1.
 
-Pita identitas menampilkan ITTS dan nama lengkap Institut Teknologi Tangerang Selatan, disertai akses Panduan magang. Ilustrasi perjalanan memakai palet yang serasi. Penyebutan kampus adalah konteks produk yang diminta pemilik, bukan pengesahan adopsi institusi. Logo resmi tidak digambar ulang; aset resmi dan pedoman penggunaan dapat ditambahkan setelah disediakan kampus.
+Pita identitas menampilkan ITTS dan nama lengkap Institut Teknologi Tangerang Selatan, disertai akses Panduan magang. Ilustrasi perjalanan memakai palet biru laut–teal yang serasi. Penyebutan kampus adalah konteks produk yang diminta pemilik, bukan pengesahan adopsi institusi. Logo resmi tidak digambar ulang; aset resmi dan pedoman penggunaan dapat ditambahkan setelah disediakan kampus.
 
 Profil di `/ruang-kerja` menempatkan formulir di kiri dan status layanan di kanan; layar kecil menjadi satu kolom. Konflik memperlihatkan versi terbaru di samping isian yang dipertahankan. Ketersediaan dokumen/lamaran dinyatakan per modul, tanpa menjadikan gangguan opsional sebagai kegagalan seluruh profil. Bukti responsif ada dalam `docs/screens/guide-390.png`, `guide-1440.png`, `profile-390.png` dan `profile-1440.png`.
 

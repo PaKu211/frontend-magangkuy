@@ -162,3 +162,12 @@ Verifikasi staging HTTPS mencakup 24 posisi unik tanpa draf, pemuatan 18 lalu 6,
 2. Jalankan pnpm test:postgres dengan utilitas PostgreSQL termasuk pg_dump, createdb dan pg_restore di PATH. Dua aktor sintetis menguji penolakan lintas akun. Ubah satu byte tanpa mengubah ukuran, pastikan tiket ditolak, pulihkan salinan dan coba tiket lama lalu tiket baru. Respons pemindai 503 menghasilkan blocked. Penghapusan gagal dilanjutkan oleh sweep. Transport REST dan pemindai disimulasikan. Restore database membandingkan ID, pemilik, status, ukuran dan digest, lalu menguji perubahan konten staging dan rollback pada salinan.
 3. Hanya di runner privat yang telah diberi SUPABASE_STORAGE_SECRET proyek demo melalui secret manager, jalankan MK_STORAGE_PROBE=synthetic-only pnpm exec vitest run tests/storage-staging.test.ts. Uji ini menulis satu PDF sintetis dengan UUID acak, menolak timpa, membandingkan digest, menghapus objek dan memeriksa ketidakhadirannya. Tanpa opsi tersebut tes dilewati. Jika koneksi terputus saat pembuatan, periksa objek sisa sesuai panduan operasi. Uji ini terpisah dari pemindai dan identitas.
 4. Jalankan node tools/check-demo.mjs untuk 12 permintaan serial. Catat median dan maksimum delapan pembacaan katalog, tanpa menyimpulkan kapasitas pilot. Periksa juga SQL, tombol tenggat tujuh hari, dan pengingat pada tampilan ponsel.
+
+## M14.14 · Verifikasi UI/UX lokal
+
+Pada 24 Desember 2026 dijalankan verifikasi frontend lokal dengan data sintetis (`sessionStorage` per tab):
+
+- `npx tsx --test apps/web/src/backup.test.ts apps/web/src/job-media.test.ts apps/web/src/login-validation.test.ts`: 17/17 lulus (round-trip cadangan JSON beserta `coverImage`, penolakan format/tautan tidak aman, gabungkan/ganti semua tanpa duplikat, pengelompokan Kanban, filter dinamis, validasi login).
+- `npx vitest run tests/core.test.ts`: 20/20 lulus (termasuk paginasi `nextCursor` untuk 18 lowongan sintetis).
+- Pemeriksaan visual dan responsif `playwright-cli` pada `1440×900`, `390×844` dan `320×740`: filter cepat **Berbayar** (18 → 16 lowongan), tampilan **Papan tahap** 6 kolom (aksi cepat `Wawancara` → `Ke Penawaran`), modal **Cadangan**, modal **Pratinjau PDF** (CV v1), dan halaman **Notifikasi**. Nol error konsol dan nol luapan horizontal (`scrollWidth === innerWidth`).
+- Build produksi dan lint Biome lulus dengan 0 error (17 peringatan `noDescendingSpecificity` CSS lama). Pengujian ini belum mencakup Clerk backend nyata, PostgreSQL native, scanner PDF produksi atau staging deployment.

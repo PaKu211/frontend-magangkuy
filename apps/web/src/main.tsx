@@ -32,6 +32,8 @@ import {
 } from "lucide-react";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
+import { JobCover } from "./job-cover";
+import { dynamicFacetOptions } from "./job-media";
 import {
   Company,
   Compare,
@@ -57,6 +59,7 @@ const Home = lazy(() => import("./home"));
 const Workspace = lazy(() => import("./workspace"));
 const Guide = lazy(() => import("./guide"));
 const Auth = lazy(() => import("./auth"));
+const LoginPage = lazy(() => import("./login-page"));
 const Tracker = lazy(() => import("./tracker").then((m) => ({ default: m.Tracker })));
 const storeKey = "mk:example:saved:v1";
 const loadingSlots = Array.from({ length: 12 }, (_, index) => `catalog-skeleton-${index}`);
@@ -247,6 +250,8 @@ function App() {
     document.title = `${detail?.title ?? section} · Magangkuy`;
   }, [detail?.title, section]);
   const filters = keys.flatMap((k) => p.getAll(k).map((v) => ({ k, v })));
+  const quickModes = dynamicFacetOptions(jobs, "mode", remote ? page.facets : undefined);
+  const quickFields = dynamicFacetOptions(jobs, "field", remote ? page.facets : undefined);
   const q = p.get("q") ?? "";
   function go(path: string, replace = false, fromList = false) {
     const next = new URL(path, location.origin);
@@ -364,11 +369,9 @@ function App() {
             </button>
           </nav>
           <div className="topActions">
-            {import.meta.env.VITE_CLERK_PUBLISHABLE_KEY && (
-              <a href="/masuk" className="lightAction">
-                Akun
-              </a>
-            )}
+            <a href="/masuk" className="loginNavBtn">
+              Masuk
+            </a>
             <button
               type="button"
               className="bell"
@@ -443,55 +446,101 @@ function App() {
         </Suspense>
       ) : (
         <main className="wrap">
-          <section className="hero">
-            <span className="catalogEyebrow">
-              {collection ? "PILIHAN MAGANGMU" : "TEMUKAN LANGKAH BERIKUTNYA"}
-            </span>
-            <h1>{collection ? "Lowongan tersimpan" : "Cari tempat magangmu"}</h1>
-            <p>
-              {collection
-                ? "Pilihanmu tersimpan selama tab ini terbuka."
-                : "Simpan pilihanmu, bandingkan fasilitas, lalu siapkan lamaran."}
-            </p>
-            <div className="search">
-              <Search />
-              <input
-                maxLength={160}
-                type="search"
-                aria-label="Cari lowongan"
-                placeholder="Posisi, keahlian, atau kota"
-                value={q}
-                onChange={(e) => change("q", e.target.value)}
-              />
-              <button type="button" className="primary" onClick={() => setPanel("filters")}>
-                <SlidersHorizontal />
-                Filter{filters.length > 0 ? ` (${filters.length})` : ""}
-              </button>
+          <section className={collection ? "hero heroSaved" : "hero heroShowcase"}>
+            <div className="heroCopy">
+              <span className="catalogEyebrow">
+                {collection ? "PILIHAN MAGANGMU" : "TEMUKAN LANGKAH BERIKUTNYA"}
+              </span>
+              <h1>{collection ? "Lowongan tersimpan" : "Cari tempat magangmu"}</h1>
+              <p>
+                {collection
+                  ? "Pilihanmu tersimpan selama tab ini terbuka. Tandai atau siapkan lamaran kapan saja."
+                  : "Bandingkan uang saku, sistem kerja, dan tenggat pendaftaran dalam satu katalog terstruktur."}
+              </p>
+              <div className="search">
+                <Search aria-hidden="true" />
+                <input
+                  maxLength={160}
+                  type="search"
+                  aria-label="Cari lowongan"
+                  placeholder="Posisi, keahlian, atau kota"
+                  value={q}
+                  onChange={(e) => change("q", e.target.value)}
+                />
+                <button type="button" className="primary" onClick={() => setPanel("filters")}>
+                  <SlidersHorizontal aria-hidden="true" />
+                  Filter{filters.length > 0 ? ` (${filters.length})` : ""}
+                </button>
+              </div>
             </div>
+            {!collection && (
+              <div className="heroMedia" aria-hidden="true">
+                <img src="/hero-campus.jpg" alt="" referrerPolicy="no-referrer" />
+              </div>
+            )}
           </section>
           <div className="quick">
-            {["Remote", "Hybrid", "Onsite"].map((m) => (
+            {(quickModes.length ? quickModes : ["Remote", "Hybrid", "Onsite"]).map((m) => (
               <button
                 key={m}
                 type="button"
                 aria-pressed={p.has("mode", m)}
                 onClick={() => params(flip(p, "mode", m))}
               >
-                {p.has("mode", m) && <Check />}
+                {p.has("mode", m) && <Check aria-hidden="true" />}
                 {m}
               </button>
             ))}
-            {live && !p.has("deadline") && (
-              <button
-                type="button"
-                aria-label="Tutup dalam 7 hari"
-                onClick={() => change("deadline", "soon")}
-              >
-                <Clock3 />≤ 7 hari
-              </button>
+            {!collection &&
+              quickFields.map((field) => (
+                <button
+                  key={field}
+                  type="button"
+                  aria-pressed={p.has("field", field)}
+                  onClick={() => params(flip(p, "field", field))}
+                >
+                  {p.has("field", field) && <Check aria-hidden="true" />}
+                  {field}
+                </button>
+              ))}
+            {!collection && (
+              <>
+                <button
+                  type="button"
+                  aria-pressed={p.has("payType", "paid")}
+                  onClick={() => params(flip(p, "payType", "paid"))}
+                >
+                  {p.has("payType", "paid") ? (
+                    <Check aria-hidden="true" />
+                  ) : (
+                    <Wallet aria-hidden="true" />
+                  )}
+                  Berbayar
+                </button>
+                <button
+                  type="button"
+                  aria-label="Tutup dalam 7 hari"
+                  aria-pressed={p.has("deadline", "soon")}
+                  onClick={() => params(flip(p, "deadline", "soon"))}
+                >
+                  {p.has("deadline", "soon") ? (
+                    <Check aria-hidden="true" />
+                  ) : (
+                    <Clock3 aria-hidden="true" />
+                  )}
+                  ≤ 7 hari
+                </button>
+              </>
             )}
             {filters
-              .filter((f) => f.k !== "mode")
+              .filter(
+                (f) =>
+                  f.k !== "mode" &&
+                  (collection ||
+                    (f.k !== "field" &&
+                      !(f.k === "payType" && f.v === "paid") &&
+                      !(f.k === "deadline" && f.v === "soon"))),
+              )
               .map(({ k, v }) => (
                 <button
                   key={k + v}
@@ -569,86 +618,97 @@ function App() {
                   const picked = compared.includes(j.id);
                   const entry = entries.get(j.id);
                   return (
-                    <article key={j.id}>
-                      <div className="identity">
-                        <Logo j={j} />
-                        <div>
-                          <h3>
-                            <a
-                              ref={(link) => {
-                                if (link && focusAfterLoad.current === j.id) {
-                                  focusAfterLoad.current = undefined;
-                                  link.focus();
-                                }
-                              }}
-                              href={href}
-                              onClick={(e) => {
-                                if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
-                                e.preventDefault();
-                                go(href + (live ? url.search : ""), false, true);
-                              }}
-                            >
-                              {j.title}
-                            </a>
-                          </h3>
-                          <Company j={j} />
+                    <article key={j.id} className="jobCard">
+                      <JobCover
+                        src={j.coverImage}
+                        field={j.field}
+                        company={j.company}
+                        size="card"
+                      />
+                      <div className="cardBody">
+                        <div className="identity">
+                          <Logo j={j} />
+                          <div>
+                            <h3>
+                              <a
+                                ref={(link) => {
+                                  if (link && focusAfterLoad.current === j.id) {
+                                    focusAfterLoad.current = undefined;
+                                    link.focus();
+                                  }
+                                }}
+                                href={href}
+                                onClick={(e) => {
+                                  if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+                                  e.preventDefault();
+                                  go(href + (live ? url.search : ""), false, true);
+                                }}
+                              >
+                                {j.title}
+                              </a>
+                            </h3>
+                            <Company j={j} />
+                          </div>
+                          <Save j={j} active={saved.includes(j.id)} toggle={() => save(j.id)} />
                         </div>
-                        <Save j={j} active={saved.includes(j.id)} toggle={() => save(j.id)} />
-                      </div>
-                      <div className="meta">
-                        <span>
-                          <MapPin />
-                          {j.city}
-                        </span>
-                        <span>
-                          <Clock3 />
-                          {j.durationWeeks
-                            ? `${j.durationWeeks} minggu`
-                            : "Durasi belum disebutkan"}
-                        </span>
-                        <b>{j.mode}</b>
-                      </div>
-                      <div className="pay">
-                        <Wallet />
-                        {money(j)}
-                      </div>
-                      <div className="tags">
-                        {j.skills.map((s) => (
-                          <span key={s}>{s}</span>
-                        ))}
-                      </div>
-                      <div className="bottom">
-                        <Due j={j} />
-                        <button
-                          type="button"
-                          aria-pressed={picked}
-                          disabled={!picked && compared.length === 3}
-                          aria-label={`Bandingkan ${j.title}`}
-                          onClick={() => compare(j.id)}
-                        >
-                          {picked ? <Check /> : <Columns2 />}
-                          {picked ? "Dipilih" : "Bandingkan"}
-                        </button>
-                      </div>
-                      {entry && (
-                        <button
-                          className="resumeJob"
-                          type="button"
-                          onClick={() => go(`/lamaran/${j.id}`)}
-                        >
-                          {entry.archived ? "Arsip" : stages[current(entry)]} · Lihat lamaran{" "}
-                          <ArrowRight />
-                        </button>
-                      )}
-                      {collection &&
-                        center.list.some(
-                          (t) => t.key === `job:${j.id}` && allowed(t, "apply", Date.now()),
-                        ) && (
-                          <button type="button" onClick={() => go(`/notifikasi?buat=job:${j.id}`)}>
-                            <BellPlus />
-                            Atur pengingat
+                        <div className="meta">
+                          <span>
+                            <MapPin aria-hidden="true" />
+                            {j.city}
+                          </span>
+                          <span className="metaSep" aria-hidden="true">
+                            ·
+                          </span>
+                          <span>
+                            <Clock3 aria-hidden="true" />
+                            {j.durationWeeks ? `${j.durationWeeks} minggu` : "Durasi terbuka"}
+                          </span>
+                          <span className="metaSep" aria-hidden="true">
+                            ·
+                          </span>
+                          <span className="metaMode">{j.mode}</span>
+                        </div>
+                        <div className="pay amount">
+                          <Wallet aria-hidden="true" />
+                          {money(j)}
+                        </div>
+                        <div className="tags">{j.skills.join(" · ")}</div>
+                        <div className="bottom">
+                          <Due j={j} />
+                          <button
+                            type="button"
+                            aria-pressed={picked}
+                            disabled={!picked && compared.length === 3}
+                            aria-label={`Bandingkan ${j.title}`}
+                            onClick={() => compare(j.id)}
+                          >
+                            {picked ? <Check /> : <Columns2 />}
+                            {picked ? "Dipilih" : "Bandingkan"}
+                          </button>
+                        </div>
+                        {entry && (
+                          <button
+                            className="resumeJob"
+                            type="button"
+                            onClick={() => go(`/lamaran/${j.id}`)}
+                          >
+                            {entry.archived ? "Arsip" : stages[current(entry)]} · Lihat lamaran{" "}
+                            <ArrowRight />
                           </button>
                         )}
+                        {collection &&
+                          center.list.some(
+                            (t) => t.key === `job:${j.id}` && allowed(t, "apply", Date.now()),
+                          ) && (
+                            <button
+                              type="button"
+                              onClick={() => go(`/notifikasi?buat=job:${j.id}`)}
+                            >
+                              <BellPlus />
+                              Atur pengingat
+                            </button>
+                          )}
+                      </div>
                     </article>
                   );
                 })}
@@ -818,21 +878,32 @@ if (import.meta.env.MODE === "demo") {
 }
 const root = document.getElementById("root");
 if (root) {
-  const application = location.pathname.startsWith("/akun/") ? (
-    <Suspense fallback={<p role="status">Memuat ruang akun…</p>}>
-      <Account />
-    </Suspense>
-  ) : ["/kampus", "/mitra", "/simulasi-internal"].includes(location.pathname) ? (
-    <Suspense fallback={<p role="status">Memuat ruang simulasi…</p>}>
-      {location.pathname === "/kampus" ? (
-        <Campus />
-      ) : (
-        <Partner student={location.pathname === "/simulasi-internal"} />
-      )}
-    </Suspense>
-  ) : (
-    <App />
-  );
+  const application =
+    location.pathname === "/masuk" && !import.meta.env.VITE_CLERK_PUBLISHABLE_KEY ? (
+      <Suspense
+        fallback={
+          <p className="wrap" role="status">
+            Memuat halaman masuk…
+          </p>
+        }
+      >
+        <LoginPage />
+      </Suspense>
+    ) : location.pathname.startsWith("/akun/") ? (
+      <Suspense fallback={<p role="status">Memuat ruang akun…</p>}>
+        <Account />
+      </Suspense>
+    ) : ["/kampus", "/mitra", "/simulasi-internal"].includes(location.pathname) ? (
+      <Suspense fallback={<p role="status">Memuat ruang simulasi…</p>}>
+        {location.pathname === "/kampus" ? (
+          <Campus />
+        ) : (
+          <Partner student={location.pathname === "/simulasi-internal"} />
+        )}
+      </Suspense>
+    ) : (
+      <App />
+    );
   createRoot(root).render(
     import.meta.env.VITE_CLERK_PUBLISHABLE_KEY ? (
       <Suspense

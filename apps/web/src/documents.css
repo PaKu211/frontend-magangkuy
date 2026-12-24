@@ -75,7 +75,7 @@
   border: 1px solid transparent;
 }
 .docChoices button[aria-pressed="true"] {
-  border-color: #72b6a7;
+  border-color: var(--mk-control);
   background: var(--tint);
 }
 .docChoices :where(button) > svg {
@@ -110,8 +110,8 @@
   color: #855203;
 }
 .docGlyph.letter {
-  background: #dff6eb;
-  color: #176748;
+  background: var(--mk-tint);
+  color: var(--mk-brand);
 }
 .docEmpty,
 .dropDoc {
@@ -144,15 +144,57 @@
 .docReady {
   font-size: 0.8rem;
   font-weight: 700;
-  color: #105247;
-  background: #d6f4e9;
+  color: var(--mk-pressed);
+  background: var(--mk-accent);
   padding: 5px 10px;
   border-radius: 24px;
   gap: 5px;
 }
-.docReady svg {
-  width: 16px;
-  height: 16px;
+.docBlocked {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--mk-danger);
+  background: #ffe9e6;
+  padding: 5px 10px;
+  border-radius: 24px;
+}
+.docReady svg,
+.docBlocked svg {
+  width: 15px;
+  height: 15px;
+}
+.versionTitleRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.versionBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--mk-pressed);
+  color: var(--mk-accent);
+  font-size: 0.76rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.versionLatest {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--mk-brand);
+  background: var(--mk-tint);
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+.versionUsed {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted);
 }
 .docRef {
   padding: 8px 10px;
@@ -270,4 +312,94 @@
   .docBox h2 {
     font-size: 1rem;
   }
+}
+.pdfPreviewBody {
+  display: grid;
+  gap: 14px;
+}
+.pdfPreviewMeta {
+  display: grid;
+  gap: 6px;
+}
+.pdfPreviewTags {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pdfModeSwitch {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  margin: 0;
+  width: fit-content;
+  background: var(--mk-canvas);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.pdfModeSwitch button {
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 7px;
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+.pdfModeSwitch button[aria-pressed="true"] {
+  background: var(--mk-pressed);
+  color: white;
+}
+.pdfSheet {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  background: white;
+  box-shadow: var(--mk-shadow);
+}
+.pdfSheetBanner {
+  padding: 28px 28px 24px;
+  background: linear-gradient(135deg, var(--mk-pressed), var(--mk-brand));
+  color: white;
+  display: grid;
+  gap: 10px;
+}
+.pdfSheetBanner span {
+  color: var(--mk-accent);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.pdfSheetBanner strong {
+  font-size: 1.7rem;
+  letter-spacing: -0.02em;
+}
+.pdfSheetContent {
+  padding: 28px;
+  display: grid;
+  gap: 14px;
+  min-height: 190px;
+  align-content: start;
+}
+.pdfSheetContent p {
+  font-size: 1rem;
+  color: var(--mk-ink);
+}
+.pdfSheetFoot {
+  padding: 14px 28px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.76rem;
+  letter-spacing: 0.06em;
+  background: var(--mk-canvas);
+}
+.pdfFrameWrap {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--mk-canvas);
+}
+.pdfFrameWrap iframe {
+  display: block;
+  width: 100%;
+  height: 460px;
+  border: 0;
 }

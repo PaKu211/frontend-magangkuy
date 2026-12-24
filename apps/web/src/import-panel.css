@@ -8,15 +8,18 @@
   justify-content: flex-start;
   gap: 14px;
   padding: 16px 20px;
-  border: 1px solid #abd4c9;
+  border: 1px solid var(--mk-divider);
 }
 .importStart > button:where(:hover) {
-  background: #d6efe6;
+  background: var(--mk-accent);
+  border-color: var(--mk-brand);
 }
-.importStart > :where(button) strong {
+.importStart > button strong {
+  display: block;
   font-size: 1rem;
+  color: var(--mk-pressed);
 }
-.importStart > :where(button span) span {
+.importStart > button span > span {
   display: block;
   font-weight: 450;
   color: var(--muted);

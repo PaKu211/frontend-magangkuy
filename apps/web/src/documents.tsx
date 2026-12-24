@@ -14,6 +14,7 @@ import {
   CheckCircle2,
   ChevronRight,
   Download,
+  Eye,
   FileText,
   FolderOpen,
   History,
@@ -23,10 +24,10 @@ import {
   Plus,
   Trash2,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { readDocs, saveDocs } from "./doc-store";
 import { date, Modal } from "./panels";
-import { download, inspectSample, samplePdf } from "./sample-pdf";
+import { download, inspectSample, sampleCopy, samplePdf } from "./sample-pdf";
 import { readEntries } from "./tab-store";
 import "./documents.css";
 
@@ -42,6 +43,96 @@ function Glyph({ kind }: { kind: Kind }) {
 }
 function size(n: number) {
   return n < 1024 ? `${n} byte` : `${(n / 1024).toFixed(1)} KiB`;
+}
+function PdfPreview({
+  version,
+  isLatest,
+  linkedCount,
+  close,
+}: {
+  version: Version;
+  isLatest: boolean;
+  linkedCount: number;
+  close: () => void;
+}) {
+  const [mode, setMode] = useState<"sheet" | "pdf">("sheet");
+  const [blobUrl, setBlobUrl] = useState<string>("");
+  useEffect(() => {
+    const url = URL.createObjectURL(
+      new Blob([samplePdf(version.kind, version.revision)], { type: "application/pdf" }),
+    );
+    setBlobUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [version.kind, version.revision]);
+  return (
+    <Modal title={`Pratinjau ${kinds[version.kind]} · v${version.revision}`} close={close} wide>
+      <div className="panelbody pdfPreviewBody">
+        <div className="pdfPreviewMeta">
+          <div className="pdfPreviewTags">
+            <span className="versionBadge">v{version.revision}</span>
+            {isLatest && <span className="versionLatest">Terbaru</span>}
+            <span className="docReady">
+              <CheckCircle2 aria-hidden="true" />
+              Siap
+            </span>
+          </div>
+          <small>
+            contoh-{version.kind}-v{version.revision}.pdf · {size(version.size)} ·{" "}
+            {date(version.created)}
+            {linkedCount > 0 ? ` · Dipakai di ${linkedCount} lamaran` : ""}
+          </small>
+        </div>
+        <fieldset className="pdfModeSwitch" aria-label="Mode pratinjau">
+          <button type="button" aria-pressed={mode === "sheet"} onClick={() => setMode("sheet")}>
+            Ringkasan dokumen
+          </button>
+          <button type="button" aria-pressed={mode === "pdf"} onClick={() => setMode("pdf")}>
+            Tampilan PDF asli
+          </button>
+        </fieldset>
+        {mode === "sheet" ? (
+          <section className="pdfSheet" aria-label="Pratinjau halaman dokumen">
+            <div className="pdfSheetBanner">
+              <span>magangkuy / SIMULASI</span>
+              <strong>
+                {kinds[version.kind]} / v{version.revision}
+              </strong>
+            </div>
+            <div className="pdfSheetContent">
+              {sampleCopy(version.kind).map((line) => (
+                <p key={line}>{line}</p>
+              ))}
+            </div>
+            <div className="pdfSheetFoot">DOKUMEN CONTOH / TIDAK UNTUK DIKIRIM</div>
+          </section>
+        ) : (
+          <div className="pdfFrameWrap">
+            {blobUrl ? (
+              <iframe
+                title={`PDF ${kinds[version.kind]} versi ${version.revision}`}
+                src={blobUrl}
+              />
+            ) : (
+              <p role="status">Menyiapkan pratinjau PDF…</p>
+            )}
+          </div>
+        )}
+        <div className="confirm">
+          <button type="button" onClick={close}>
+            Tutup
+          </button>
+          <button
+            type="button"
+            className="primary"
+            onClick={() => download(version.kind, version.revision)}
+          >
+            <Download aria-hidden="true" />
+            Unduh PDF
+          </button>
+        </div>
+      </div>
+    </Modal>
+  );
 }
 function Upload({
   rows,
@@ -146,6 +237,7 @@ export default function Documents({ go }: { go: (path: string) => void }) {
   const [rows, setRows] = useState(readDocs);
   const [selected, select] = useState<Kind>("cv");
   const [upload, show] = useState(false);
+  const [preview, setPreview] = useState<Version>();
   const [remove, ask] = useState<Version>();
   const [message, say] = useState("");
   const [error, fail] = useState("");
@@ -244,24 +336,30 @@ export default function Documents({ go }: { go: (path: string) => void }) {
               return (
                 <div key={v.id} className="docVersion">
                   <div className="docHeading">
-                    <strong>
-                      Versi {v.revision}
-                      {latest === v ? " · Terbaru" : ""}
-                    </strong>
+                    <div className="versionTitleRow">
+                      <span className="versionBadge">v{v.revision}</span>
+                      <strong>
+                        {kinds[v.kind]} · Versi {v.revision}
+                      </strong>
+                      {latest === v && <span className="versionLatest">Terbaru</span>}
+                      {linked.length > 0 && (
+                        <span className="versionUsed">{linked.length} lamaran</span>
+                      )}
+                    </div>
                     {v.state === "ready" ? (
                       <span className="docReady">
                         <CheckCircle2 />
                         Siap
                       </span>
                     ) : (
-                      <span>
+                      <span className="docBlocked">
                         <AlertCircle />
                         Diblokir
                       </span>
                     )}
                   </div>
                   <p>
-                    contoh-{v.kind}-v{v.revision}.pdf · {size(v.size)} · {date(v.created)}
+                    contoh-{v.kind}-v{v.revision}.pdf · {size(v.size)} · Diunggah {date(v.created)}
                   </p>
                   {linked.map((r) => (
                     <button
@@ -275,10 +373,16 @@ export default function Documents({ go }: { go: (path: string) => void }) {
                   ))}
                   <div className="docTools">
                     {v.state === "ready" && (
-                      <button type="button" onClick={() => download(v.kind, v.revision)}>
-                        <Download />
-                        Unduh PDF
-                      </button>
+                      <>
+                        <button type="button" onClick={() => setPreview(v)}>
+                          <Eye aria-hidden="true" />
+                          Pratinjau PDF
+                        </button>
+                        <button type="button" onClick={() => download(v.kind, v.revision)}>
+                          <Download />
+                          Unduh PDF
+                        </button>
+                      </>
                     )}
                     {!linked.length && (
                       <button
@@ -314,6 +418,16 @@ export default function Documents({ go }: { go: (path: string) => void }) {
             show(false);
             say(`${kinds[selected]} siap digunakan dalam simulasi.`);
           }}
+        />
+      )}
+      {preview && (
+        <PdfPreview
+          version={preview}
+          isLatest={latest?.id === preview.id}
+          linkedCount={
+            entries.filter((r) => r.attachments?.some((a) => a.id === preview.id)).length
+          }
+          close={() => setPreview(undefined)}
         />
       )}
       {remove && (

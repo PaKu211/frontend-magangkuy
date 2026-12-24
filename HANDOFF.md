@@ -2,6 +2,27 @@
 
 ## Status terbaru · audit layanan, profil dan identitas ITTS
 
+### Penyegaran UI/UX, palet biru laut–teal, Kanban, cadangan dan pratinjau dokumen · 24 Desember 2026
+
+Pembaruan frontend lokal untuk alur simulasi per tab (`sessionStorage` tetap tidak berubah; tidak ada aktivasi produksi, layanan berbayar atau perubahan backend/DB):
+
+- **Palet warna seragam (`docs/tokens.css`):** disesuaikan ke palet biru laut–teal (`--mk-brand: #105d77`, `--mk-hover: #003f64`, `--mk-pressed: #023263`, `--mk-teal: #019a9f`, `--mk-cyan: #16c6c6`, `--mk-accent: #d8ffff`, `--mk-tint: #ebf9fa`, `--mk-canvas: #f3f9fa`, `--mk-ink: #0a223c`, `--mk-muted: #456074`) pada stylesheet web, SVG (`mark.svg`, `journey.svg`), meta theme color, dan pratinjau PDF. Warna hijau lama di `tracker.css`, `documents.css` dan `reminders.css` sudah dibersihkan.
+- **Beranda, Jelajah & Login (`/beranda`, `/jelajah`, `/masuk`):** katalog contoh diperluas dari 12 menjadi 18 lowongan sintetis Indonesia, ditambah ilustrasi lokal (`hero-campus.jpg`, `auth-study.jpg`) dan layout `/masuk` dua kolom dengan validasi klien (`apps/web/src/login-validation.test.ts`). Chip filter cepat `mode` dan `field` kini terbentuk dinamis dari data katalog (`apps/web/src/job-media.ts`), ditambah chip cepat **Berbayar** (`payType=paid`) dan **≤ 7 hari** (`deadline=soon`).
+- **Sampul default & kustom (`/lamaran/baru`, `apps/web/src/job-cover.tsx`):** kartu dan formulir eksternal mendukung sampul SVG default berdasarkan domain/institusi atau foto kustom (`https://` tervalidasi atau unggahan PNG/JPG/WEBP ≤ 400 KB yang disimpan di `sessionStorage` tab).
+- **Lamaran: Papan tahap Kanban & Cadangan (`/lamaran`, `apps/web/src/tracker.tsx`, `apps/web/src/backup.ts`):** toolbar bersama dengan pengalih `Aktif / Arsip` dan `Daftar / Papan tahap` (6 kolom: Persiapan, Dilamar, Seleksi & Tes, Wawancara, Penawaran, Selesai; tombol aksi cepat maju tahap dengan `Wawancara → Penawaran`). Tombol **Cadangan** selalu aktif untuk ekspor CSV/JSON dan impor ulang `.json` tervalidasi (skema v1, maks. 2 MB, maks. 200 entri, sanitasi tautan/sampul) dengan pilihan **Gabungkan** atau **Ganti semua**.
+- **Dokumen & Notifikasi (`/dokumen`, `/notifikasi`, `apps/web/src/documents.tsx`, `apps/web/src/sample-pdf.ts`):** modal **Pratinjau PDF** menampilkan badge versi (`v{n}`, `Terbaru`, `{n} lamaran`, status `Siap`/`Diblokir`) dengan dua mode (**Ringkasan dokumen** bergaya lembar A4 biru laut dan **Tampilan PDF asli** via `iframe` Blob URL yang dibersihkan saat ditutup). Halaman Notifikasi diselaraskan ke token palet terbaru.
+
+**File utama:** `docs/tokens.css`, `apps/web/index.html`, `apps/web/public/mark.svg`, `apps/web/public/journey.svg`, `apps/web/src/main.tsx`, `apps/web/src/tracker.tsx`, `apps/web/src/tracker.css`, `apps/web/src/backup.ts`, `apps/web/src/backup.test.ts`, `apps/web/src/documents.tsx`, `apps/web/src/documents.css`, `apps/web/src/sample-pdf.ts`, `apps/web/src/reminders.css`, `apps/web/src/job-media.ts`, `apps/web/src/job-cover.tsx`, `apps/web/src/external.tsx`, `apps/web/src/auth.tsx`, `apps/web/src/import-panel.css`, `tests/core.test.ts`.
+
+**Verifikasi aktual:**
+- `npx tsx --test apps/web/src/backup.test.ts apps/web/src/job-media.test.ts apps/web/src/login-validation.test.ts` lulus (17/17).
+- `npx vitest run tests/core.test.ts` lulus (20/20; uji paginasi disesuaikan untuk loop `nextCursor` pada 18 item katalog).
+- `compile_applet` (build produksi) dan `lint_applet` (Biome) lulus dengan 0 error (17 peringatan `noDescendingSpecificity` lama pada CSS yang tidak memengaruhi build).
+- Pemeriksaan browser `playwright-cli` pada `1440×900`, `390×844` dan `320×740`: filter cepat `Berbayar` (18 → 16 lowongan), Kanban 6 kolom (tombol `Wawancara` → `Ke Penawaran`), modal Cadangan, Pratinjau PDF CV v1, halaman Notifikasi, 0 error konsol, dan 0 luapan horizontal (`scrollWidth === innerWidth`) setelah penataan ulang toolbar mobile.
+- `python3 tools/check_docs.py` lulus (16 berkas Markdown, tautan lokal, ID kebutuhan, dan pasangan kontras lolos setelah `--mk-success` digelapkan sedikit menjadi `#058082` agar rasio terhadap putih mencapai 4,76:1; `--mk-teal-deep` tetap `#06888a`).
+
+**Belum diuji / batas:** sesi Clerk produksi nyata, integrasi API personal/dokumen/scanner di Worker staging, suite PostgreSQL native, dan deploy ke staging/produksi. Rollback UI aman tanpa migrasi database karena seluruh data tetap di `sessionStorage` per tab.
+
 ### Penyempurnaan katalog dan keyboard
 
 24 Desember, basis `b9c1f49` di main. F03/F08, N03/N08: hierarki judul katalog diperjelas; pencarian, kartu dan beranda memakai batas warna token ITTS. Tombol lewati navigasi memindahkan fokus ke konten utama lalu pencarian. Uji keyboard baru berjalan pada 320/390/768/1440 px dan menghasilkan `docs/screens/catalog-upgrade-*.png`. `npm run check` lulus 69 tes unit/integrasi dan 179 tes browser; enam tes profil aktif dilewati pada build default. Bukti ini tidak mencakup Clerk nyata. Perubahan berada di branch fitur, belum dideploy.

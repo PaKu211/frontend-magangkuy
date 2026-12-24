@@ -1,7 +1,8 @@
 import { idID } from "@clerk/localizations";
 import { ClerkProvider, SignIn, UserButton, useClerk, useUser } from "@clerk/react";
-import { ArrowLeft, BookOpen, Compass, Mountain } from "lucide-react";
+import { Info } from "lucide-react";
 import { type ReactNode, useLayoutEffect } from "react";
+import { AuthShell } from "./login-page";
 import { sessionChanged } from "./personal-client";
 import "./workspace.css";
 
@@ -51,91 +52,36 @@ function SessionBridge() {
 function AccountAccess() {
   const { isLoaded, isSignedIn } = useUser();
   useLayoutEffect(() => {
-    document.title = "Akun · Magangkuy";
+    document.title = "Masuk · Magangkuy";
   }, []);
   return (
-    <main className="authPage">
-      <header className="authHeader">
-        <a className="authBrand" href="/jelajah" aria-label="Magangkuy, kembali ke jelajah">
-          <Mountain aria-hidden="true" />
-          <span>magangkuy</span>
-        </a>
-        <a className="authGuide" href="/panduan">
-          <BookOpen aria-hidden="true" />
-          Panduan magang
-        </a>
-      </header>
-      <div className="authLayout">
-        <section className="authStory" aria-labelledby="auth-heading">
-          <p className="authEyebrow">RUANG UJI · ITTS</p>
-          <h1 id="auth-heading">
-            Persiapkan langkah
-            <br />
-            magangmu.
-          </h1>
-          <p className="authIntro">
-            Jelajahi peluang dan susun persiapan dengan lebih terarah. Gunakan akun uji selama
-            layanan personal masih dikembangkan.
-          </p>
-          <div className="authHighlights">
-            <div>
-              <span className="authHighlightIcon">
-                <Compass aria-hidden="true" />
-              </span>
-              <span>
-                <strong>Temukan peluang</strong>
-                <small>Jelajahi lowongan yang tersedia</small>
-              </span>
-            </div>
-            <div>
-              <span className="authHighlightIcon">
-                <BookOpen aria-hidden="true" />
-              </span>
-              <span>
-                <strong>Kenali alurnya</strong>
-                <small>Lihat panduan persiapan magang</small>
-              </span>
-            </div>
-          </div>
-          <img className="authIllustration" src="/journey.svg" alt="" />
-        </section>
-        <section className="authPanel" aria-label="Form masuk">
-          <a className="authBack" href="/jelajah">
-            <ArrowLeft aria-hidden="true" />
-            Kembali ke Jelajah
-          </a>
-          {!isLoaded ? (
-            <p className="authLoading" role="status">
-              Memuat layanan akun…
-            </p>
-          ) : isSignedIn ? (
-            <div className="authSignedIn">
-              <UserButton />
-              <p className="authEyebrow">SESI AKTIF</p>
-              <h2>Akun terhubung</h2>
-              <p>Kelola sesi atau keluar melalui tombol profil.</p>
-              <a href="/ruang-kerja">Lihat kesiapan ruang kerja</a>
-            </div>
-          ) : (
-            <>
-              <p className="authPanelKicker">Selamat datang</p>
-              <SignIn routing="hash" fallbackRedirectUrl="/masuk" />
-            </>
-          )}
-          <aside className="authNotice">
-            <span aria-hidden="true">i</span>
-            <p>
-              Ini lingkungan pengujian. Profil, dokumen, dan pengajuan personal belum tersimpan
-              melalui akun ini.
-            </p>
-          </aside>
-        </section>
-      </div>
-      <footer className="authFooter">
-        <span>Magangkuy · Institut Teknologi Tangerang Selatan</span>
-        <a href="/panduan">Butuh bantuan?</a>
-      </footer>
-    </main>
+    <AuthShell eyebrow="RUANG UJI · ITTS">
+      {!isLoaded ? (
+        <p className="authLoading" role="status">
+          Memuat layanan akun…
+        </p>
+      ) : isSignedIn ? (
+        <div className="authSignedIn">
+          <UserButton />
+          <p className="authEyebrow">SESI AKTIF</p>
+          <h2>Akun terhubung</h2>
+          <p>Kelola sesi atau keluar melalui tombol profil.</p>
+          <a href="/ruang-kerja">Lihat kesiapan ruang kerja</a>
+        </div>
+      ) : (
+        <>
+          <p className="authPanelKicker">Selamat datang</p>
+          <SignIn routing="hash" fallbackRedirectUrl="/masuk" />
+        </>
+      )}
+      <aside className="authNotice">
+        <Info aria-hidden="true" />
+        <p>
+          Ini lingkungan pengujian. Profil, dokumen, dan pengajuan personal belum tersimpan melalui
+          akun ini.
+        </p>
+      </aside>
+    </AuthShell>
   );
 }
 
@@ -150,7 +96,7 @@ export default function Auth({ children }: { children: ReactNode }) {
       signUpFallbackRedirectUrl="/masuk"
       appearance={{
         variables: {
-          colorPrimary: "#1555b6",
+          colorPrimary: "#105d77",
           fontFamily: '"Plus Jakarta Sans Variable", system-ui, sans-serif',
           borderRadius: "0.75rem",
         },

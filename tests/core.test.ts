@@ -76,9 +76,15 @@ it("paginates public positions without duplicates and supports deep links", asyn
       total: number;
     };
   const first = await get("?limit=6");
-  const second = await get(`?limit=6&cursor=${first.nextCursor}`);
-  expect(new Set([...first.items, ...second.items].map((j) => j.id)).size).toBe(first.total);
-  expect(second.nextCursor).toBeNull();
+  const all = [...first.items];
+  let cursor: string | null = first.nextCursor;
+  while (cursor) {
+    const next = await get(`?limit=6&cursor=${cursor}`);
+    all.push(...next.items);
+    cursor = next.nextCursor;
+  }
+  expect(new Set(all.map((j) => j.id)).size).toBe(first.total);
+  expect(cursor).toBeNull();
   expect((await api.request(`${url}/${first.nextCursor}`)).status).toBe(200);
   expect((await api.request(`${url}/missing`)).status).toBe(404);
   for (const q of ["?limit=51", "?cursor=x", "?mode=bad", "?sort=no"])

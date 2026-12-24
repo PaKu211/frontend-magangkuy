@@ -27,14 +27,17 @@ const copy: Record<Kind, string[]> = {
     "Terima kasih atas waktu dan pertimbangannya.",
   ],
 };
+export function sampleCopy(kind: Kind) {
+  return copy[kind];
+}
 export function samplePdf(kind: Kind, revision: number) {
   const lines = copy[kind]
     .map((line, i) => `BT /F 14 Tf 48 ${590 - i * 40} Td (${line}) Tj ET`)
     .join("\n");
-  const stream = `0.03 0.31 0.28 rg 0 655 595 187 re f
-0.88 0.98 0.72 rg BT /F 15 Tf 48 788 Td (magangkuy    /    SIMULASI) Tj ET
+  const stream = `0.008 0.196 0.388 rg 0 655 595 187 re f
+0.847 1.000 1.000 rg BT /F 15 Tf 48 788 Td (magangkuy    /    SIMULASI) Tj ET
 1 1 1 rg BT /F 34 Tf 48 710 Td (${kinds[kind]}    /    v${revision}) Tj ET
-0.07 0.18 0.21 rg
+0.039 0.133 0.235 rg
 ${lines}
 BT /F 11 Tf 48 48 Td (DOKUMEN CONTOH   /   TIDAK UNTUK DIKIRIM) Tj ET\n`;
   const objects = [

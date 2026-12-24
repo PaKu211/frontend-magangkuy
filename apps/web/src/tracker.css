@@ -31,7 +31,7 @@
   border: 1px solid var(--line);
 }
 .numbers {
-  background: #084f48;
+  background: var(--mk-pressed);
   color: white;
   position: relative;
   isolation: isolate;
@@ -115,7 +115,7 @@
   color: white;
 }
 .tools {
-  margin: 14px 0;
+  margin: 0 0 14px;
   gap: 8px;
 }
 .tools > div,
@@ -154,7 +154,7 @@
 }
 .item[aria-current] {
   background: var(--tint);
-  border-color: #70af9e;
+  border-color: var(--mk-control);
 }
 .item > svg {
   margin-left: auto;
@@ -167,8 +167,8 @@
   font-size: 0.78rem;
   line-height: 1.5;
   padding: 4px 10px;
-  background: #eef0f4;
-  color: #354655;
+  background: #edf3f5;
+  color: var(--mk-ink);
   border-radius: 100px;
   font-weight: 650;
 }
@@ -177,24 +177,24 @@
 }
 .stage.interview,
 .stage.test {
-  background: #eee6ff;
-  color: #5f3793;
+  background: #e9f2ff;
+  color: var(--mk-pressed);
 }
 .stage.offered,
 .stage.accepted {
-  background: #d2efc5;
-  color: #215621;
+  background: var(--mk-accent);
+  color: var(--mk-pressed);
 }
 .stage.screening,
 .stage.submitted {
-  background: #dfebff;
-  color: #254d95;
+  background: var(--mk-tint);
+  color: var(--mk-brand);
 }
 .stage.rejected,
 .stage.declined,
 .stage.withdrawn {
-  background: #ffe6e0;
-  color: #903917;
+  background: #ffe9e6;
+  color: var(--mk-danger);
 }
 .place {
   font-size: 0.9rem;
@@ -561,6 +561,7 @@ button.danger:hover {
 }
 @media (max-width: 1100px) {
   .bar {
+    display: grid;
     grid-template-columns: 1fr auto;
     gap: 4px;
     padding: 10px 0;
@@ -605,4 +606,273 @@ button.danger:hover {
   margin-top: 10px;
   background: var(--green);
   color: white;
+}
+.trackerToolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.trackerToolbar .switch {
+  margin: 0;
+  background: white;
+  border: 1px solid var(--line);
+  flex-wrap: nowrap;
+}
+.trackerToolbar .switch button {
+  flex: 1 0 auto;
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 9px;
+  white-space: nowrap;
+  font-size: 0.85rem;
+}
+.viewToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  padding: 4px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  flex-wrap: nowrap;
+}
+.viewToggle button {
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 9px;
+  color: var(--muted);
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+.viewToggle button[aria-pressed="true"] {
+  background: var(--mk-pressed);
+  color: white;
+}
+.boardWrap {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 18px;
+}
+.boardFilters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.boardSearch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 200px;
+  max-width: 360px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--mk-control);
+  border-radius: 10px;
+  color: var(--muted);
+}
+.boardSearch input {
+  width: 100%;
+  min-width: 0;
+  color: var(--mk-ink);
+}
+.boardFilters select {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--mk-control);
+  border-radius: 10px;
+  background: white;
+}
+.kanbanGrid {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(252px, 1fr);
+  gap: 14px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  scroll-snap-type: x proximity;
+}
+.kanbanCol {
+  display: flex;
+  flex-direction: column;
+  min-height: 220px;
+  background: var(--mk-canvas);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px;
+  scroll-snap-align: start;
+}
+.kanbanHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 4px 10px;
+  margin-bottom: 10px;
+  border-bottom: 2px solid var(--mk-divider);
+  background: transparent;
+}
+.kanbanCol.tone-info .kanbanHead {
+  border-bottom-color: var(--mk-brand);
+}
+.kanbanCol.tone-accent .kanbanHead {
+  border-bottom-color: var(--mk-teal);
+}
+.kanbanCol.tone-success .kanbanHead {
+  border-bottom-color: var(--mk-cyan);
+}
+.kanbanHead h3 {
+  font-size: 0.92rem;
+  color: var(--mk-pressed);
+}
+.kanbanHead span {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--mk-brand);
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  min-width: 26px;
+  height: 24px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0 7px;
+}
+.kanbanCards {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+.kanbanEmpty {
+  font-size: 0.82rem;
+  color: var(--muted);
+  text-align: center;
+  padding: 24px 8px;
+}
+.kanbanCard {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  gap: 8px;
+}
+.kanbanCard:hover {
+  transform: none;
+  border-color: var(--mk-brand);
+  box-shadow: var(--mk-shadow);
+}
+.kanbanCardTop {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.kanbanCardTop .logo {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+}
+.kanbanCardTop strong {
+  display: block;
+  font-size: 0.92rem;
+  line-height: 1.3;
+  color: var(--mk-pressed);
+}
+.kanbanCardTop small {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.kanbanMeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.kanbanCounts {
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+.kanbanActions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.kanbanActions button {
+  min-height: 34px;
+  padding: 0 10px;
+  font-size: 0.78rem;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+}
+.kanbanActions button.kanbanNext {
+  background: var(--mk-tint);
+  border-color: var(--mk-divider);
+  color: var(--mk-pressed);
+  gap: 4px;
+}
+.kanbanActions button.kanbanNext svg {
+  width: 14px;
+  height: 14px;
+}
+.backupPanel {
+  display: grid;
+  gap: 20px;
+}
+.backupPanel h3 {
+  font-size: 1rem;
+  color: var(--mk-pressed);
+  margin-bottom: 4px;
+}
+.backupBtns {
+  display: grid;
+  gap: 10px;
+  margin-top: 10px;
+}
+.backupBtns button {
+  justify-content: flex-start;
+  border: 1px solid var(--line);
+}
+.backupImport {
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.backupPreview {
+  margin-top: 12px;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--mk-tint);
+  border: 1px solid var(--mk-divider);
+}
+.backupPreview strong {
+  color: var(--mk-pressed);
+}
+@media (max-width: 800px) {
+  .boardWrap {
+    padding: 14px;
+  }
+  .trackerToolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .trackerToolbar .switch,
+  .viewToggle {
+    width: 100%;
+    min-width: 0;
+  }
+  .trackerToolbar .switch button,
+  .viewToggle button {
+    flex: 1;
+    min-width: 0;
+  }
 }

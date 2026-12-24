@@ -1,107 +1,260 @@
 .home {
-  padding: 30px 0 54px;
+  padding: 28px 0 60px;
 }
-.homeHero {
-  padding: 30px 36px;
-  border-radius: 22px;
-  background: var(--tint) url(/journey.svg) right bottom / auto 100% no-repeat;
+.num {
+  font-variant-numeric: tabular-nums;
+}
+.homeShowcase {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  align-items: stretch;
+  background: var(--mk-surface);
   border: 1px solid var(--mk-divider);
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: var(--mk-shadow);
 }
-.homeHero p:where(:first-child),
-.homeHero > div,
-.home h2,
-.home h3,
-.summary dt,
-.dueRow,
-.updates button {
+.homeHeroCopy {
+  padding: clamp(24px, 4vw, 44px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background:
+    radial-gradient(ellipse at 0% 0%, rgb(216 255 255 / 46%), transparent 26rem), var(--mk-surface);
+}
+.homeDate {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--mk-brand);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.homeHeroCopy h1 {
+  margin: 12px 0 10px;
+  font-size: clamp(1.75rem, 3.2vw, 2.45rem);
+  line-height: 1.16;
+  letter-spacing: -0.03em;
+  color: var(--mk-pressed);
+  text-wrap: balance;
+}
+.homeLead {
+  color: var(--mk-muted);
+  font-size: 0.98rem;
+  line-height: 1.62;
+  max-width: 52ch;
+}
+.homeHeroActions {
   display: flex;
   align-items: center;
-  gap: 10px;
-}
-.homeHero p:where(:first-child) {
-  font-size: 0.875rem;
-  color: var(--green);
-  font-weight: 650;
-}
-.homeHero h1 {
-  margin: 10px 0 4px;
-  font-size: var(--mk-text-title);
-  line-height: 1.28;
-  letter-spacing: -0.04em;
-}
-.homeHero > div {
-  margin-top: 18px;
   flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+.homeHeroMedia {
+  position: relative;
+  min-height: 280px;
+  background: linear-gradient(135deg, var(--mk-pressed), var(--mk-brand));
+}
+.homeHeroMedia img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  object-position: center 30%;
+}
+.homeMediaCaption {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 28px 20px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: white;
+  background: linear-gradient(to top, rgb(10 34 60 / 90%), rgb(2 50 99 / 40%), transparent);
+}
+.homeMediaCaption strong {
+  font-size: 0.95rem;
+  letter-spacing: -0.01em;
+}
+.homeMediaCaption span {
+  font-size: 0.78rem;
+  color: var(--mk-accent);
 }
 .lightAction {
-  background: white;
+  background: var(--mk-surface);
   border: 1px solid var(--mk-divider);
+  color: var(--mk-ink);
+}
+.lightAction:hover {
+  background: var(--mk-tint);
+  border-color: var(--mk-brand);
+  color: var(--mk-brand);
+}
+.homeKpiStrip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 18px;
+}
+.kpiCard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  text-align: left;
+  gap: 4px;
+  padding: 18px 20px;
+  background: var(--mk-surface);
+  border: 1px solid var(--mk-divider);
+  border-radius: 16px;
+  color: var(--mk-ink);
+  transition:
+    transform var(--mk-motion) cubic-bezier(0.16, 1, 0.3, 1),
+    border-color var(--mk-motion),
+    box-shadow var(--mk-motion);
+}
+.kpiCard:hover {
+  transform: translateY(-2px);
+  border-color: var(--mk-brand);
+  background: var(--mk-surface);
+  box-shadow: var(--mk-shadow);
+}
+.kpiHead {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--mk-muted);
+  font-size: 0.84rem;
+  font-weight: 650;
+}
+.kpiHead svg {
+  width: 17px;
+  height: 17px;
+  color: var(--mk-brand);
+}
+.kpiCard strong {
+  font-size: 1.9rem;
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+  color: var(--mk-pressed);
+  margin-top: 4px;
+}
+.kpiCard small {
+  color: var(--mk-muted);
+  font-size: 0.8rem;
+  font-weight: 500;
 }
 .homeGrid {
   display: grid;
-  grid-template-columns: minmax(0, 1.65fr) minmax(340px, 1fr);
+  grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr);
   align-items: start;
-  gap: 22px;
-  margin-top: 22px;
+  gap: 20px;
+  margin-top: 20px;
 }
 .homeSide {
   display: grid;
-  gap: 22px;
+  gap: 20px;
   min-width: 0;
   grid-template-columns: minmax(0, 1fr);
 }
 .homeCard {
-  background: white;
+  background: var(--mk-surface);
   padding: 24px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--mk-divider);
   border-radius: 18px;
   min-width: 0;
 }
-.home h2 {
-  font-size: 1.16rem;
-  letter-spacing: -0.02em;
+.sectionRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
 }
-.homeCard svg {
-  color: var(--green);
+.home h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.14rem;
+  letter-spacing: -0.025em;
+  color: var(--mk-pressed);
+}
+.homeCard h2 svg {
+  color: var(--mk-brand);
+}
+.textLink {
+  min-height: 36px;
+  padding: 0 8px;
+  font-size: 0.84rem;
+  color: var(--mk-brand);
+  gap: 6px;
+  white-space: nowrap;
+}
+.cardHint {
+  margin-top: 8px;
+  color: var(--mk-muted);
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+.inlineAlert {
+  margin-top: 12px;
+  padding: 10px 14px;
+  background: #ffebe7;
+  color: var(--mk-danger);
+  border-radius: 10px;
+  font-size: 0.875rem;
 }
 .agenda {
-  margin-top: 22px;
+  margin-top: 20px;
 }
 .agenda h3 {
-  font-size: 0.89rem;
-  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--mk-muted);
   padding-bottom: 8px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--mk-divider);
 }
 .agenda h3 span {
-  background: var(--mk-canvas);
-  border-radius: 20px;
-  padding: 1px 9px;
+  color: var(--mk-pressed);
+  font-weight: 700;
 }
 .dueRow,
-.updates button {
-  padding: 14px 4px;
+.updates button,
+.queueRow {
+  display: flex;
+  align-items: center;
+  padding: 14px 6px;
   width: 100%;
   text-align: left;
-  justify-content: start;
+  justify-content: flex-start;
   color: var(--mk-ink);
   gap: 14px;
+  border-radius: 10px;
+}
+.dueRow + .dueRow,
+.queueRow + .queueRow,
+.updates :where(button) + button {
+  border-top: 1px solid var(--mk-divider);
+  border-radius: 0;
 }
 .cal {
   display: grid;
   flex: none;
   border-radius: 12px;
   width: 52px;
-  height: 56px;
+  height: 54px;
   place-content: center;
   text-align: center;
-  font-size: 0.78rem;
-  background: var(--tint);
-  color: var(--green);
+  font-size: 0.74rem;
+  background: var(--mk-tint);
+  color: var(--mk-brand);
 }
 .cal strong {
-  font-size: 1.18rem;
-  line-height: 1.2;
+  font-size: 1.15rem;
+  line-height: 1.15;
 }
 .cal.late {
   background: #ffebe7;
@@ -109,152 +262,292 @@
 }
 .cal.now {
   background: var(--mk-accent);
-  color: #20533e;
+  color: var(--mk-pressed);
 }
 .roleName {
   display: grid;
   min-width: 0;
-  gap: 3px;
+  gap: 2px;
   margin-right: auto;
 }
 .roleName strong {
-  font-size: 0.98rem;
-  line-height: 1.4;
+  font-size: 0.95rem;
+  line-height: 1.35;
 }
 .distance,
 .roleName small,
-.summary p,
-.updates p,
 .homeFoot,
 .calm p {
-  font-size: 0.835rem;
-  color: var(--muted);
+  font-size: 0.82rem;
+  color: var(--mk-muted);
   font-weight: 500;
 }
 .distance {
   flex: none;
   font-weight: 650;
+  color: var(--mk-pressed);
 }
 .late ~ .distance {
   color: var(--mk-danger);
 }
-.summary dl {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  margin: 18px 0 12px;
-}
-.summary dl div {
-  display: flex;
-  flex-direction: column-reverse;
-  border-radius: 12px;
-  background: var(--mk-canvas);
-  padding: 12px 8px;
-  align-items: center;
-}
-.summary dt {
-  font-weight: 600;
-  color: var(--muted);
-  font-size: 0.78rem;
-  gap: 4px;
-}
-.summary :where(dt) svg {
-  width: 15px;
-}
-.summary dd {
-  font-size: 1.55rem;
-  font-weight: 750;
-}
-.summary button {
-  padding: 0;
-  margin-top: 4px;
-}
-.summary {
-  padding-bottom: 14px;
-}
-.updates h2 {
-  margin-bottom: 12px;
-}
-.updates :where(button) + button {
-  border-top: 1px solid var(--line);
-  border-radius: 0;
-}
-.updates small:first-child {
-  color: var(--green);
+.updateStage {
+  color: var(--mk-brand);
   font-weight: 700;
 }
 .calm {
   text-align: center;
-  margin: 40px auto 20px;
+  margin: 32px auto 16px;
   max-width: 380px;
 }
 .calm > svg {
-  width: 42px;
-  height: 42px;
+  width: 40px;
+  height: 40px;
+  color: var(--mk-brand);
 }
 .calm h3 {
   justify-content: center;
-  margin: 12px auto;
+  margin: 10px auto 6px;
+  font-size: 1.05rem;
+  color: var(--mk-pressed);
 }
 .calm button {
   margin-top: 14px;
 }
-.homeFoot {
-  margin-top: 22px;
+.mySchedule {
+  margin-top: 18px;
 }
-@media (max-width: 1050px) {
-  .homeHero {
-    background-size: 48% auto;
+.scheduleList {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+.scheduleList button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  text-align: left;
+  gap: 8px;
+  padding: 14px;
+  background: var(--mk-canvas);
+  border: 1px solid var(--mk-divider);
+  border-radius: 12px;
+  color: var(--mk-ink);
+}
+.scheduleTitle {
+  display: grid;
+  gap: 2px;
+}
+.scheduleTitle strong {
+  font-size: 0.9rem;
+  color: var(--mk-pressed);
+}
+.scheduleTitle small {
+  font-size: 0.8rem;
+  color: var(--mk-muted);
+}
+.scheduleList time {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--mk-brand);
+}
+.highlights {
+  margin-top: 20px;
+}
+.highlightsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 16px;
+}
+.highlightCard {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  text-align: left;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+  background: var(--mk-canvas);
+  border: 1px solid var(--mk-divider);
+  border-radius: 14px;
+  color: var(--mk-ink);
+  transition:
+    transform var(--mk-motion) cubic-bezier(0.16, 1, 0.3, 1),
+    border-color var(--mk-motion),
+    background var(--mk-motion);
+}
+.highlightInner {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  flex: 1;
+  gap: 12px;
+  padding: 14px 16px 16px;
+}
+.highlightCard:hover {
+  transform: translateY(-2px);
+  border-color: var(--mk-brand);
+  background: var(--mk-tint);
+}
+.highlightTop {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.highlightMeta {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+.highlightMeta strong {
+  font-size: 0.96rem;
+  color: var(--mk-pressed);
+}
+.highlightMeta small {
+  color: var(--mk-muted);
+  font-size: 0.82rem;
+}
+.highlightInfo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.84rem;
+  font-weight: 650;
+  color: var(--mk-ink);
+}
+.highlightFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 10px;
+  border-top: 1px solid var(--mk-divider);
+}
+.workspaceQuickGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 20px;
+}
+.quickTile {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: left;
+  gap: 14px;
+  padding: 18px 20px;
+  background: var(--mk-surface);
+  border: 1px solid var(--mk-divider);
+  border-radius: 16px;
+  color: var(--mk-ink);
+  transition:
+    transform var(--mk-motion) cubic-bezier(0.16, 1, 0.3, 1),
+    border-color var(--mk-motion);
+}
+.quickTile:hover {
+  transform: translateY(-2px);
+  border-color: var(--mk-brand);
+  background: var(--mk-tint);
+}
+.quickTile > svg:first-child {
+  width: 22px;
+  height: 22px;
+  color: var(--mk-brand);
+}
+.quickTile > span {
+  display: grid;
+  gap: 2px;
+  margin-right: auto;
+  min-width: 0;
+}
+.quickTile strong {
+  font-size: 0.94rem;
+  color: var(--mk-pressed);
+}
+.quickTile small {
+  font-size: 0.8rem;
+  color: var(--mk-muted);
+  font-weight: 500;
+}
+.portalLinks {
+  display: flex;
+  gap: 8px 26px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--mk-divider);
+}
+.portalLinks a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--mk-brand);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+.portalLinks a:hover {
+  text-decoration: underline;
+}
+.homeFoot {
+  margin-top: 8px;
+}
+@media (max-width: 1024px) {
+  .homeShowcase {
+    grid-template-columns: 1fr;
+  }
+  .homeHeroMedia {
+    min-height: 220px;
+  }
+  .homeKpiStrip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .scheduleList,
+  .highlightsGrid,
+  .workspaceQuickGrid {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 @media (max-width: 840px) {
   .homeGrid {
     grid-template-columns: minmax(0, 1fr);
   }
-  .homeHero {
-    background-size: 38% auto;
-  }
 }
 @media (max-width: 680px) {
   .home {
-    padding: 16px 0 36px;
+    padding: 16px 0 40px;
   }
-  .homeHero {
-    padding: 20px 16px;
-    background-image: none;
+  .homeHeroCopy {
+    padding: 20px 18px;
   }
-  .homeHero h1 {
+  .homeHeroCopy h1 {
     font-size: 1.55rem;
   }
-  .homeHero p {
-    font-size: 0.91rem;
+  .homeLead {
+    font-size: 0.9rem;
   }
-  .homeHero > div {
-    gap: 6px;
+  .homeHeroMedia {
+    min-height: 175px;
   }
-  .homeHero button {
-    padding: 0 8px;
-    gap: 5px;
-    font-size: 0.82rem;
+  .homeHeroActions button {
     flex: 1;
-  }
-  .homeGrid,
-  .homeSide {
-    gap: 14px;
-  }
-  .homeGrid {
-    margin-top: 14px;
+    white-space: nowrap;
   }
   .homeCard {
-    padding: 17px 14px;
+    padding: 18px 16px;
   }
-  .home h2 {
-    font-size: 1.04rem;
+  .kpiCard {
+    padding: 14px 14px;
+  }
+  .kpiCard strong {
+    font-size: 1.55rem;
   }
   .dueRow {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
-    gap: 4px 10px;
+    gap: 2px 10px;
     padding: 12px 0;
   }
   .dueRow .cal,
@@ -267,106 +560,9 @@
   .distance {
     grid-column: 2;
   }
-  .summary dl div {
-    padding-inline: 2px;
-  }
-  .summary :where(dt) svg {
-    display: none;
-  }
 }
-@media (max-width: 370px) {
-  .homeHero button {
+@media (max-width: 390px) {
+  .homeHeroActions button {
     flex-basis: 100%;
-  }
-  .homeHero p:where(:first-child) {
-    font-size: 0.76rem;
-  }
-}
-@media (max-width: 680px) {
-  .startHere {
-    padding-bottom: clamp(130px, 40vw, 220px);
-    background: var(--tint) url(/journey.svg) right bottom / 100% auto no-repeat;
-  }
-}
-.mySchedule {
-  margin-top: 18px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  padding: 16px 22px;
-}
-.mySchedule button {
-  flex: 1;
-  flex-direction: column;
-  align-items: start;
-  text-align: left;
-  gap: 4px;
-  min-width: 160px;
-  padding: 8px 12px;
-  background: var(--mk-canvas);
-}
-.mySchedule time {
-  font-size: 0.81rem;
-  color: var(--muted);
-}
-.mySchedule button:last-child {
-  flex-direction: row;
-  align-items: center;
-  background: var(--tint);
-}
-@media (max-width: 680px) {
-  .mySchedule {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    padding: 16px;
-  }
-}
-.portalLinks {
-  display: flex;
-  gap: 8px 28px;
-  flex-wrap: wrap;
-  margin-top: 20px;
-}
-.portalLinks a {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  color: var(--green);
-  font-weight: 700;
-}
-.portalLinks a:hover {
-  text-decoration: underline;
-}
-.highlights {
-  margin-top: 22px;
-}
-.highlightsGrid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  margin-top: 16px;
-}
-.highlights .highlightsGrid button {
-  padding: 16px 12px;
-  text-align: left;
-  justify-content: flex-start;
-  background: var(--mk-canvas);
-  gap: 12px;
-}
-.highlights .highlightsGrid button:hover {
-  background: var(--tint);
-}
-.highlightsGrid .roleName {
-  flex: 1;
-}
-.highlightsGrid .due {
-  margin-top: 6px;
-  font-size: 0.78rem;
-}
-@media (max-width: 960px) {
-  .highlightsGrid {
-    grid-template-columns: minmax(0, 1fr);
   }
 }

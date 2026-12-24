@@ -40,6 +40,8 @@ export type Job = {
   requirement: string;
   benefits: string;
   logo: number;
+  coverImage?: string | null;
+  logoUrl?: string | null;
 };
 const day = 86400000;
 export function days(job: Job, today = job.live?.asOf ?? exampleDate) {

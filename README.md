@@ -34,7 +34,7 @@ npm run dev
 
 Windows dapat menjalankan frontend dan browser tests secara native. Tes PostgreSQL memakai Bash dan utilitas PostgreSQL; gunakan runner Linux jika WSL tidak tersedia.
 
-Buka http://127.0.0.1:5173 lalu cari Bandung, simpan Product Designer, buka Tersimpan dan lepaskan bookmark. Katalog memakai 12 lowongan sintetis. Bookmark tersimpan di sessionStorage selama tab terbuka dan tetap ada setelah refresh. Tidak ada sinkronisasi lintas perangkat. GET /api/v1/health harus menghasilkan hanya status ok. Bridge Vite meneruskan header terpilih dan body maksimal 4 KiB. Login ditunda, AUTH_ENABLED nonaktif secara default.
+Buka http://127.0.0.1:5173 lalu cari Bandung, simpan Product Designer, buka Tersimpan dan lepaskan bookmark. Katalog lokal memakai 18 lowongan sintetis. Bookmark tersimpan di sessionStorage selama tab terbuka dan tetap ada setelah refresh. Tidak ada sinkronisasi lintas perangkat. GET /api/v1/health harus menghasilkan hanya status ok. Bridge Vite meneruskan header terpilih dan body maksimal 4 KiB. Login ditunda, AUTH_ENABLED nonaktif secara default.
 
 ## Pemeriksaan
 
@@ -59,7 +59,7 @@ Bagian milestone berikut adalah catatan perkembangan dan cara mencoba fitur. Unt
 
 ## M5 · Jelajah tanpa akun
 
-Gunakan /jelajah atau /tersimpan. Contoh /jelajah?mode=Remote&field=Teknologi&sort=pay memperlihatkan filter yang dapat dibagikan. Cari beberapa kata sekaligus, pilih filter, lalu klik judul untuk membuka detail. Kembali memulihkan pencarian. Pilih dua atau tiga kartu untuk membandingkan. Tombol Bandingkan di header juga membuka pemilih posisi.
+Gunakan /jelajah atau /tersimpan. Contoh /jelajah?mode=Remote&field=Teknologi&sort=pay memperlihatkan filter yang dapat dibagikan. Chip filter cepat (`mode` dan `field`) terbentuk dinamis dari isi katalog, dilengkapi filter cepat **Berbayar** dan tenggat **≤ 7 hari**. Cari beberapa kata sekaligus, pilih filter, lalu klik judul untuk membuka detail. Kembali memulihkan pencarian. Pilih dua atau tiga kartu untuk membandingkan. Tombol Bandingkan di header juga membuka pemilih posisi.
 
 Tanggal simulasi tetap 21 Desember 2026 WIB. Nama, kompensasi, badge mitra dan tenggat bersifat ilustratif. Tidak ada pengiriman lamaran, verifikasi kampus sungguhan atau akses Clerk. Saat penyimpanan tab diblokir bookmark hanya bertahan dalam memori halaman. Untuk melihat tangkapan layar uji, unduh artifact catalogue-screens dari GitHub Actions.
 
@@ -70,9 +70,9 @@ Tanggal simulasi tetap 21 Desember 2026 WIB. Nama, kompensasi, badge mitra dan t
 1. Buka Lamaran untuk mencoba lima contoh saat daftar kosong. Atau pilih judul lowongan di Jelajah lalu Catat lamaran. Setiap posisi katalog memiliki satu catatan per tab, terpisah dari bookmark.
 2. Ubah tahap dari Persiapan ke Dilamar melalui konfirmasi “Saya sudah melamar”. Coba Tes, Wawancara, lalu Penawaran. Tahap terminal dikunci. Semua perubahan merupakan pencatatan pribadi. Tidak ada data yang dikirim ke perusahaan.
 3. Tambah, edit atau hapus catatan uji. Arsipkan untuk mengeluarkan dari daftar, lalu pulihkan untuk mengedit kembali. Arsip tidak mengubah status atau riwayat. Angka ringkasan hanya mencakup daftar di luar arsip.
-4. Ekspor CSV untuk ringkasan tanpa isi catatan atau JSON untuk seluruh riwayat dan catatan termasuk arsip. File JSON tidak terenkripsi. Hapus contoh melalui tombol di bawah daftar setelah selesai. Tindakan ini tidak menghapus unduhan atau bookmark.
+4. Buka **Cadangan** untuk mengekspor CSV (ringkasan tanpa isi catatan) atau JSON (seluruh riwayat dan catatan termasuk arsip), atau mengimpor kembali berkas `.json` hasil ekspor Magangkuy (tervalidasi, maks. 2 MB / 200 entri) dengan pilihan **Gabungkan** atau **Ganti semua**. Gunakan pengalih **Daftar / Papan tahap** untuk memantau progres dalam enam kolom Kanban dan memajukan tahap langsung dari kartu. Hapus contoh melalui tombol di bawah daftar setelah selesai. Tindakan ini tidak menghapus unduhan atau bookmark.
 
-Mode tanpa akun memakai sessionStorage untuk data simulasi. Data dapat dibaca oleh siapa pun yang memegang tab. Pakai data sintetis saja. Menutup tab dapat menghilangkan semua perubahan. Saat storage browser diblokir, data hanya ada dalam memori sampai reload. Belum ada impor ulang berkas, sinkronisasi antarperangkat atau pengiriman lamaran internal.
+Mode tanpa akun memakai sessionStorage untuk data simulasi. Data dapat dibaca oleh siapa pun yang memegang tab. Pakai data sintetis saja. Menutup tab dapat menghilangkan semua perubahan. Saat storage browser diblokir, data hanya ada dalam memori sampai reload. File JSON tidak terenkripsi; sinkronisasi antarperangkat dan pengiriman lamaran internal resmi belum diaktifkan.
 
 ## M7 · Lowongan eksternal
 
@@ -114,7 +114,7 @@ Mode simulasi satu tab. Biarkan tab terbuka. Jika browser menunda timer, pemerik
 1. Buka **Dokumen**, pilih CV, portofolio, transkrip atau surat lamaran. Tekan **Tambah CV** atau tombol sesuai jenis yang dipilih.
 2. Pilih **Gunakan PDF contoh** atau unduh contoh dan pilih kembali lewat **Pilih PDF contoh**. Hanya salinan persis contoh untuk jenis dan nomor versi saat ini yang diterima. Batas ukuran per versi 5 MiB.
 3. Buka detail lowongan katalog di Jelajah, lalu **Catat lamaran → Pilih lampiran**. Pilih versi yang siap dan simpan. Selama tahap Persiapan, pilih **Tanpa lampiran** untuk melepaskannya. Pilihan terkunci setelah melamar. Tidak ada pengiriman atau pembagian berkas.
-4. Kembali ke Dokumen, tambahkan versi baru dan lihat versi lama tetap terhubung ke lamaran. Versi yang belum dipakai dapat dihapus. Nomor versi tidak digunakan ulang.
+4. Kembali ke Dokumen, tambahkan versi baru dan lihat versi lama tetap terhubung ke lamaran. Label versi (`v{n}`, `Terbaru`, jumlah lamaran, dan status `Siap`/`Diblokir`) serta tombol **Pratinjau PDF** memudahkan peninjauan dalam mode Ringkasan dokumen maupun Tampilan PDF asli. Versi yang belum dipakai dapat dihapus. Nomor versi tidak digunakan ulang.
 
 Gunakan data sintetis saja. Jangan pilih berkas pribadi. Browser membaca berkas sementara untuk membandingkan isinya. Hanya metadata versi contoh yang disimpan di sesi tab. PDF unduhan dibuat ulang secara lokal. Menutup tab dapat menghapus riwayat, sementara salinan yang diunduh tetap ada di perangkat. Penyimpanan privat dan pemindaian produksi belum terhubung.
 

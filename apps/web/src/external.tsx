@@ -17,11 +17,15 @@ import {
   ExternalLink,
   FilePenLine,
   Globe2,
+  ImagePlus,
   Link2,
   LockKeyhole,
   Send,
+  Trash2,
 } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { JobCover } from "./job-cover";
+import { safeCoverSrc, validateCoverFile, validateCoverInput } from "./job-media";
 import { date, Modal } from "./panels";
 import { readEntries, temporary, writeEntries } from "./tab-store";
 import "./external.css";
@@ -32,29 +36,40 @@ function end(closes: string) {
 }
 export function Source({ row, edit }: { row: Entry; edit: () => void }) {
   const ext = row.external;
-  if (!ext || (row.archived && !ext.source && !ext.closesAt)) return null;
+  if (!ext || (row.archived && !ext.source && !ext.closesAt && !ext.coverImage)) return null;
   const source = sourceUrl(ext.source);
   const closed = ext.closesAt && Date.parse(ext.closesAt) <= Date.now();
   return (
-    <div className="sourceInfo">
-      {source && (
-        <a href={source.href} target="_blank" rel="noopener noreferrer">
-          <ExternalLink />
-          <span>Buka {source.hostname} (tab baru)</span>
-        </a>
+    <div className="sourceWrap">
+      {safeCoverSrc(ext.coverImage) && (
+        <JobCover
+          src={ext.coverImage}
+          field="Eksternal"
+          company={row.company}
+          size="detail"
+          showField={false}
+        />
       )}
-      {ext.closesAt && (
-        <p className={closed ? "past" : ""}>
-          <CalendarDays />
-          {closed ? "Tenggat lewat" : "Tenggat"} · {date(end(ext.closesAt))} WIB
-        </p>
-      )}
-      {!row.archived && (
-        <button type="button" onClick={edit}>
-          <FilePenLine />
-          Edit lowongan
-        </button>
-      )}
+      <div className="sourceInfo">
+        {source && (
+          <a href={source.href} target="_blank" rel="noopener noreferrer">
+            <ExternalLink />
+            <span>Buka {source.hostname} (tab baru)</span>
+          </a>
+        )}
+        {ext.closesAt && (
+          <p className={closed ? "past" : ""}>
+            <CalendarDays />
+            {closed ? "Tenggat lewat" : "Tenggat"} · {date(end(ext.closesAt))} WIB
+          </p>
+        )}
+        {!row.archived && (
+          <button type="button" onClick={edit}>
+            <FilePenLine />
+            Edit lowongan
+          </button>
+        )}
+      </div>
     </div>
   );
 }
@@ -75,27 +90,60 @@ export function ExternalForm({
     sent: "",
     stage: "preparing",
     note: "",
+    coverImage: row?.external?.coverImage ?? "",
   });
   const [errors, setErrors] = useState<ReturnType<typeof validateDraft>>({});
+  const [coverError, setCoverError] = useState("");
   const [match, setMatch] = useState<Entry>();
   const [failure, fail] = useState("");
+  const fileRef = useRef<HTMLInputElement>(null);
   const today = wib(new Date().toISOString());
+  const isDataCover = Boolean(d.coverImage?.startsWith("data:image/"));
   function update(k: keyof Draft, v: string) {
     set({ ...d, [k]: v });
     fail("");
+    if (k === "coverImage") setCoverError("");
     setErrors((old) => {
       const next = { ...old };
       delete next[k];
       return next;
     });
   }
+  function handleCoverFile(file: File | undefined) {
+    if (!file) return;
+    const problem = validateCoverFile(file);
+    if (problem) {
+      setCoverError(problem);
+      if (fileRef.current) fileRef.current.value = "";
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = typeof reader.result === "string" ? reader.result : "";
+      const error = validateCoverInput(result);
+      if (error) {
+        setCoverError(error);
+        return;
+      }
+      setCoverError("");
+      update("coverImage", result);
+    };
+    reader.onerror = () => setCoverError("Foto gagal dibaca. Coba pilih file lain.");
+    reader.readAsDataURL(file);
+  }
   function submit() {
     const now = new Date().toISOString();
     const issues = validateDraft(d, now);
+    const mediaError = validateCoverInput(d.coverImage ?? "");
     setErrors(issues);
+    setCoverError(mediaError ?? "");
     const first = Object.keys(issues)[0];
     if (first) {
       document.getElementById(first)?.focus();
+      return;
+    }
+    if (mediaError) {
+      document.getElementById("coverImage")?.focus();
       return;
     }
     const rows = readEntries();
@@ -217,6 +265,72 @@ export function ExternalForm({
           {d.deadline && d.deadline < today && (
             <small className="past">Tenggat sudah lewat. Kamu tetap bisa mencatat riwayat.</small>
           )}
+          <div className="field">
+            <label htmlFor="coverImage">
+              Foto institusi atau sampul <span>· opsional</span>
+            </label>
+            {isDataCover ? (
+              <div className="coverUploaded">
+                <span>Foto lokal siap ditampilkan pada pratinjau.</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    update("coverImage", "");
+                    if (fileRef.current) fileRef.current.value = "";
+                  }}
+                >
+                  <Trash2 aria-hidden="true" />
+                  Hapus foto
+                </button>
+              </div>
+            ) : (
+              <input
+                id="coverImage"
+                type="url"
+                placeholder="https://contoh.id/foto-kantor.jpg"
+                value={d.coverImage ?? ""}
+                onChange={(e) => update("coverImage", e.target.value)}
+                maxLength={2048}
+                aria-invalid={!!coverError}
+                aria-describedby={coverError ? "coverImage-error" : undefined}
+              />
+            )}
+            <div className="coverActions">
+              <input
+                ref={fileRef}
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                className="coverFileInput"
+                hidden
+                aria-label="Unggah foto institusi"
+                onChange={(e) => handleCoverFile(e.target.files?.[0])}
+              />
+              <button
+                type="button"
+                className="coverPickBtn"
+                onClick={() => fileRef.current?.click()}
+              >
+                <ImagePlus aria-hidden="true" />
+                {isDataCover ? "Ganti foto lokal" : "Unggah foto lokal"}
+              </button>
+              {!isDataCover && d.coverImage && (
+                <button type="button" onClick={() => update("coverImage", "")}>
+                  <Trash2 aria-hidden="true" />
+                  Pakai sampul default
+                </button>
+              )}
+            </div>
+            {coverError ? (
+              <small id="coverImage-error" role="alert">
+                {coverError}
+              </small>
+            ) : (
+              <small>
+                Kosongkan untuk memakai sampul default otomatis. File lokal PNG/JPG/WEBP maks 400 KB
+                hanya disimpan di tab ini.
+              </small>
+            )}
+          </div>
           {!row && (
             <div className="field">
               <label htmlFor="note">
@@ -234,14 +348,23 @@ export function ExternalForm({
           )}
         </section>
         <aside>
-          <div className="preview">
-            <h2>
-              <Globe2 />
-              Eksternal
-            </h2>
-            <strong>{d.title.trim() || "Posisi magang"}</strong>
-            <p>{d.company.trim() || "Nama perusahaan"}</p>
-            <span className="stage">{stages[row ? current(row) : d.stage]}</span>
+          <div className="previewCard">
+            <JobCover
+              src={d.coverImage}
+              field="Eksternal"
+              company={d.company.trim() || "MK"}
+              size="preview"
+              showField={false}
+            />
+            <div className="preview">
+              <h2>
+                <Globe2 />
+                Eksternal
+              </h2>
+              <strong>{d.title.trim() || "Posisi magang"}</strong>
+              <p>{d.company.trim() || "Nama perusahaan"}</p>
+              <span className="stage">{stages[row ? current(row) : d.stage]}</span>
+            </div>
           </div>
           <p>
             <LockKeyhole />

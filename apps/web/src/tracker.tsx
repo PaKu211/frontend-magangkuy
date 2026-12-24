@@ -21,15 +21,19 @@ import {
   FilePenLine,
   Globe2,
   History,
+  Kanban,
+  List,
   MapPin,
   NotebookPen,
   Plus,
   RotateCcw,
   Search,
   Trash2,
+  Upload,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Attachments } from "./attachments";
+import { groupKanban, mergeEntries, parseBackupJson, serializeBackup } from "./backup";
 import { ExternalForm, Source } from "./external";
 import { date, Logo, Modal } from "./panels";
 import { changeEntry, readEntries, temporary, writeEntries } from "./tab-store";
@@ -52,10 +56,9 @@ type Editor =
   | { kind: "export" }
   | { kind: "clear" };
 function download(rows: Entry[], format: "csv" | "json") {
-  const file = new Blob(
-    [format === "csv" ? csv(rows) : JSON.stringify({ schema: 1, applications: rows }, null, 2)],
-    { type: format === "csv" ? "text/csv;charset=utf-8" : "application/json" },
-  );
+  const file = new Blob([format === "csv" ? csv(rows) : serializeBackup(rows)], {
+    type: format === "csv" ? "text/csv;charset=utf-8" : "application/json",
+  });
   const link = document.createElement("a");
   link.href = URL.createObjectURL(file);
   link.download = `magangkuy-lamaran.${format}`;
@@ -224,6 +227,7 @@ export function Tracker({
   go: (path: string, replace?: boolean, fromList?: boolean) => void;
 }) {
   const [rows, setRows] = useState(readEntries);
+  const [view, setView] = useState<"list" | "board">("list");
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("");
   const [archive, setArchive] = useState(false);
@@ -233,6 +237,12 @@ export function Tracker({
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [origin, setOrigin] = useState("");
+  const [pendingBackup, setPendingBackup] = useState<{
+    applications: Entry[];
+    skipped: number;
+  } | null>(null);
+  const [backupError, setBackupError] = useState("");
+  const importRef = useRef<HTMLInputElement>(null);
   const id = url.pathname.split("/")[2];
   const matches = rows.filter(
     (r) =>
@@ -269,12 +279,62 @@ export function Tracker({
   }
   function open(action: Editor) {
     setError("");
+    setBackupError("");
+    setPendingBackup(null);
     setMessage("");
     setStage("");
     setBody(
       action.kind === "note" ? (selected?.notes.find((n) => n.id === action.id)?.body ?? "") : "",
     );
     setEditor(action);
+  }
+  async function readBackupFile(file: File | undefined) {
+    if (!file) return;
+    setBackupError("");
+    setPendingBackup(null);
+    if (!/\.json$/i.test(file.name) && file.type && file.type !== "application/json") {
+      setBackupError("Pilih berkas cadangan dengan ekstensi .json.");
+      return;
+    }
+    try {
+      const text = await file.text();
+      const parsed = parseBackupJson(text);
+      if (!parsed.ok) {
+        setBackupError(parsed.error);
+        return;
+      }
+      setPendingBackup({ applications: parsed.applications, skipped: parsed.skipped });
+    } catch {
+      setBackupError("Berkas cadangan gagal dibaca.");
+    }
+  }
+  function applyBackup(mode: "merge" | "replace") {
+    if (!pendingBackup) return;
+    try {
+      const result = mergeEntries(rows, pendingBackup.applications, mode);
+      setRows(writeEntries(result.rows));
+      setPendingBackup(null);
+      setBackupError("");
+      setEditor(null);
+      resetFilters();
+      setArchive(false);
+      setMessage(
+        mode === "replace"
+          ? `Cadangan dipulihkan (${result.added} lamaran).`
+          : `${result.added} lamaran ditambahkan${result.skipped ? `, ${result.skipped} dilewati karena sudah ada` : ""}.`,
+      );
+    } catch (e) {
+      setBackupError((e as Error).message);
+    }
+  }
+  function quickAdvance(entry: Entry, nextStage: Stage) {
+    try {
+      setError("");
+      setRows(changeEntry(entry, { type: "stage", stage: nextStage }));
+      setMessage(`${entry.title} dipindahkan ke ${stages[nextStage]}.`);
+    } catch (e) {
+      setError((e as Error).message);
+    }
   }
   function save(action: Action) {
     if (!selected) return false;
@@ -351,14 +411,9 @@ export function Tracker({
             <p>Catatan simulasi · Tidak ada data yang dikirim ke perusahaan.</p>
           </div>
           <div>
-            <button
-              type="button"
-              className="outline"
-              disabled={!rows.length}
-              onClick={() => open({ kind: "export" })}
-            >
+            <button type="button" className="outline" onClick={() => open({ kind: "export" })}>
               <Download />
-              Ekspor
+              Cadangan
             </button>
             <button type="button" className="primary" onClick={() => go("/lamaran/baru")}>
               <Plus />
@@ -417,129 +472,266 @@ export function Tracker({
           </button>
         </section>
       ) : (
-        <div className="workbench">
-          <section className="inbox" aria-label="Daftar lamaran">
-            <div className="switch">
-              <button type="button" aria-pressed={!archive} onClick={() => tab(false)}>
-                Daftar ({counts.length})
-              </button>
-              <button type="button" aria-pressed={archive} onClick={() => tab(true)}>
-                Arsip ({rows.length - counts.length})
-              </button>
+        <>
+          {!id && (
+            <div className="trackerToolbar">
+              <fieldset className="switch" aria-label="Status arsip">
+                <button type="button" aria-pressed={!archive} onClick={() => tab(false)}>
+                  Aktif ({counts.length})
+                </button>
+                <button type="button" aria-pressed={archive} onClick={() => tab(true)}>
+                  Arsip ({rows.length - counts.length})
+                </button>
+              </fieldset>
+              <fieldset className="viewToggle" aria-label="Mode tampilan lamaran">
+                <button
+                  type="button"
+                  aria-pressed={view === "list"}
+                  onClick={() => setView("list")}
+                >
+                  <List aria-hidden="true" />
+                  Daftar
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={view === "board"}
+                  onClick={() => setView("board")}
+                >
+                  <Kanban aria-hidden="true" />
+                  Papan tahap
+                </button>
+              </fieldset>
             </div>
-            <div className="tools">
-              <div>
-                <Search />
-                <input
-                  type="search"
-                  aria-label="Cari lamaran"
-                  value={query}
-                  placeholder="Cari lamaran"
+          )}
+          {view === "board" && !id ? (
+            <section className="boardWrap" aria-label="Papan tahap lamaran">
+              <div className="boardFilters">
+                <div className="boardSearch">
+                  <Search aria-hidden="true" />
+                  <input
+                    type="search"
+                    aria-label="Cari di papan tahap"
+                    value={query}
+                    placeholder="Cari posisi atau perusahaan"
+                    onChange={(e) => setQuery(e.target.value)}
+                  />
+                </div>
+                <select
+                  aria-label="Filter sumber di papan"
+                  value={origin}
+                  onChange={(e) => setOrigin(e.target.value)}
+                >
+                  <option value="">Semua sumber</option>
+                  <option value="external">Eksternal</option>
+                  <option value="catalog">Katalog</option>
+                </select>
+              </div>
+              <div className="kanbanGrid">
+                {groupKanban(
+                  rows.filter(
+                    (r) =>
+                      r.archived === archive &&
+                      (!origin || (origin === "external") === !!r.external) &&
+                      [r.title, r.company]
+                        .join(" ")
+                        .toLowerCase()
+                        .includes(query.trim().toLowerCase()),
+                  ),
+                ).map((col) => (
+                  <div className={`kanbanCol tone-${col.tone}`} key={col.id}>
+                    <header className="kanbanHead">
+                      <h3>{col.label}</h3>
+                      <span className="num">{col.items.length}</span>
+                    </header>
+                    <div className="kanbanCards">
+                      {!col.items.length && <p className="kanbanEmpty">Belum ada lamaran</p>}
+                      {col.items.map((item) => {
+                        const nextOptions = transitions[current(item)];
+                        const stageOrder = current(item);
+                        const preferred: Partial<Record<Stage, Stage>> = {
+                          interview: "offered",
+                        };
+                        const candidate = preferred[stageOrder];
+                        const quickNext = item.archived
+                          ? undefined
+                          : candidate && nextOptions.includes(candidate)
+                            ? candidate
+                            : nextOptions[0];
+                        return (
+                          <article className="kanbanCard" key={item.id}>
+                            <div className="kanbanCardTop">
+                              <EntryIcon row={item} />
+                              <div>
+                                <strong>{item.title}</strong>
+                                <small>{item.company}</small>
+                              </div>
+                            </div>
+                            <div className="kanbanMeta">
+                              <Badge row={item} />
+                              {item.external ? (
+                                <small>Eksternal</small>
+                              ) : (
+                                <small>{item.city}</small>
+                              )}
+                            </div>
+                            {(item.notes.length > 0 || (item.attachments?.length ?? 0) > 0) && (
+                              <small className="kanbanCounts">
+                                {item.notes.length > 0 ? `${item.notes.length} catatan` : ""}
+                                {item.notes.length > 0 && (item.attachments?.length ?? 0) > 0
+                                  ? " · "
+                                  : ""}
+                                {(item.attachments?.length ?? 0) > 0
+                                  ? `${item.attachments?.length ?? 0} lampiran`
+                                  : ""}
+                              </small>
+                            )}
+                            <div className="kanbanActions">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setMessage("");
+                                  go(`/lamaran/${item.id}`, false, true);
+                                }}
+                              >
+                                Detail
+                              </button>
+                              {quickNext && (
+                                <button
+                                  type="button"
+                                  className="kanbanNext"
+                                  onClick={() => quickAdvance(item, quickNext)}
+                                >
+                                  Ke {stages[quickNext]}
+                                  <ArrowRight aria-hidden="true" />
+                                </button>
+                              )}
+                            </div>
+                          </article>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          ) : (
+            <div className="workbench">
+              <section className="inbox" aria-label="Daftar lamaran">
+                <div className="tools">
+                  <div>
+                    <Search />
+                    <input
+                      type="search"
+                      aria-label="Cari lamaran"
+                      value={query}
+                      placeholder="Cari lamaran"
+                      onChange={(e) => {
+                        setQuery(e.target.value);
+                        list();
+                      }}
+                    />
+                  </div>
+                  <select
+                    aria-label="Filter tahap"
+                    value={filter}
+                    onChange={(e) => {
+                      setFilter(e.target.value);
+                      list();
+                    }}
+                  >
+                    <option value="">Semua tahap</option>
+                    {Object.entries(stages).map(([code, name]) => (
+                      <option value={code} key={code}>
+                        {name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <select
+                  className="origins"
+                  aria-label="Filter sumber"
+                  value={origin}
                   onChange={(e) => {
-                    setQuery(e.target.value);
+                    setOrigin(e.target.value);
                     list();
                   }}
-                />
-              </div>
-              <select
-                aria-label="Filter tahap"
-                value={filter}
-                onChange={(e) => {
-                  setFilter(e.target.value);
-                  list();
-                }}
-              >
-                <option value="">Semua tahap</option>
-                {Object.entries(stages).map(([code, name]) => (
-                  <option value={code} key={code}>
-                    {name}
-                  </option>
+                >
+                  <option value="">Semua sumber</option>
+                  <option value="external">Eksternal</option>
+                  <option value="catalog">Katalog</option>
+                </select>
+                {matches.map((r) => (
+                  <button
+                    type="button"
+                    className="item"
+                    key={r.id}
+                    aria-current={selected?.id === r.id ? "true" : undefined}
+                    onClick={() => {
+                      setMessage("");
+                      go(`/lamaran/${r.id}`, !!id, true);
+                    }}
+                  >
+                    <EntryIcon row={r} />
+                    <span>
+                      <strong>{r.title}</strong>
+                      <small>
+                        {r.company}
+                        {r.external ? " · Eksternal" : ""}
+                      </small>
+                      <Badge row={r} />
+                    </span>
+                    <ChevronRight />
+                  </button>
                 ))}
-              </select>
-            </div>
-            <select
-              className="origins"
-              aria-label="Filter sumber"
-              value={origin}
-              onChange={(e) => {
-                setOrigin(e.target.value);
-                list();
-              }}
-            >
-              <option value="">Semua sumber</option>
-              <option value="external">Eksternal</option>
-              <option value="catalog">Katalog</option>
-            </select>
-            {matches.map((r) => (
-              <button
-                type="button"
-                className="item"
-                key={r.id}
-                aria-current={selected?.id === r.id ? "true" : undefined}
-                onClick={() => {
-                  setMessage("");
-                  go(`/lamaran/${r.id}`, !!id, true);
-                }}
-              >
-                <EntryIcon row={r} />
-                <span>
-                  <strong>{r.title}</strong>
-                  <small>
-                    {r.company}
-                    {r.external ? " · Eksternal" : ""}
-                  </small>
-                  <Badge row={r} />
-                </span>
-                <ChevronRight />
-              </button>
-            ))}
-            {!matches.length && (
-              <div className="empty">
-                <p>
-                  {origin || filter || query
-                    ? "Tidak ada lamaran yang cocok."
-                    : archive
-                      ? "Arsip masih kosong."
-                      : "Tidak ada lamaran aktif."}
-                </p>
-                {(origin || filter || query) && (
-                  <button type="button" onClick={resetFilters}>
-                    Hapus filter
-                  </button>
-                )}
-              </div>
-            )}
-          </section>
-          <div className="focusPane">
-            <button type="button" className="return" onClick={back}>
-              <ArrowLeft />
-              Semua lamaran
-            </button>
-            {selected ? (
-              <Timeline
-                attach={(pins) => save({ type: "attachments", pins })}
-                manage={() => go("/dokumen")}
-                remind={() => go(`/notifikasi?buat=app:${selected.id}`)}
-                row={selected}
-                open={open}
-                edit={() => go(`/lamaran/${selected.id}/edit`)}
-              />
-            ) : (
-              <section className="empty">
-                <p>
-                  {id
-                    ? "Lamaran tidak ditemukan di tab ini."
-                    : "Pilih lamaran untuk melihat riwayat."}
-                </p>
-                {id && (
-                  <button type="button" onClick={list}>
-                    Kembali ke daftar
-                  </button>
+                {!matches.length && (
+                  <div className="empty">
+                    <p>
+                      {origin || filter || query
+                        ? "Tidak ada lamaran yang cocok."
+                        : archive
+                          ? "Arsip masih kosong."
+                          : "Tidak ada lamaran aktif."}
+                    </p>
+                    {(origin || filter || query) && (
+                      <button type="button" onClick={resetFilters}>
+                        Hapus filter
+                      </button>
+                    )}
+                  </div>
                 )}
               </section>
-            )}
-          </div>
-        </div>
+              <div className="focusPane">
+                <button type="button" className="return" onClick={back}>
+                  <ArrowLeft />
+                  Semua lamaran
+                </button>
+                {selected ? (
+                  <Timeline
+                    attach={(pins) => save({ type: "attachments", pins })}
+                    manage={() => go("/dokumen")}
+                    remind={() => go(`/notifikasi?buat=app:${selected.id}`)}
+                    row={selected}
+                    open={open}
+                    edit={() => go(`/lamaran/${selected.id}/edit`)}
+                  />
+                ) : (
+                  <section className="empty">
+                    <p>
+                      {id
+                        ? "Lamaran tidak ditemukan di tab ini."
+                        : "Pilih lamaran untuk melihat riwayat."}
+                    </p>
+                    {id && (
+                      <button type="button" onClick={list}>
+                        Kembali ke daftar
+                      </button>
+                    )}
+                  </section>
+                )}
+              </div>
+            </div>
+          )}
+        </>
       )}
       {!!rows.length && (
         <button className="clearTab" type="button" onClick={() => open({ kind: "clear" })}>
@@ -554,7 +746,7 @@ export function Tracker({
               archive: selected?.archived ? "Pulihkan lamaran" : "Arsipkan lamaran",
               note: "Catatan pribadi",
               remove: "Hapus catatan",
-              export: "Ekspor lamaran",
+              export: "Cadangan data (Ekspor & Impor)",
               clear: "Hapus semua lamaran",
             }[editor.kind]
           }
@@ -562,20 +754,83 @@ export function Tracker({
         >
           <div className="panelbody edit">
             {editor.kind === "export" ? (
-              <>
-                <p>
-                  Ekspor semua {rows.length} lamaran, termasuk arsip. Simpan berkas di perangkat
-                  pribadi.
-                </p>
-                <button type="button" onClick={() => download(rows, "csv")}>
-                  <Download />
-                  CSV · Ringkasan tanpa catatan
-                </button>
-                <button type="button" onClick={() => download(rows, "json")}>
-                  <Download />
-                  JSON · Termasuk tautan, riwayat dan catatan
-                </button>
-              </>
+              <div className="backupPanel">
+                <section>
+                  <h3>Ekspor cadangan</h3>
+                  <p>
+                    {rows.length
+                      ? `Unduh semua ${rows.length} lamaran, termasuk arsip, ke perangkat pribadimu.`
+                      : "Belum ada lamaran untuk diekspor."}
+                  </p>
+                  <div className="backupBtns">
+                    <button
+                      type="button"
+                      disabled={!rows.length}
+                      onClick={() => download(rows, "csv")}
+                    >
+                      <Download aria-hidden="true" />
+                      CSV · Ringkasan tanpa catatan
+                    </button>
+                    <button
+                      type="button"
+                      className="primary"
+                      disabled={!rows.length}
+                      onClick={() => download(rows, "json")}
+                    >
+                      <Download aria-hidden="true" />
+                      JSON · Cadangan lengkap
+                    </button>
+                  </div>
+                </section>
+                <section className="backupImport">
+                  <h3>Impor cadangan JSON</h3>
+                  <p>
+                    Pulihkan berkas JSON hasil ekspor Magangkuy ke tab ini. Data diverifikasi dulu
+                    sebelum disimpan.
+                  </p>
+                  <input
+                    ref={importRef}
+                    type="file"
+                    accept="application/json,.json"
+                    hidden
+                    aria-label="Pilih berkas cadangan JSON"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      e.target.value = "";
+                      void readBackupFile(file);
+                    }}
+                  />
+                  <button type="button" onClick={() => importRef.current?.click()}>
+                    <Upload aria-hidden="true" />
+                    Pilih berkas JSON
+                  </button>
+                  {backupError && <p role="alert">{backupError}</p>}
+                  {pendingBackup && (
+                    <div className="backupPreview">
+                      <strong>
+                        {pendingBackup.applications.length} lamaran siap diimpor
+                        {pendingBackup.skipped ? ` (${pendingBackup.skipped} dilewati)` : ""}
+                      </strong>
+                      <p>
+                        Pilih “Gabungkan” untuk menjaga data saat ini, atau “Ganti semua” untuk
+                        menimpa isi tab ini.
+                      </p>
+                      <div className="confirm">
+                        <button type="button" onClick={() => applyBackup("replace")}>
+                          Ganti semua
+                        </button>
+                        <button
+                          type="button"
+                          className="primary"
+                          onClick={() => applyBackup("merge")}
+                        >
+                          Gabungkan
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </section>
+              </div>
             ) : editor.kind === "clear" ? (
               <>
                 <p>

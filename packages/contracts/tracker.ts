@@ -33,7 +33,12 @@ export type Entry = {
   city: string;
   mode: string;
   version: number;
-  external?: { source: string; closesAt: string | null; zone: "Asia/Jakarta" };
+  external?: {
+    source: string;
+    closesAt: string | null;
+    zone: "Asia/Jakarta";
+    coverImage?: string | null;
+  };
   history: { seq: number; stage: Stage; at: string; dateOnly?: boolean }[];
   notes: { id: string; body: string; updated: string }[];
   archived: boolean;
@@ -168,6 +173,7 @@ export type Draft = {
   note: string;
   stage: "preparing" | "submitted";
   sent: string;
+  coverImage?: string;
 };
 export function wib(at: string) {
   return new Date(Date.parse(at) + 7 * 3600000).toISOString().slice(0, 10);
@@ -234,10 +240,12 @@ export function externalEntry(d: Draft, at: string, previous?: Entry): Entry {
   if (error) throw Error(error);
   if (previous && (!previous.external || previous.archived))
     throw Error("Lamaran ini tidak bisa diedit.");
+  const coverImage = d.coverImage?.trim() ?? "";
   const external = {
     source: d.source.trim(),
     zone: "Asia/Jakarta" as const,
     closesAt: d.deadline ? new Date(midnight(d.deadline) + 86400000).toISOString() : null,
+    ...(coverImage ? { coverImage } : {}),
   };
   const fields = { title: d.title.trim(), company: d.company.trim(), external };
   if (previous) return { ...previous, ...fields, version: previous.version + 1 };

@@ -6,18 +6,22 @@ import {
   ArrowRight,
   Bell,
   Bookmark,
+  BookOpen,
+  BriefcaseBusiness,
   CalendarCheck,
   CalendarDays,
-  ChartNoAxesColumn,
   ChevronRight,
   Clock3,
   Compass,
+  Files,
   History,
   Plus,
-  Send,
+  UserRound,
 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Due, date, Logo } from "./panels";
+import { readDocs } from "./doc-store";
+import { JobCover } from "./job-cover";
+import { Due, date, Logo, money } from "./panels";
 import type { Center } from "./reminder-store";
 import { readEntries, temporary } from "./tab-store";
 import "./home.css";
@@ -43,7 +47,7 @@ function Agenda({ label, items, go }: { label: string; items: Task[]; go: Go }) 
   return (
     <section className="agenda" aria-label={label}>
       <h3>
-        {label} <span>{items.length}</span>
+        {label} <span className="num">{items.length}</span>
       </h3>
       {items.map((t) => (
         <button
@@ -67,7 +71,7 @@ function Agenda({ label, items, go }: { label: string; items: Task[]; go: Go }) 
               {t.company} · {t.tracked ? "Persiapan" : "Tersimpan"}
             </small>
           </span>
-          <span className="distance">
+          <span className="distance num">
             {t.offset < 0
               ? `Lewat ${-t.offset} hari`
               : t.offset === 0
@@ -76,7 +80,7 @@ function Agenda({ label, items, go }: { label: string; items: Task[]; go: Go }) 
                   ? "Besok"
                   : `${t.offset} hari lagi`}
           </span>
-          <ChevronRight />
+          <ChevronRight aria-hidden="true" />
         </button>
       ))}
     </section>
@@ -99,12 +103,12 @@ export default function Home({
   retry: () => void;
 }) {
   const now = useClock();
-  const { overdue, today, upcoming, recent, counts, empty } = dashboard(
-    readEntries(),
-    jobs,
-    saved,
-    now,
-  );
+  const entries = readEntries();
+  const docs = readDocs();
+  const readyDocs = docs.filter((d) => d.state === "ready").length;
+  const { overdue, today, upcoming, recent, counts, empty } = dashboard(entries, jobs, saved, now);
+  const trackedIds = new Set(entries.map((e) => e.id));
+  const savedQueue = jobs.filter((j) => saved.includes(j.id) && !trackedIds.has(j.id)).slice(0, 3);
   const highlights = jobs.filter((j) => (days(j) ?? 0) >= 0).slice(0, 3);
   const total = overdue.length + today.length + upcoming.length;
   const day = new Date(now).toLocaleDateString("id-ID", {
@@ -114,125 +118,150 @@ export default function Home({
     year: "numeric",
     timeZone: "Asia/Jakarta",
   });
+  const metrics = [
+    {
+      label: "Tersimpan",
+      value: counts.bookmarks,
+      note: "Belum dilamar",
+      path: "/tersimpan",
+      icon: Bookmark,
+    },
+    {
+      label: "Lamaran aktif",
+      value: counts.active,
+      note: `${counts.submitted} terkirim`,
+      path: "/lamaran",
+      icon: BriefcaseBusiness,
+    },
+    {
+      label: "Pengingat",
+      value: center.pending.length,
+      note: center.unread ? `${center.unread} belum dibaca` : "Semua terbaca",
+      path: "/notifikasi",
+      icon: Bell,
+    },
+    {
+      label: "Dokumen siap",
+      value: readyDocs,
+      note: `${docs.length} versi di tab ini`,
+      path: "/dokumen",
+      icon: Files,
+    },
+  ] as const;
+
   return (
     <main className="wrap home">
-      <section className={empty ? "homeHero startHere" : "homeHero"}>
-        <p>
-          <CalendarDays />
-          {day} · WIB
-        </p>
-        <h1>{empty ? "Mulai cari tempat magang" : "Agenda magangmu"}</h1>
-        <p aria-live="polite">
-          {empty
-            ? "Temukan lowongan atau catat lamaran dari sumber lain."
-            : today.length
-              ? `Ada ${today.length} lowongan dengan tenggat hari ini.`
-              : status === "ready"
-                ? "Tidak ada tenggat hari ini."
-                : "Jadwal katalog belum lengkap."}
-        </p>
-        <div>
-          {empty && (
-            <button type="button" className="primary" onClick={() => go("/jelajah")}>
-              <Compass />
-              Jelajahi lowongan
+      <section className="homeShowcase">
+        <div className="homeHeroCopy">
+          <p className="homeDate">
+            <CalendarDays aria-hidden="true" />
+            <span>{day} · WIB</span>
+          </p>
+          <h1>{empty ? "Kelola perjalanan magangmu di satu tempat" : "Agenda magangmu"}</h1>
+          <p className="homeLead" aria-live="polite">
+            {empty
+              ? "Simpan posisi incaran, siapkan versi CV, atur pengingat tenggat, dan pantau progres lamaranmu secara terarah."
+              : today.length
+                ? `Ada ${today.length} lowongan dengan tenggat hari ini. Pastikan dokumen dan catatanmu siap.`
+                : status === "ready"
+                  ? "Tidak ada tenggat hari ini. Gunakan waktu ini untuk merapikan CV atau meninjau lowongan tersimpan."
+                  : "Menyelaraskan jadwal katalog terbaru."}
+          </p>
+          <div className="homeHeroActions">
+            <button
+              type="button"
+              className="primary"
+              onClick={() => go(empty ? "/jelajah" : "/lamaran/baru")}
+            >
+              {empty ? <Compass aria-hidden="true" /> : <Plus aria-hidden="true" />}
+              {empty ? "Jelajahi lowongan" : "Tambah lamaran"}
             </button>
-          )}
-          <button
-            type="button"
-            className={empty ? "lightAction" : "primary"}
-            onClick={() => go("/lamaran/baru")}
-          >
-            <Plus />
-            {empty ? "Catat lamaran" : "Tambah lamaran"}
-          </button>
-          {!empty && (
-            <button className="lightAction" type="button" onClick={() => go("/lamaran")}>
-              Lihat lamaran
-              <ArrowRight />
+            <button
+              type="button"
+              className="lightAction"
+              onClick={() => go(empty ? "/lamaran/baru" : "/lamaran")}
+            >
+              {empty ? "Catat lamaran luar" : "Lihat lamaran"}
+              <ArrowRight aria-hidden="true" />
             </button>
-          )}
+          </div>
+        </div>
+        <div className="homeHeroMedia" aria-hidden="true">
+          <img src="/hero-campus.jpg" alt="" referrerPolicy="no-referrer" />
+          <div className="homeMediaCaption">
+            <strong>Ruang persiapan mahasiswa</strong>
+            <span>Tersimpan lokal di tab ini · Data simulasi</span>
+          </div>
         </div>
       </section>
-      {empty && (
-        <section className="homeCard highlights">
-          <h2>
-            <Compass />
-            Lowongan terbaru
-          </h2>
-          {status === "loading" ? (
-            <p role="status">Memuat lowongan…</p>
-          ) : status === "error" ? (
-            <div role="alert">
-              Katalog belum tersedia.{" "}
-              <button type="button" onClick={retry}>
-                Coba lagi
-              </button>
-            </div>
-          ) : highlights.length ? (
-            <div className="highlightsGrid">
-              {highlights.map((j) => (
-                <button
-                  type="button"
-                  key={j.id}
-                  onClick={() => go(`/lowongan/${j.id}`, false, true)}
-                >
-                  <Logo j={j} />
-                  <span className="roleName">
-                    <strong>{j.title}</strong>
-                    <small>
-                      {j.city} · {j.mode}
-                    </small>
-                    <Due j={j} />
-                  </span>
-                  <ChevronRight />
-                </button>
-              ))}
-            </div>
-          ) : (
-            <p>Belum ada lowongan terbuka di halaman pertama.</p>
-          )}
-        </section>
-      )}
-      {(center.pending.length > 0 || center.unread > 0) && (
-        <section className="mySchedule homeCard">
-          <h2>
-            <Bell />
-            Pengingat
-          </h2>
-          {center.pending.slice(0, 3).map((r) => (
-            <button key={r.id} type="button" onClick={() => go("/notifikasi")}>
-              <span>
-                {kinds[r.kind]} ·{" "}
-                {center.list.find((t) => t.key === r.target)?.title ?? "Menunggu katalog"}
+
+      <section className="homeKpiStrip" aria-label="Ringkasan ruang kerja">
+        {metrics.map((m) => {
+          const Icon = m.icon;
+          return (
+            <button key={m.label} type="button" className="kpiCard" onClick={() => go(m.path)}>
+              <span className="kpiHead">
+                <Icon aria-hidden="true" />
+                <span>{m.label}</span>
               </span>
-              <time dateTime={r.dueAt}>
-                {new Date(r.dueAt).toLocaleString("id-ID", {
-                  day: "numeric",
-                  month: "short",
-                  hour: "2-digit",
-                  minute: "2-digit",
-                  timeZone: "Asia/Jakarta",
-                })}{" "}
-                WIB
-              </time>
+              <strong className="num">{m.value}</strong>
+              <small>{m.note}</small>
             </button>
-          ))}
-          <button type="button" onClick={() => go("/notifikasi")}>
-            Lihat notifikasi ({center.unread} belum dibaca)
-            <ArrowRight />
-          </button>
+          );
+        })}
+      </section>
+
+      {(center.pending.length > 0 || center.unread > 0) && (
+        <section className="mySchedule homeCard" aria-label="Pengingat mendatang">
+          <div className="sectionRow">
+            <h2>
+              <Bell aria-hidden="true" />
+              Pengingat mendatang
+            </h2>
+            <button type="button" className="textLink" onClick={() => go("/notifikasi")}>
+              Kelola ({center.unread} baru)
+              <ArrowRight aria-hidden="true" />
+            </button>
+          </div>
+          <div className="scheduleList">
+            {center.pending.slice(0, 3).map((r) => (
+              <button key={r.id} type="button" onClick={() => go("/notifikasi")}>
+                <span className="scheduleTitle">
+                  <strong>{kinds[r.kind]}</strong>
+                  <small>
+                    {center.list.find((t) => t.key === r.target)?.title ?? "Menunggu katalog"}
+                  </small>
+                </span>
+                <time dateTime={r.dueAt} className="num">
+                  {new Date(r.dueAt).toLocaleString("id-ID", {
+                    day: "numeric",
+                    month: "short",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    timeZone: "Asia/Jakarta",
+                  })}{" "}
+                  WIB
+                </time>
+              </button>
+            ))}
+          </div>
         </section>
       )}
+
       {!empty && (
         <div className="homeGrid">
           <section className="homeCard deadlines">
-            <h2>
-              <Clock3 />
-              Tenggat pendaftaran
-            </h2>
+            <div className="sectionRow">
+              <h2>
+                <Clock3 aria-hidden="true" />
+                Tenggat pendaftaran
+              </h2>
+              <button type="button" className="textLink" onClick={() => go("/jelajah")}>
+                Cari lainnya <ArrowRight aria-hidden="true" />
+              </button>
+            </div>
             {status === "error" ? (
-              <div role="alert">
+              <div role="alert" className="inlineAlert">
                 Tenggat katalog gagal dimuat.{" "}
                 <button type="button" onClick={retry}>
                   Coba lagi
@@ -246,52 +275,62 @@ export default function Home({
             <Agenda label="7 hari ke depan" items={upcoming} go={go} />
             {!total && status === "ready" && (
               <div className="calm">
-                <CalendarCheck />
+                <CalendarCheck aria-hidden="true" />
                 <h3>Belum ada tenggat dekat</h3>
                 <p>
                   Lowongan tersimpan dan lamaran tahap Persiapan akan muncul di sini saat tenggatnya
                   mendekat.
                 </p>
-                <button type="button" onClick={() => go("/jelajah")}>
-                  Jelajahi lowongan <ArrowRight />
+                <button type="button" className="lightAction" onClick={() => go("/jelajah")}>
+                  Jelajahi lowongan <ArrowRight aria-hidden="true" />
                 </button>
               </div>
             )}
           </section>
           <div className="homeSide">
-            <section className="homeCard summary">
-              <h2>
-                <ChartNoAxesColumn />
-                Ringkasan
-              </h2>
-              <dl>
-                {(
-                  [
-                    [Bookmark, "Tersimpan", counts.bookmarks],
-                    [Send, "Terkirim", counts.submitted],
-                    [Clock3, "Aktif", counts.active],
-                  ] as const
-                ).map(([Icon, name, n]) => (
-                  <div key={name}>
-                    <dt>
-                      <Icon />
-                      {name}
-                    </dt>
-                    <dd>{n}</dd>
-                  </div>
+            {savedQueue.length > 0 && (
+              <section className="homeCard savedQueue">
+                <div className="sectionRow">
+                  <h2>
+                    <Bookmark aria-hidden="true" />
+                    Siap ditindaklanjuti
+                  </h2>
+                  <button type="button" className="textLink" onClick={() => go("/tersimpan")}>
+                    Semua <ArrowRight aria-hidden="true" />
+                  </button>
+                </div>
+                <p className="cardHint">
+                  Lowongan tersimpan belum dianggap lamaran hingga kamu mulai menyiapkannya.
+                </p>
+                {savedQueue.map((j) => (
+                  <button
+                    type="button"
+                    key={j.id}
+                    className="queueRow"
+                    onClick={() => go(`/lowongan/${j.id}`, false, true)}
+                  >
+                    <Logo j={j} />
+                    <span className="roleName">
+                      <strong>{j.title}</strong>
+                      <small>
+                        {j.company} · {j.mode}
+                      </small>
+                    </span>
+                    <ChevronRight aria-hidden="true" />
+                  </button>
                 ))}
-              </dl>
-              <p>Aktif mencakup lamaran terkirim yang masih dalam proses. Arsip tidak dihitung.</p>
-              <button type="button" onClick={() => go("/tersimpan")}>
-                Lihat tersimpan <ArrowRight />
-              </button>
-            </section>
+              </section>
+            )}
             <section className="homeCard updates">
               <h2>
-                <History />
+                <History aria-hidden="true" />
                 Perubahan tahap
               </h2>
-              {!recent.length && <p>Riwayat muncul setelah kamu mencatat lamaran.</p>}
+              {!recent.length && (
+                <p className="cardHint">
+                  Riwayat muncul setelah kamu mencatat atau memperbarui lamaran.
+                </p>
+              )}
               {recent.map((event) => (
                 <button
                   type="button"
@@ -299,32 +338,117 @@ export default function Home({
                   onClick={() => go(`/lamaran/${event.id}`)}
                 >
                   <span className="roleName">
-                    <small>
+                    <small className="updateStage">
                       {stages[event.stage]} · {date(event.at)}
                     </small>
                     <strong>{event.title}</strong>
                     <small>{event.company}</small>
                   </span>
-                  <ChevronRight />
+                  <ChevronRight aria-hidden="true" />
                 </button>
               ))}
             </section>
           </div>
         </div>
       )}
+
+      <section className="homeCard highlights">
+        <div className="sectionRow">
+          <h2>
+            <Compass aria-hidden="true" />
+            {empty ? "Lowongan pilihan untuk memulai" : "Jelajahi peluang lainnya"}
+          </h2>
+          <button type="button" className="textLink" onClick={() => go("/jelajah")}>
+            Lihat semua ({jobs.length || 18}) <ArrowRight aria-hidden="true" />
+          </button>
+        </div>
+        {status === "loading" ? (
+          <p role="status">Memuat lowongan…</p>
+        ) : status === "error" ? (
+          <div role="alert" className="inlineAlert">
+            Katalog belum tersedia.{" "}
+            <button type="button" onClick={retry}>
+              Coba lagi
+            </button>
+          </div>
+        ) : highlights.length ? (
+          <div className="highlightsGrid">
+            {highlights.map((j) => (
+              <button
+                type="button"
+                className="highlightCard"
+                key={j.id}
+                onClick={() => go(`/lowongan/${j.id}`, false, true)}
+              >
+                <JobCover src={j.coverImage} field={j.field} company={j.company} size="compact" />
+                <div className="highlightInner">
+                  <div className="highlightTop">
+                    <Logo j={j} />
+                    <span className="highlightMeta">
+                      <strong>{j.title}</strong>
+                      <small>
+                        {j.company} · {j.city}
+                      </small>
+                    </span>
+                  </div>
+                  <div className="highlightInfo">
+                    <span className="num">{money(j)}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{j.mode}</span>
+                  </div>
+                  <div className="highlightFoot">
+                    <Due j={j} />
+                    <ChevronRight aria-hidden="true" />
+                  </div>
+                </div>
+              </button>
+            ))}
+          </div>
+        ) : (
+          <p>Belum ada lowongan terbuka di halaman pertama.</p>
+        )}
+      </section>
+
+      <section className="workspaceQuickGrid" aria-label="Akses cepat ruang kerja">
+        <button type="button" className="quickTile" onClick={() => go("/dokumen")}>
+          <Files aria-hidden="true" />
+          <span>
+            <strong>Dokumen & CV</strong>
+            <small>Kelola versi PDF untuk tiap lamaranmu</small>
+          </span>
+          <ArrowRight aria-hidden="true" />
+        </button>
+        <button type="button" className="quickTile" onClick={() => go("/panduan")}>
+          <BookOpen aria-hidden="true" />
+          <span>
+            <strong>Panduan mahasiswa</strong>
+            <small>Alur pendaftaran, dokumen, dan FAQ</small>
+          </span>
+          <ArrowRight aria-hidden="true" />
+        </button>
+        <button type="button" className="quickTile" onClick={() => go("/masuk")}>
+          <UserRound aria-hidden="true" />
+          <span>
+            <strong>Akun mahasiswa</strong>
+            <small>Buka halaman masuk dan status ruang kerja</small>
+          </span>
+          <ArrowRight aria-hidden="true" />
+        </button>
+      </section>
+
       <div className="portalLinks">
         <a href="/kampus">
-          Portal kampus <ArrowRight />
+          Portal kampus <ArrowRight aria-hidden="true" />
         </a>
         <a href="/mitra">
-          Portal mitra <ArrowRight />
+          Portal mitra <ArrowRight aria-hidden="true" />
         </a>
         <a href="/simulasi-internal">
-          Simulasi lamaran internal <ArrowRight />
+          Simulasi lamaran internal <ArrowRight aria-hidden="true" />
         </a>
       </div>
       <p className="homeFoot">
-        Simulasi ·{" "}
+        Data contoh ·{" "}
         {temporary()
           ? "Data lamaran hilang saat dimuat ulang."
           : "Pilihan hanya tersimpan di tab ini."}{" "}
