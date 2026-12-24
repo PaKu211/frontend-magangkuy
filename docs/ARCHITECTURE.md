@@ -21,6 +21,8 @@ Browser tidak memegang kredensial istimewa. Konten publik dapat di-cache dengan 
 
 Shell M14.12 berada di `/ruang-kerja`. Baca API hanya dapat dipanggil bila feature flag web dan penyedia sesi berumur pendek tersedia bersamaan. Flag itu tidak mengubah kebijakan server. Semua data personal tetap disimpan di PostgreSQL dengan identitas aktor yang diverifikasi server. Storage privat tidak boleh dibaca langsung dari browser tanpa tiket akses singkat.
 
+M14.13 menambahkan klien profil tervalidasi dan formulir PATCH di balik flag yang sama. Provider sesi mengirim `magangkuy:session-changed` sebelum mengganti akun; UI membatalkan pekerjaan dan membuang state privat. Setiap penyimpanan memeriksa ID akun aktif menggunakan token yang dipakai untuk PATCH, mempertahankan versi yang ditinjau, dan tidak mengulang mutasi otomatis. Dokumen dan lamaran adalah pembacaan opsional sehingga kegagalan satu layanan tidak mematikan profil.
+
 ## ADR-01 · Modular monolith
 
 Satu aplikasi React/TypeScript/Vite dan satu API Hono stateless. Biaya operasi rendah dan transaksi lintas modul tetap sederhana. Pertimbangkan pemisahan hanya jika pengukuran antrean, beban atau kebutuhan isolasi membenarkannya. Halaman publik penting dapat diprarender jika pengindeksan terbukti dibutuhkan. Pertahankan rute privat sebagai aplikasi interaktif.

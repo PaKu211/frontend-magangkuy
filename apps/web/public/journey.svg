@@ -1,27 +1,27 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 290" fill="none">
 <title>Jalur menuju puncak gunung</title>
 <defs>
-<linearGradient id="sky"><stop stop-color="#e5f4ef" stop-opacity="0"/><stop offset=".5" stop-color="#d7eee5"/><stop offset="1" stop-color="#b7e3d7"/></linearGradient>
-<linearGradient id="hill" x2="1" y2="1"><stop stop-color="#188471"/><stop offset="1" stop-color="#055a51"/></linearGradient>
+<linearGradient id="sky"><stop stop-color="#eaf2ff" stop-opacity="0"/><stop offset=".5" stop-color="#dcecf9"/><stop offset="1" stop-color="#b8dce9"/></linearGradient>
+<linearGradient id="hill" x2="1" y2="1"><stop stop-color="#247ca8"/><stop offset="1" stop-color="#1555b6"/></linearGradient>
 <g id="pine"><path d="M0 0l10-24H5l10-21h-5l9-22 10 22h-5l10 21h-5L39 0Z" fill="currentColor"/><path d="M19-62V0H0l10-24H5l10-21h-5Z" fill="#043e38" opacity=".2"/></g>
 <g id="cloud" fill="#fff"><path d="M0 0q4-12 22-10 7-21 28-18 13 1 19 16Q89-15 95 0Z"/></g>
 </defs>
 <path fill="url(#sky)" d="M0 0h720v290H0z"/>
 <circle cx="471" cy="100" r="65" fill="#fff4ba"/>
 <g opacity=".78"><use href="#cloud" x="218" y="94"/><use href="#cloud" transform="translate(541 61) scale(.75)"/><use href="#cloud" transform="translate(378 62) scale(.43)"/></g>
-<path d="M145 230 342 95l70 49 75-48 133 79 100-42v157H145Z" fill="#a3d7c3"/>
-<path d="M253 184 342 95l70 49 75-48 88 77Z" fill="#88c7b2"/>
+<path d="M145 230 342 95l70 49 75-48 133 79 100-42v157H145Z" fill="#abcde5"/>
+<path d="M253 184 342 95l70 49 75-48 88 77Z" fill="#85b9d4"/>
 <path d="m285 134 57-39 43 31-35-11-12 9-13-7Z" fill="#f2f9e9"/>
-<path d="M295 218 550 83l20-3 150 115v95H295Z" fill="#57ad97"/>
-<path d="m425 151 125-68 20-3-37 32-31 4-27 26Z" fill="#7ac5aa"/>
+<path d="M295 218 550 83l20-3 150 115v95H295Z" fill="#5a9dca"/>
+<path d="m425 151 125-68 20-3-37 32-31 4-27 26Z" fill="#83c5dc"/>
 <path d="M568 82V27" stroke="#134e45" stroke-width="3"/><path d="M569 27q15-9 28-2t29-1l-8 12 6 11q-13 6-26 0t-29 3Z" fill="#fe844b"/>
-<path d="M52 265C175 213 205 129 324 166S553 248 720 117v173H52Z" fill="#87c693"/>
-<path d="M0 290C154 251 208 171 336 190S535 286 720 134v156Z" fill="#49a57b"/>
+<path d="M52 265C175 213 205 129 324 166S553 248 720 117v173H52Z" fill="#81c5cc"/>
+<path d="M0 290C154 251 208 171 336 190S535 286 720 134v156Z" fill="#499fad"/>
 <g color="#30896b"><use href="#pine" transform="translate(267 197) scale(.53)"/><use href="#pine" transform="translate(243 198) scale(.73)"/><use href="#pine" transform="translate(225 203) scale(.43)"/></g>
 <path d="M109 290C212 183 428 242 528 190s133-47 192-54v154Z" fill="url(#hill)"/>
-<path d="M260 290c72-48 291-51 215-69-54-13 33-20 72-36-23 16-92 22-55 30 131 29-110 32-136 75Z" fill="#e4f0a8"/>
+<path d="M260 290c72-48 291-51 215-69-54-13 33-20 72-36-23 16-92 22-55 30 131 29-110 32-136 75Z" fill="#bdeee8"/>
 <g color="#08594e"><use href="#pine" transform="translate(598 187) scale(.84)"/><use href="#pine" transform="translate(633 185) scale(1.16)"/><use href="#pine" transform="translate(674 177) scale(1.8)"/></g>
-<path d="M459 290q142-65 261-80v80Z" fill="#06493f"/>
-<g color="#06493f"><use href="#pine" transform="translate(524 279) scale(.7)"/><use href="#pine" transform="translate(550 264) scale(1.17)"/><use href="#pine" transform="translate(586 251) scale(1.75)"/><use href="#pine" transform="translate(665 253) scale(1.1)"/></g>
+<path d="M459 290q142-65 261-80v80Z" fill="#103673"/>
+<g color="#103673"><use href="#pine" transform="translate(524 279) scale(.7)"/><use href="#pine" transform="translate(550 264) scale(1.17)"/><use href="#pine" transform="translate(586 251) scale(1.75)"/><use href="#pine" transform="translate(665 253) scale(1.1)"/></g>
 <g stroke="#20695b" stroke-width="2.6" stroke-linecap="round"><path d="M310 41q10-1 14 6 3-8 13-10M345 66q6-1 10 4 2-6 9-7M201 125q6-1 10 4 2-6 9-7"/></g>
 </svg>

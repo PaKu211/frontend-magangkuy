@@ -53,3 +53,9 @@ Langkah berikut, masih tanpa Clerk: integrasikan API profil dan bookmark, lalu p
 ## Berikutnya · Pengalaman mahasiswa yang utuh
 
 Masukan pemilik 22 Desember 2026 menyebut aplikasi masih terasa seperti demo. Lanjutkan dengan audit pengalaman dan rencana irisan akun, ruang kerja persisten, dokumen privat, serta lamaran mahasiswa. Clerk tetap ditunda sampai pemilik mengizinkan perubahan itu. Implementasi UI atau adapter boleh disiapkan dengan flag mati dan data sintetis. Jangan mengaktifkan fitur tulis publik atau layanan berbayar. Lihat prompt agent berikutnya di [HANDOFF](../HANDOFF.md).
+
+## M14.13 · Profil akun, panduan dan audit produksi
+
+Formulir profil menggunakan API dan pemeriksaan versi di balik flag mati. Klien memvalidasi respons, membatasi waktu jaringan, memisahkan galat sesi dan layanan, serta menghapus tampilan saat sesi berubah. Panduan mahasiswa mengadopsi pola tahapan dan FAQ dari MagangHub dengan identitas produk sendiri. Dokumentasi database menjelaskan seluruh 28 tabel dalam bahasa pengelola kampus.
+
+Audit langsung menemukan layanan demo sehat, konektor Clerk belum terautentikasi, jalur DB personal belum terpasang pada Worker, Storage kosong dan telemetri perlu penghilangan IP. Urutan kelanjutan dan bukti penerimaan ada di [kesiapan produksi](PRODUCTION-READINESS.md). Prioritas berikut: pulihkan akses Clerk dan buktikan sesi → profil → PostgreSQL dengan dua akun sintetis sebelum memperluas mutasi personal.

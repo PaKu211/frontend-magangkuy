@@ -2,6 +2,38 @@ import { sourceUrl, stages } from "@mk/contracts/tracker";
 import { z } from "zod";
 
 export const identifier = z.uuid();
+// Read projections used by the student workspace; unknown transport fields are discarded.
+export const workspaceApplicationPage = z.object({
+  items: z.array(
+    z.object({
+      id: identifier,
+      title: z.string(),
+      company: z.string(),
+      status: z.enum([
+        "preparing",
+        "submitted",
+        "screening",
+        "test",
+        "interview",
+        "offered",
+        "accepted",
+        "declined",
+        "rejected",
+        "withdrawn",
+      ]),
+    }),
+  ),
+  nextCursor: identifier.nullable(),
+});
+export const workspaceDocumentList = z.object({
+  items: z.array(
+    z.object({
+      id: identifier,
+      kind: z.enum(["cv", "portfolio", "transcript", "letter"]),
+      state: z.enum(["quarantine", "ready", "blocked", "purged"]),
+    }),
+  ),
+});
 const text = (max: number) =>
   z
     .string()

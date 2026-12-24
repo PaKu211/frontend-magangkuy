@@ -56,6 +56,14 @@ Tanggal terakhir pada UI adalah 30 Januari. Mengirim POST events dengan toStatus
 
 ## Kesalahan
 
+### Klien profil dan ruang kerja M14.13
+
+Formulir `/ruang-kerja` menggunakan `GET /me` dan `PATCH /me` untuk `displayName` dan `timezone` saja. `programId` dan `preferences` pada tabel rancangan belum didukung handler aktual. Respons diperiksa dengan `profileResponse`; mutasi mengirim versi yang ditinjau melalui `If-Match`. Sebelum PATCH, klien membaca akun aktif dengan token yang sama dan menolak apabila ID berbeda dari pemilik formulir.
+
+Respons 401/403 menutup data privat; 412 mempertahankan isian, membaca versi baru dan meminta keputusan pengguna. Tidak ada replay mutasi otomatis. Permintaan memakai `no-store`, tanpa cookie/referrer dan menolak redirect; batas waktu jaringan 15 detik. Provider sesi wajib mengirim event `magangkuy:session-changed` sebelum pergantian akun atau logout. Halaman membatalkan permintaan, menghapus data tampilan, dan memeriksa ulang saat tab kembali terlihat atau dipulihkan dari cache browser.
+
+Ringkasan internal meminta maksimal 50 item dan menyatakan jika masih ada halaman berikutnya; tautan menuju portal akun menyediakan daftar lengkap. Kegagalan layanan lamaran/dokumen tidak menghalangi profil, kecuali penolakan sesi/akses yang menutup seluruh ruang kerja. Flag web default mati. Header dan flag web tidak menggantikan otorisasi backend.
+
 ~~~json
 {"error":{"code":"LISTING_CLOSED","message":"Pendaftaran sudah ditutup.","fields":{},"requestId":"example-01"}}
 ~~~

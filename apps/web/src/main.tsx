@@ -55,6 +55,8 @@ const Documents = lazy(() => import("./documents"));
 const Notifications = lazy(() => import("./reminders"));
 const Home = lazy(() => import("./home"));
 const Workspace = lazy(() => import("./workspace"));
+const Guide = lazy(() => import("./guide"));
+const Auth = lazy(() => import("./auth"));
 const Tracker = lazy(() => import("./tracker").then((m) => ({ default: m.Tracker })));
 const storeKey = "mk:example:saved:v1";
 const loadingSlots = Array.from({ length: 12 }, (_, index) => `catalog-skeleton-${index}`);
@@ -216,6 +218,7 @@ function App() {
   const alerts = url.pathname === "/notifikasi";
   const home = url.pathname === "/beranda";
   const workspace = url.pathname === "/ruang-kerja";
+  const guide = url.pathname === "/panduan";
   const tracking = url.pathname === "/lamaran" || url.pathname.startsWith("/lamaran/");
   const [saveError, setSaveError] = useState("");
   const collection = url.pathname === "/tersimpan";
@@ -225,19 +228,21 @@ function App() {
   const detailId = url.pathname.startsWith("/lowongan/") ? url.pathname.slice(10) : null;
   const detail = jobs.find((j) => j.id === detailId);
   const entries = new Map(readEntries().map((row) => [row.id, row]));
-  const section = workspace
-    ? "Ruang kerja"
-    : home
-      ? "Beranda"
-      : docs
-        ? "Dokumen"
-        : tracking
-          ? "Lamaran"
-          : alerts
-            ? "Notifikasi"
-            : collection
-              ? "Tersimpan"
-              : "Jelajah";
+  const section = guide
+    ? "Panduan"
+    : workspace
+      ? "Ruang kerja"
+      : home
+        ? "Beranda"
+        : docs
+          ? "Dokumen"
+          : tracking
+            ? "Lamaran"
+            : alerts
+              ? "Notifikasi"
+              : collection
+                ? "Tersimpan"
+                : "Jelajah";
   useEffect(() => {
     document.title = `${detail?.title ?? section} · Magangkuy`;
   }, [detail?.title, section]);
@@ -290,6 +295,30 @@ function App() {
     setCompared((prev) => (prev.includes(id) || prev.length < 3 ? toggle(prev, id) : prev));
   return (
     <>
+      <button
+        type="button"
+        className="skipContent"
+        onClick={() => {
+          const main = document.querySelector("main");
+          if (main) {
+            main.tabIndex = -1;
+            main.focus();
+          }
+        }}
+      >
+        Lewati ke konten utama
+      </button>
+      <div className="campusIdentity">
+        <div className="wrap">
+          <span className="campusIdentityName">
+            <b>ITTS</b>
+            <span>Institut Teknologi Tangerang Selatan</span>
+          </span>
+          <a href="/panduan">
+            Panduan magang <ArrowRight aria-hidden="true" />
+          </a>
+        </div>
+      </div>
       <header>
         <div className="wrap bar">
           <a className="brand" href="/jelajah">
@@ -307,7 +336,9 @@ function App() {
             </button>
             <button
               type="button"
-              aria-pressed={!collection && !tracking && !home && !alerts && !docs && !workspace}
+              aria-pressed={
+                !collection && !tracking && !home && !alerts && !docs && !workspace && !guide
+              }
               onClick={() => go("/jelajah")}
             >
               <Compass />
@@ -333,6 +364,11 @@ function App() {
             </button>
           </nav>
           <div className="topActions">
+            {import.meta.env.VITE_CLERK_PUBLISHABLE_KEY && (
+              <a href="/masuk" className="lightAction">
+                Akun
+              </a>
+            )}
             <button
               type="button"
               className="bell"
@@ -356,7 +392,17 @@ function App() {
           </div>
         </div>
       </header>
-      {workspace ? (
+      {guide ? (
+        <Suspense
+          fallback={
+            <p className="wrap" role="status">
+              Memuat panduan…
+            </p>
+          }
+        >
+          <Guide />
+        </Suspense>
+      ) : workspace ? (
         <Suspense
           fallback={
             <p className="wrap" role="status">
@@ -398,6 +444,9 @@ function App() {
       ) : (
         <main className="wrap">
           <section className="hero">
+            <span className="catalogEyebrow">
+              {collection ? "PILIHAN MAGANGMU" : "TEMUKAN LANGKAH BERIKUTNYA"}
+            </span>
             <h1>{collection ? "Lowongan tersimpan" : "Cari tempat magangmu"}</h1>
             <p>
               {collection
@@ -645,6 +694,10 @@ function App() {
           )}
           <footer>
             Magangkuy · Pilihan tersimpan di tab ini saja.
+            <div className="roleLinks">
+              <a href="/panduan">Panduan mahasiswa</a>
+              <a href="/ruang-kerja">Status akun</a>
+            </div>
             {import.meta.env.MODE === "demo" && (
               <div className="roleLinks">
                 <a href="/mitra">Portal mitra</a>
@@ -668,7 +721,7 @@ function App() {
           )}
         </div>
       )}
-      {!docs && !alerts && !home && !tracking && compared.length > 0 && (
+      {!docs && !alerts && !home && !tracking && !workspace && !guide && compared.length > 0 && (
         <div className="tray">
           <button type="button" onClick={() => setCompared([])}>
             Reset
@@ -764,21 +817,35 @@ if (import.meta.env.MODE === "demo") {
   document.body.prepend(banner);
 }
 const root = document.getElementById("root");
-if (root)
+if (root) {
+  const application = location.pathname.startsWith("/akun/") ? (
+    <Suspense fallback={<p role="status">Memuat ruang akun…</p>}>
+      <Account />
+    </Suspense>
+  ) : ["/kampus", "/mitra", "/simulasi-internal"].includes(location.pathname) ? (
+    <Suspense fallback={<p role="status">Memuat ruang simulasi…</p>}>
+      {location.pathname === "/kampus" ? (
+        <Campus />
+      ) : (
+        <Partner student={location.pathname === "/simulasi-internal"} />
+      )}
+    </Suspense>
+  ) : (
+    <App />
+  );
   createRoot(root).render(
-    location.pathname.startsWith("/akun/") ? (
-      <Suspense fallback={<p role="status">Memuat ruang akun…</p>}>
-        <Account />
-      </Suspense>
-    ) : ["/kampus", "/mitra", "/simulasi-internal"].includes(location.pathname) ? (
-      <Suspense fallback={<p role="status">Memuat ruang simulasi…</p>}>
-        {location.pathname === "/kampus" ? (
-          <Campus />
-        ) : (
-          <Partner student={location.pathname === "/simulasi-internal"} />
-        )}
+    import.meta.env.VITE_CLERK_PUBLISHABLE_KEY ? (
+      <Suspense
+        fallback={
+          <p className="wrap" role="status">
+            Memuat Magangkuy…
+          </p>
+        }
+      >
+        <Auth>{application}</Auth>
       </Suspense>
     ) : (
-      <App />
+      application
     ),
   );
+}

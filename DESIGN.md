@@ -1,6 +1,6 @@
 # Design system Magangkuy
 
-Versi 1 · Portal mahasiswa · [Token CSS](docs/tokens.css) menjadi sumber nilai visual. Bahasa antarmuka Indonesia, ringkas dan tenang. Gunakan contoh lokal Login dan Jelajah sebagai referensi. Warna inti mengikuti prototipe React, ukuran teks dinaikkan untuk keterbacaan. Ini spesifikasi desain, bukan hasil audit layar produksi.
+Versi 2 · Portal mahasiswa ITTS · [Token CSS](docs/tokens.css) menjadi sumber nilai visual. Bahasa antarmuka Indonesia, ringkas dan tenang. Identitas visual menggabungkan biru teknologi, navy dan aksen toska berdasarkan situs publik Institut Teknologi Tangerang Selatan. Nilai token adalah adaptasi Magangkuy, bukan klaim pedoman merek resmi kampus.
 
 ## Prinsip interaksi
 
@@ -15,7 +15,7 @@ Versi 1 · Portal mahasiswa · [Token CSS](docs/tokens.css) menjadi sumber nilai
 |---|---|---|
 | Judul dan teks | ink, muted | Teks utama dan penjelas pada surface atau canvas |
 | Aksi utama | brand, hover, pressed | Teks putih, ikon mengikuti teks. Link dalam paragraf bergaris bawah |
-| Sorotan | accent, tint | Teks ink. Lime untuk penekanan terbatas, mint untuk navigasi aktif |
+| Sorotan | accent, tint | Teks ink. Toska pucat untuk penekanan terbatas, biru pucat untuk navigasi aktif |
 | Permukaan | canvas, surface, divider | Latar pucat, kartu putih, pemisah dekoratif |
 | Kontrol | control, focus | Batas input fungsional, outline fokus 3 px offset 3 px dengan lapisan putih di atas warna kuat |
 | Status | info, warning, success, danger | Teks dan ikon berlabel di atas putih, warna tidak berdiri sendiri |
@@ -47,7 +47,7 @@ Urutan tetap Beranda, Jelajah, Tersimpan, Lamaran, Profil. Pengunjung mulai di J
 
 | Rute target | Hierarki dan interaksi |
 |---|---|
-| /masuk | Logo, judul, opsi Clerk, bantuan dan kembali ke Jelajah. Desktop ilustrasi kiri, formulir kanan maksimal 440 px. Mobile formulir didahulukan |
+| /masuk | Identitas Magangkuy/ITTS, satu pesan utama, opsi Clerk, bantuan dan kembali ke Jelajah. Desktop dua kolom: ilustrasi/nilai produk kiri, form kanan maksimal 440 px. Mobile menyederhanakan intro lalu mendahulukan form. Nyatakan bahwa ini akun uji dan fitur personal belum aktif |
 | /beranda | Tugas terlambat dan hari ini, Tambah lamaran, tujuh hari mendatang, ringkasan. Tanpa data ajak Jelajahi lowongan atau Catat lamaran |
 | /jelajah | Kolom cari, filter aktif dan hapus semua, jumlah hasil, urutkan, kartu. Simpan parameter di URL kecuali data privat |
 | /lowongan/:id | Posisi, organisasi, verifikasi, tenggat, mode, kompensasi, tugas, persyaratan, sumber, tanggal periksa, laporkan. CTA mengikuti channel |
@@ -86,5 +86,19 @@ Urutan tetap Beranda, Jelajah, Tersimpan, Lamaran, Profil. Pengunjung mulai di J
 - Akses hilang “Halaman ini tidak tersedia untuk akunmu.” Jangan menyebut identitas pemilik lain.
 
 ## Serah terima desain
+
+### Referensi MagangHub · 24 Desember 2026
+
+[MagangHub Kemnaker](https://maganghub.kemnaker.go.id/) ditinjau untuk hierarki pencarian, tahapan pendaftaran dan FAQ. `/panduan` menggunakan hero dua kolom pada desktop, kartu langkah bernomor, perbedaan ruang contoh/akun dan FAQ native yang mendukung keyboard. Tipografi dan naskah mengikuti identitas Magangkuy. Tidak menyalin logo, foto, angka layanan atau janji program pemerintah.
+
+### Identitas ITTS
+
+[Situs publik ITTS](https://www.itts.ac.id/) ditinjau langsung: biru dominan dan toska pada identitas kampus menjadi arah palet. Brand utama Magangkuy memakai `#1555b6`, navy `#103673`, aksen `#bdeee8`, serta latar `#f5f8fc`. Biru utama diperdalam agar teks putih terbaca. Status sukses tetap hijau dan peringatan tetap memiliki warna semantik sendiri.
+
+Pita identitas menampilkan ITTS dan nama lengkap Institut Teknologi Tangerang Selatan, disertai akses Panduan magang. Ilustrasi perjalanan memakai palet yang serasi. Penyebutan kampus adalah konteks produk yang diminta pemilik, bukan pengesahan adopsi institusi. Logo resmi tidak digambar ulang; aset resmi dan pedoman penggunaan dapat ditambahkan setelah disediakan kampus.
+
+Profil di `/ruang-kerja` menempatkan formulir di kiri dan status layanan di kanan; layar kecil menjadi satu kolom. Konflik memperlihatkan versi terbaru di samping isian yang dipertahankan. Ketersediaan dokumen/lamaran dinyatakan per modul, tanpa menjadikan gangguan opsional sebagai kegagalan seluruh profil. Bukti responsif ada dalam `docs/screens/guide-390.png`, `guide-1440.png`, `profile-390.png` dan `profile-1440.png`.
+
+Halaman `/masuk` menggunakan susunan dua kolom di desktop dan satu kolom pada ponsel, palet token ITTS yang sama, serta teks terjemahan Clerk yang eksplisit agar judul tidak kembali ke bahasa Inggris. Jangan menyamarkan footer/atribusi penyedia autentikasi. Jangan menampilkan janji penyimpanan personal selama flag dan koneksi backend masih tertutup.
 
 Figma disarankan memiliki halaman Foundations, Components, Student, Partner, Campus, Prototype dan Archive. Samakan nama variabel dengan token, definisikan properti state, size dan tone. Uji 320, 390, 768, 1024, 1440 px, nama perusahaan panjang, zoom 200%, keyboard, pembaca layar dan reduced motion. Target rasio kontras teks normal 4,5:1 dan indikator fungsional 3:1. Simpan bukti tangkapan layar sintetis dalam PR untuk perubahan UI. Periksa [WCAG 2.2](https://www.w3.org/TR/WCAG22/).

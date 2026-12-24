@@ -1,0 +1,220 @@
+.studentGuide {
+  padding-block: 2rem 4rem;
+}
+.guideHero {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 3rem;
+  align-items: center;
+  padding: clamp(1.25rem, 4vw, 3rem);
+  background: linear-gradient(125deg, var(--mk-tint), #eef9fa);
+  border: 1px solid var(--mk-divider);
+  border-radius: 1.5rem;
+}
+.guideEyebrow {
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: var(--mk-brand);
+}
+.guideHero h1 {
+  font-size: clamp(2rem, 4vw, 3.25rem);
+  line-height: 1.17;
+  letter-spacing: -0.045em;
+  margin: 1rem 0;
+}
+:where(.guideHero) h1 span {
+  color: var(--mk-brand);
+}
+.guideHero p,
+.guideSteps p,
+.guideFaq p,
+.guideNotice p {
+  line-height: 1.75;
+  color: var(--muted);
+}
+.guidePrimary {
+  display: inline-flex;
+  gap: 0.75rem;
+  align-items: center;
+  background: var(--mk-brand);
+  color: white;
+  text-decoration: none;
+  border-radius: 0.75rem;
+  padding: 0.9rem 1.15rem;
+  margin-top: 1rem;
+  font-weight: 700;
+}
+.guidePrimary:hover {
+  background: var(--mk-hover);
+}
+.guideChecklist {
+  background: white;
+  padding: 1.75rem;
+  border: 1px solid var(--mk-divider);
+  border-radius: 1.2rem;
+}
+.guidePill {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  background: var(--mk-accent);
+  color: var(--mk-ink);
+  border-radius: 2rem;
+  padding: 0.5rem 0.7rem;
+  display: inline-block;
+}
+.guideChecklist h2 {
+  font-size: 1.25rem;
+  line-height: 1.5;
+}
+.guideChecklist ul {
+  padding-left: 1.25rem;
+}
+.guideChecklist li {
+  padding-block: 0.45rem;
+  line-height: 1.6;
+}
+.guideSteps {
+  padding-block: 3rem;
+}
+.guideSteps h2,
+.guideFaq h2 {
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  letter-spacing: -0.03em;
+}
+.guideSteps ol {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  padding: 0;
+  list-style: none;
+}
+.guideSteps li {
+  display: flex;
+  flex-direction: column;
+  padding: 1.4rem;
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 1rem;
+}
+.guideStepTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--mk-brand);
+}
+.guideStepTop span {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.guideSteps h3 {
+  font-size: 1.1rem;
+  line-height: 1.5;
+  margin-bottom: 0;
+}
+.guideSteps p {
+  font-size: 0.9rem;
+}
+.guideSteps a {
+  margin-top: auto;
+  font-size: 0.85rem;
+  font-weight: 750;
+  padding-block: 0.75rem 0;
+}
+:where(.studentGuide) a svg {
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+.guideNotice {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1.5rem;
+  border: 1px solid var(--mk-divider);
+  border-radius: 1rem;
+  background: var(--mk-tint);
+}
+.guideNotice > svg {
+  flex-shrink: 0;
+  color: var(--mk-brand);
+}
+.guideNotice h2 {
+  font-size: 1.1rem;
+  margin: 0;
+}
+.guideNotice p {
+  margin-bottom: 0;
+  font-size: 0.9rem;
+}
+.guideNotice a {
+  flex-shrink: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+.guideFaq {
+  display: grid;
+  grid-template-columns: 1fr 1.6fr;
+  gap: 3rem;
+  padding-block: 3.5rem;
+}
+.guideFaq details {
+  border-bottom: 1px solid var(--line);
+}
+.guideFaq summary {
+  cursor: pointer;
+  padding: 1.25rem 0.25rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.guideFaq details p {
+  margin: 0 0 1.25rem;
+  font-size: 0.95rem;
+}
+.guideFooter {
+  border-top: 1px solid var(--line);
+  padding-block: 1.5rem;
+  font-size: 0.85rem;
+  line-height: 1.7;
+  color: var(--muted);
+}
+.guideFooter a {
+  font-weight: 700;
+}
+@media (max-width: 1000px) {
+  .guideHero {
+    gap: 1.5rem;
+  }
+  .guideSteps ol {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 700px) {
+  .guideHero,
+  .guideFaq {
+    grid-template-columns: 1fr;
+  }
+  .guideFaq {
+    gap: 1rem;
+  }
+  .guideNotice {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .guideNotice div {
+    flex: 1 1 200px;
+  }
+  .guideNotice a {
+    flex-shrink: 1;
+  }
+}
+@media (max-width: 420px) {
+  .guideSteps ol {
+    grid-template-columns: 1fr;
+  }
+  .guideChecklist {
+    padding: 1.1rem;
+  }
+}

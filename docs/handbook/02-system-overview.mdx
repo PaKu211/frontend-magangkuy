@@ -19,6 +19,8 @@ Bayangkan kamu mendemonstrasikan MagangKuy kepada dosen. Seorang mahasiswa ingin
 
 `/ruang-kerja` menjelaskan akun mahasiswa yang belum dibuka. Dengan flag default mati halaman tidak meminta aplikasi atau dokumen. Mengaktifkan UI saja tidak mengaktifkan autentikasi, akses SQL, penyimpanan berkas atau pengajuan. Tombol ekspor dan hapus saat ini nonaktif.
 
+Pada M14.13, build pengujian berflag aktif menampilkan formulir profil melalui API. Coba ubah nama pada dua sesi: versi usang harus menghasilkan konflik dan isian tetap tersedia. Ganti akun sebelum menyimpan: formulir akun lama tidak boleh menulis ke akun baru. Bukti browser masih memakai sesi sintetis. Untuk konteks layanan yang benar-benar tersedia, baca [kesiapan produksi](../PRODUCTION-READINESS.md) dan [panduan database](../DATABASE-GUIDE.md).
+
 Eksperimen pertama bisa dilakukan tanpa cloud. Untuk eksperimen kedua, buka Network dan lihat items, total, facets dan nextCursor. Pada mode persisten, prediksi apa yang terjadi ketika permintaan kedua gagal. Hasil pertama harus tetap bisa dibaca. Coba lagi harus meminta halaman yang sama.
 
 ## Cara membuktikan jawaban

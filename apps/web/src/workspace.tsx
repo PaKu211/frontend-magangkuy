@@ -1,3 +1,4 @@
+import { stages } from "@mk/contracts/tracker";
 import {
   ArrowRight,
   BadgeCheck,
@@ -6,33 +7,14 @@ import {
   KeyRound,
   ShieldAlert,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { PersonalClientError, readWorkspace, sessionChanged } from "./personal-client";
+import ProfileEditor from "./profile-editor";
 import "./workspace.css";
 
-declare global {
-  interface Window {
-    magangkuySession?: () => Promise<string | null>;
-  }
-}
-
-type WorkspaceData = {
-  applications: Array<{ id: string; title: string; status: string }>;
-  documents: Array<{ id: string; kind: string; state: string }>;
-};
+type WorkspaceData = Awaited<ReturnType<typeof readWorkspace>>;
 
 type Props = { enabled?: boolean };
-
-async function privateRequest(path: string, token: string, signal: AbortSignal) {
-  const response = await fetch(`/api/v1/${path}`, {
-    headers: { Authorization: `Bearer ${token}` },
-    cache: "no-store",
-    redirect: "error",
-    referrerPolicy: "no-referrer",
-    signal,
-  });
-  if (!response.ok) throw new Error(response.status === 401 ? "session" : "service");
-  return response.json();
-}
 
 export default function Workspace({
   enabled = import.meta.env.VITE_PERSONAL_WORKSPACE_ENABLED === "true",
@@ -42,45 +24,74 @@ export default function Workspace({
     "paused",
   );
   const [retry, refresh] = useState(0);
+  const active = useRef<AbortController | null>(null);
+
+  function invalidate() {
+    active.current?.abort();
+    setData(null);
+    setState("signed-out");
+  }
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: explicit retry restarts the private reads
   useEffect(() => {
     if (!enabled) {
+      setData(null);
       setState("paused");
       return;
     }
-    const controller = new AbortController();
     async function load() {
+      active.current?.abort();
+      const controller = new AbortController();
+      active.current = controller;
       setState("loading");
       setData(null);
+      if (document.hidden) return;
       try {
-        const token = await window.magangkuySession?.();
-        if (!token) {
-          setState("signed-out");
-          return;
-        }
-        const [apps, docs] = await Promise.all([
-          privateRequest("applications?kind=internal", token, controller.signal),
-          privateRequest("documents", token, controller.signal),
-        ]);
+        const result = await readWorkspace(controller.signal);
         if (controller.signal.aborted) return;
-        setData({ applications: apps.items ?? [], documents: docs.items ?? [] });
+        setData(result);
         setState("ready");
-      } catch {
-        if (!controller.signal.aborted) setState("error");
+      } catch (error) {
+        if (!controller.signal.aborted)
+          setState(
+            error instanceof PersonalClientError && ["session", "access"].includes(error.kind)
+              ? "signed-out"
+              : "error",
+          );
       }
     }
+    function changed() {
+      active.current?.abort();
+      setData(null);
+      setState("signed-out");
+    }
+    function restored(event: PageTransitionEvent) {
+      if (event.persisted) void load();
+    }
     void load();
-    return () => controller.abort();
+    document.addEventListener("visibilitychange", load);
+    window.addEventListener(sessionChanged, changed);
+    window.addEventListener("pagehide", changed);
+    window.addEventListener("pageshow", restored);
+    return () => {
+      active.current?.abort();
+      document.removeEventListener("visibilitychange", load);
+      window.removeEventListener(sessionChanged, changed);
+      window.removeEventListener("pagehide", changed);
+      window.removeEventListener("pageshow", restored);
+    };
   }, [enabled, retry]);
 
   return (
     <main className="wrap workspace" aria-labelledby="workspace-title">
-      <p className="eyebrow">RUANG MAHASISWA</p>
+      <p className="eyebrow">RUANG MAHASISWA · ITTS</p>
       <h1 id="workspace-title">Satu ruang untuk perjalanan magangmu</h1>
       <p className="workspaceLead">
         Simpan progres, siapkan dokumen, kirim lamaran ke mitra, lalu pantau statusnya dari akunmu.
       </p>
+      <a className="workspaceGuide" href="/panduan">
+        Baru mulai? Baca panduan mahasiswa <ArrowRight size={16} aria-hidden="true" />
+      </a>
 
       {state === "paused" && (
         <section className="workspaceNotice" aria-labelledby="account-state-title">
@@ -99,7 +110,13 @@ export default function Workspace({
           <KeyRound aria-hidden="true" />
           <div>
             <h2>Sesi akun tidak tersedia</h2>
-            <p>Masuk belum bisa dilakukan. Tidak ada perubahan yang dikirim.</p>
+            <p>
+              Sesi berakhir atau akun berubah. Data pribadi telah ditutup. Setelah masuk kembali,
+              muat ulang ruang kerja.
+            </p>
+            <button type="button" onClick={() => refresh((value) => value + 1)}>
+              Periksa sesi kembali
+            </button>
           </div>
         </section>
       )}
@@ -121,42 +138,86 @@ export default function Workspace({
         </section>
       )}
 
-      <section className="workspaceGrid" aria-label="Tahap ruang kerja">
-        <article>
-          <span className="stepIcon">
-            <BadgeCheck aria-hidden="true" />
-          </span>
-          <h2>1. Lengkapi profil</h2>
-          <p>Atur nama tampilan, program studi dan zona waktu pada akunmu.</p>
-          <span className="workspaceStatus">Menunggu koneksi akun</span>
-        </article>
-        <article>
-          <span className="stepIcon">
-            <FileLock2 aria-hidden="true" />
-          </span>
-          <h2>2. Siapkan dokumen</h2>
-          <p>Versi dokumen disimpan privat dan diperiksa sebelum dapat dilampirkan.</p>
-          <span className="workspaceStatus">Storage dan pemindai belum aktif</span>
-        </article>
-        <article>
-          <span className="stepIcon">
-            <BriefcaseBusiness aria-hidden="true" />
-          </span>
-          <h2>3. Kirim lamaran</h2>
-          <p>Persetujuan menampilkan mitra penerima dan versi dokumen yang akan dibagikan.</p>
-          <span className="workspaceStatus">Belum dikirim ke mitra</span>
-        </article>
-      </section>
+      {state !== "ready" && (
+        <section className="workspaceGrid" aria-label="Tahap ruang kerja">
+          <article>
+            <span className="stepIcon">
+              <BadgeCheck aria-hidden="true" />
+            </span>
+            <h2>1. Lengkapi profil</h2>
+            <p>Atur nama tampilan, program studi dan zona waktu pada akunmu.</p>
+            <span className="workspaceStatus">Menunggu koneksi akun</span>
+          </article>
+          <article>
+            <span className="stepIcon">
+              <FileLock2 aria-hidden="true" />
+            </span>
+            <h2>2. Siapkan dokumen</h2>
+            <p>Versi dokumen disimpan privat dan diperiksa sebelum dapat dilampirkan.</p>
+            <span className="workspaceStatus">Storage dan pemindai belum aktif</span>
+          </article>
+          <article>
+            <span className="stepIcon">
+              <BriefcaseBusiness aria-hidden="true" />
+            </span>
+            <h2>3. Kirim lamaran</h2>
+            <p>Persetujuan menampilkan mitra penerima dan versi dokumen yang akan dibagikan.</p>
+            <span className="workspaceStatus">Belum dikirim ke mitra</span>
+          </article>
+        </section>
+      )}
 
       {state === "ready" && data && (
-        <section className="workspaceSummary" aria-live="polite">
-          <h2>Ringkasan akun</h2>
-          <p>
-            {data.applications.length} lamaran internal · {data.documents.length} dokumen
-          </p>
-          {!data.applications.length && <p>Belum ada lamaran internal di akun ini.</p>}
-          {!data.documents.length && <p>Belum ada dokumen pada akun ini.</p>}
-        </section>
+        <div className="workspaceAccount">
+          {active.current && (
+            <ProfileEditor
+              key={`${data.profile.data.id}:${retry}`}
+              profile={data.profile}
+              signal={active.current.signal}
+              invalidate={invalidate}
+            />
+          )}
+          <aside className="workspaceSummary" aria-label="Ringkasan akun">
+            <h2>Perjalanan di akunmu</h2>
+            <h3>Lamaran internal</h3>
+            {data.applications ? (
+              <>
+                {!data.applications.items.length && <p>Belum ada lamaran internal di akun ini.</p>}
+                <ul className="workspaceApplications">
+                  {data.applications.items.map((item) => (
+                    <li key={item.id}>
+                      <strong>{item.title}</strong>
+                      <span>{item.company}</span>
+                      <b>{stages[item.status]}</b>
+                    </li>
+                  ))}
+                </ul>
+                {data.applications.nextCursor && <p>Menampilkan 50 lamaran pertama.</p>}
+                <a href="/akun/mahasiswa">
+                  Lihat semua lamaran akun <ArrowRight size={16} aria-hidden="true" />
+                </a>
+              </>
+            ) : (
+              <p>Layanan lamaran belum tersedia. Data profil tetap dapat digunakan.</p>
+            )}
+            <h3>Dokumen privat</h3>
+            {data.documents ? (
+              <p>
+                {data.documents.items.length
+                  ? `${data.documents.items.length} versi dokumen pada akun ini.`
+                  : "Belum ada dokumen pada akun ini."}
+              </p>
+            ) : (
+              <p>
+                Layanan dokumen belum tersedia. Unggahan tetap ditutup sampai penyimpanan dan
+                pemindai siap.
+              </p>
+            )}
+            <button type="button" onClick={() => refresh((value) => value + 1)}>
+              Perbarui ringkasan
+            </button>
+          </aside>
+        </div>
       )}
 
       <section className="privacyCard">

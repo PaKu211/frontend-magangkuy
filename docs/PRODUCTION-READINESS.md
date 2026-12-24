@@ -1,0 +1,73 @@
+# Kesiapan layanan kampus
+
+**Status 24 Desember 2026: pengembangan menuju produksi; belum layak menerima data mahasiswa nyata.** Halaman yang berhasil dimuat dan tes lokal yang lulus belum membuktikan seluruh layanan produksi.
+
+Dokumen ini membedakan bukti aktual, pekerjaan teknis dan keputusan kampus. Panduan istilah tersedia di [database untuk pengelola](DATABASE-GUIDE.md).
+
+## Ringkasan audit langsung
+
+| Bagian | Bukti aktual | Makna |
+|---|---|---|
+| Supabase | Proyek demo aktif, Singapura, PostgreSQL 17; 28 tabel `mk` ber-RLS | Infrastruktur database tersedia untuk evaluasi |
+| Izin database | `anon` dan `authenticated` tidak mempunyai USAGE skema `mk`; role aplikasi tanpa superuser/BYPASSRLS dan bukan pemilik tabel | Batas akses dasar sesuai rancangan; belum menggantikan uji dua akun melalui layanan |
+| Login SQL | `mk_portal_backend` dapat login dan hanya mewarisi `mk_runtime` tanpa admin option | Ada persiapan koneksi personal; kredensial tidak dibaca dan koneksi Worker belum terbukti |
+| Integritas skema | Nol constraint belum tervalidasi; nol fungsi definer di `mk` tanpa konfigurasi search_path | Pemeriksaan metadata lulus; bukan audit penuh setiap fungsi |
+| Katalog | 25 posisi tersimpan, 24 publik; 12 permintaan staging lulus | Jalur baca demo bekerja; median delapan pembacaan 80 ms, maksimum 1.035 ms dari mesin pengujian |
+| Storage | Bucket privat, PDF, maksimal 5 MiB, nol objek | Konfigurasi tersedia; belum membuktikan unggah, scanner dan restore |
+| Cloudflare | Worker `magangkuy-staging`, `supabase_https`, flag akun/personal/dokumen false, tanpa binding DB/scanner | Deployment aktif tetap katalog demo |
+| Clerk | Aplikasi Magangkuy development tersedia; halaman sign-in React berhasil dimuat pada staging | Login development terhubung, tetapi validasi token backend dan penyimpanan personal tetap belum aktif |
+| Sentry | Proyek tersedia; 19 kejadian `ui_exception` pada satu kelompok isu | Ingest pernah berjalan. Kejadian tanpa stack sehingga penyebab belum diketahui; IP masih tercatat |
+| Observabilitas Worker | Logpush false, observability null, sampling server nol | Bukti Sentry tidak berarti seluruh backend dipantau |
+
+Log Supabase pada jendela 24 jam berisi 72 kejadian pooler, 11 PostgreSQL dan satu edge. Angka tersebut bukan jumlah kegagalan dan belum mengukur kapasitas atau rasio galat.
+
+Worker staging versi 24 Desember menggunakan Clerk development hanya untuk pengalaman sign-in. Environment build memerlukan `VITE_CLERK_PUBLISHABLE_KEY` agar rute login ikut dalam bundle berikutnya; jangan menaruh nilai environment pada source control, dan jangan pakai instance development sebagai login produksi. Observabilitas Worker ber-sampling rendah tanpa persistensi log; fitur API personal tetap ditutup.
+
+## Temuan yang perlu ditindaklanjuti
+
+1. **Pisahkan lingkungan data nyata dari demo.** Fungsi katalog demo anonim sengaja memakai SECURITY DEFINER dan dibatasi ke data sintetis. Jangan menambahkan mahasiswa nyata ke proyek ini atau memperluas fungsi tersebut menjadi API personal. [Penjelasan advisor Supabase](https://supabase.com/docs/guides/database/database-linter?lint=0028_anon_security_definer_function_executable).
+2. **Buktikan sesi dan koneksi personal.** Autentikasi ulang konektor Clerk, tinjau instance development yang sudah ada, pasang integrasi sesi resmi dan konfigurasi backend dari secret manager. Uji kedaluwarsa, pergantian akun dan penolakan lintas pemilik. Jangan membuat identitas simulasi menjadi jalur login publik.
+3. **Lengkapi alur personal.** Profil kini memiliki UI baca/tulis di balik flag. Bookmark akun, catatan, pengingat server, pengajuan dan ekspor/hapus belum membentuk perjalanan produksi utuh.
+4. **Selesaikan berkas privat.** Butuh pemindai PDF nyata, karantina, kredensial server dan latihan pemulihan database beserta objek. Kebijakan consent/retensi harus menjadi versi resmi, bukan `sim-1`.
+5. **Perbaiki konfigurasi privasi telemetri.** Aktifkan penghilangan IP pada proyek Sentry, verifikasi retensi/kuota, lalu kirim kejadian sintetis dan periksa hasilnya. Jangan menambahkan identitas mahasiswa untuk memperbaiki hitungan pengguna. Isu `ui_exception` belum ditandai selesai karena tidak ada bukti akar penyebab.
+6. **Ukur performa pada data representatif.** Advisor mencatat 23 foreign key tanpa indeks, 17 indeks belum terpakai, dan dua peringatan RLS. SQL aktual sudah menunjukkan subkueri identitas. Ukur sebelum perubahan indeks atau policy. [Panduan indeks](https://supabase.com/docs/guides/database/database-linter?lint=0001_unindexed_foreign_keys) · [Panduan RLS](https://supabase.com/docs/guides/database/database-linter?lint=0003_auth_rls_initplan).
+
+Sebelas tabel operasional ber-RLS tanpa policy langsung adalah bagian dari rancangan akses melalui fungsi terbatas, bukan alasan untuk membuka tabel. [Penjelasan advisor](https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy).
+
+## Tahap peluncuran dan bukti penerimaan
+
+| Urutan | Hasil yang harus terlihat | Penanggung jawab yang dibutuhkan |
+|---|---|---|
+| 1. Staging personal | Dua akun sintetis login, profil dan bookmark bertahan lintas sesi, akun B tidak melihat data A | Pengembang dan pemilik akses Clerk/database |
+| 2. Lamaran lengkap | PDF lolos pemindai, persetujuan jelas, satu tanda terima meski permintaan diulang, status mitra muncul pada mahasiswa | Pengembang, pengelola mitra dan peninjau privasi kampus |
+| 3. Operasi | Backup terjadwal; restore DB dan berkas terukur; alarm dapat diterima operator; IP/isi privat tidak masuk telemetri | Pengelola infrastruktur kampus |
+| 4. Pilot terbatas | Skenario QA aktif lulus, beban 50 klien diuji, responsif/keyboard/pembaca layar ditinjau, masalah kritis ditutup | Kampus dan tim QA |
+| 5. Produksi | Akun layanan institusi, domain, anggaran, SOP insiden, retensi/penghapusan dan jadwal rilis disahkan | Pemilik layanan kampus |
+
+Target teknis mengikuti [SRS](SRS.md): RPO 24 jam, RTO 4 jam, p95 pembacaan 500 ms dan sasaran aksesibilitas WCAG 2.2 AA. Ini target penerimaan, bukan klaim yang sudah dicapai.
+
+## Keputusan kampus yang belum dapat digantikan kode
+
+- Siapa pemilik layanan dan petugas pengganti ketika terjadi insiden?
+- Kampus mana yang mengelola data, berapa peserta pilot, dan domain apa yang digunakan?
+- Berapa batas biaya bulanan, masa retensi lamaran/CV, serta jadwal penghapusan backup?
+- Apakah lokasi data Singapura disetujui, dan siapa yang boleh menyetujui akses mitra?
+- Pemindai PDF dan penyimpanan cadangan mana yang tersedia?
+
+Catat keputusan pada dokumen operasional institusi. Jangan menyimpan kredensial atau data mahasiswa di repositori.
+
+## Pengalaman pengguna dan dokumentasi
+
+Referensi visual ditinjau langsung dari [MagangHub Kemnaker](https://maganghub.kemnaker.go.id/): pencarian utama yang jelas, tahapan pendaftaran dan FAQ. Halaman `/panduan` mengadaptasi pola informasi tersebut dengan identitas Magangkuy. Tidak ada klaim subsidi, jumlah perusahaan, pengakuan akademik atau afiliasi Kemnaker yang disalin ke produk.
+
+Unsur ITTS diterapkan melalui biru/navy dan aksen toska, pita nama kampus, serta konteks mahasiswa pada panduan dan ruang kerja. Palet merujuk tampilan publik [Institut Teknologi Tangerang Selatan](https://www.itts.ac.id/); nilai tepatnya merupakan adaptasi aksesibel Magangkuy. Adopsi kampus tetap memerlukan keputusan institusi.
+
+Formulir profil mempertahankan isian ketika versi berubah, meminta tinjauan sebelum menyimpan ulang, dan menutup data ketika sesi berubah. Modul dokumen yang belum tersedia tidak menghalangi penyuntingan profil. Seluruh bukti browser menggunakan respons sintetis.
+
+## Verifikasi dan rollback
+
+Hasil lokal 24 Desember: `pnpm check` lulus (69 tes unit/integrasi, 175 tes browser, enam tes profil dilewati pada build default, lint, typecheck, build, pemeriksaan dokumen dan biaya). Enam tes profil aktif kemudian lulus terpisah di Chromium, Firefox dan WebKit dengan respons sintetis dan pemeriksaan axe. Build staging memakai Clerk development, diuji lokal, lalu dideploy melalui Cloudflare API sebagai versi `a9463d8f-7e93-44c1-8cce-836800459c51`. Upload pertama memiliki MIME keliru dan dirender sebagai teks; sudah diunggah ulang dengan metadata MIME eksplisit. Browser staging kini menampilkan SignIn Clerk Bahasa Indonesia dengan konsol bersih. Health dan katalog 200. Worker observability diaktifkan pada sampling rendah dan tanpa persistensi log; personal/auth/dokumen tetap false. Wrangler dry-run lulus. Screenshot panduan/profil ponsel dan desktop tersimpan di `docs/screens/`.
+
+Jalankan `pnpm check`, `pnpm test:postgres`, `pnpm worker:check`, dan pengujian workspace aktif sesuai [QA](QA.md). Mesin Windows audit ini belum bisa menjalankan PostgreSQL sementara: `bash` mengarah ke WSL2 yang gagal mulai karena virtualisasi tidak tersedia. Gunakan runner Linux dengan PostgreSQL untuk membuktikan suite native; jangan menganggapnya lulus dari hasil PGlite.
+
+Perubahan UI/profil ini tidak memerlukan migrasi. Rollback dengan mengembalikan commit aplikasi dan mempertahankan `VITE_PERSONAL_WORKSPACE_ENABLED=false`. Audit tidak mengubah data atau konfigurasi cloud. Nilai rahasia tidak dicatat.
