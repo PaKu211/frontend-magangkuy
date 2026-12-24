@@ -52,6 +52,11 @@ import "./tracker.css";
 
 const Account = lazy(() => import("./account"));
 const Campus = lazy(() => import("./campus"));
+const Publishing = lazy(() => import("./publishing"));
+const RolePortal = lazy(() => import("./role-portal"));
+const Announcements = lazy(() =>
+  import("./publishing").then((m) => ({ default: m.Announcements })),
+);
 const Partner = lazy(() => import("./partner"));
 const Documents = lazy(() => import("./documents"));
 const Notifications = lazy(() => import("./reminders"));
@@ -757,6 +762,9 @@ function App() {
             <div className="roleLinks">
               <a href="/panduan">Panduan mahasiswa</a>
               <a href="/ruang-kerja">Status akun</a>
+              <a href="/portal">Portal akun</a>
+              <a href="/pengumuman">Pengumuman kampus</a>
+              <a href="/publikasi">Penerbitan kampus</a>
             </div>
             {import.meta.env.MODE === "demo" && (
               <div className="roleLinks">
@@ -888,6 +896,14 @@ if (root) {
         }
       >
         <LoginPage />
+      </Suspense>
+    ) : location.pathname === "/portal" ? (
+      <Suspense fallback={<p role="status">Memuat portal akun…</p>}>
+        <RolePortal />
+      </Suspense>
+    ) : ["/publikasi", "/pengumuman"].includes(location.pathname) ? (
+      <Suspense fallback={<p role="status">Memuat publikasi…</p>}>
+        {location.pathname === "/publikasi" ? <Publishing /> : <Announcements />}
       </Suspense>
     ) : location.pathname.startsWith("/akun/") ? (
       <Suspense fallback={<p role="status">Memuat ruang akun…</p>}>

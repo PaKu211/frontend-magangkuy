@@ -67,6 +67,52 @@ it("validates owner fields and optimistic locking before profile writes", async 
   expect(ok.headers.get("etag")).toBe('"2"');
 });
 
+it("returns verified role and database memberships without enabling publishing or accepting role writes", async () => {
+  let active = true;
+  const userId = "00000000-0000-4000-8000-000000000001";
+  const orgId = "00000000-0000-4000-8000-000000000002";
+  const app = createApp(
+    async () => ({ issuer: env.CLERK_ISSUER, subject: "user_Test", role: "company", mfa: true }),
+    async () =>
+      active
+        ? {
+            version: 1,
+            data: {
+              id: userId,
+              displayName: "Synthetic",
+              timezone: "UTC",
+              memberships: [{ orgId, role: "recruiter" }],
+            },
+          }
+        : "denied",
+  );
+  const access = "/api/v1/me/access";
+  expect((await app.request(access, {}, env)).status).toBe(401);
+  expect((await app.request(access, { headers }, { ...env, AUTH_ENABLED: "false" })).status).toBe(
+    503,
+  );
+  const result = await app.request(`${access}?role=campus_admin`, { headers }, env);
+  expect(result.status).toBe(200);
+  expect(result.headers.get("cache-control")).toContain("no-store");
+  expect(await result.json()).toEqual({
+    userId,
+    role: "company",
+    mfa: true,
+    memberships: [{ orgId, role: "recruiter" }],
+  });
+  expect(
+    (
+      await app.request(
+        access,
+        { method: "PATCH", headers, body: JSON.stringify({ role: "campus_admin" }) },
+        env,
+      )
+    ).status,
+  ).toBe(404);
+  active = false;
+  expect((await app.request(access, { headers }, env)).status).toBe(403);
+});
+
 it("paginates public positions without duplicates and supports deep links", async () => {
   const url = "/api/v1/listings";
   const get = async (query: string) =>

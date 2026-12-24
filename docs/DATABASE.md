@@ -4,6 +4,16 @@ Baru mengambil alih proyek? Mulai dari [panduan database untuk pengelola](DATABA
 
 Implementasi SQL berurutan di packages/db, diuji lokal pada PostgreSQL 17.12 dan PGlite. Lihat keputusan M14.2 di bagian akhir untuk perbedaan dari model awal. Pisahkan skema domain dari tabel provider. Gunakan UUID sebagai id utama setiap entitas kecuali kunci gabungan yang dinyatakan eksplisit. Semua tabel mencatat created_at timestamptz default now(). Baris yang dapat berubah memiliki updated_at dan version integer mulai 1. Tanda ? berarti nullable, → berarti FK, U berarti unik. Teks status menggunakan CHECK atau tabel referensi. Nilai waktu berupa timestamptz kecuali disebut lain.
 
+## Migrasi 014 · penerbitan kampus
+
+[014_campus_publishing.sql](../packages/db/014_campus_publishing.sql) menambah `announcements` dan `publication_requests`, keduanya ber-RLS tanpa akses tabel langsung bagi runtime. View `public_announcements` hanya memuat publikasi kampus aktif tanpa penulis/alasan. Receipt menyimpan payload untuk menolak pemakaian kunci yang sama dengan isi berbeda; tidak berisi CV atau data mahasiswa.
+
+Fungsi `publish_campus` memeriksa aktor aktif, konteks peran/MFA yang dipasang server, keanggotaan kampus, kemitraan dan konflik kepentingan. Registrasi mitra membuat organisasi + kemitraan tanpa user/identity/membership perusahaan. Lowongan memakai tabel `listings` yang ada sehingga langsung masuk katalog persisten, bukan fixture. Semua mutasi termasuk audit dan receipt berjalan dalam satu transaksi; unique key dan row lock menangani retry.
+
+Migrasi ini terpisah dari `staging/014_demo_briefs.sql` (pembaruan isi demo lama). Terapkan hanya setelah 013 pada database target terisolasi. Uji `packages/db/publishing.test.ts` memakai data lama, role nonpemilik, replay, penolakan lintas kampus dan rollback. Uji PGlite tidak menggantikan PostgreSQL native.
+
+Rollback: ekspor pengumuman, receipt dan audit dahulu, hentikan penerbitan, lalu gunakan [rollback 014](../packages/db/rollback/014_campus_publishing.sql). Rollback menghapus tabel pengumuman/receipt baru, tetapi mempertahankan organisasi, kemitraan, lowongan dan audit yang telah dibuat. Jangan menjalankan rollback tanpa salinan data.
+
 ~~~mermaid
 erDiagram
   USERS ||--o{ IDENTITIES : authenticates

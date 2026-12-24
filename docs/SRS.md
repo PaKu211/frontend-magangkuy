@@ -25,6 +25,15 @@ Berlaku untuk aplikasi web berbahasa Indonesia. Setiap baris wajib saat modul te
 | F17 | Pengguna melaporkan lowongan | Kategori, keterangan, tanda terima, antrean moderator institusi dan keputusan tercatat | Batasi pengiriman berulang. Identitas pelapor tidak diberikan kepada mitra |
 | F18 | Admin mengatur keanggotaan atau verifikasi | MFA, cakupan organisasi, alasan dan audit diwajibkan. Laporan kampus agregat | Tolak eskalasi diri, ekspor massal CV dan agregat kelompok di bawah 5 orang |
 
+### Perluasan F14 dan F18 · penerbitan kampus
+
+F01/F02: `/portal` menampilkan navigasi siswa, admin kampus atau perusahaan berdasarkan klaim sesi terverifikasi dan membership aktif dari API. Peran belum ditetapkan atau membership administratif tidak tersedia tidak memperoleh menu istimewa. Pergantian sesi mengosongkan hasil dan meminta pemuatan ulang. Perbedaan menu tidak menggantikan otorisasi server.
+
+- Admin kampus dengan klaim `campus_admin`, keanggotaan database aktif dan faktor kedua terverifikasi kurang dari 10 menit boleh mendaftarkan mitra tanpa akun, menerbitkan pengumuman publik, dan menerbitkan lowongan kanal `redirect`.
+- Lowongan titipan wajib mitra terverifikasi pada kampus yang sama, deskripsi, syarat, kota, mode, tautan HTTPS tanpa kredensial dan tenggat mendatang. Admin yang menjadi anggota aktif perusahaan terkait tidak boleh menerbitkan untuk perusahaan tersebut. Alur moderasi mandiri mitra tetap mengikuti F14.
+- Pengumuman berupa judul dan teks biasa; identitas penulis serta alasan audit tidak masuk respons publik. Publikasi dan audit atomik; pengulangan dengan kunci sama tidak membuat duplikat. Kunci sama dengan isian berbeda ditolak.
+- Peran aplikasi Clerk adalah `student`, `campus_admin`, dan `company`. Klaim tidak membuat keanggotaan atau penugasan otomatis. Sumber metadata, pemetaan peran database dan prosedur aktivasi ada di [panduan peran](CLERK-ROLES.md).
+
 ## Mesin status lamaran
 
 Bookmark terpisah. Arsip memakai archived_at. Kode API berikut digunakan juga dalam riwayat.

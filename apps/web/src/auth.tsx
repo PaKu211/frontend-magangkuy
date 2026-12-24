@@ -67,6 +67,7 @@ function AccountAccess() {
           <h2>Akun terhubung</h2>
           <p>Kelola sesi atau keluar melalui tombol profil.</p>
           <a href="/ruang-kerja">Lihat kesiapan ruang kerja</a>
+          <a href="/portal">Buka portal sesuai peran</a>
         </div>
       ) : (
         <>

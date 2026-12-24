@@ -13,6 +13,8 @@ Materi FrontendLab M2–M4 merangkum survei kecil (16 responden) dan empat wawan
 | Perekrut mitra | Memproses kandidat untuk posisi yang ditugaskan | Dapat memperbarui hasil dengan jejak waktu |
 | Pengelola kampus | Menilai sumber, merespons laporan dan mengukur pemakaian | Dapat menghentikan publikasi tanpa membuka catatan pribadi |
 
+Keputusan 24 Desember 2026: pengelola kampus juga menerbitkan pengumuman publik dan lowongan titipan mitra. Mitra cukup dicatat sebagai organisasi yang diverifikasi admin; akun perusahaan bukan prasyarat publikasi. Pendaftaran lowongan titipan menggunakan tautan HTTPS milik mitra, bukan pengiriman CV internal. Akun perusahaan diperlukan hanya untuk alur perekrut yang memang menggunakan Magangkuy.
+
 ## Skenario acuan
 
 Senin, mahasiswa menerima pesan tentang magang frontend tanpa uang saku yang disebutkan. Ia memasukkan posisi dan perusahaan, menambahkan tanggal jika diketahui, lalu menyimpan secara pribadi. Informasi uang saku tampil “Belum disebutkan”. Jumat ia membuka situs perusahaan. Hanya setelah ia menekan “Saya sudah melamar” sistem mencatat waktu pengiriman menurut mahasiswa. Pengingat daftar berhenti. Ia menambah jadwal tes, lalu melihatnya di Beranda. Perusahaan tidak menerima apa pun dari pencatatan ini.

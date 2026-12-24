@@ -13,6 +13,8 @@ Acuan produk 1.0 · 21 Desember 2026 · Draf untuk tinjauan pemilik. Nomor versi
 | Bagaimana melanjutkan pekerjaan? | [Panduan agen](AGENTS.md), [status](HANDOFF.md), [tahapan](docs/ROADMAP.md) |
 | Apa yang perlu diselesaikan sebelum kampus memakai layanan? | [Kesiapan produksi](docs/PRODUCTION-READINESS.md) |
 | Bagaimana membaca database dengan bahasa sederhana? | [Panduan database](docs/DATABASE-GUIDE.md) |
+| Bagaimana relasi, alur dan akses tiap role? | [Blueprint Mermaid dan matriks izin](docs/PORTAL-BLUEPRINT.md) |
+| Bagaimana melanjutkan di komputer lain? | [Panduan pindah perangkat](docs/DEVELOPMENT-TRANSFER.md) |
 
 ## Cara meninjau
 

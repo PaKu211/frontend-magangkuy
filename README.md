@@ -14,6 +14,8 @@ Magangkuy membantu mahasiswa menemukan peluang, menyiapkan berkas dan mengikuti 
 | Mengembangkan atau mengambil alih proyek | [Handoff](HANDOFF.md), [arsitektur](docs/ARCHITECTURE.md), [API](docs/API.md) |
 | Mengoperasikan, mencadangkan dan memulihkan | [Panduan operasi](docs/OPERATIONS.md) |
 | Meninjau kebutuhan kampus dan bukti uji | [SRS](docs/SRS.md), [QA](docs/QA.md) |
+| Melihat diagram alur, relasi database dan hak tiap peran | [Blueprint portal](docs/PORTAL-BLUEPRINT.md) |
+| Melanjutkan di komputer lain | [Panduan pindah perangkat](docs/DEVELOPMENT-TRANSFER.md) |
 
 Versi tugas React sebelum integrasi tetap tersedia di [arsip akademik](https://github.com/PaKu211/frontend-magangkuy/tree/0c70f8afc423640598e17bdcef75edd9dda7348b).
 
@@ -34,7 +36,9 @@ npm run dev
 
 Windows dapat menjalankan frontend dan browser tests secara native. Tes PostgreSQL memakai Bash dan utilitas PostgreSQL; gunakan runner Linux jika WSL tidak tersedia.
 
-Buka http://127.0.0.1:5173 lalu cari Bandung, simpan Product Designer, buka Tersimpan dan lepaskan bookmark. Katalog lokal memakai 18 lowongan sintetis. Bookmark tersimpan di sessionStorage selama tab terbuka dan tetap ada setelah refresh. Tidak ada sinkronisasi lintas perangkat. GET /api/v1/health harus menghasilkan hanya status ok. Bridge Vite meneruskan header terpilih dan body maksimal 4 KiB. Login ditunda, AUTH_ENABLED nonaktif secara default.
+Buka http://localhost:3000 lalu cari Bandung, simpan Product Designer, buka Tersimpan dan lepaskan bookmark. Katalog lokal memakai 18 lowongan sintetis. Bookmark tersimpan di sessionStorage selama tab terbuka dan tetap ada setelah refresh. Tidak ada sinkronisasi lintas perangkat. GET /api/v1/health harus menghasilkan hanya status ok. Bridge Vite meneruskan header terpilih, batas body 4 KiB secara default dan batas khusus sesuai endpoint. AUTH_ENABLED nonaktif secara default.
+
+`/portal` menampilkan navigasi berbeda untuk siswa, admin kampus dan perusahaan berdasarkan sesi terverifikasi serta membership database. `/publikasi` menyediakan pengumuman/lowongan titipan dan mitra tanpa akun; `/pengumuman` adalah halaman publik. API akun memerlukan konfigurasi layanan dan migrasi; tidak memakai data simulasi sebagai pengganti ketika layanan gagal. [Panduan role Clerk](docs/CLERK-ROLES.md).
 
 ## Pemeriksaan
 
@@ -51,7 +55,7 @@ Gunakan CHROMIUM_PATH bila memakai biner Chromium lokal. Pada Linux baru tambahk
 - `apps/web`: React, Vite, antarmuka mahasiswa, panduan dan portal evaluasi.
 - `apps/api`: API Hono lengkap dan entrypoint staging terpisah khusus katalog.
 - `packages/contracts`: validasi Zod dan aturan domain bersama; `packages/ui`: token tampilan.
-- `packages/db`: migrasi SQL 001–013, fixture, rollback dan pengujian PGlite/PostgreSQL.
+- `packages/db`: migrasi SQL 001–014, fixture, rollback dan pengujian PGlite/PostgreSQL.
 - `tests`: skenario unit, HTTP, database dan browser; `tools`: pemeriksaan dokumen, biaya, staging dan audit metadata database.
 - Demo cloud menggunakan Supabase dan Cloudflare. Jalur akun tetap memerlukan sesi nyata, koneksi personal, scanner dan verifikasi lintas layanan.
 

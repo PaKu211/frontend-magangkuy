@@ -44,6 +44,8 @@ Dependensi mengarah ke domain. Handler mengurai masukan, menetapkan principal te
 
 ## ADR-02 · Identitas dan otorisasi
 
+Pembaruan 24 Desember 2026: peran aplikasi memakai klaim `mk_role` dari `user.public_metadata.magangkuy_role`, bukan metadata yang dapat diubah klien. Pilihan ini mempertahankan keanggotaan PostgreSQL sebagai sumber cakupan yang sudah digunakan. Menambah role organisasi Clerk paralel akan membutuhkan pemetaan organisasi dan sinkronisasi pencabutan yang belum ada. Konsekuensi: operator harus menetapkan metadata dan membership database; metadata sendiri tidak memberi akses kampus. Untuk membalik keputusan, tutup penerbitan, hapus klaim dan ganti pemetaan setelah uji isolasi. Tidak ada perubahan stack.
+
 Clerk mengelola sesi. API memverifikasi token menggunakan SDK resmi dengan issuer, expiry dan authorized parties yang sesuai lingkungan. Peta issuer dan sub ke UUID internal secara idempoten. Jangan menggabungkan akun hanya berdasar email. Keanggotaan aktif dan penugasan berasal dari database pada saat tindakan. Admin perlu MFA yang tervalidasi server. Perubahan sensitif meminta autentikasi baru.
 
 Untuk Drizzle gunakan transaksi dengan role terbatas dan konteks lokal sebagaimana [database](DATABASE.md). Integrasi JWT langsung Supabase tersedia, tetapi tidak otomatis memasang klaim pada koneksi SQL. Jangan menggabungkan dua jalur akses tanpa uji kebijakan setara.

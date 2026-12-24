@@ -5,6 +5,7 @@ Prefix /api/v1. JSON UTF-8, UUID, RFC 3339 dengan offset. Kecuali GET publik, ki
 | ID | Operasi relatif | Masukan → hasil |
 |---|---|---|
 | F01 F02 | GET, PATCH /me | Sesi valid → profil. Patch displayName, timezone, programId, preferences |
+| F01 F02 F18 | GET /me/access | `{userId,role,mfa,memberships:[{orgId,role}]}` dari sesi dan database; tanpa profil pribadi lain |
 | F03 F04 | GET /listings dan /listings/{id} | q, mode, city, payType, durationWeeks, verified, cursor → kartu atau detail publik |
 | F05 | GET /me/bookmarks, PUT dan DELETE /me/bookmarks/{listingId} | Daftar atau keadaan target, mutasi 204 |
 | F06 | POST /applications/external | Snapshot posisi, perusahaan, status awal → 201 dan Location |
@@ -25,6 +26,17 @@ Prefix /api/v1. JSON UTF-8, UUID, RFC 3339 dengan offset. Kecuali GET publik, ki
 | F17 | POST /listings/{id}/reports, PATCH /reports/{id} | category, details atau keputusan moderator → nomor laporan |
 | F18 | PATCH /campuses/{id}/memberships/{memberId}, PATCH /campuses/{id}/partnerships/{companyId} | state, reason → status teraudit |
 | F18 | GET /campuses/{id}/summary | rentang waktu → hitungan agregat dengan pembatasan kelompok kecil |
+| F14 F18 | GET /me/publishing | `{userId,role,mfa,campuses:[{id,name,companies:[{id,name}]}]}`; hanya kampus yang dapat dikelola |
+| F14 F18 | POST /campuses/{id}/publications | DTO publikasi di bawah → 201 `{id,version}`; Idempotency-Key UUID wajib |
+| F18 | GET /announcements | Publik, maksimal 50 terbaru, `{items:[{id,campus,title,body,publishedAt}]}` |
+
+### DTO penerbitan kampus
+
+`GET /me/access` tidak bergantung pada `CAMPUS_ENABLED`, sehingga portal siswa/perusahaan tetap dapat dibuka ketika penerbitan kampus dimatikan. Memerlukan konfigurasi AUTH dan database seperti `/me`; gagal bila akun tidak aktif. `role` boleh null bila belum ditetapkan; tidak diturunkan dari query/body. Endpoint hanya baca, respons `private, no-store`; membership dari database dibaca ulang setiap permintaan. UI `/portal` menampilkan navigasi berdasarkan peran dan lingkup, tetapi semua operasi tujuan tetap mengotorisasi sendiri.
+
+`packages/contracts/publishing.ts` menjadi sumber validasi. `kind=announcement` memerlukan `title`, `body`, `reason`; `kind=company` memerlukan `name`, `reason`; `kind=listing` memerlukan `title`, `companyId`, `description`, `requirements`, `city`, `mode` (remote/hybrid/onsite), `sourceUrl`, `closesAt` (UTC), `reason`. Judul/nama/kota maksimal 140, isi/deskripsi/syarat 4.000, alasan 600, tautan 2.000 karakter. Body dibatasi 32 KiB; field asing ditolak.
+
+Rute diaktifkan lewat `CAMPUS_ENABLED=true`, koneksi database runtime dan, untuk akun, `AUTH_ENABLED=true`, issuer serta origin yang sesuai. Endpoint tulis juga membutuhkan klaim peran `campus_admin`, MFA terbaru dan keanggotaan aktif pada transaksi database. Tidak bergantung pada flag perekrutan internal. Sesi gagal 401, hak/MFA salah 403, format bukan JSON 415, isian salah 422, konflik idempotensi 409, layanan belum siap 503. Semua respons `private, no-store`. Tidak ada pengulangan mutasi otomatis.
 
 ## Contoh pengujian kontrak F06
 
