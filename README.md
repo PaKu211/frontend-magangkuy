@@ -25,24 +25,23 @@ Versi tugas React sebelum integrasi tetap tersedia di [arsip akademik](https://g
 
 ## Menjalankan lokal
 
-Gunakan Node sesuai .node-version, pnpm 11.25.0 dan Python 3. Dari root branch produk, jalankan perintah berikut tanpa kredensial.
+Gunakan Node 24, npm dan Python 3. Dari root branch produk, jalankan perintah berikut tanpa kredensial.
 
 ~~~sh
-npm install -g pnpm@11.25.0
-pnpm install --frozen-lockfile
-pnpm dev
+npm install
+npm run dev
 ~~~
 
-Jika tidak ingin memasang pnpm global, ganti setiap `pnpm` dengan `npx --yes pnpm@11.25.0`. Windows dapat menjalankan frontend dan browser tests secara native. Tes PostgreSQL memakai Bash dan utilitas PostgreSQL; gunakan runner Linux jika WSL tidak tersedia.
+Windows dapat menjalankan frontend dan browser tests secara native. Tes PostgreSQL memakai Bash dan utilitas PostgreSQL; gunakan runner Linux jika WSL tidak tersedia.
 
 Buka http://127.0.0.1:5173 lalu cari Bandung, simpan Product Designer, buka Tersimpan dan lepaskan bookmark. Katalog memakai 12 lowongan sintetis. Bookmark tersimpan di sessionStorage selama tab terbuka dan tetap ada setelah refresh. Tidak ada sinkronisasi lintas perangkat. GET /api/v1/health harus menghasilkan hanya status ok. Bridge Vite meneruskan header terpilih dan body maksimal 4 KiB. Login ditunda, AUTH_ENABLED nonaktif secara default.
 
 ## Pemeriksaan
 
 ~~~sh
-pnpm exec playwright install chromium firefox webkit
-pnpm check
-pnpm worker:check
+npx playwright install chromium firefox webkit
+npm run check
+npm run worker:check
 ~~~
 
 Gunakan CHROMIUM_PATH bila memakai biner Chromium lokal. Pada Linux baru tambahkan --with-deps saat memasang browser jika diperlukan. Perintah check menjalankan validasi dokumen, lint, Vitest, TypeScript, build Vite dan Playwright. Test browser memakai dist dari build. Workflow GitHub berjalan untuk push dan PR ke `main`; tidak ada deploy otomatis. Pengujian profil berflag aktif dijelaskan di [QA](docs/QA.md).

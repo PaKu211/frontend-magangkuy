@@ -28,7 +28,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: "pnpm exec vite preview apps/web --host 127.0.0.1 --strictPort",
+    command: "npm exec -- vite preview apps/web --host 127.0.0.1 --strictPort",
     url: "http://127.0.0.1:4173/api/v1/health",
   },
 });

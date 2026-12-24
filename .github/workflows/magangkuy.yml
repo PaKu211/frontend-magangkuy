@@ -19,19 +19,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
-      - run: npm install --global pnpm@11.25.0
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps chromium firefox webkit
-      - run: pnpm check
+      - run: npm install
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - run: npm run check
       - name: Test concurrent PostgreSQL submissions
-        run: PATH="$(pg_config --bindir):$PATH" pnpm test:postgres
-      - run: pnpm worker:check
+        run: PATH="$(pg_config --bindir):$PATH" npm run test:postgres
+      - run: npm run worker:check
       - name: Build private workspace for synthetic browser tests
-        run: pnpm build
+        run: npm run build
         env:
           VITE_PERSONAL_WORKSPACE_ENABLED: "true"
       - name: Test profile conflicts and session changes
-        run: pnpm exec playwright test workspace-account
+        run: npx playwright test workspace-account
         env:
           MK_WORKSPACE_E2E: "1"
       - uses: actions/upload-artifact@v4
