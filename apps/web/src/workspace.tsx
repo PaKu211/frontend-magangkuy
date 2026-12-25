@@ -92,7 +92,9 @@ export default function Workspace({
       <p className="eyebrow">RUANG MAHASISWA · ITTS</p>
       <h1 id="workspace-title">Satu ruang untuk perjalanan magangmu</h1>
       <p className="workspaceLead">
-        Simpan progres, siapkan dokumen, kirim lamaran ke mitra, lalu pantau statusnya dari akunmu.
+        {import.meta.env.MODE === "account"
+          ? "Kelola profil, simpan lowongan, dan catat perkembangan lamaran eksternalmu. Catatan ini tidak dikirim ke perusahaan."
+          : "Simpan progres, siapkan dokumen, kirim lamaran ke mitra, lalu pantau statusnya dari akunmu."}
       </p>
       <a className="workspaceGuide" href="/panduan">
         Baru mulai? Baca panduan mahasiswa <ArrowRight size={16} aria-hidden="true" />
@@ -104,12 +106,12 @@ export default function Workspace({
           <div>
             {import.meta.env.VITE_CLERK_PUBLISHABLE_KEY ? (
               <>
-                <h2 id="account-state-title">Ruang kerja pribadi belum dibuka</h2>
+                <h2 id="account-state-title">Ruang kerja pribadi tersedia terpisah</h2>
                 <p>
-                  Di demo ini, kamu bisa masuk dengan Clerk. Simpanan dan riwayat lamaran tetap di
-                  tab ini dan tidak terhubung ke akunmu.
+                  Masuk dengan email terverifikasi untuk menyimpan progres. Data simulasi di tab ini
+                  tidak dipindahkan ke akun.
                 </p>
-                <a href="/masuk">Masuk ke akun</a>
+                <a href="https://magangkuy-accounts.mlar.workers.dev/ruang-kerja">Masuk ke akun</a>
               </>
             ) : (
               <>

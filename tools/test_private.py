@@ -2,6 +2,7 @@ import base64
 import unittest
 
 from check_private import binding, development_issuer
+from release_accounts import ORIGIN, account_config
 
 
 class PrivateWorkerTest(unittest.TestCase):
@@ -15,6 +16,19 @@ class PrivateWorkerTest(unittest.TestCase):
                       key(host + '.example.org$'), key('user@' + host + '$'), key(host + '/$')]:
             with self.assertRaises(SystemExit):
                 development_issuer(value)
+
+    def test_account_release_requires_isolated_origin_and_personal_flags(self):
+        foundation = {'compatibility_date': '2026-01-01', 'compatibility_flags': ['nodejs_compat']}
+        flags = dict(APP_ORIGIN=ORIGIN, PERSONAL_ENABLED='true', AUTH_ENABLED='true', CATALOG_ENABLED='true')
+        drive = {'id': 'a' * 32}
+        release = account_config(foundation, drive, flags)
+        self.assertFalse(release['previewUrls'])
+        self.assertEqual(release['manifest']['mainModule'], 'accounts.js')
+        self.assertEqual(release['env']['API_LIMIT']['simple'], {'limit': 120, 'period': 60})
+        for change in [dict(APP_ORIGIN='https://demo.example.org'), dict(AUTH_ENABLED='false'),
+                       dict(PARTNER_ENABLED='true'), dict(DOCUMENTS_ENABLED='true'), dict(CAMPUS_ENABLED='true')]:
+            with self.assertRaises(SystemExit):
+                account_config(foundation, drive, {**flags, **change})
 
     def test_binding_requires_exclusive_uncached_runtime_origin(self):
         origin = dict(host='db.example.supabase.co', port=5432, scheme='postgres',

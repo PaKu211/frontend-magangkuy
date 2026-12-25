@@ -10,7 +10,7 @@ it("reads only verified application roles and recent second-factor evidence", as
   const { privateKey, publicKey } = await generateKeyPair("RS256");
   const issuer = "https://identity.example.org";
   const origin = "https://app.example.org";
-  const verify = async (claims: Record<string, unknown>) => {
+  const verify = async (claims: Record<string, unknown>, verifiedOnly = false) => {
     const token = await new SignJWT({ sid: "sess_Test", azp: origin, ...claims })
       .setProtectedHeader({ alg: "RS256" })
       .setIssuer(issuer)
@@ -19,8 +19,14 @@ it("reads only verified application roles and recent second-factor evidence", as
       .setNotBefore("0s")
       .setExpirationTime("1m")
       .sign(privateKey);
-    return authenticate(token, issuer, origin, async () => publicKey);
+    return authenticate(token, issuer, origin, async () => publicKey, verifiedOnly);
   };
+  for (const mk_verified of [undefined, false, "true", 1]) {
+    await expect(verify({ mk_verified, mk_role: "campus_admin" }, true)).rejects.toThrow(
+      "invalid session",
+    );
+  }
+  expect(await verify({ mk_verified: true }, true)).toMatchObject({ subject: "user_Test" });
   expect(await verify({ mk_role: "campus_admin", fva: [1, 1] })).toMatchObject({
     role: "campus_admin",
     mfa: true,
@@ -115,6 +121,17 @@ it("keeps TLS verification on direct URLs and rejects a mismatched Hyperdrive ta
     connectionString: "postgres://database.example.org/postgres",
     connect: () => undefined,
   };
+  const host = `${"a".repeat(32)}.workers.alt`;
+  const edge = `postgres://${host}/postgres`;
+  connectDatabase({ ...binding, host, connectionString: edge });
+  expect(connect).toHaveBeenLastCalledWith(edge, expect.objectContaining({ ssl: false }));
+  connectDatabase(edge);
+  expect(connect).toHaveBeenLastCalledWith(edge, expect.objectContaining({ ssl: "verify-full" }));
+  for (const bad of ["fake.workers.alt", `${host}.example.org`, host.replace(".alt", ".dev")]) {
+    expect(() =>
+      connectDatabase({ ...binding, host: bad, connectionString: `postgres://${bad}/postgres` }),
+    ).toThrow("Invalid Hyperdrive binding");
+  }
   expect(() => connectDatabase(binding)).toThrow("Invalid Hyperdrive binding");
   expect(() => connectDatabase({ ...binding, host: "database.example.org" })).toThrow(
     "Invalid Hyperdrive binding",

@@ -246,3 +246,7 @@ Dengan prasyarat `pnpm test:postgres`, Node 24, clamd dan basis resmi terkini, j
 `pnpm test:postgres` menyalin database fixture ke `mk_worker` dalam klaster sementara sebelum menjalankan Worker. Dengan JWT sintetis dan Hyperdrive lokal, B menyimpan lowongan, mencatat lamaran eksternal dan menandainya terkirim. A mendapat 404 untuk riwayat B serta daftar simpanan kosong; tanpa sesi mendapat 401. Token baru B dengan sid berbeda harus mengembalikan bookmark, perubahan status dan hitungan dasbor yang sama. Suite native tetap memakai fixture asal. Ini menguji riwayat lamaran, bukan penempatan atau penilaian akademik.
 
 Uji antarmuka lokal Chromium 320/1440 dengan Clerk development: buka `/ruang-kerja` tanpa sesi, pastikan tidak ada permintaan profil, gunakan fokus keyboard dan Enter pada “Masuk ke akun”, lalu periksa formulir email dan pemberitahuan yang berbeda pada mode demo dan akun. Pemeriksaan build di [operasi](OPERATIONS.md) tidak menggantikan login dua pengguna nyata.
+
+## M17.3 · T01/T05–09 di edge
+
+Dua akun sintetis Clerk development tanpa hak khusus masuk melalui Chromium dalam konteks terpisah. A menyimpan satu lowongan (204), mencatat lamaran eksternal (201), lalu memperbarui status (200). B menerima 404 untuk riwayat A, tanpa bookmark dan tiga hitungan nol. Sesi baru A menemukan kembali riwayat terkirim, bookmark dan hitungan 1/1/1. UI A menampilkan catatan uji, UI B tidak. Formulir pendaftaran via Enter pada 320/1440 tanpa overflow. Tidak ada pengiriman ke perusahaan. Pengujian ini bukan bukti SSO atau OAuth Google end-to-end.

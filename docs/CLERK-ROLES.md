@@ -10,7 +10,7 @@ Peran aplikasi disimpan di **public metadata pengguna yang hanya dapat ditulis s
 | `campus_admin` | Admin kampus | `campus_admin` aktif pada kampus yang disetujui; publikasi wajib MFA |
 | `company` | Perusahaan | `recruiter` aktif pada perusahaan; kandidat hanya lewat assignment |
 
-Klaim sesi: `{"mk_role":"{{user.public_metadata.magangkuy_role}}"}`. Instance development sudah dikonfigurasi dengan klaim ini dan opsi authenticator app + backup codes pada 24 Desember 2026. MFA tidak diwajibkan untuk semua siswa; API mewajibkannya untuk penerbitan admin. Server memeriksa klaim `fva` resmi Clerk: kedua faktor pernah diverifikasi dan faktor kedua berumur kurang dari 10 menit.
+Klaim sesi: `{"mk_role":"{{user.public_metadata.magangkuy_role}}","mk_verified":"{{user.email_verified}}"}`. Worker akun memerlukan `mk_verified` boolean true di JWT bertanda tangan. Tanpa role pun akun terverifikasi dapat membuka data miliknya. Tidak ada pembatasan domain, pembuatan membership otomatis atau akses perusahaan/admin dari verifikasi email. Instance development sudah dikonfigurasi dengan klaim ini dan opsi authenticator app + backup codes pada 24 Desember 2026. MFA tidak diwajibkan untuk semua siswa; API mewajibkannya untuk penerbitan admin. Server memeriksa klaim `fva` resmi Clerk: kedua faktor pernah diverifikasi dan faktor kedua berumur kurang dari 10 menit.
 
 Ini **peran aplikasi berbasis metadata**, bukan custom Organization Roles Clerk. Konektor saat ini tidak menyediakan operasi pembuatan katalog custom role; keterbatasan telah dilaporkan. Organizations sudah aktif dengan keanggotaan opsional; pengaturan itu tidak diubah. Jangan menganggap `org:admin` organisasi buatan pengguna sebagai admin kampus.
 

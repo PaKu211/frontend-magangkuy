@@ -144,8 +144,8 @@ export MK_TEST_OTHER MK_TEST_CV
     -keyout "$dir/other.key" -out "$dir/other.crt" 2>/dev/null
   export MK_TEST_OTHER_CA="$dir/other.crt"
   mkdir "$dir/assets"
-  WRANGLER_SEND_METRICS=false pnpm exec wrangler deploy --dry-run --assets "$dir/assets" --outdir "$dir/bundle" >/dev/null
-  export MK_WORKER_BUNDLE="$dir/bundle/index.js" NODE_EXTRA_CA_CERTS="$dir/cluster/server.crt"
+  WRANGLER_SEND_METRICS=false pnpm exec wrangler deploy apps/api/src/accounts.ts --dry-run --assets "$dir/assets" --outdir "$dir/bundle" >/dev/null
+  export MK_WORKER_BUNDLE="$dir/bundle/accounts.js" NODE_EXTRA_CA_CERTS="$dir/cluster/server.crt"
   # Worker writes must not alter the fixtures for the native API suite.
   createdb -T postgres mk_worker
   npm exec -- vitest run apps/api/src/worker-pg.test.ts --maxWorkers=1

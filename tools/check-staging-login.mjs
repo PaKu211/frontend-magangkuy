@@ -48,6 +48,22 @@ try {
     "OK: Clerk anonymous, private routes closed, telemetry",
     send ? "HTTP 204 (check Sentry separately)" : "intercepted",
   );
+  const accounts = "https://magangkuy-accounts.mlar.workers.dev";
+  for (const path of ["me", "me/dashboard", "me/bookmarks", "applications"]) {
+    const denied = await page.request.get(`${accounts}/api/v1/${path}`, { maxRedirects: 0 });
+    assert.equal(denied.status(), 401);
+    assert.match(denied.headers()["cache-control"] ?? "", /no-store/);
+  }
+  const catalog = await page.request.get(`${accounts}/api/v1/listings?limit=1`);
+  assert.equal(catalog.status(), 200);
+  assert.equal((await catalog.json()).persistent, true);
+  await page.goto(`${accounts}/masuk`);
+  await page.locator('input[name="identifier"]').waitFor({ state: "visible" });
+  await page.getByRole("link", { name: "Belum punya akun? Daftar" }).focus();
+  await page.keyboard.press("Enter");
+  await page.locator(".cl-signUp-root input").first().waitFor({ state: "visible" });
+  assert.equal(new URL(page.url()).pathname, "/daftar");
+  console.log("OK: account registration, persistent catalog, anonymous requests denied");
 } finally {
   await browser.close();
 }

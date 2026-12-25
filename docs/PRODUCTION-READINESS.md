@@ -4,6 +4,10 @@
 
 Dokumen ini membedakan bukti aktual, pekerjaan teknis dan keputusan kampus. Panduan istilah tersedia di [database untuk pengelola](DATABASE-GUIDE.md).
 
+## Pembaruan M17.3 · akun uji
+
+Akses dibuka untuk semua akun Clerk development dengan email terverifikasi, tanpa hak organisasi otomatis. Dua akun uji berhasil masuk hingga Supabase melalui Worker terpisah dan Hyperdrive dengan verify-full. Persistensi serta isolasi riwayat lamaran terbukti pada uji A–B–A. Ini menggantikan batas pengujian M17.1, bukan persetujuan penggunaan data institusi. SSO kampus, Clerk production, monitoring khusus Worker akun, penyimpanan dokumen dan pemindai privat belum aktif.
+
 ## Pembaruan M17.1 · staging
 
 Bukti ini menggantikan audit lama untuk login dan telemetri staging. Formulir Clerk development (email dan Google) termuat di Chromium pada 390 dan 1440 piksel. Endpoint sesi aktif, anonim ditolak 401. JWT sintetis benar diterima dan origin salah ditolak pada bundle lokal. Belum ada bukti sesi pengguna Clerk terverifikasi hingga penyimpanan data privat.
