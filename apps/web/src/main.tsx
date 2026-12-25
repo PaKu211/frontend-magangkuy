@@ -890,13 +890,24 @@ const report = monitor({
   SENTRY_ENVIRONMENT: import.meta.env.VITE_SENTRY_ENVIRONMENT,
   SENTRY_SAMPLE_RATE: import.meta.env.VITE_SENTRY_SAMPLE_RATE,
 });
-if (report) {
+const sendUiEvent =
+  import.meta.env.MODE === "demo" && import.meta.env.VITE_CLERK_PUBLISHABLE_KEY
+    ? (kind: "ui_exception" | "ui_rejection") =>
+        fetch(`/api/v1/events/${kind}`, {
+          method: "POST",
+          credentials: "omit",
+          referrerPolicy: "no-referrer",
+          redirect: "error",
+          keepalive: true,
+        }).catch(() => undefined)
+    : report;
+if (sendUiEvent) {
   let remaining = 3;
   window.addEventListener("error", () => {
-    if (remaining-- > 0) void report("ui_exception");
+    if (remaining-- > 0) void sendUiEvent("ui_exception");
   });
   window.addEventListener("unhandledrejection", () => {
-    if (remaining-- > 0) void report("ui_rejection");
+    if (remaining-- > 0) void sendUiEvent("ui_rejection");
   });
 }
 if (import.meta.env.MODE === "demo") {
@@ -946,7 +957,8 @@ if (root) {
       <App />
     );
   createRoot(root).render(
-    import.meta.env.VITE_CLERK_PUBLISHABLE_KEY ? (
+    import.meta.env.VITE_CLERK_PUBLISHABLE_KEY &&
+      (import.meta.env.MODE !== "demo" || location.pathname === "/masuk") ? (
       <Suspense
         fallback={
           <p className="wrap" role="status">

@@ -211,3 +211,75 @@ it("applies the edge limit before database work and never trusts forwarded IPs",
   expect((await api.request(path, { headers }, env)).status).toBe(401);
   expect((await api.request("/api/v1/health", {}, env)).status).toBe(200);
 });
+
+it("staging verifies Clerk session evidence without granting access to private routes", async () => {
+  const env = {
+    SESSION_CHECK_ENABLED: "true",
+    CLERK_ISSUER: "https://synthetic.clerk.accounts.dev",
+    APP_ORIGIN: "https://demo.example.org",
+    CATALOG_ENABLED: "true",
+  };
+  const url = "/api/v1/session";
+  expect((await demo.request(url, {}, { ...env, SESSION_CHECK_ENABLED: "false" })).status).toBe(
+    404,
+  );
+  for (const headers of [
+    {},
+    { Authorization: "Bearer invalid" },
+    { Authorization: "Bearer invalid", Origin: "https://other.example.org" },
+  ]) {
+    const response = await demo.request(url, { headers }, env);
+    expect(response.status).toBe(401);
+    expect(response.headers.get("cache-control")).toContain("no-store");
+  }
+  expect((await demo.request("/api/v1/me", {}, env)).status).toBe(404);
+});
+
+it("limits UI telemetry and rejects request content, cross-origin input and unknown event names", async () => {
+  const env = {
+    RELEASE: { id: "a".repeat(32) },
+    APP_ORIGIN: "https://demo.example.org",
+    SENTRY_ENVIRONMENT: "staging",
+    SENTRY_DSN: `https://${"b".repeat(32)}@o123.ingest.us.sentry.io/4`,
+    SENTRY_SAMPLE_RATE: "1",
+    EVENT_LIMIT: {
+      limit: vi.fn().mockResolvedValueOnce({ success: true }).mockResolvedValue({ success: false }),
+    },
+  };
+  const sent: string[] = [];
+  vi.stubGlobal("fetch", async (_url: string, init: RequestInit) => {
+    sent.push(String(init.body));
+    return new Response(null, { status: 200 });
+  });
+  try {
+    const send = (kind: string, body?: string, origin = env.APP_ORIGIN) =>
+      demo.request(
+        `/api/v1/events/${kind}`,
+        {
+          method: "POST",
+          headers: {
+            Origin: origin,
+            "Sec-Fetch-Site": "same-origin",
+            Authorization: "Bearer sensitive",
+            Cookie: "secret=private",
+          },
+          ...(body ? { body } : {}),
+        },
+        env,
+      );
+    expect((await send("unknown")).status).toBe(404);
+    expect((await send("ui_exception?note=secret")).status).toBe(403);
+    expect((await send("ui_exception", "private")).status).toBe(403);
+    expect((await send("ui_exception", undefined, "https://other.example.org")).status).toBe(403);
+    expect((await send("ui_exception")).status).toBe(204);
+    expect((await send("ui_rejection")).status).toBe(204);
+    expect(sent).toHaveLength(1);
+    expect(sent[0]).not.toMatch(/sensitive|secret|private|example.org/);
+    expect(JSON.parse(sent[0]?.split("\n")[2] ?? "")).toMatchObject({
+      message: "ui_exception",
+      release: env.RELEASE.id,
+    });
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});

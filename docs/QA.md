@@ -234,3 +234,7 @@ Dengan prasyarat `pnpm test:postgres`, Node 24, clamd dan basis resmi terkini, j
 ## M16 · Finalisasi presentasi akademik
 
 `tests/presentation.e2e.ts` memeriksa delapan slide, lebar layar, keyboard dan lima contoh lamaran pada tab yang sama. Build demo: 18 skenario presentasi, tracker, mitra dan kampus lulus pada 320/1440. PDF delapan halaman tanpa luapan saat cetak. `python3 tools/check_docs.py` memeriksa tautan, cakupan 30 tabel dan 44 relasi.
+
+## M17.1 · Sesi dan galat
+
+`pnpm exec vitest run tests/readiness.test.ts apps/api/src/session.test.ts` mencakup kesalahan token, origin, proksi telemetri, limit, payload terlarang dan redaksi. Sesudah deploy periksa /masuk di desktop dan ponsel, status server pascalogin, penolakan token salah, dan satu event sintetis yang cocok dengan versi Worker di Sentry. Jangan mencatat material autentikasi.

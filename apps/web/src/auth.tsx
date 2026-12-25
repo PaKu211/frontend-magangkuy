@@ -1,7 +1,7 @@
 import { idID } from "@clerk/localizations";
-import { ClerkProvider, SignIn, UserButton, useClerk, useUser } from "@clerk/react";
+import { ClerkProvider, SignIn, UserButton, useClerk, useSession, useUser } from "@clerk/react";
 import { Info } from "lucide-react";
-import { type ReactNode, useLayoutEffect } from "react";
+import { type ReactNode, useEffect, useLayoutEffect, useState } from "react";
 import { AuthShell } from "./login-page";
 import { bridgeSession } from "./session-bridge";
 import "./workspace.css";
@@ -30,8 +30,52 @@ function SessionBridge({ children }: { children: ReactNode }) {
   return children;
 }
 
+function SessionStatus() {
+  const { session } = useSession();
+  const [state, setState] = useState<"checking" | "verified" | "failed">("checking");
+  const [attempt, retry] = useState(0);
+  useEffect(() => {
+    if (!session) return;
+    const controller = new AbortController();
+    setState("checking");
+    async function verify() {
+      const token = await session?.getToken({ skipCache: attempt > 0 });
+      if (!token) throw Error();
+      const result = await fetch("/api/v1/session", {
+        headers: { Authorization: `Bearer ${token}` },
+        credentials: "omit",
+        redirect: "error",
+        cache: "no-store",
+        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(8000)]),
+      });
+      if (!result.ok || (await result.json()).verified !== true) throw Error();
+      if (!controller.signal.aborted) setState("verified");
+    }
+    void verify().catch(() => {
+      if (!controller.signal.aborted) setState("failed");
+    });
+    return () => controller.abort();
+  }, [session, attempt]);
+  return (
+    <>
+      <p role="status">
+        {state === "verified"
+          ? "Sesi Clerk terverifikasi oleh server."
+          : state === "checking"
+            ? "Memeriksa sesi di server…"
+            : "Server belum dapat memverifikasi sesi."}
+      </p>
+      {state === "failed" && (
+        <button type="button" onClick={() => retry((n) => n + 1)}>
+          Coba lagi
+        </button>
+      )}
+      <a href="/beranda">Buka beranda</a>
+    </>
+  );
+}
 function AccountAccess() {
-  const { isLoaded, isSignedIn } = useUser();
+  const { isLoaded, isSignedIn, user } = useUser();
   useLayoutEffect(() => {
     document.title = "Masuk · Magangkuy";
   }, []);
@@ -47,8 +91,14 @@ function AccountAccess() {
           <p className="authEyebrow">SESI AKTIF</p>
           <h2>Akun terhubung</h2>
           <p>Kelola sesi atau keluar melalui tombol profil.</p>
-          <a href="/ruang-kerja">Buka ruang kerja</a>
-          <a href="/portal">Buka portal sesuai peran</a>
+          {import.meta.env.MODE === "demo" ? (
+            <SessionStatus key={user.id} />
+          ) : (
+            <>
+              <a href="/ruang-kerja">Buka ruang kerja</a>
+              <a href="/portal">Buka portal sesuai peran</a>
+            </>
+          )}
         </div>
       ) : (
         <>

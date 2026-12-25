@@ -1,5 +1,7 @@
 # Magangkuy · v1.0.0 Academic Edition
 
+[Masuk dengan Clerk](https://magangkuy-staging.mlar.workers.dev/masuk) menggunakan instance development. Login opsional, bukan SSO kampus. Riwayat demo tetap di tab, bukan milik akun. Sentry staging menerima kode galat terbatas melalui Worker.
+
 **[Buka demo](https://magangkuy-staging.mlar.workers.dev/beranda) · [Presentasi web](https://magangkuy-staging.mlar.workers.dev/presentasi.html) · [PDF 8 slide](docs/Magangkuy.pdf) · [Panduan lengkap](docs/PRESENTASI.md) · [Diagram 30 tabel](docs/SCHEMA.md)**
 
 Untuk demonstrasi kelas, gunakan satu tab dan data fiktif. Buka Lamaran saat kosong, pilih **Coba 5 contoh lamaran**, lalu buka Beranda. Portal mitra dan kampus adalah simulasi, bukan login pengguna nyata.
