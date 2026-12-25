@@ -125,7 +125,7 @@ Binding Worker memerlukan jalur terautentikasi privat terpisah yang mempertahank
 
 Dengan `VITE_CLERK_PUBLISHABLE_KEY` development dari lingkungan build, jalankan `python3 -B tools/check_private.py --account`. Skrip memeriksa format kunci dan host Clerk, menurunkan issuer dari kunci yang sama, lalu membangun aset Vite mode `account` di direktori sementara. Workspace dan API personal aktif hanya dalam konfigurasi sementara. Origin `https://accounts.invalid` sengaja tidak dapat dipakai untuk login. Dokumen, impor, portal perusahaan/kampus dan sampling tetap nonaktif. Tidak ada perubahan pada aset demo, secret, DNS atau Worker terpasang.
 
-Sebelum uji jarak jauh, verifikasi sertifikat dan mode TLS ke origin, buat batas akses privat yang disetujui, cocokkan origin frontend dengan azp JWT, dan pastikan konfigurasi Clerk milik aplikasi yang benar. Validasi format kunci tidak membuktikan kepemilikan instance. Jangan mengganti origin dengan URL demo. Untuk kembali ke pemeriksaan tanpa akun, hilangkan `--account`.
+Validator mewajibkan `mtls.sslmode=verify-full` dan `mtls.ca_certificate_id` berbentuk UUID dari metadata Hyperdrive. Konfigurasi ini belum membuktikan koneksi berhasil. Sebelum uji jarak jauh, buat batas akses privat yang disetujui, cocokkan origin frontend dengan azp JWT, dan pastikan konfigurasi Clerk milik aplikasi yang benar. Validasi format kunci tidak membuktikan kepemilikan instance. Jangan mengganti origin dengan URL demo. Untuk kembali ke pemeriksaan tanpa akun, hilangkan `--account`.
 
 ## Penanganan permintaan pemusnahan sebelum persetujuan institusi
 

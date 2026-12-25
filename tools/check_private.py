@@ -17,6 +17,10 @@ def binding(drives, project):
     matches = [drive for drive in drives if drive.get('origin') == expected]
     if len(matches) != 1 or matches[0].get('caching', {}).get('disabled') is not True:
         raise SystemExit('Expected one matching Hyperdrive with caching disabled')
+    tls = matches[0].get('mtls')
+    if (not isinstance(tls, dict) or tls.get('sslmode') != 'verify-full' or
+            not re.fullmatch(r'[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}', str(tls.get('ca_certificate_id')))):
+        raise SystemExit('Hyperdrive requires verify-full with a CA certificate')
     identifier = matches[0].get('id')
     if not isinstance(identifier, str) or not re.fullmatch('[0-9a-f]{32}', identifier):
         raise SystemExit('Malformed Hyperdrive ID')
@@ -81,4 +85,4 @@ if __name__ == '__main__':
             raise SystemExit('Worker dry-run failed or missing HYPERDRIVE binding')
     if args.account:
         print('OK: development Clerk frontend, private workspace, reserved origin, no routes')
-    print('OK: matching synthetic origin, runtime role, cache off, private Worker dry-run only')
+    print('OK: matching synthetic origin, runtime role, verify-full, cache off, private Worker dry-run only')

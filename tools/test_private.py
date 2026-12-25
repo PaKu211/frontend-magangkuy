@@ -19,10 +19,15 @@ class PrivateWorkerTest(unittest.TestCase):
     def test_binding_requires_exclusive_uncached_runtime_origin(self):
         origin = dict(host='db.example.supabase.co', port=5432, scheme='postgres',
                       user='mk_portal_backend', database='postgres')
-        drive = dict(origin=origin, id='a' * 32, caching={'disabled': True})
+        tls = dict(sslmode='verify-full', ca_certificate_id='00000000-1111-2222-3333-444444444444')
+        drive = dict(origin=origin, id='a' * 32, caching={'disabled': True}, mtls=tls)
         self.assertEqual(binding([drive], 'example'), {'binding':'HYPERDRIVE', 'id':'a' * 32})
         for inputs in ([], [drive, drive], [dict(drive, caching={})],
                        [dict(drive, caching={'disabled': False})], [dict(drive, id='bad')],
+                       [dict(drive, mtls=None)], [dict(drive, mtls={'sslmode': 'verify-full'})],
+                       [dict(drive, mtls=dict(tls, sslmode='require'))],
+                       [dict(drive, mtls=dict(tls, sslmode='verify-ca'))],
+                       [dict(drive, mtls=dict(tls, ca_certificate_id='invalid'))],
                        [dict(drive, origin=dict(origin, user='postgres'))],
                        [dict(drive, origin=dict(origin, host='db.other.supabase.co'))]):
             with self.assertRaises(SystemExit):
