@@ -2,6 +2,10 @@
 
 ## Status terbaru · audit layanan, profil dan identitas ITTS
 
+### M15.1 · Sinkronisasi Supabase demo · 25 Desember 2026
+
+PR #15 telah digabungkan pada a75800e, CI main dan Cloudflare Builds lulus; versi staging a4e6ef72-4c98-4a52-8bca-44694e5e5cd9 mendapat 100% trafik, tanpa domain aktif. Migrasi demo 015–019 diterapkan melalui MCP. Percobaan awal 017 bertabrakan pada catatan versi, dipastikan tidak terpasang sebelum diulang. Hitungan katalog dan tabel personal stabil. Audit SQL lulus, termasuk simulasi fungsi hilang; pemanggilan tanpa aktor ditolak untuk ekspor dan draf dalam transaksi rollback. SET ROLE ke login portal ditolak; tidak ada penambahan hak. Selanjutnya buktikan akses lewat konektor privat dan sesi Clerk development, bukan melalui kenaikan hak. Tidak ada aktivasi akun, pemusnahan atau data nyata.
+
 ### M14.27 · Pemisahan build staging dan preview · 25 Desember 2026
 
 PR #15 menggabungkan pekerjaan hingga M14.26. GitHub Actions pertama lulus; Cloudflare Builds awal gagal karena perintah preview membaca konfigurasi default tanpa blok previews. Konfigurasi build staging kini menunjuk `wrangler.staging.jsonc` secara eksplisit untuk main dan preview. Preview hanya memakai fixture, limiter tersendiri dan semua fitur privat mati. Periksa hasil build terbaru dan versi aktif sebelum menyimpulkan deploy berhasil. CI kedua mendeteksi CLS 0,112 pada ponsel. Preload font lokal, posisi tombol tetap dan ruang filter saat memuat memberi CLS p75 0 pada lima kunjungan lab lokal, tanpa mengubah ambang. Versi staging sebelum merge `ea9e99e3-973e-4349-ba7f-c41d585dd015`. Tidak ada persetujuan produksi data nyata.
