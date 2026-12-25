@@ -27,7 +27,7 @@ test("partner creates, revises and submits a private draft with keyboard", async
     description: "Membuat poster",
     requirements: "Tipografi",
   }))
-    await page.locator(`[name=${key}]`).fill(val);
+    await page.locator(`form [name=${key}]`).fill(val);
   await button(page, "Simpan draf").click();
   await expect(page.getByRole("status")).toContainText("Draf tersimpan");
   await page.getByLabel("Cari lowongan").fill("Grafis");

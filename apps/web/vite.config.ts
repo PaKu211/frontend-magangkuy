@@ -66,8 +66,16 @@ const assetHeaders = Object.fromEntries(
       return [line.slice(0, index).trim(), line.slice(index + 1).trim()];
     }),
 );
+// WebKit upgrades loopback scripts to HTTPS even on the HTTP-only preview server.
+const csp = "Content-Security-Policy";
 export default defineConfig({
-  preview: { headers: assetHeaders },
+  preview: {
+    host: "127.0.0.1",
+    headers: {
+      ...assetHeaders,
+      [csp]: assetHeaders[csp]?.replace("; upgrade-insecure-requests", "") ?? "",
+    },
+  },
   plugins: [
     {
       name: "local-api",
