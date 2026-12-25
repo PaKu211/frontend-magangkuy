@@ -345,9 +345,11 @@ export async function uploadPrivatePdf(
   key: string,
   signal: AbortSignal,
 ) {
+  let bytes: Uint8Array<ArrayBuffer>;
   try {
     validateMeta(file.size, file.type);
-    checkPdf(new Uint8Array(await file.arrayBuffer()), file.size);
+    bytes = new Uint8Array(await file.arrayBuffer());
+    checkPdf(bytes, file.size);
   } catch {
     throw new PersonalClientError("invalid");
   }
@@ -376,7 +378,7 @@ export async function uploadPrivatePdf(
   const result = await request(target, token, signal, {
     method: "PUT",
     headers: { "Content-Type": "application/pdf" },
-    body: file,
+    body: bytes,
   });
   if (result !== undefined) throw new PersonalClientError("invalid");
   const checked = parse(

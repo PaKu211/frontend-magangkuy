@@ -168,13 +168,9 @@ export function configuredDocuments(env: Config): DocumentPort | undefined {
         }
         text += decoder.decode(part.value, { stream: true });
       }
-      const verdict: unknown = JSON.parse(text + decoder.decode());
-      return (
-        !!verdict &&
-        typeof verdict === "object" &&
-        Object.keys(verdict).length === 1 &&
-        "clean" in verdict &&
-        verdict.clean === true
+      // JSON.parse alone silently accepts duplicate (and potentially conflicting) verdicts.
+      return /^[ \t\r\n]*\{[ \t\r\n]*"clean"[ \t\r\n]*:[ \t\r\n]*true[ \t\r\n]*\}[ \t\r\n]*$/.test(
+        text + decoder.decode(),
       );
     },
     async finish(id, key, state, digest) {

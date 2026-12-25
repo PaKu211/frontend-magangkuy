@@ -119,3 +119,7 @@ Sentry menerima kode tetap dan metadata rilis melalui transport envelope minimal
 ## Batas penerapan
 
 Demo memakai data sintetis. Pilot memerlukan persetujuan kampus, kebijakan akses dan retensi, uji pemulihan serta penanggung jawab insiden. Evaluasi Azure, VPS kampus, Cloudflare berbayar atau hibrida berdasarkan biaya operasi termasuk waktu admin, dukungan, lokasi data, backup dan hasil pengujian. Keputusan produksi menunggu bukti pilot.
+
+## ADR-10 · Pemindai privat ClamAV · 25 Desember 2026
+
+F12 membutuhkan hasil positif dalam 10 detik. Menjalankan clamscan per unggahan memuat ulang basis tanda tangan dan melampaui batas tersebut. Pilihan lokal: clamd yang sudah siap, bukan layanan pengunggahan PDF pihak ketiga. `apps/api/scanner.ts` berjalan dengan Node 24 di luar Worker, menerima HTTP lewat soket Unix dan mengirim INSTREAM, bukan path. Tidak ada port TCP atau kredensial bucket. Konsekuensi: perlu host terisolasi, pembaruan basis tanda tangan, jam UTC, kapasitas memori dan penghubung privat dari binding PDF_SCANNER. Cloudflare Worker tidak dapat membuka soket Unix host secara langsung. Untuk rollback, tutup unggahan, lepas binding lalu hentikan adaptor. Jangan mengubah status dokumen terblokir menjadi siap.
