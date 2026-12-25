@@ -35,6 +35,7 @@ export async function publishingStore(
       if (task.type === "context") {
         const [row] =
           await tx`select mk.publishing_context() as campuses,mk.editable_announcements() as announcements`;
+        if (!Array.isArray(row?.campuses) || !row.campuses.length) throw new Denied("Forbidden");
         return publishingContext.parse({
           userId: user.id,
           role: identity.role ?? null,

@@ -197,3 +197,25 @@ test("F14 draf perusahaan, pengajuan dan tinjauan kampus dengan keyboard", async
   await expect(page.getByText("Tidak ada pengajuan untuk ditinjau.")).toBeVisible();
   expect(state).toBe("published");
 });
+
+for (const row of roles.filter((r) => r.role !== "student")) {
+  test(`${row.role}: MFA kedaluwarsa menutup akses organisasi`, async ({ page }) => {
+    await page.addInitScript(() => {
+      window.magangkuySession = async () => "synthetic";
+    });
+    await page.route("**/api/v1/me/access", (route) =>
+      route.fulfill({
+        json: {
+          userId,
+          role: row.role,
+          mfa: false,
+          memberships: [{ orgId, role: row.membership }],
+        },
+      }),
+    );
+    await page.goto("/portal");
+    await expect(page.getByRole("status")).toContainText("Verifikasi MFA terbaru");
+    await expect(page.getByRole("link", { name: row.link, exact: true })).toHaveCount(0);
+    await expect(page.locator("form")).toHaveCount(0);
+  });
+}

@@ -229,7 +229,12 @@ it.runIf(process.env.MK_TEST_PASSWORD)(
 );
 
 it("persists a verified campus assignment through HTTP and rejects stale revocation", async () => {
-  const verified = createApp(async (subject) => ({ issuer, subject, mfa: true as const }));
+  const verified = createApp(async (subject) => ({
+    issuer,
+    subject,
+    mfa: true as const,
+    role: subject === "user_Staff" ? "company" : "campus_admin",
+  }));
   const path = `/api/v1/campuses/${process.env.MK_TEST_CAMPUS}/listings/${process.env.MK_TEST_LISTING}/assignments`;
   const patch = (client: typeof api, version: number, grant: boolean, subject = "user_Admin") =>
     client.request(
@@ -568,7 +573,7 @@ it.runIf(process.env.MK_TEST_PASSWORD)(
           },
           ...(body ? { body: JSON.stringify(body) } : {}),
         },
-        { ...env, INTERNAL_DEMO_ENABLED: "true", CAMPUS_ENABLED: "true", PARTNER_ENABLED: "true" },
+        { ...env, INTERNAL_DEMO_ENABLED: "false", CAMPUS_ENABLED: "true", PARTNER_ENABLED: "true" },
       );
     const campus = process.env.MK_TEST_CAMPUS;
     const drafts = await (await call(recruiter, "partner/drafts")).json();

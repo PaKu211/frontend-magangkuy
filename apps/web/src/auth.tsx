@@ -18,7 +18,10 @@ const accountMode = import.meta.env.MODE === "account";
 const registration = accountMode && location.pathname === "/daftar";
 const selected = new URLSearchParams(location.search).get("lowongan");
 const destination = accountMode
-  ? `/ruang-kerja${selected && /^[a-f0-9-]{36}$/i.test(selected) ? `?lowongan=${selected}` : ""}`
+  ? ["/portal", "/publikasi", "/pengumuman"].includes(location.pathname) ||
+    location.pathname.startsWith("/akun/")
+    ? "/portal"
+    : `/ruang-kerja${selected && /^[a-f0-9-]{36}$/i.test(selected) ? `?lowongan=${selected}` : ""}`
   : "/masuk";
 const localization = {
   ...idID,
@@ -43,7 +46,8 @@ function SessionBridge({ children }: { children: ReactNode }) {
     return (
       <div key={user.id}>
         <div className="demoBanner">
-          Ruang akun uji · Gunakan data fiktif. <UserButton />
+          <a href="/ruang-kerja">Ruang pribadi</a> · <a href="/portal">Portal organisasi</a> · Akun
+          uji, gunakan data fiktif. <UserButton />
         </div>
         {user.emailAddresses.some((email) => email.verification.status === "verified") ? (
           children

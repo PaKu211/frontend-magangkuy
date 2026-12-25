@@ -1,3 +1,4 @@
+import { useReverification, useUser } from "@clerk/react";
 import { roleLabels } from "@mk/contracts/publishing";
 import { useEffect, useState } from "react";
 import CampusReports from "./campus-reports";
@@ -54,6 +55,52 @@ const roleContent = {
   },
 } as const;
 
+const draftsEnabled =
+  import.meta.env.MODE === "account" || import.meta.env.VITE_INTERNAL_DEMO_ENABLED === "true";
+
+function VerifyMfa({ userId }: { userId: string }) {
+  const { user } = useUser();
+  const [busy, wait] = useState(false);
+  const [failed, fail] = useState(false);
+  const verify = useReverification(async () => {
+    const access = await readAccess(AbortSignal.timeout(10000), true);
+    if (access.userId !== userId) throw Error();
+    if (access.mfa) return true;
+    return {
+      clerk_error: {
+        type: "forbidden",
+        reason: "reverification-error",
+        metadata: { reverification: { level: "second_factor", afterMinutes: 10 } },
+      },
+    } as const;
+  });
+  if (!user?.twoFactorEnabled)
+    return <p>Aktifkan autentikasi dua faktor melalui menu profil, lalu masuk kembali.</p>;
+  return (
+    <>
+      <button
+        type="button"
+        disabled={busy}
+        onClick={async () => {
+          wait(true);
+          fail(false);
+          try {
+            if ((await verify()) === true) location.reload();
+            else fail(true);
+          } catch {
+            fail(true);
+          } finally {
+            wait(false);
+          }
+        }}
+      >
+        {busy ? "Memeriksa…" : "Verifikasi faktor kedua"}
+      </button>
+      {failed && <p role="alert">Verifikasi belum berhasil. Silakan coba lagi.</p>}
+    </>
+  );
+}
+
 export default function RolePortal() {
   const [access, setAccess] = useState<Access | null>(null);
   const [error, setError] = useState("");
@@ -103,7 +150,7 @@ export default function RolePortal() {
       <nav aria-label="Navigasi portal">
         <a href="/beranda">Beranda publik</a>
         <a href="/pengumuman">Pengumuman</a>
-        <a href="/masuk">Kelola akun</a>
+        <a href="/ruang-kerja">Ruang pribadi</a>
       </nav>
       <h1>{content?.title ?? "Portal akun"}</h1>
       {error ? (
@@ -135,25 +182,31 @@ export default function RolePortal() {
               Keanggotaan aktif belum tersedia untuk peran ini. Hubungi pengelola; memilih peran
               saja tidak memberikan akses.
             </p>
+          ) : role !== "student" && !access.mfa ? (
+            <>
+              <p role="status">
+                Verifikasi MFA terbaru diperlukan untuk membuka layanan organisasi.
+              </p>
+              {import.meta.env.VITE_CLERK_PUBLISHABLE_KEY && <VerifyMfa userId={access.userId} />}
+            </>
           ) : (
             <>
-              {role === "campus_admin" && !access.mfa && (
-                <p role="status">
-                  Verifikasi MFA terbaru diperlukan sebelum menerbitkan atau mengubah penugasan.
-                </p>
-              )}
-              {role === "company" && import.meta.env.VITE_INTERNAL_DEMO_ENABLED === "true" && (
+              {role === "company" && draftsEnabled && (
                 <ListingWorkspace key={access.userId} userId={access.userId} clear={clear} />
               )}
               <div className="portalCards">
-                {content.links.map(([href, title, description]) => (
-                  <section className="announcement" key={href}>
-                    <h2>
-                      <a href={href}>{title}</a>
-                    </h2>
-                    <p>{description}</p>
-                  </section>
-                ))}
+                {content.links
+                  .filter(
+                    ([href]) => import.meta.env.MODE !== "account" || href !== "/akun/mahasiswa",
+                  )
+                  .map(([href, title, description]) => (
+                    <section className="announcement" key={href}>
+                      <h2>
+                        <a href={href}>{title}</a>
+                      </h2>
+                      <p>{description}</p>
+                    </section>
+                  ))}
                 {role === "campus_admin" &&
                   campuses.map((campus, i) => (
                     <section className="announcement" key={campus.orgId}>
@@ -166,7 +219,7 @@ export default function RolePortal() {
                         Berikan atau cabut akses posisi tertentu, bukan akses seluruh data
                         mahasiswa.
                       </p>
-                      {access.mfa && import.meta.env.VITE_INTERNAL_DEMO_ENABLED === "true" && (
+                      {access.mfa && draftsEnabled && (
                         <ListingWorkspace
                           userId={access.userId}
                           campus={campus.orgId}

@@ -260,9 +260,13 @@ export default function Account() {
         {error ? (
           <article>
             <p role="alert">{error}</p>
-            <a href={campus ? "/kampus" : partner ? "/mitra" : "/simulasi-internal"}>
-              Buka simulasi
-            </a>
+            {import.meta.env.MODE === "account" ? (
+              <a href="/portal">Periksa peran dan MFA</a>
+            ) : (
+              <a href={campus ? "/kampus" : partner ? "/mitra" : "/simulasi-internal"}>
+                Buka simulasi
+              </a>
+            )}
           </article>
         ) : (
           !loading && (

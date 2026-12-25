@@ -43,10 +43,11 @@ def build_account(config, foundation, assets, key):
     issuer = development_issuer(key)
     config['vars'].update(AUTH_ENABLED='true', PERSONAL_ENABLED='true', CLERK_ISSUER=issuer,
                           APP_ORIGIN='https://accounts.invalid', DOCUMENTS_ENABLED='false',
-                          PARTNER_ENABLED='false', CAMPUS_ENABLED='false', IMPORT_ENABLED='false')
+                          PARTNER_ENABLED='true', CAMPUS_ENABLED='true', IMPORT_ENABLED='false',
+                          INTERNAL_DEMO_ENABLED='false')
     config['assets'] = {**foundation['assets'], 'directory': str(assets)}
     env = {**os.environ, 'VITE_CLERK_PUBLISHABLE_KEY': key, 'VITE_PERSONAL_WORKSPACE_ENABLED': 'true',
-           'VITE_INTERNAL_DEMO_ENABLED': 'false', 'VITE_CAMPUS_REPORTS_ENABLED': 'false',
+           'VITE_INTERNAL_DEMO_ENABLED': 'false', 'VITE_CAMPUS_REPORTS_ENABLED': 'true',
            'VITE_SENTRY_SAMPLE_RATE': '0', 'VITE_SENTRY_DSN': ''}
     result = subprocess.run(['pnpm', 'exec', 'vite', 'build', 'apps/web', '--mode', 'account',
                              '--outDir', str(assets)], cwd=root, env=env, capture_output=True, timeout=90)

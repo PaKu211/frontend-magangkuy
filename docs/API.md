@@ -284,7 +284,7 @@ Semua jalur di bawah `/api/v1`, memerlukan Bearer, AUTH dan PERSONAL. `POST /rem
 
 ## M14.21–22 · F12, F14–18 — jalur PostgreSQL uji
 
-`VITE_INTERNAL_DEMO_ENABLED=true` menampilkan tindakan internal di portal dan ruang kerja. Backend memerlukan `AUTH_ENABLED`, `PARTNER_ENABLED`, `INTERNAL_DEMO_ENABLED`, dan `CAMPUS_ENABLED` untuk tinjauan kampus. Pengajuan memakai kebijakan uji sim-1 dan berkas siap. Jawaban pemindai dibatasi 1 KiB, JSON tepat `{"clean":true}` untuk hasil bersih. Kredensial pemindai tidak dikirim ke browser.
+`VITE_INTERNAL_DEMO_ENABLED=true` menampilkan tindakan internal di portal dan ruang kerja. Draf dan tinjauan kampus memerlukan `AUTH_ENABLED`, `PARTNER_ENABLED` dan untuk kampus `CAMPUS_ENABLED`, tanpa mengaktifkan pengajuan internal. `INTERNAL_DEMO_ENABLED` hanya untuk simulasi pengajuan dan perpindahan status resmi. Pengajuan memakai kebijakan uji sim-1 dan berkas siap. Jawaban pemindai dibatasi 1 KiB, JSON tepat `{"clean":true}` untuk hasil bersih. Kredensial pemindai tidak dikirim ke browser.
 
 - `GET /partner/drafts`: `scopes` berisi perusahaan dan kampus terverifikasi; `listings` hanya posisi internal yang ditugaskan dan dibuat lewat 019. POST pembuatan memerlukan org dan campus UUID. PATCH draf/ralat hanya jika tidak ada lamaran. POST submit memakai versi dan kunci idempotensi. Edit posisi terbit menghapus waktu tayang dan mengembalikan posisi ke draft. Data pay berupa deskripsi manfaat; tidak menentukan angka gaji secara otomatis.
 - `GET /campuses/{campus}/reviews`: daftar pending untuk admin aktif dengan MFA tanpa konflik. POST pada rute sama menerima listingId, decision (`published` atau `returned`), reason dan If-Match. Keputusan disimpan bersama versi serta audit. Konflik versi 412, status tidak sesuai 409, peran tidak sah 403. Tidak memberi izin verifikasi perusahaan sendiri.
@@ -304,3 +304,7 @@ Hanya lewat soket privat: `POST /v1/scan` dengan `Content-Type: application/pdf`
 ## M17.3 · Origin akun
 
 Pada `https://magangkuy-accounts.mlar.workers.dev`, semua endpoint personal memerlukan JWT Clerk untuk origin itu dan klaim `mk_verified` boolean true, bukan string. Tanpa bukti ini server menjawab 401 sebelum pemetaan identitas. Katalog dan health tetap publik. Email terverifikasi bukan hak kampus/perusahaan. Tidak ada API personal pada origin staging. Dokumen, impor dan aksi organisasi tetap ditutup di Worker akun.
+
+## M17.4 · Otorisasi portal
+
+Pada Worker akun, akses organisasi mensyaratkan email terverifikasi, klaim peran yang cocok, keanggotaan aktif dan MFA kurang dari 10 menit. Tanpa sesi: 401. Peran salah, MFA hilang/kedaluwarsa atau tanpa keanggotaan: 403 untuk daftar organisasi. Daftar kandidat memerlukan penugasan aktif khusus lowongan (404 bila di luar cakupan perekrut). `GET /me/access` tetap tersedia untuk memeriksa lingkup pengguna sendiri dan memulai verifikasi ulang. Tidak ada peningkatan peran lewat API. Endpoint `GET /announcements` hanya memuat pengumuman terbit.
