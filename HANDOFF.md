@@ -1,6 +1,12 @@
-# Serah terima Magangkuy · 24 Desember 2026
+# Serah terima Magangkuy · 25 Desember 2026
 
 ## Status terbaru · audit layanan, profil dan identitas ITTS
+
+### M14.25 · Worker lokal melalui Hyperdrive · 25 Desember 2026
+
+Basis 8d49040. `apps/api/src/database.ts` membedakan binding dari URL langsung; koneksi langsung tetap verify-full. Sebelum perbaikan, bundle utama mengembalikan 503 untuk katalog persisten dan proksi dengan CA salah berulang melebihi 30 detik. Pengujian runtime di `apps/api/src/worker-pg.test.ts` kini lulus pada klaster sekali pakai, termasuk penolakan CA salah, sesi A/B dan ekspor privat. `pnpm test:postgres` 1 tes Worker + 15 tes native, restore, rollback dan upgrade lulus. `pnpm test` 85 lulus, satu integrasi ClamAV dilewati. Typecheck, lint (18 peringatan), tiga dry-run dan pemeriksaan binding privat lulus. Lihat ADR-11 dan QA.
+
+Cloudflare CLI hanya mengonfirmasi konfigurasi target, bukan verifikasi TLS origin. Belum ada uji Worker remote, dua sesi Clerk nyata, penghubung pemindai privat atau persetujuan penggunaan data nyata. Tidak ada perubahan lingkungan aktif atau deploy pada tahap ini. Jangan mengaktifkan target demo untuk data nyata.
 
 ### M14.24 · Pemindai privat, sesi dan regresi lintas browser · 25 Desember 2026
 

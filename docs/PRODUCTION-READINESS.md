@@ -79,3 +79,7 @@ Perubahan UI/profil ini tidak memerlukan migrasi. Rollback dengan mengembalikan 
 ## Pemeriksaan terbatas 25 Desember 2026
 
 Melalui Supabase MCP, 30/30 tabel mk ber-RLS, login portal bukan superuser dan tidak memiliki BYPASSRLS langsung, bucket privat kosong. Fungsi request_privacy dan partner_change belum terpasang. Cloudflare CLI memverifikasi origin Hyperdrive sintetis dengan cache nonaktif; `python3 tools/check_private.py` lulus dry-run binding, bukan koneksi remote. Pencarian Sentry untuk staging dalam tujuh hari tidak menghasilkan event. Belum ada bukti penyaringan IP atau pengiriman baru. Tidak ada persetujuan institusi untuk memproses data nyata.
+
+## M14.25 · Transport database Worker
+
+Jalur bundle Worker → binding Hyperdrive Miniflare → PostgreSQL TLS telah diuji lokal, termasuk penolakan CA lain. `cf hyperdrive get` tidak menampilkan sslmode pada origin saat pemeriksaan. Jangan menyimpulkan mode TLS remote dari hasil lokal atau menyamakan dry-run dengan deploy. Verifikasi koneksi dan konfigurasi sertifikat origin pada lingkungan privat tetap wajib sebelum pilot.

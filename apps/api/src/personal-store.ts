@@ -5,6 +5,7 @@ import {
   externalSourceKey as sourceKey,
 } from "@mk/contracts/tracker";
 import postgres from "postgres";
+import { connectDatabase, type DatabaseTarget } from "./database";
 import { exportAccount } from "./privacy-export";
 import type { Identity } from "./session";
 
@@ -313,17 +314,11 @@ async function run(tx: Tx, owner: string, op: PersonalOp): Promise<Output> {
 }
 
 export async function personalStore(
-  url: string,
+  url: DatabaseTarget,
   identity: Identity,
   op: PersonalOp,
 ): Promise<Output> {
-  const sql = postgres(url, {
-    max: 1,
-    prepare: false,
-    connect_timeout: 5,
-    ssl: "verify-full",
-    fetch_types: false,
-  });
+  const { db: sql, close } = connectDatabase(url);
   try {
     return await sql.begin(
       op.type === "privacyDownload" ? "isolation level repeatable read" : "",
@@ -351,6 +346,6 @@ export async function personalStore(
     }
     throw e;
   } finally {
-    await sql.end({ timeout: 1 });
+    await close();
   }
 }

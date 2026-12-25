@@ -6,6 +6,7 @@ import {
   publishingContext,
 } from "@mk/contracts/publishing";
 import postgres from "postgres";
+import { connectDatabase, type DatabaseTarget } from "./database";
 import type { Identity } from "./session";
 
 export type PublishingTask =
@@ -14,17 +15,11 @@ export type PublishingTask =
   | { type: "publish"; campus: string; key: string; input: Publication };
 
 export async function publishingStore(
-  url: string,
+  url: DatabaseTarget,
   identity: Identity | null,
   task: PublishingTask,
 ) {
-  const db = postgres(url, {
-    max: 1,
-    prepare: false,
-    connect_timeout: 5,
-    ssl: "verify-full",
-    fetch_types: false,
-  });
+  const { db, close } = connectDatabase(url);
   try {
     return await db.begin(async (tx) => {
       if (task.type === "announcements") {
@@ -66,6 +61,6 @@ export async function publishingStore(
     }
     throw error;
   } finally {
-    await db.end({ timeout: 1 });
+    await close();
   }
 }

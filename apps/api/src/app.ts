@@ -90,7 +90,7 @@ export function createApp(
       if (!result.success) return fail("INVALID_PROFILE", 422);
       change = { version: Number(version), input: result.data };
     }
-    const url = config.HYPERDRIVE?.connectionString ?? config.DATABASE_URL;
+    const url = config.HYPERDRIVE ?? config.DATABASE_URL;
     if (!url) return fail("PROFILE_UNAVAILABLE", 503);
     try {
       const result = await lookup(url, identity, change);

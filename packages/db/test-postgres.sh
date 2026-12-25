@@ -26,6 +26,8 @@ export PGPASSFILE="$dir/.pgpass"
 openssl rand -hex 32 > "$dir/pass"
 printf '%s:%s:*:%s:%s\n' "$PGHOST" "$PGPORT" "$PGUSER" "$(cat "$dir/pass")" > "$PGPASSFILE"
 initdb -D "$dir/cluster" -U "$PGUSER" -A scram-sha-256 --pwfile="$dir/pass" --no-locale -E UTF8 >/dev/null
+# The proxy must negotiate TLS; a plaintext connection must never make the test pass.
+sed -i '1i hostnossl all mk_test_api 127.0.0.1/32 reject' "$dir/cluster/pg_hba.conf"
 openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj "/CN=localhost" \
   -addext "subjectAltName=DNS:localhost,IP:127.0.0.1" \
   -keyout "$dir/cluster/server.key" -out "$dir/cluster/server.crt" 2>/dev/null
@@ -138,7 +140,14 @@ MK_TEST_CV=$(query -c "select id from mk.document_versions where object_key='pri
 export MK_TEST_OTHER MK_TEST_CV
 (
   cd ../..
-  NODE_EXTRA_CA_CERTS="$dir/cluster/server.crt" npm exec -- vitest run apps/api/src/session-pg.test.ts tests/personal-pg.test.ts tests/documents-pg.test.ts --maxWorkers=1
+  openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj "/CN=other" \
+    -keyout "$dir/other.key" -out "$dir/other.crt" 2>/dev/null
+  export MK_TEST_OTHER_CA="$dir/other.crt"
+  mkdir "$dir/assets"
+  WRANGLER_SEND_METRICS=false pnpm exec wrangler deploy --dry-run --assets "$dir/assets" --outdir "$dir/bundle" >/dev/null
+  export MK_WORKER_BUNDLE="$dir/bundle/index.js" NODE_EXTRA_CA_CERTS="$dir/cluster/server.crt"
+  npm exec -- vitest run apps/api/src/worker-pg.test.ts --maxWorkers=1
+  npm exec -- vitest run apps/api/src/session-pg.test.ts tests/personal-pg.test.ts tests/documents-pg.test.ts --maxWorkers=1
 )
 query -c 'SELECT id FROM mk.users ORDER BY id' > "$dir/users-before"
 [[ $(wc -l < "$dir/users-before") == 12 ]]

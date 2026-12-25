@@ -13,9 +13,7 @@ it.runIf(process.env.MK_TEST_PASSWORD)(
       PERSONAL_ENABLED: "true",
       CLERK_ISSUER: "https://identity.example.org",
       APP_ORIGIN: "https://app.example.org",
-      HYPERDRIVE: {
-        connectionString: `postgres://mk_test_api:${process.env.MK_TEST_PASSWORD}@127.0.0.1:${process.env.PGPORT}/postgres`,
-      },
+      DATABASE_URL: `postgres://mk_test_api:${process.env.MK_TEST_PASSWORD}@127.0.0.1:${process.env.PGPORT}/postgres`,
     };
     const app = createApp((token, issuer, origin) =>
       authenticate(token, issuer, origin, async () => publicKey),
