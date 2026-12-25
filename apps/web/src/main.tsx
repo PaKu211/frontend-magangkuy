@@ -229,7 +229,7 @@ function App() {
   const docs = url.pathname === "/dokumen";
   const alerts = url.pathname === "/notifikasi";
   const home = url.pathname === "/beranda";
-  const workspace = url.pathname === "/ruang-kerja";
+  const workspace = import.meta.env.MODE === "account" || url.pathname === "/ruang-kerja";
   const guide = url.pathname === "/panduan";
   const tracking = url.pathname === "/lamaran" || url.pathname.startsWith("/lamaran/");
   const [saveError, setSaveError] = useState("");
@@ -307,6 +307,12 @@ function App() {
   }
   const compare = (id: string) =>
     setCompared((prev) => (prev.includes(id) || prev.length < 3 ? toggle(prev, id) : prev));
+  if (import.meta.env.MODE === "account")
+    return (
+      <Suspense fallback={<p role="status">Memuat ruang kerja…</p>}>
+        <Workspace selected={live ? jobs.find((job) => job.id === p.get("lowongan")) : undefined} />
+      </Suspense>
+    );
   return (
     <>
       <button
@@ -378,7 +384,14 @@ function App() {
             </button>
           </nav>
           <div className="topActions">
-            <a href="/masuk" className="loginNavBtn">
+            <a
+              href={
+                import.meta.env.MODE === "demo" && import.meta.env.VITE_CLERK_PUBLISHABLE_KEY
+                  ? "https://magangkuy-accounts.mlar.workers.dev/masuk"
+                  : "/masuk"
+              }
+              className="loginNavBtn"
+            >
               Masuk
             </a>
             <button
@@ -834,6 +847,16 @@ function App() {
           {detail ? (
             <>
               <Details j={detail} />
+              {live &&
+                import.meta.env.MODE === "demo" &&
+                import.meta.env.VITE_CLERK_PUBLISHABLE_KEY && (
+                  <a
+                    className="workspaceGuide"
+                    href={`https://magangkuy-accounts.mlar.workers.dev/ruang-kerja?lowongan=${encodeURIComponent(detail.id)}`}
+                  >
+                    Kelola simpanan akun
+                  </a>
+                )}
               {live && import.meta.env.VITE_PERSONAL_WORKSPACE_ENABLED === "true" && (
                 <a
                   className="workspaceGuide"
@@ -923,7 +946,9 @@ if (import.meta.env.MODE === "demo") {
 const root = document.getElementById("root");
 if (root) {
   const application =
-    location.pathname === "/masuk" && !import.meta.env.VITE_CLERK_PUBLISHABLE_KEY ? (
+    import.meta.env.MODE === "account" ? (
+      <App />
+    ) : location.pathname === "/masuk" && !import.meta.env.VITE_CLERK_PUBLISHABLE_KEY ? (
       <Suspense
         fallback={
           <p className="wrap" role="status">

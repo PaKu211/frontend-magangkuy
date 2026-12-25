@@ -31,6 +31,7 @@ export async function authenticate(
   issuer: string,
   origin: string,
   key?: JWTVerifyGetKey,
+  requireVerifiedEmail = false,
 ): Promise<Identity> {
   if (!key) {
     if (!cache || cache.issuer !== issuer)
@@ -49,6 +50,7 @@ export async function authenticate(
   });
   if (
     p.azp !== origin ||
+    (requireVerifiedEmail && p.mk_verified !== true) ||
     !p.sub?.match(/^user_[a-zA-Z0-9]+$/) ||
     typeof p.sid !== "string" ||
     !p.sid.startsWith("sess_") ||

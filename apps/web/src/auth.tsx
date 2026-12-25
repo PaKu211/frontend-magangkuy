@@ -1,11 +1,25 @@
 import { idID } from "@clerk/localizations";
-import { ClerkProvider, SignIn, UserButton, useClerk, useSession, useUser } from "@clerk/react";
+import {
+  ClerkProvider,
+  SignIn,
+  SignUp,
+  UserButton,
+  useClerk,
+  useSession,
+  useUser,
+} from "@clerk/react";
 import { Info } from "lucide-react";
 import { type ReactNode, useEffect, useLayoutEffect, useState } from "react";
 import { AuthShell } from "./login-page";
 import { bridgeSession } from "./session-bridge";
 import "./workspace.css";
 
+const accountMode = import.meta.env.MODE === "account";
+const registration = accountMode && location.pathname === "/daftar";
+const selected = new URLSearchParams(location.search).get("lowongan");
+const destination = accountMode
+  ? `/ruang-kerja${selected && /^[a-f0-9-]{36}$/i.test(selected) ? `?lowongan=${selected}` : ""}`
+  : "/masuk";
 const localization = {
   ...idID,
   signIn: {
@@ -20,9 +34,27 @@ const localization = {
 };
 
 function SessionBridge({ children }: { children: ReactNode }) {
-  const { isLoaded } = useUser();
+  const { isLoaded, isSignedIn, user } = useUser();
   const clerk = useClerk();
   useLayoutEffect(() => bridgeSession(clerk), [clerk]);
+  if (accountMode) {
+    if (!isLoaded) return <p role="status">Memeriksa sesi akun…</p>;
+    if (!isSignedIn) return <AccountAccess />;
+    return (
+      <div key={user.id}>
+        <div className="demoBanner">
+          Ruang akun uji · Gunakan data fiktif. <UserButton />
+        </div>
+        {user.emailAddresses.some((email) => email.verification.status === "verified") ? (
+          children
+        ) : (
+          <p role="alert" className="wrap">
+            Verifikasi email melalui menu profil untuk membuka ruang kerja.
+          </p>
+        )}
+      </div>
+    );
+  }
   const privatePage =
     ["/ruang-kerja", "/portal", "/publikasi"].includes(location.pathname) ||
     location.pathname.startsWith("/akun/");
@@ -70,14 +102,15 @@ function SessionStatus() {
           Coba lagi
         </button>
       )}
-      <a href="/beranda">Buka beranda</a>
+      <a href="https://magangkuy-accounts.mlar.workers.dev/ruang-kerja">Buka ruang kerja pribadi</a>
+      <a href="/beranda">Buka beranda demo</a>
     </>
   );
 }
 function AccountAccess() {
   const { isLoaded, isSignedIn, user } = useUser();
   useLayoutEffect(() => {
-    document.title = "Masuk · Magangkuy";
+    document.title = registration ? "Daftar · Magangkuy" : "Masuk · Magangkuy";
   }, []);
   return (
     <AuthShell eyebrow="RUANG UJI · ITTS">
@@ -103,7 +136,19 @@ function AccountAccess() {
       ) : (
         <>
           <p className="authPanelKicker">Selamat datang</p>
-          <SignIn routing="hash" fallbackRedirectUrl="/masuk" />
+          {registration ? (
+            <SignUp routing="hash" fallbackRedirectUrl={destination} />
+          ) : (
+            <SignIn routing="hash" fallbackRedirectUrl={destination} />
+          )}
+          {accountMode && (
+            <a
+              className="workspaceGuide"
+              href={`${registration ? "/masuk" : "/daftar"}${new URL(destination, location.origin).search}`}
+            >
+              {registration ? "Sudah punya akun? Masuk" : "Belum punya akun? Daftar"}
+            </a>
+          )}
         </>
       )}
       <aside className="authNotice">
@@ -125,8 +170,11 @@ export default function Auth({ children }: { children: ReactNode }) {
       publishableKey={import.meta.env.VITE_CLERK_PUBLISHABLE_KEY}
       signInUrl="/masuk"
       afterSignOutUrl="/masuk"
-      signInFallbackRedirectUrl="/masuk"
-      signUpFallbackRedirectUrl="/masuk"
+      signInFallbackRedirectUrl={destination}
+      signUpFallbackRedirectUrl={destination}
+      {...(accountMode
+        ? { signInForceRedirectUrl: destination, signUpForceRedirectUrl: destination }
+        : {})}
       appearance={{
         variables: {
           colorPrimary: "#105d77",
@@ -135,7 +183,9 @@ export default function Auth({ children }: { children: ReactNode }) {
         },
       }}
     >
-      <SessionBridge>{location.pathname === "/masuk" ? <AccountAccess /> : children}</SessionBridge>
+      <SessionBridge>
+        {!accountMode && location.pathname === "/masuk" ? <AccountAccess /> : children}
+      </SessionBridge>
     </ClerkProvider>
   );
 }

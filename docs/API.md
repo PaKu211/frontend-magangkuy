@@ -300,3 +300,7 @@ Hanya lewat soket privat: `POST /v1/scan` dengan `Content-Type: application/pdf`
 `GET /api/v1/session` hanya untuk pemeriksaan token Clerk development pada origin aplikasi. Server memeriksa tanda tangan JWKS, issuer, azp, masa berlaku dan status sesi. Hasil 200 `{"verified":true}` tanpa identitas; token hilang, tidak valid atau origin salah 401. Tanpa konfigurasi 404. Respons tidak di-cache. Tidak memberikan akses ke profil atau data organisasi. Pemeriksaan JWT bukan pemeriksaan pencabutan sesi secara daring.
 
 `POST /api/v1/events/ui_exception` dan `POST /api/v1/events/ui_rejection` adalah pengecualian terhadap demo baca saja, bukan mutasi data aplikasi. Hanya same-origin, tanpa body maupun query; nama selain dua kode ditolak. Respons 204 bukan jaminan ingest. Galat katalog 5xx dilaporkan server sebagai `catalog_failure`. Pembatasan bersama lima upaya per menit per lokasi edge dan maksimal tiga per pemuatan halaman. Klien tidak boleh mengirim isi galat, URL, email, cookie atau identitas dalam payload. Sampling nol menghentikan pengiriman ke Sentry.
+
+## M17.3 · Origin akun
+
+Pada `https://magangkuy-accounts.mlar.workers.dev`, semua endpoint personal memerlukan JWT Clerk untuk origin itu dan klaim `mk_verified` boolean true, bukan string. Tanpa bukti ini server menjawab 401 sebelum pemetaan identitas. Katalog dan health tetap publik. Email terverifikasi bukan hak kampus/perusahaan. Tidak ada API personal pada origin staging. Dokumen, impor dan aksi organisasi tetap ditutup di Worker akun.

@@ -14,11 +14,12 @@ it.runIf(process.env.MK_WORKER_BUNDLE && process.env.MK_TEST_PASSWORD)(
       origin = "https://app.example.org";
     const { publicKey, privateKey } = await generateKeyPair("RS256");
     const keys = [{ ...(await exportJWK(publicKey)), kid: "local", alg: "RS256" }];
-    const token = (id: string, age = 0) =>
+    const token = (id: string, age = 0, verified = true) =>
       new SignJWT({
         sid: `sess_${crypto.randomUUID().replaceAll("-", "")}`,
         azp: origin,
         mk_role: "student",
+        mk_verified: verified,
         fva: [age, -1],
       })
         .setProtectedHeader({ alg: "RS256", kid: "local" })
@@ -84,6 +85,9 @@ it.runIf(process.env.MK_WORKER_BUNDLE && process.env.MK_TEST_PASSWORD)(
           headers: jwt ? { Authorization: `Bearer ${jwt}` } : {},
         });
       expect((await call("me")).status).toBe(401);
+      for (const route of ["me", "me/dashboard", "me/bookmarks", "applications"]) {
+        expect((await call(route, await token("Applicant", 0, false))).status).toBe(401);
+      }
       const listings = await call("listings?limit=1");
       expect(listings.status).toBe(200);
       expect(await listings.json()).toMatchObject({

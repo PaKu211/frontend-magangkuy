@@ -67,7 +67,7 @@ if __name__ == '__main__':
     drives = subprocess.check_output(['cf', 'hyperdrive', 'list'], timeout=20, cwd=root)
     config = {
         'name': 'magangkuy-private-check', 'workers_dev': False, 'preview_urls': False,
-        'main': str(root / foundation['main']), 'compatibility_date': foundation['compatibility_date'],
+        'main': str(root / ('apps/api/src/accounts.ts' if args.account else foundation['main'])), 'compatibility_date': foundation['compatibility_date'],
         'compatibility_flags': foundation['compatibility_flags'],
         'ratelimits': [{**foundation['ratelimits'][0], 'namespace_id': '141703'}],
         'hyperdrive': [binding(json.loads(drives), source[1])],

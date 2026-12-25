@@ -438,7 +438,9 @@ export default function AccountJourney({ data, selected, signal, invalidate }: P
               Muat lamaran berikutnya
             </button>
           )}
-          <a href="/akun/mahasiswa">Lihat semua lamaran akun</a>
+          {import.meta.env.MODE !== "account" && (
+            <a href="/akun/mahasiswa">Lihat semua lamaran akun</a>
+          )}
           {!archived && (
             <>
               <h3 id="catat-akun">Catat lamaran eksternal</h3>

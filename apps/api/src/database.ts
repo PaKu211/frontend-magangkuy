@@ -14,7 +14,8 @@ export function connectDatabase(target: DatabaseTarget) {
   if (
     !direct &&
     (typeof target.connect !== "function" ||
-      !target.host.endsWith(".hyperdrive.local") ||
+      (!target.host.endsWith(".hyperdrive.local") &&
+        !/^[a-f0-9]{32}\.workers\.alt$/.test(target.host)) ||
       new URL(url).hostname !== target.host)
   ) {
     throw Error("Invalid Hyperdrive binding");
