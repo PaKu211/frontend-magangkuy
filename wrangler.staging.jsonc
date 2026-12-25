@@ -8,6 +8,21 @@
   "ratelimits": [
     { "name": "API_LIMIT", "namespace_id": "141702", "simple": { "limit": 120, "period": 60 } }
   ],
+  "previews": {
+    "ratelimits": [
+      { "name": "API_LIMIT", "namespace_id": "141704", "simple": { "limit": 120, "period": 60 } }
+    ],
+    "vars": {
+      "DEMO_SOURCE": "fixture",
+      "CATALOG_ENABLED": "false",
+      "AUTH_ENABLED": "false",
+      "DOCUMENTS_ENABLED": "false",
+      "PARTNER_ENABLED": "false",
+      "PERSONAL_ENABLED": "false",
+      "CAMPUS_ENABLED": "false",
+      "SENTRY_SAMPLE_RATE": "0"
+    }
+  },
   "assets": {
     "directory": "apps/web/dist",
     "not_found_handling": "single-page-application",

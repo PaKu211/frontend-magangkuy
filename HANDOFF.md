@@ -2,6 +2,10 @@
 
 ## Status terbaru · audit layanan, profil dan identitas ITTS
 
+### M14.27 · Pemisahan build staging dan preview · 25 Desember 2026
+
+PR #15 menggabungkan pekerjaan hingga M14.26. GitHub Actions pertama lulus; Cloudflare Builds awal gagal karena perintah preview membaca konfigurasi default tanpa blok previews. Konfigurasi build staging kini menunjuk `wrangler.staging.jsonc` secara eksplisit untuk main dan preview. Preview hanya memakai fixture, limiter tersendiri dan semua fitur privat mati. Periksa hasil build terbaru dan versi aktif sebelum menyimpulkan deploy berhasil. Versi staging sebelum merge `ea9e99e3-973e-4349-ba7f-c41d585dd015`. Tidak ada persetujuan produksi data nyata.
+
 ### M14.26 · T12 lintas komponen · 25 Desember 2026
 
 Basis 867ebd6. `tools/test_scanner.py --worker` menjalankan clamd dengan basis sementara dan penanda sintetis. `apps/api/src/worker-pg.test.ts` menguji bundle workerd → R2 emulasi → binding pemindai via soket Unix → ClamAV dan status PostgreSQL melalui Hyperdrive lokal. Hasil: berkas bersih identik, tiket sekali pakai, pengguna lain ditolak, penanda terdeteksi, konektor mati tetap memblokir. `pnpm test:postgres` tanpa mesin dan runner dengan mesin masing-masing lulus 1 tes Worker + 15 tes native, restore dan rollback. Typecheck lulus. Lihat QA M14.26.

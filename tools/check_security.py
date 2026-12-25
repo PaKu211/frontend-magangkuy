@@ -29,9 +29,16 @@ for file, (name, entry) in targets.items():
         require(config['ratelimits'][0]['name'] == 'API_LIMIT', 'Missing edge API limiter')
     if entry == 'staging':
         require(not {'hyperdrive', 'r2_buckets', 'services', 'routes', 'route'}.intersection(config), file)
-        for flag in ('AUTH', 'DOCUMENTS', 'PARTNER', 'PERSONAL', 'CAMPUS'):
-            require(config['vars'][flag + '_ENABLED'] == 'false', f'Private staging flag: {flag}')
-        require(config['vars']['SENTRY_SAMPLE_RATE'] == '0', 'Demo telemetry must be off')
+        preview = config['previews']
+        require(set(preview) == {'vars', 'ratelimits'}, 'Unexpected preview binding')
+        require(preview['ratelimits'][0]['name'] == 'API_LIMIT' and
+                preview['ratelimits'][0]['namespace_id'] == '141704', 'Separate preview limiter required')
+        require(preview['vars']['DEMO_SOURCE'] == 'fixture' and
+                preview['vars']['CATALOG_ENABLED'] == 'false', 'Preview must use local fixtures')
+        for target in (config, preview):
+            for flag in ('AUTH', 'DOCUMENTS', 'PARTNER', 'PERSONAL', 'CAMPUS'):
+                require(target['vars'][flag + '_ENABLED'] == 'false', f'Private staging flag: {flag}')
+            require(target['vars']['SENTRY_SAMPLE_RATE'] == '0', 'Demo telemetry must be off')
 
 tracked = subprocess.check_output(['git', 'ls-files', '-z'], cwd=root).split(b'\0')
 for path in tracked:
