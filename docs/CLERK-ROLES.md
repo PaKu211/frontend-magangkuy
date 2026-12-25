@@ -24,7 +24,7 @@ Pintu masuk lintas peran adalah `/portal`. Endpoint `/me/access` memakai identit
 4. Admin dan perekrut mendaftarkan MFA melalui menu profil, masuk kembali lalu membuka [portal organisasi](https://magangkuy-accounts.mlar.workers.dev/portal). Jika MFA kedaluwarsa, verifikasi ulang faktor kedua di portal. Role atau membership yang belum disetujui tidak menampilkan formulir.
 5. Uji akun siswa, perusahaan, admin kampus lain, tanpa MFA, MFA kedaluwarsa dan membership dicabut sebelum membuka akses. Pencabutan membership database berlaku pada permintaan berikut meskipun token lama belum kedaluwarsa.
 
-Akun tertentu belum ditetapkan sebagai admin pada pekerjaan ini karena target akun dan institusinya belum diberikan.
+Untuk lingkungan uji, satu akun Clerk development sudah menerima klaim `campus_admin` dan memiliki membership `pending` pada `Kampus Contoh`. Ini bukan keanggotaan aktif; tidak memberi akses portal admin. MFA pada akun masih nonaktif. Jangan mengaktifkan membership sebelum approver institusi independen memverifikasi kewenangan serta mencatat persetujuan. Nama Kampus Contoh adalah tenant sintetis, bukan institusi resmi.
 
 ## Aktivasi aplikasi
 
