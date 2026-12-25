@@ -1,5 +1,7 @@
 # Kesiapan layanan kampus
 
+M17.4 · Portal perusahaan dan admin sudah tersedia pada Worker akun **uji**. Belum ada akun Clerk tertaut untuk verifikasi positif MFA organisasi. Akses institusi memerlukan domain, instance produksi, basis data terpisah, otorisasi pengelola dan persetujuan tata kelola data. Lihat [penetapan akses](CLERK-ROLES.md).
+
 **Status 25 Desember 2026: pengembangan menuju produksi; belum layak menerima data mahasiswa nyata.** Halaman yang berhasil dimuat dan tes lokal yang lulus belum membuktikan seluruh layanan produksi.
 
 Dokumen ini membedakan bukti aktual, pekerjaan teknis dan keputusan kampus. Panduan istilah tersedia di [database untuk pengelola](DATABASE-GUIDE.md).

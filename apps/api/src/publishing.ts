@@ -52,12 +52,12 @@ export function publishingRoutes(verify = authenticate, store = publishingStore)
         }
       }
       try {
+        if (!publicRead && (identity?.role !== "campus_admin" || identity.mfa !== true))
+          return fail(403, "ADMIN_MFA_REQUIRED");
         if (!write)
           return c.json(
             await store(url, identity, { type: publicRead ? "announcements" : "context" }),
           );
-        if (identity?.role !== "campus_admin" || identity.mfa !== true)
-          return fail(403, "ADMIN_MFA_REQUIRED");
         const campus = identifier.safeParse(c.req.param("campus"));
         const key = identifier.safeParse(c.req.header("Idempotency-Key"));
         if (!campus.success || !key.success) return fail(422, "INVALID_INPUT");

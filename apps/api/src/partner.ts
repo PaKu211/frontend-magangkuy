@@ -72,7 +72,7 @@ export function partnerRoutes(verify: typeof authenticate, port?: PartnerPort) {
       const id = c.req.param("id") ?? "";
       try {
         if (action === "drafts") {
-          if (!url || env.INTERNAL_DEMO_ENABLED !== "true") return fail("PARTNER_UNAVAILABLE", 503);
+          if (!url) return fail("PARTNER_UNAVAILABLE", 503);
           return c.json(await portalRead(url, identity, "drafts", ""));
         }
         if ((!port && action === "list") || action === "assigned") {
@@ -129,7 +129,7 @@ export function partnerRoutes(verify: typeof authenticate, port?: PartnerPort) {
         if (action !== "create" && !version) return fail("VERSION_REQUIRED", 428);
         if (action !== "edit" && !key) return fail("KEY_REQUIRED", 400);
         if (!port && action === "create") {
-          if (!url || env.INTERNAL_DEMO_ENABLED !== "true") return fail("PARTNER_UNAVAILABLE", 503);
+          if (!url) return fail("PARTNER_UNAVAILABLE", 503);
           const input = draftCreate.safeParse(body);
           const parsedKey = identifier.safeParse(key);
           if (!input.success || !parsedKey.success) return fail("INVALID_INPUT", 422);
@@ -158,7 +158,7 @@ export function partnerRoutes(verify: typeof authenticate, port?: PartnerPort) {
               op.type !== "move" &&
               op.type !== "edit" &&
               op.type !== "submit") ||
-            env.INTERNAL_DEMO_ENABLED !== "true"
+            ((op.type === "apply" || op.type === "move") && env.INTERNAL_DEMO_ENABLED !== "true")
           )
             return fail("PARTNER_UNAVAILABLE", 503);
           const value = await portalWrite(url, identity, op);

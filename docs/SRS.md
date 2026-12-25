@@ -27,7 +27,7 @@ Berlaku untuk aplikasi web berbahasa Indonesia. Setiap baris wajib saat modul te
 
 ### Perluasan F14 dan F18 · penerbitan kampus
 
-F01/F02: `/portal` menampilkan navigasi siswa, admin kampus atau perusahaan berdasarkan klaim sesi terverifikasi dan membership aktif dari API. Peran belum ditetapkan atau membership administratif tidak tersedia tidak memperoleh menu istimewa. Pergantian sesi mengosongkan hasil dan meminta pemuatan ulang. Perbedaan menu tidak menggantikan otorisasi server.
+F01/F02: `/portal` menampilkan navigasi siswa, admin kampus atau perusahaan berdasarkan klaim sesi terverifikasi dan membership aktif dari API. Peran belum ditetapkan atau membership administratif tidak tersedia tidak memperoleh menu istimewa. Pergantian sesi mengosongkan hasil dan meminta pemuatan ulang. Perbedaan menu tidak menggantikan otorisasi server. F14/F16/F18: admin dan perekrut wajib memverifikasi faktor kedua kurang dari 10 menit sebelum mengakses fungsi organisasi, termasuk daftar kandidat dan draf.
 
 - Admin kampus dengan klaim `campus_admin`, keanggotaan database aktif dan faktor kedua terverifikasi kurang dari 10 menit boleh mendaftarkan mitra tanpa akun, menerbitkan pengumuman publik, dan menerbitkan lowongan kanal `redirect`.
 - Lowongan titipan wajib mitra terverifikasi pada kampus yang sama, deskripsi, syarat, kota, mode, tautan HTTPS tanpa kredensial dan tenggat mendatang. Admin yang menjadi anggota aktif perusahaan terkait tidak boleh menerbitkan untuk perusahaan tersebut. Alur moderasi mandiri mitra tetap mengikuti F14.

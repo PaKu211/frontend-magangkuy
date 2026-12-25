@@ -946,7 +946,9 @@ if (import.meta.env.MODE === "demo") {
 const root = document.getElementById("root");
 if (root) {
   const application =
-    import.meta.env.MODE === "account" ? (
+    import.meta.env.MODE === "account" &&
+    !["/portal", "/publikasi", "/pengumuman"].includes(location.pathname) &&
+    !/^\/akun\/(?:mitra(?:\/[a-f0-9-]{36})?|kampus\/[a-f0-9-]{36})$/.test(location.pathname) ? (
       <App />
     ) : location.pathname === "/masuk" && !import.meta.env.VITE_CLERK_PUBLISHABLE_KEY ? (
       <Suspense

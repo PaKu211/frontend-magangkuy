@@ -10,8 +10,7 @@ export async function assignRecruiter(
   campus: string,
   op: Extract<CampusAction, { type: "assignment" }>,
 ) {
-  // Only the server's verifier can attest MFA. The default verifier does not yet do so.
-  if (identity.mfa !== true) throw new Denied("Forbidden");
+  if (identity.role !== "campus_admin" || identity.mfa !== true) throw new Denied("Forbidden");
   if (
     ![campus, op.id, op.membershipId].every((id) =>
       /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id),

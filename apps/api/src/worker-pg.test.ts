@@ -14,13 +14,13 @@ it.runIf(process.env.MK_WORKER_BUNDLE && process.env.MK_TEST_PASSWORD)(
       origin = "https://app.example.org";
     const { publicKey, privateKey } = await generateKeyPair("RS256");
     const keys = [{ ...(await exportJWK(publicKey)), kid: "local", alg: "RS256" }];
-    const token = (id: string, age = 0, verified = true) =>
+    const token = (id: string, age = 0, verified = true, role = "student", second = -1) =>
       new SignJWT({
         sid: `sess_${crypto.randomUUID().replaceAll("-", "")}`,
         azp: origin,
-        mk_role: "student",
+        mk_role: role,
         mk_verified: verified,
-        fva: [age, -1],
+        fva: [age, second],
       })
         .setProtectedHeader({ alg: "RS256", kid: "local" })
         .setSubject(`user_${id}`)
@@ -44,6 +44,9 @@ it.runIf(process.env.MK_WORKER_BUNDLE && process.env.MK_TEST_PASSWORD)(
             APP_ORIGIN: origin,
             AUTH_ENABLED: "true",
             PERSONAL_ENABLED: "true",
+            PARTNER_ENABLED: "true",
+            CAMPUS_ENABLED: "true",
+            INTERNAL_DEMO_ENABLED: "false",
             CATALOG_ENABLED: "true",
             DOCUMENTS_ENABLED: "true",
             DOCUMENT_RATE_SECRET: crypto.randomUUID(),
@@ -87,6 +90,28 @@ it.runIf(process.env.MK_WORKER_BUNDLE && process.env.MK_TEST_PASSWORD)(
       expect((await call("me")).status).toBe(401);
       for (const route of ["me", "me/dashboard", "me/bookmarks", "applications"]) {
         expect((await call(route, await token("Applicant", 0, false))).status).toBe(401);
+      }
+      for (const [role, subject, routes] of [
+        ["company", "Interviewer", ["partner/drafts", "partner/assigned"]],
+        [
+          "campus_admin",
+          "Admin",
+          [
+            "me/publishing",
+            `campuses/${process.env.MK_TEST_CAMPUS}/staffing`,
+            `campuses/${process.env.MK_TEST_CAMPUS}/reviews`,
+          ],
+        ],
+      ] as const) {
+        const verified = await token(subject, 0, true, role, 0);
+        const stale = await token(subject, 0, true, role, 10);
+        const wrong = await token(subject, 0, true, "student", 0);
+        const unassigned = await token("Applicant", 0, true, role, 0);
+        for (const route of routes) {
+          for (const jwt of [wrong, stale, unassigned])
+            expect((await call(route, jwt)).status, route).toBe(403);
+          expect((await call(route, verified)).status, route).toBe(200);
+        }
       }
       const listings = await call("listings?limit=1");
       expect(listings.status).toBe(200);

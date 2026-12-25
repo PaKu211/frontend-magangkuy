@@ -15,10 +15,11 @@ DEMO = 'https://magangkuy-staging.mlar.workers.dev'
 
 
 def account_config(foundation, drive, variables):
+    enabled = ('AUTH_ENABLED', 'PERSONAL_ENABLED', 'CATALOG_ENABLED', 'CAMPUS_ENABLED', 'PARTNER_ENABLED')
     if (variables.get('APP_ORIGIN') != ORIGIN or
-            any(variables.get(flag + '_ENABLED') != 'true' for flag in ('PERSONAL', 'AUTH', 'CATALOG')) or
+            any(variables.get(flag) != 'true' for flag in enabled) or
             any(v != 'false' for k, v in variables.items() if k.endswith('_ENABLED') and
-                k not in ('AUTH_ENABLED', 'PERSONAL_ENABLED', 'CATALOG_ENABLED'))):
+                k not in enabled)):
         raise SystemExit('Invalid account release policy')
     return {
         'name': NAME, 'workersDev': True, 'previewUrls': False,

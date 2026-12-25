@@ -19,14 +19,16 @@ class PrivateWorkerTest(unittest.TestCase):
 
     def test_account_release_requires_isolated_origin_and_personal_flags(self):
         foundation = {'compatibility_date': '2026-01-01', 'compatibility_flags': ['nodejs_compat']}
-        flags = dict(APP_ORIGIN=ORIGIN, PERSONAL_ENABLED='true', AUTH_ENABLED='true', CATALOG_ENABLED='true')
+        flags = dict(APP_ORIGIN=ORIGIN, PERSONAL_ENABLED='true', AUTH_ENABLED='true', CATALOG_ENABLED='true',
+                     PARTNER_ENABLED='true', CAMPUS_ENABLED='true', INTERNAL_DEMO_ENABLED='false')
         drive = {'id': 'a' * 32}
         release = account_config(foundation, drive, flags)
         self.assertFalse(release['previewUrls'])
         self.assertEqual(release['manifest']['mainModule'], 'accounts.js')
         self.assertEqual(release['env']['API_LIMIT']['simple'], {'limit': 120, 'period': 60})
         for change in [dict(APP_ORIGIN='https://demo.example.org'), dict(AUTH_ENABLED='false'),
-                       dict(PARTNER_ENABLED='true'), dict(DOCUMENTS_ENABLED='true'), dict(CAMPUS_ENABLED='true')]:
+                       dict(PARTNER_ENABLED='false'), dict(DOCUMENTS_ENABLED='true'), dict(CAMPUS_ENABLED='false'),
+                       dict(INTERNAL_DEMO_ENABLED='true')]:
             with self.assertRaises(SystemExit):
                 account_config(foundation, drive, {**flags, **change})
 

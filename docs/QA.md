@@ -250,3 +250,7 @@ Uji antarmuka lokal Chromium 320/1440 dengan Clerk development: buka `/ruang-ker
 ## M17.3 · T01/T05–09 di edge
 
 Dua akun sintetis Clerk development tanpa hak khusus masuk melalui Chromium dalam konteks terpisah. A menyimpan satu lowongan (204), mencatat lamaran eksternal (201), lalu memperbarui status (200). B menerima 404 untuk riwayat A, tanpa bookmark dan tiga hitungan nol. Sesi baru A menemukan kembali riwayat terkirim, bookmark dan hitungan 1/1/1. UI A menampilkan catatan uji, UI B tidak. Formulir pendaftaran via Enter pada 320/1440 tanpa overflow. Tidak ada pengiriman ke perusahaan. Pengujian ini bukan bukti SSO atau OAuth Google end-to-end.
+
+## M17.4 · F14/F16–18
+
+`pnpm test:postgres` menguji JWT terverifikasi pada bundle Worker untuk draf, penugasan, penerbitan dan tinjauan. Uji 403 dengan role salah, MFA berumur 10 menit dan tidak ada membership; token sah dalam lingkupnya memberi 200. Suite native menguji alur draf tanpa fitur pengajuan internal dan pencabutan penugasan. Chromium 320/1440 menguji navigasi keyboard, MFA kedaluwarsa dan pengosongan hasil saat sesi berganti. Pada Worker uji, sesi Clerk biasa mendapat 200 untuk akses miliknya dan pengumuman, 403 untuk lima daftar organisasi, tanpa formulir istimewa. Uji positif dengan akun institusi resmi belum dilakukan.

@@ -117,8 +117,8 @@ export async function readPublishing(signal: AbortSignal) {
   return parse(publishingContext, await request("me/publishing", await session(signal), signal));
 }
 
-export async function readAccess(signal: AbortSignal) {
-  return parse(portalAccess, await request("me/access", await session(signal), signal));
+export async function readAccess(signal: AbortSignal, fresh = false) {
+  return parse(portalAccess, await request("me/access", await session(signal, fresh), signal));
 }
 
 export async function publishCampus(

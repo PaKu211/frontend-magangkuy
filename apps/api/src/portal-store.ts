@@ -17,13 +17,9 @@ export async function portalRead(
   id: string,
   range?: { from: string; to: string },
 ) {
-  if (
-    (mode === "queue" || mode === "summary" || mode === "reviews") &&
-    (identity.role !== "campus_admin" || !identity.mfa)
-  )
+  const company = mode === "drafts" || mode === "assigned" || mode === "candidates";
+  if (!identity.mfa || identity.role !== (company ? "company" : "campus_admin"))
     throw new Denied("Forbidden");
-  if (mode === "staffing" && identity.mfa !== true) throw new Denied("Forbidden");
-  if (mode === "drafts" && identity.role !== "company") throw new Denied("Forbidden");
   if (mode !== "assigned" && mode !== "drafts" && !identifier.safeParse(id).success)
     throw new Denied("Invalid", 422);
   const { db, close } = connectDatabase(url);
@@ -33,6 +29,12 @@ export async function portalRead(
         await tx`select mk.resolve_identity(${identity.issuer},${identity.subject}) as id`;
       if (!user?.id) throw new Denied("Forbidden");
       await tx`select set_config('app.user_id',${user.id}::text,true),set_config('app.mfa',${identity.mfa === true ? "true" : "false"},true)`;
+      if (company) {
+        const [member] =
+          await tx`select m.id from mk.memberships m join mk.organizations o on o.id=m.org_id
+          where m.user_id=mk.actor() and m.role='recruiter' and m.state='active' and o.state='active' limit 1`;
+        if (!member) throw new Denied("Forbidden");
+      }
       if (mode === "drafts" || mode === "reviews") {
         await tx`select set_config('app.role',${identity.role ?? ""},true)`;
         if (mode === "drafts") {
@@ -56,7 +58,7 @@ export async function portalRead(
       if (mode === "queue") {
         const [member] =
           await tx`select m.id from mk.memberships m join mk.organizations o on o.id=m.org_id
-          where m.user_id=mk.actor() and m.org_id=${id} and m.role in ('moderator','campus_admin') and m.state='active' and o.state='active'`;
+          where m.user_id=mk.actor() and m.org_id=${id} and m.role='campus_admin' and m.state='active' and o.state='active'`;
         if (!member) throw new Denied("Forbidden");
         const reports =
           await tx`select id,listing_id as "listingId",category,details,state,version from mk.report_queue(${id}) where state in ('open','investigating') order by id`;
@@ -114,7 +116,7 @@ export async function portalWrite(
         if (
           op.type === "review"
             ? identity.role !== "campus_admin" || !identity.mfa
-            : identity.role !== "company"
+            : identity.role !== "company" || !identity.mfa
         )
           throw new Denied("Forbidden");
         await tx`select set_config('app.role',${identity.role ?? ""},true),set_config('app.mfa',${String(identity.mfa === true)},true)`;

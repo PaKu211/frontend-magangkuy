@@ -70,8 +70,6 @@ export function campusRoutes(verify: typeof authenticate, port?: CampusPort) {
       let id = c.req.param("id") ?? "";
       if ((task === "staffing" || task === "reviews") && url) {
         try {
-          if (task === "reviews" && env.INTERNAL_DEMO_ENABLED !== "true")
-            return fail(503, "CAMPUS_UNAVAILABLE");
           return c.json(await portalRead(url, identity, task, campus));
         } catch (e) {
           return e instanceof Denied
@@ -112,7 +110,6 @@ export function campusRoutes(verify: typeof authenticate, port?: CampusPort) {
         if (!port) {
           if (!url) return fail(503, "CAMPUS_UNAVAILABLE");
           if (task === "review") {
-            if (env.INTERNAL_DEMO_ENABLED !== "true") return fail(503, "CAMPUS_UNAVAILABLE");
             const input = action.safeParse({ ...body, type: task, id });
             if (!input.success || input.data.type !== "review") return fail(422, "INVALID_INPUT");
             return c.json(await portalWrite(url, identity, { ...input.data, campus }));
