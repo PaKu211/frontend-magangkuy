@@ -83,3 +83,7 @@ Melalui Supabase MCP, 30/30 tabel mk ber-RLS, login portal bukan superuser dan t
 ## M14.25 · Transport database Worker
 
 Jalur bundle Worker → binding Hyperdrive Miniflare → PostgreSQL TLS telah diuji lokal, termasuk penolakan CA lain. `cf hyperdrive get` tidak menampilkan sslmode pada origin saat pemeriksaan. Jangan menyimpulkan mode TLS remote dari hasil lokal atau menyamakan dry-run dengan deploy. Verifikasi koneksi dan konfigurasi sertifikat origin pada lingkungan privat tetap wajib sebelum pilot.
+
+## M14.26 · Karantina dokumen
+
+Bundle Worker berhasil memindai PDF menggunakan ClamAV lokal melalui soket Unix dan menyimpan status di PostgreSQL. Pengujian ini memakai R2 emulasi. Belum ada rute pemindai dari edge, otorisasi layanan di jaringan privat atau hasil uji penyimpanan Supabase nyata. Pertahankan DOCUMENTS_ENABLED nonaktif di lingkungan bersama sampai bukti itu tersedia.

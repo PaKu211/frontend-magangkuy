@@ -2,6 +2,12 @@
 
 ## Status terbaru · audit layanan, profil dan identitas ITTS
 
+### M14.26 · T12 lintas komponen · 25 Desember 2026
+
+Basis 867ebd6. `tools/test_scanner.py --worker` menjalankan clamd dengan basis sementara dan penanda sintetis. `apps/api/src/worker-pg.test.ts` menguji bundle workerd → R2 emulasi → binding pemindai via soket Unix → ClamAV dan status PostgreSQL melalui Hyperdrive lokal. Hasil: berkas bersih identik, tiket sekali pakai, pengguna lain ditolak, penanda terdeteksi, konektor mati tetap memblokir. `pnpm test:postgres` tanpa mesin dan runner dengan mesin masing-masing lulus 1 tes Worker + 15 tes native, restore dan rollback. Typecheck lulus. Lihat QA M14.26.
+
+Tidak ada perubahan layanan aktif. Bukti ini tidak mencakup jaringan privat Cloudflare, Storage Supabase nyata atau sesi Clerk asli. Belum layak untuk data mahasiswa nyata.
+
 ### M14.25 · Worker lokal melalui Hyperdrive · 25 Desember 2026
 
 Basis 8d49040. `apps/api/src/database.ts` membedakan binding dari URL langsung; koneksi langsung tetap verify-full. Sebelum perbaikan, bundle utama mengembalikan 503 untuk katalog persisten dan proksi dengan CA salah berulang melebihi 30 detik. Pengujian runtime di `apps/api/src/worker-pg.test.ts` kini lulus pada klaster sekali pakai, termasuk penolakan CA salah, sesi A/B dan ekspor privat. `pnpm test:postgres` 1 tes Worker + 15 tes native, restore, rollback dan upgrade lulus. `pnpm test` 85 lulus, satu integrasi ClamAV dilewati. Typecheck, lint (18 peringatan), tiga dry-run dan pemeriksaan binding privat lulus. Lihat ADR-11 dan QA.

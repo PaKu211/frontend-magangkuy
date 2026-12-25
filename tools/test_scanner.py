@@ -1,4 +1,5 @@
 """Run T12 against a foreground ClamAV test fixture, never the live socket."""
+import argparse
 import os
 from pathlib import Path
 import shutil
@@ -6,6 +7,9 @@ import subprocess
 import tempfile
 import time
 
+parser = argparse.ArgumentParser()
+parser.add_argument('--worker', action='store_true', help='Include disposable PostgreSQL and workerd')
+args = parser.parse_args()
 root = Path(__file__).resolve().parents[1]
 source = Path(os.environ['CLAMAV_DATABASE'])
 with tempfile.TemporaryDirectory(prefix='mk-clam-') as tmp:
@@ -36,8 +40,10 @@ with tempfile.TemporaryDirectory(prefix='mk-clam-') as tmp:
                     raise SystemExit('ClamAV not ready')
                 time.sleep(0.2)
             print(f'ClamAV ready in {time.monotonic() - started:.1f}s', flush=True)
-            subprocess.run(['pnpm', 'exec', 'vitest', 'run', 'tests/scanner.test.ts', '--reporter=verbose'],
-                           cwd=root, env={**os.environ, 'MK_TEST_CLAMD': str(socket)}, check=True, timeout=60)
+            command = (['pnpm', 'test:postgres'] if args.worker else
+                       ['pnpm', 'exec', 'vitest', 'run', 'tests/scanner.test.ts', '--reporter=verbose'])
+            subprocess.run(command, cwd=root, env={**os.environ, 'MK_TEST_CLAMD': str(socket)},
+                           check=True, timeout=240 if args.worker else 60)
         finally:
             daemon.terminate()
             try:

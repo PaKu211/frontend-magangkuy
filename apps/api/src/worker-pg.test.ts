@@ -1,10 +1,14 @@
+import { once } from "node:events";
 import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { exportJWK, generateKeyPair, SignJWT } from "jose";
 import { convertV4MiniflareOptions, Miniflare, Response as WorkerResponse } from "miniflare";
 import { expect, it } from "vitest";
+import { samplePdf } from "../../web/src/sample-pdf";
+import { scanner } from "../scanner";
 
 it.runIf(process.env.MK_WORKER_BUNDLE && process.env.MK_TEST_PASSWORD)(
-  "T01 Worker bundle reaches PostgreSQL through the local Hyperdrive binding",
+  "T01/T11/T12 Worker uses Hyperdrive and isolates accounts, exports and quarantined files",
   async () => {
     const issuer = "https://identity.example.org",
       origin = "https://app.example.org";
@@ -19,7 +23,9 @@ it.runIf(process.env.MK_WORKER_BUNDLE && process.env.MK_TEST_PASSWORD)(
         .setNotBefore("0s")
         .setExpirationTime("1m")
         .sign(privateKey);
-    const worker = (ca: string) =>
+    const clamd = process.env.MK_TEST_CLAMD;
+    const socket = join(dirname(String(process.env.MK_WORKER_BUNDLE)), "http.sock");
+    const worker = (ca: string, withScanner = true) =>
       new Miniflare(
         convertV4MiniflareOptions({
           cf: false,
@@ -33,7 +39,13 @@ it.runIf(process.env.MK_WORKER_BUNDLE && process.env.MK_TEST_PASSWORD)(
             AUTH_ENABLED: "true",
             PERSONAL_ENABLED: "true",
             CATALOG_ENABLED: "true",
+            DOCUMENTS_ENABLED: "true",
+            DOCUMENT_RATE_SECRET: crypto.randomUUID(),
           },
+          r2Buckets: ["PRIVATE_DOCUMENTS"],
+          serviceBindings: withScanner
+            ? { PDF_SCANNER: { external: { address: `unix:${socket}`, http: {} } } }
+            : {},
           hyperdrives: {
             HYPERDRIVE: `postgres://mk_test_api:${process.env.MK_TEST_PASSWORD}@127.0.0.1:${process.env.PGPORT}/postgres?sslmode=verify-full&sslrootcert=${encodeURIComponent(ca)}`,
           },
@@ -43,16 +55,25 @@ it.runIf(process.env.MK_WORKER_BUNDLE && process.env.MK_TEST_PASSWORD)(
               : new WorkerResponse(null, { status: 403 }),
         }),
       );
-    const rejected = worker(String(process.env.MK_TEST_OTHER_CA));
+    const rejected = worker(String(process.env.MK_TEST_OTHER_CA), false);
     try {
+      expect(
+        (
+          await rejected.dispatchFetch(`${origin}/api/v1/documents`, {
+            headers: { Authorization: "Bearer synthetic" },
+          })
+        ).status,
+      ).toBe(503);
       const failure = await rejected.dispatchFetch(`${origin}/api/v1/listings?limit=1`);
       expect(failure.status).toBe(503);
       expect(await failure.json()).toEqual({ error: { code: "CATALOG_UNAVAILABLE" } });
     } finally {
       await rejected.dispose();
     }
+    const server = scanner(clamd ?? `${socket}.offline`).listen(socket);
     const mf = worker(String(process.env.NODE_EXTRA_CA_CERTS));
     try {
+      await once(server, "listening");
       const call = (path: string, jwt?: string) =>
         mf.dispatchFetch(`${origin}/api/v1/${path}`, {
           headers: jwt ? { Authorization: `Bearer ${jwt}` } : {},
@@ -99,9 +120,84 @@ it.runIf(process.env.MK_WORKER_BUNDLE && process.env.MK_TEST_PASSWORD)(
       expect(await (await submit(a)).json()).toMatchObject({ data: { id: data.id } });
       expect((await call(`${path}/${data.id}`, b)).status).toBe(404);
       expect((await call(`${path}/${data.id}`, a)).status).toBe(200);
+      if (clamd) {
+        await checkDocument(mf, origin, a, b, "clean");
+        await checkDocument(mf, origin, a, b, "marker");
+        await new Promise<void>((resolve) => server.close(() => resolve()));
+      }
+      await checkDocument(mf, origin, a, b, "offline");
     } finally {
+      if (server.listening) server.close();
       await mf.dispose();
     }
   },
   30000,
 );
+
+async function checkDocument(
+  mf: Miniflare,
+  origin: string,
+  owner: string,
+  other: string,
+  scenario: "clean" | "marker" | "offline",
+) {
+  const post = (url: string, jwt = owner, body?: object) =>
+    mf.dispatchFetch(url, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${jwt}`,
+        Origin: origin,
+        "CF-Connecting-IP": "192.0.2.5",
+        "Content-Type": "application/json",
+        "Idempotency-Key": crypto.randomUUID(),
+      },
+      ...(body ? { body: JSON.stringify(body) } : {}),
+    });
+  const blocked = scenario !== "clean";
+  const pdf = Buffer.from(samplePdf("cv", 1));
+  if (scenario === "marker")
+    pdf.write("MK-TEST-SCANNER-MARKER", pdf.indexOf("Mahasiswa Teknologi Informasi"));
+  const reserved = await post(`${origin}/api/v1/documents/uploads`, owner, {
+    bytes: pdf.length,
+    kind: "cv",
+    mediaType: "application/pdf",
+  });
+  expect(reserved.status).toBe(201);
+  const { version, uploadUrl } = (await reserved.json()) as {
+    version: { state: string; id: string };
+    uploadUrl: string;
+  };
+  expect(version.state).toBe("quarantine");
+  expect(uploadUrl).toBe(`${origin}/api/v1/document-uploads/${version.id}`);
+  const put = await mf.dispatchFetch(uploadUrl, {
+    method: "PUT",
+    headers: {
+      Authorization: `Bearer ${owner}`,
+      Origin: origin,
+      "CF-Connecting-IP": "192.0.2.5",
+      "Content-Type": "application/pdf",
+    },
+    body: pdf,
+  });
+  expect(put.status).toBe(204);
+  const base = `${origin}/api/v1/document-versions/${version.id}`;
+  expect((await post(`${base}/access`)).status).toBe(404);
+  const result = await post(`${base}/confirm`);
+  expect(result.status).toBe(200);
+  expect(await result.json()).toMatchObject({ state: blocked ? "blocked" : "ready" });
+  expect((await post(`${base}/access`, other)).status).toBe(404);
+  const ticket = await post(`${base}/access`);
+  expect(ticket.status).toBe(blocked ? 404 : 200);
+  if (blocked) return;
+  const { url } = (await ticket.json()) as { url: string };
+  expect(/^\/api\/v1\/document-downloads\/[a-f0-9-]{36}$/.test(url)).toBe(true);
+  const download = (jwt = owner) =>
+    mf.dispatchFetch(new URL(url, origin).href, {
+      headers: { Authorization: `Bearer ${jwt}`, "CF-Connecting-IP": "192.0.2.5" },
+    });
+  expect((await download(other)).status).toBe(404);
+  const file = await download();
+  expect(file.status).toBe(200);
+  expect(Buffer.from(await file.arrayBuffer()).equals(pdf)).toBe(true);
+  expect((await download()).status).toBe(404);
+}

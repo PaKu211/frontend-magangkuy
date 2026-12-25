@@ -224,3 +224,9 @@ Bangun aplikasi dengan `VITE_PERSONAL_WORKSPACE_ENABLED=true VITE_INTERNAL_DEMO_
 ## M14.25 · T01–02, T11, N04 melalui Worker lokal
 
 `pnpm test:postgres` membangun bundle Worker utama lewat dry-run dengan direktori aset kosong. `apps/api/src/worker-pg.test.ts` memakai workerd melalui Miniflare tanpa DATABASE_URL cadangan. PostgreSQL sementara menolak koneksi tanpa TLS untuk login API. Dengan CA yang salah katalog harus menjawab 503 tanpa data contoh. Dengan CA sesuai: katalog persisten 200, profil anonim 401, dua sesi A → B → A terisolasi dan tidak disimpan cache, ekspor dengan faktor kedaluwarsa 403, pengajuan ulang identik tetap satu tanda terima, pembacaan lintas akun 404. JWKS dan akun sintetis, bukan sesi Clerk riil. `apps/api/src/session.test.ts` memeriksa URL langsung serta ketidakcocokan host binding.
+
+## M14.26 · T12 dari Worker sampai pemindai
+
+Dengan prasyarat `pnpm test:postgres`, Node 24, clamd dan basis resmi terkini, jalankan `CLAMAV_DATABASE=/direktori/basis python3 tools/test_scanner.py --worker`. Runner menambahkan penanda sintetis hanya pada salinan sementara. Workerd memakai binding PDF_SCANNER lewat soket Unix, R2 emulasi, Hyperdrive lokal, PostgreSQL TLS dan JWT sintetis. Periksa log deteksi `Magangkuy.Test.UNOFFICIAL FOUND`, hasil satu tes bundle dan 15 tes native, restore dan rollback. PDF bersih harus kembali byte demi byte. Akun lain tidak dapat membuat tiket atau menggunakan tiket pemilik; pemilik tetap dapat mengunduh sekali saja. Penanda atau putusnya soket HTTP harus menghasilkan blocked dan menolak tiket. Tanpa `--worker`, pengujian langsung adaptor tetap terpisah.
+
+`pnpm test:postgres` tanpa ClamAV juga memeriksa kegagalan tertutup: binding tidak dipasang menghasilkan 503 dan mesin tidak tersedia di belakang adaptor menghasilkan blocked. Kedua jalur tidak menguji bucket Supabase nyata atau jaringan Cloudflare privat.
