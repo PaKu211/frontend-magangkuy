@@ -27,6 +27,22 @@ SELECT jsonb_build_object(
   ),
   'anon_schema_access', has_schema_privilege('anon','mk','USAGE'),
   'authenticated_schema_access', has_schema_privilege('authenticated','mk','USAGE'),
+  'migration_015_019_violations', (
+    SELECT coalesce(jsonb_agg(signature ORDER BY signature), '[]'::jsonb)
+    FROM (VALUES
+      ('mk.cancel_archived_reminders()', false), ('mk.deliver_reminders()', true),
+      ('mk.request_privacy(text,text,uuid)', true), ('mk.resolve_report(uuid,integer,text)', true),
+      ('mk.campus_participants(uuid,date,date)', true), ('mk.editable_announcements()', true),
+      ('mk.change_announcement(uuid,uuid,jsonb)', true), ('mk.partner_workspace()', true),
+      ('mk.pending_listings(uuid)', true), ('mk.partner_change(jsonb)', true)
+    ) expected(signature, runtime_access)
+    LEFT JOIN pg_proc p ON p.oid=to_regprocedure(signature)
+    WHERE p.oid IS NULL OR NOT p.prosecdef
+       OR NOT coalesce('search_path=pg_catalog'=ANY(p.proconfig), false)
+       OR has_function_privilege('anon',p.oid,'EXECUTE')
+       OR has_function_privilege('authenticated',p.oid,'EXECUTE')
+       OR has_function_privilege('mk_portal_backend',p.oid,'EXECUTE') IS DISTINCT FROM runtime_access
+  ),
   'unvalidated_constraints', (
     SELECT count(*) FROM pg_constraint c JOIN pg_namespace n ON n.oid=c.connamespace
     WHERE n.nspname='mk' AND NOT c.convalidated

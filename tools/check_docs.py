@@ -6,7 +6,7 @@ root = Path(__file__).resolve().parents[1]
 def read(name):
     return (root / name).read_text(encoding="utf-8")
 
-files = [root / f for f in ("AGENTS.md", "AGENT.md", "DESIGN.md", "HANDOFF.md", "MAGANGKUY.md")]
+files = [root / f for f in ("README.md", "AGENTS.md", "AGENT.md", "DESIGN.md", "HANDOFF.md", "MAGANGKUY.md")]
 files += list((root / "docs").glob("*.md"))
 for path in files:
     body = path.read_text(encoding="utf-8")
@@ -14,6 +14,12 @@ for path in files:
     for link in re.findall(r"\]\(([^)]+)\)", body):
         if not link.startswith(("https://", "#")):
             assert (path.parent / link.split("#")[0]).is_file(), (path, link)
+tables = set(re.findall(r"CREATE TABLE mk\.(\w+)", "\n".join(
+    p.read_text() for p in (root / "packages/db").glob("0*.sql"))))
+schema = read("docs/SCHEMA.md")
+assert tables == set(re.findall(r"^### (\w+)$", schema, re.M)), "Incomplete schema dictionary"
+assert schema.count("FOREIGN KEY (") == schema.count(" -->|") == 44
+assert all(f"`{t}`" in read("docs/DATABASE-GUIDE.md") for t in tables)
 for name in ("SRS", "QA", "API"):
     codes = set(re.findall(r"\bF\d{2}\b", read("docs/" + name + ".md")))
     assert codes == {f"F{i:02}" for i in range(1, 19)}, (name, codes)

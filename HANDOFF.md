@@ -2,6 +2,14 @@
 
 ## Status terbaru · audit layanan, profil dan identitas ITTS
 
+### M16 · Edisi akademik 1.0.0 · 25 Desember 2026
+
+Tujuan akhir: demonstrasi kelas, bukan produksi institusi. `docs/PRESENTASI.md`, PDF delapan slide, `/presentasi.html`, kamus kolom dan diagram seluruh 30 tabel serta 44 FK di `docs/SCHEMA.md`. Banner demo mengarahkan ke presentasi. Hanya Worker katalog staging mengaktifkan workers.dev. Akses API privat dan telemetri mati. Tes demo 18/18 pada 320 dan 1440, PDF delapan halaman. Periksa hasil merge, deploy dan `node tools/check-demo.mjs` sesudah rilis. Untuk rollback gunakan prosedur operasi; versi sebelumnya a4e6ef72-4c98-4a52-8bca-44694e5e5cd9. Tidak ada perubahan data atau skema M16.
+
+### M15.1 · Sinkronisasi Supabase demo · 25 Desember 2026
+
+PR #15 telah digabungkan pada a75800e, CI main dan Cloudflare Builds lulus; versi staging a4e6ef72-4c98-4a52-8bca-44694e5e5cd9 mendapat 100% trafik, tanpa domain aktif. Migrasi demo 015–019 diterapkan melalui MCP. Percobaan awal 017 bertabrakan pada catatan versi, dipastikan tidak terpasang sebelum diulang. Hitungan katalog dan tabel personal stabil. Audit SQL lulus, termasuk simulasi fungsi hilang; pemanggilan tanpa aktor ditolak untuk ekspor dan draf dalam transaksi rollback. SET ROLE ke login portal ditolak; tidak ada penambahan hak. Selanjutnya buktikan akses lewat konektor privat dan sesi Clerk development, bukan melalui kenaikan hak. Tidak ada aktivasi akun, pemusnahan atau data nyata.
+
 ### M14.27 · Pemisahan build staging dan preview · 25 Desember 2026
 
 PR #15 menggabungkan pekerjaan hingga M14.26. GitHub Actions pertama lulus; Cloudflare Builds awal gagal karena perintah preview membaca konfigurasi default tanpa blok previews. Konfigurasi build staging kini menunjuk `wrangler.staging.jsonc` secara eksplisit untuk main dan preview. Preview hanya memakai fixture, limiter tersendiri dan semua fitur privat mati. Periksa hasil build terbaru dan versi aktif sebelum menyimpulkan deploy berhasil. CI kedua mendeteksi CLS 0,112 pada ponsel. Preload font lokal, posisi tombol tetap dan ruang filter saat memuat memberi CLS p75 0 pada lima kunjungan lab lokal, tanpa mengubah ambang. Versi staging sebelum merge `ea9e99e3-973e-4349-ba7f-c41d585dd015`. Tidak ada persetujuan produksi data nyata.

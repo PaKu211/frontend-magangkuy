@@ -1137,6 +1137,12 @@ th .logo {
     width: 100%;
   }
 }
+.demoBanner a[href] {
+  text-decoration: underline;
+  color: inherit;
+  font-weight: 700;
+  text-underline-offset: 3px;
+}
 .demoBanner {
   padding: 7px 10px;
   text-align: center;

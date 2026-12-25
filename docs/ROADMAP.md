@@ -91,3 +91,7 @@ Kode lokal F14 menghubungkan portal, layanan mitra, tinjauan kampus dan PostgreS
 ## M14.24 · Bukti praproduksi
 
 Pemindai ClamAV lewat soket privat, verifikasi ulang JWT sintetis, perbaikan CI Playwright dan dry-run Hyperdrive lokal tersedia. Berikutnya: buktikan sesi Clerk pada akun uji terpisah, konektor pemindai dan koneksi database pada Worker terisolasi. Jangan membuka pilot hanya berdasarkan tes lokal. Lihat [status layanan](PRODUCTION-READINESS.md) dan [operasi](OPERATIONS.md).
+
+## M16 · Finalisasi presentasi akademik
+
+Versi akademik memprioritaskan tur mahasiswa, simulasi perusahaan dan kampus, katalog publik tanpa akses akun, dokumentasi visual dan cadangan PDF. Pekerjaan produksi dipisahkan dari penilaian kelas.

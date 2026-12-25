@@ -24,11 +24,13 @@ targets = {
 for file, (name, entry) in targets.items():
     config = json.loads((root / file).read_text(), object_pairs_hook=unique_keys)
     require(config['name'] == name and config['main'] == f'apps/api/src/{entry}.ts', file)
-    require(config['workers_dev'] is False and config['preview_urls'] is False, file)
+    require(config['workers_dev'] is (entry == 'staging') and config['preview_urls'] is False, file)
     if entry != 'document-maintenance':
         require(config['ratelimits'][0]['name'] == 'API_LIMIT', 'Missing edge API limiter')
     if entry == 'staging':
         require(not {'hyperdrive', 'r2_buckets', 'services', 'routes', 'route'}.intersection(config), file)
+        require(config['vars']['DEMO_SOURCE'] == 'supabase_https', 'Public catalogue requires demo RPC')
+        require(config['vars']['CATALOG_ENABLED'] == 'true', 'Missing demo catalogue')
         preview = config['previews']
         require(set(preview) == {'vars', 'ratelimits'}, 'Unexpected preview binding')
         require(preview['ratelimits'][0]['name'] == 'API_LIMIT' and

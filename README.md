@@ -1,4 +1,10 @@
-# Magangkuy
+# Magangkuy · v1.0.0 Academic Edition
+
+**[Buka demo](https://magangkuy-staging.mlar.workers.dev/beranda) · [Presentasi web](https://magangkuy-staging.mlar.workers.dev/presentasi.html) · [PDF 8 slide](docs/Magangkuy.pdf) · [Panduan lengkap](docs/PRESENTASI.md) · [Diagram 30 tabel](docs/SCHEMA.md)**
+
+Untuk demonstrasi kelas, gunakan satu tab dan data fiktif. Buka Lamaran saat kosong, pilih **Coba 5 contoh lamaran**, lalu buka Beranda. Portal mitra dan kampus adalah simulasi, bukan login pengguna nyata.
+
+![Katalog desktop Magangkuy](docs/screens/live-catalog-1440.png)
 
 [Pratinjau desktop](docs/screens/live-catalog-1440.png) · [Pratinjau ponsel](docs/screens/live-catalog-390.png)
 
@@ -27,25 +33,25 @@ Versi tugas React sebelum integrasi tetap tersedia di [arsip akademik](https://g
 
 ## Menjalankan lokal
 
-Gunakan Node 24, npm dan Python 3. Dari root branch produk, jalankan perintah berikut tanpa kredensial.
+Gunakan Node 24, pnpm 11.8.0 dan Python 3. Dari root branch produk, jalankan perintah berikut tanpa kredensial.
 
 ~~~sh
-npm install
-npm run dev
+pnpm install --frozen-lockfile
+pnpm dev
 ~~~
 
 Windows dapat menjalankan frontend dan browser tests secara native. Tes PostgreSQL memakai Bash dan utilitas PostgreSQL; gunakan runner Linux jika WSL tidak tersedia.
 
-Buka http://localhost:3000 lalu cari Bandung, simpan Product Designer, buka Tersimpan dan lepaskan bookmark. Katalog lokal memakai 18 lowongan sintetis. Bookmark tersimpan di sessionStorage selama tab terbuka dan tetap ada setelah refresh. Tidak ada sinkronisasi lintas perangkat. GET /api/v1/health harus menghasilkan hanya status ok. Bridge Vite meneruskan header terpilih, batas body 4 KiB secara default dan batas khusus sesuai endpoint. AUTH_ENABLED nonaktif secara default.
+Buka http://127.0.0.1:3000 lalu cari Bandung, simpan Product Designer, buka Tersimpan dan lepaskan bookmark. Katalog lokal memakai 18 lowongan sintetis. Bookmark tersimpan di sessionStorage selama tab terbuka dan tetap ada setelah refresh. Tidak ada sinkronisasi lintas perangkat. GET /api/v1/health harus menghasilkan hanya status ok. Bridge Vite meneruskan header terpilih, batas body 4 KiB secara default dan batas khusus sesuai endpoint. AUTH_ENABLED nonaktif secara default.
 
 `/portal` menampilkan navigasi berbeda untuk siswa, admin kampus dan perusahaan berdasarkan sesi terverifikasi serta membership database. `/publikasi` menyediakan pengumuman/lowongan titipan dan mitra tanpa akun; `/pengumuman` adalah halaman publik. API akun memerlukan konfigurasi layanan dan migrasi; tidak memakai data simulasi sebagai pengganti ketika layanan gagal. [Panduan role Clerk](docs/CLERK-ROLES.md).
 
 ## Pemeriksaan
 
 ~~~sh
-npx playwright install chromium firefox webkit
-npm run check
-npm run worker:check
+pnpm exec playwright install chromium firefox webkit
+pnpm check
+pnpm worker:check
 ~~~
 
 Gunakan CHROMIUM_PATH bila memakai biner Chromium lokal. Pada Linux baru tambahkan --with-deps saat memasang browser jika diperlukan. Perintah check menjalankan validasi dokumen, lint, Vitest, TypeScript, build Vite dan Playwright. Test browser memakai dist dari build. Workflow GitHub berjalan untuk push dan PR ke `main`; tidak ada deploy otomatis. Pengujian profil berflag aktif dijelaskan di [QA](docs/QA.md).
@@ -60,6 +66,10 @@ Gunakan CHROMIUM_PATH bila memakai biner Chromium lokal. Pada Linux baru tambahk
 - Demo cloud menggunakan Supabase dan Cloudflare. Jalur akun tetap memerlukan sesi nyata, koneksi personal, scanner dan verifikasi lintas layanan.
 
 Bagian milestone berikut adalah catatan perkembangan dan cara mencoba fitur. Untuk status operasional terbaru, dahulukan [kesiapan produksi](docs/PRODUCTION-READINESS.md) dan [handoff](HANDOFF.md).
+
+## Riwayat implementasi per tahap
+
+Bagian M5–M14 berikut adalah catatan historis. Untuk versi akademik saat ini gunakan [panduan presentasi](docs/PRESENTASI.md).
 
 ## M5 · Jelajah tanpa akun
 

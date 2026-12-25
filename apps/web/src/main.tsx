@@ -768,9 +768,13 @@ function App() {
             <div className="roleLinks">
               <a href="/panduan">Panduan mahasiswa</a>
               <a href="/ruang-kerja">Status akun</a>
-              <a href="/portal">Portal akun</a>
-              <a href="/pengumuman">Pengumuman kampus</a>
-              <a href="/publikasi">Penerbitan kampus</a>
+              {import.meta.env.MODE !== "demo" && (
+                <>
+                  <a href="/portal">Portal akun</a>
+                  <a href="/pengumuman">Pengumuman kampus</a>
+                  <a href="/publikasi">Penerbitan kampus</a>
+                </>
+              )}
             </div>
             {import.meta.env.MODE === "demo" && (
               <div className="roleLinks">
@@ -898,7 +902,11 @@ if (report) {
 if (import.meta.env.MODE === "demo") {
   const banner = document.createElement("aside");
   banner.className = "demoBanner";
-  banner.textContent = "Data contoh · Gunakan hanya identitas dan PDF fiktif.";
+  banner.textContent = "Demo akademik · Gunakan data fiktif. ";
+  const presentation = document.createElement("a");
+  presentation.href = "/presentasi.html";
+  presentation.textContent = "Panduan presentasi";
+  banner.append(presentation);
   document.body.prepend(banner);
 }
 const root = document.getElementById("root");
