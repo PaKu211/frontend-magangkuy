@@ -263,7 +263,7 @@ it("limits UI telemetry and rejects request content, cross-origin input and unkn
             Authorization: "Bearer sensitive",
             Cookie: "secret=private",
           },
-          ...(body ? { body } : {}),
+          ...(body !== undefined ? { body } : {}),
         },
         env,
       );
@@ -271,7 +271,7 @@ it("limits UI telemetry and rejects request content, cross-origin input and unkn
     expect((await send("ui_exception?note=secret")).status).toBe(403);
     expect((await send("ui_exception", "private")).status).toBe(403);
     expect((await send("ui_exception", undefined, "https://other.example.org")).status).toBe(403);
-    expect((await send("ui_exception")).status).toBe(204);
+    expect((await send("ui_exception", "")).status).toBe(204);
     expect((await send("ui_rejection")).status).toBe(204);
     expect(sent).toHaveLength(1);
     expect(sent[0]).not.toMatch(/sensitive|secret|private|example.org/);

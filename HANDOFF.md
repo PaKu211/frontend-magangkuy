@@ -1,6 +1,6 @@
 # Serah terima Magangkuy · 25 Desember 2026
 
-M17.1 · Clerk development di /masuk dan verifikasi JWT read-only. Binding CLERK_ISSUER dan SENTRY_DSN disetel melalui cf; publishable key hanya untuk build main. Event Sentry via proksi kode tetap dengan pembatasan edge. Uji terarah 13/13 dan dry-run staging lulus. Belum ada SSO, data privat atau sinkronisasi riwayat. Periksa build dan ingest setelah merge.
+M17.1 · Clerk development di /masuk dan verifikasi JWT read-only. Binding CLERK_ISSUER dan SENTRY_DSN disetel melalui cf; publishable key hanya untuk build main. Event Sentry via proksi kode tetap dengan pembatasan edge. Uji terarah 13/13 dan dry-run staging lulus. Belum ada SSO, data privat atau sinkronisasi riwayat. PR #17 digabung b627d8f; CI 51754823191 lulus. Worker c257dbaf-44e6-4602-9b89-2c4c95c8caf0 100%. Chromium 390/1440: Clerk termuat, email dan Google tampil, Tab berfungsi, tanpa overflow. Sesi anonim 401, profil dan draf 404. Event sintetis ditolak 403; regresi POST aliran kosong mereproduksi kegagalan sebelum perbaikan. Periksa kembali 204 dan ingest Sentry sesudah rilis perbaikan.
 
 ## Status terbaru · audit layanan, profil dan identitas ITTS
 

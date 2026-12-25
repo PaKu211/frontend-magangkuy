@@ -42,10 +42,15 @@ demo.post("/api/v1/events/:kind", async (c) => {
   if (
     c.req.header("Origin") !== c.env.APP_ORIGIN ||
     c.req.header("Sec-Fetch-Site") !== "same-origin" ||
-    c.req.raw.body ||
     new URL(c.req.url).search
   )
     return c.body(null, 403);
+  // Workers can represent a zero-byte POST as a readable stream, not null.
+  const reader = c.req.raw.body?.getReader();
+  if (reader && !(await reader.read().catch(() => null))?.done) {
+    await reader.cancel().catch(() => undefined);
+    return c.body(null, 403);
+  }
   const event = sendEvent(c.env, kind);
   try {
     c.executionCtx.waitUntil(event);
