@@ -15,7 +15,12 @@ it.runIf(process.env.MK_WORKER_BUNDLE && process.env.MK_TEST_PASSWORD)(
     const { publicKey, privateKey } = await generateKeyPair("RS256");
     const keys = [{ ...(await exportJWK(publicKey)), kid: "local", alg: "RS256" }];
     const token = (id: string, age = 0) =>
-      new SignJWT({ sid: `sess_${id}`, azp: origin, mk_role: "student", fva: [age, -1] })
+      new SignJWT({
+        sid: `sess_${crypto.randomUUID().replaceAll("-", "")}`,
+        azp: origin,
+        mk_role: "student",
+        fva: [age, -1],
+      })
         .setProtectedHeader({ alg: "RS256", kid: "local" })
         .setSubject(`user_${id}`)
         .setIssuer(issuer)
@@ -47,7 +52,7 @@ it.runIf(process.env.MK_WORKER_BUNDLE && process.env.MK_TEST_PASSWORD)(
             ? { PDF_SCANNER: { external: { address: `unix:${socket}`, http: {} } } }
             : {},
           hyperdrives: {
-            HYPERDRIVE: `postgres://mk_test_api:${process.env.MK_TEST_PASSWORD}@127.0.0.1:${process.env.PGPORT}/postgres?sslmode=verify-full&sslrootcert=${encodeURIComponent(ca)}`,
+            HYPERDRIVE: `postgres://mk_test_api:${process.env.MK_TEST_PASSWORD}@127.0.0.1:${process.env.PGPORT}/mk_worker?sslmode=verify-full&sslrootcert=${encodeURIComponent(ca)}`,
           },
           outboundService: async (request) =>
             request.url === `${issuer}/.well-known/jwks.json`
@@ -97,6 +102,45 @@ it.runIf(process.env.MK_WORKER_BUNDLE && process.env.MK_TEST_PASSWORD)(
       expect(first).toBeTruthy();
       expect(await profile(b)).not.toBe(first);
       expect(await profile(a)).toBe(first);
+      // A new session for the same subject must recover application history, not tab state.
+      const write = (path: string, body?: object) =>
+        mf.dispatchFetch(`${origin}/api/v1/${path}`, {
+          method: body ? "POST" : "PUT",
+          headers: {
+            Authorization: `Bearer ${b}`,
+            Origin: origin,
+            "Content-Type": "application/json",
+            "Idempotency-Key": crypto.randomUUID(),
+            "If-Match": '"1"',
+          },
+          ...(body ? { body: JSON.stringify(body) } : {}),
+        });
+      const listing = process.env.MK_TEST_LISTING;
+      expect((await write(`me/bookmarks/${listing}`)).status).toBe(204);
+      const created = await write("applications/external", {
+        title: "Design",
+        company: "Studio",
+        status: "preparing",
+        sourceUrl: "https://example.org/worker",
+      });
+      expect(created.status).toBe(201);
+      const events = `${created.headers.get("location")?.slice(8)}/events`;
+      expect((await write(events, { toStatus: "submitted" })).status).toBe(200);
+      expect((await call(events, a)).status).toBe(404);
+      expect((await call(events)).status).toBe(401);
+      expect(await (await call("me/bookmarks", a)).json()).toMatchObject({ items: [] });
+      const returning = await token("Applicant");
+      expect(await (await call("me/bookmarks", returning)).json()).toMatchObject({
+        items: [{ id: listing }],
+      });
+      expect(await (await call(events, returning)).json()).toMatchObject({
+        items: expect.arrayContaining([
+          expect.objectContaining({ toStatus: "submitted", origin: "self" }),
+        ]),
+      });
+      expect(await (await call("me/dashboard", returning)).json()).toMatchObject({
+        counts: { bookmarks: 1, submitted: 1 },
+      });
       const path = "me/privacy-requests";
       const key = crypto.randomUUID();
       const submit = (jwt: string) =>
