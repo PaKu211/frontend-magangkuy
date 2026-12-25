@@ -109,8 +109,9 @@ function AccountAccess() {
       <aside className="authNotice">
         <Info aria-hidden="true" />
         <p>
-          Ini lingkungan pengujian. Profil, dokumen, dan pengajuan personal belum tersimpan melalui
-          akun ini.
+          {import.meta.env.VITE_PERSONAL_WORKSPACE_ENABLED === "true"
+            ? "Gunakan data uji. Profil, simpanan, dan riwayat lamaran di ruang kerja tersimpan terpisah dari simulasi di tab ini."
+            : "Gunakan akun uji. Masuk dengan Clerk tidak memindahkan data simulasi dari tab ini ke akunmu."}
         </p>
       </aside>
     </AuthShell>

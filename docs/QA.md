@@ -240,3 +240,9 @@ Dengan prasyarat `pnpm test:postgres`, Node 24, clamd dan basis resmi terkini, j
 `pnpm exec vitest run tests/readiness.test.ts apps/api/src/session.test.ts` mencakup kesalahan token, origin, proksi telemetri, limit, payload terlarang dan redaksi. Sesudah deploy periksa /masuk di desktop dan ponsel, status server pascalogin, penolakan token salah, dan satu event sintetis yang cocok dengan versi Worker di Sentry. Jangan mencatat material autentikasi.
 
 `node tools/check-staging-login.mjs` membuka Chromium dengan konteks baru tanpa masuk, memeriksa lebar 390/1440, fokus Tab, sesi anonim 401, profil dan draf 404, serta mencegat laporan sintetis. Gunakan `CHROMIUM_PATH` bila perlu. Hanya untuk uji ingest terencana, tambahkan `--send-event` agar satu laporan sintetis mencapai Worker. Cocokkan `environment:staging release:<id-versi-Worker-tanpa-tanda-hubung>` di Sentry, bukan hanya status HTTP. Jangan memasukkan identitas atau kredensial ke pengujian ini.
+
+## M17.2 · T01/T05–T09 pada Worker akun
+
+`pnpm test:postgres` menyalin database fixture ke `mk_worker` dalam klaster sementara sebelum menjalankan Worker. Dengan JWT sintetis dan Hyperdrive lokal, B menyimpan lowongan, mencatat lamaran eksternal dan menandainya terkirim. A mendapat 404 untuk riwayat B serta daftar simpanan kosong; tanpa sesi mendapat 401. Token baru B dengan sid berbeda harus mengembalikan bookmark, perubahan status dan hitungan dasbor yang sama. Suite native tetap memakai fixture asal. Ini menguji riwayat lamaran, bukan penempatan atau penilaian akademik.
+
+Uji antarmuka lokal Chromium 320/1440 dengan Clerk development: buka `/ruang-kerja` tanpa sesi, pastikan tidak ada permintaan profil, gunakan fokus keyboard dan Enter pada “Masuk ke akun”, lalu periksa formulir email dan pemberitahuan yang berbeda pada mode demo dan akun. Pemeriksaan build di [operasi](OPERATIONS.md) tidak menggantikan login dua pengguna nyata.

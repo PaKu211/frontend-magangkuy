@@ -26,7 +26,7 @@ export default function Workspace({
 }: Props) {
   const [data, setData] = useState<WorkspaceData | null>(null);
   const [state, setState] = useState<"paused" | "loading" | "ready" | "signed-out" | "error">(
-    "paused",
+    enabled ? "loading" : "paused",
   );
   const [retry, refresh] = useState(0);
   const active = useRef<AbortController | null>(null);
@@ -102,11 +102,24 @@ export default function Workspace({
         <section className="workspaceNotice" aria-labelledby="account-state-title">
           <KeyRound aria-hidden="true" />
           <div>
-            <h2 id="account-state-title">Akun mahasiswa belum dibuka</h2>
-            <p>
-              Koneksi identitas masih ditunda. Tidak ada data pribadi yang disimpan atau dikirim
-              dari halaman ini. Clerk, penyimpanan dokumen dan pengiriman lamaran belum aktif.
-            </p>
+            {import.meta.env.VITE_CLERK_PUBLISHABLE_KEY ? (
+              <>
+                <h2 id="account-state-title">Ruang kerja pribadi belum dibuka</h2>
+                <p>
+                  Di demo ini, kamu bisa masuk dengan Clerk. Simpanan dan riwayat lamaran tetap di
+                  tab ini dan tidak terhubung ke akunmu.
+                </p>
+                <a href="/masuk">Masuk ke akun</a>
+              </>
+            ) : (
+              <>
+                <h2 id="account-state-title">Akun mahasiswa belum dibuka</h2>
+                <p>
+                  Koneksi identitas masih ditunda. Tidak ada data pribadi yang disimpan atau dikirim
+                  dari halaman ini. Clerk, penyimpanan dokumen dan pengiriman lamaran belum aktif.
+                </p>
+              </>
+            )}
           </div>
         </section>
       )}

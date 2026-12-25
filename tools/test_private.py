@@ -1,9 +1,21 @@
+import base64
 import unittest
 
-from check_private import binding
+from check_private import binding, development_issuer
 
 
 class PrivateWorkerTest(unittest.TestCase):
+    def test_issuer_only_accepts_clerk_development_hosts(self):
+        def key(host):
+            return 'pk_test_' + base64.urlsafe_b64encode(host.encode()).decode().rstrip('=')
+        host = 'synthetic.clerk.accounts.dev'
+        valid = key(host + '$')
+        self.assertEqual(development_issuer(valid), 'https://' + host)
+        for value in ['', 'pk_test_a', valid.replace('_test_', '_live_'), key(host),
+                      key(host + '.example.org$'), key('user@' + host + '$'), key(host + '/$')]:
+            with self.assertRaises(SystemExit):
+                development_issuer(value)
+
     def test_binding_requires_exclusive_uncached_runtime_origin(self):
         origin = dict(host='db.example.supabase.co', port=5432, scheme='postgres',
                       user='mk_portal_backend', database='postgres')
