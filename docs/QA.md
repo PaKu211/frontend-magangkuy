@@ -238,3 +238,5 @@ Dengan prasyarat `pnpm test:postgres`, Node 24, clamd dan basis resmi terkini, j
 ## M17.1 · Sesi dan galat
 
 `pnpm exec vitest run tests/readiness.test.ts apps/api/src/session.test.ts` mencakup kesalahan token, origin, proksi telemetri, limit, payload terlarang dan redaksi. Sesudah deploy periksa /masuk di desktop dan ponsel, status server pascalogin, penolakan token salah, dan satu event sintetis yang cocok dengan versi Worker di Sentry. Jangan mencatat material autentikasi.
+
+`node tools/check-staging-login.mjs` membuka Chromium dengan konteks baru tanpa masuk, memeriksa lebar 390/1440, fokus Tab, sesi anonim 401, profil dan draf 404, serta mencegat laporan sintetis. Gunakan `CHROMIUM_PATH` bila perlu. Hanya untuk uji ingest terencana, tambahkan `--send-event` agar satu laporan sintetis mencapai Worker. Cocokkan `environment:staging release:<id-versi-Worker-tanpa-tanda-hubung>` di Sentry, bukan hanya status HTTP. Jangan memasukkan identitas atau kredensial ke pengujian ini.

@@ -4,11 +4,17 @@
 
 Dokumen ini membedakan bukti aktual, pekerjaan teknis dan keputusan kampus. Panduan istilah tersedia di [database untuk pengelola](DATABASE-GUIDE.md).
 
+## Pembaruan M17.1 · staging
+
+Bukti ini menggantikan audit lama untuk login dan telemetri staging. Formulir Clerk development (email dan Google) termuat di Chromium pada 390 dan 1440 piksel. Endpoint sesi aktif, anonim ditolak 401. JWT sintetis benar diterima dan origin salah ditolak pada bundle lokal. Belum ada bukti sesi pengguna Clerk terverifikasi hingga penyimpanan data privat.
+
+Rilis `bc33b1221c854fe0a41175b874bcfe8c` menerima satu `ui_exception` sintetis yang dikonfirmasi di Sentry. Event tidak memuat email, ID pengguna atau URL. Kolom IP berisi alamat jaringan Cloudflare, bukan bukti penghapusan IP. Periksa pengaturan penyaringan IP dan kebijakan retensi sebelum produksi. Galat 5xx katalog diuji secara lokal tanpa membuat gangguan pada layanan publik.
+
 ## Pembaruan M14.24
 
 ClamAV lokal lulus uji PDF sintetis hingga 5 MiB. Integrasi privat di jaringan Worker dan Storage belum terbukti. Login Clerk dua pengguna belum terbukti; JWT sintetis tidak menggantikannya. Subdomain workers.dev lama memberi HTTP 404 pada health. Jangan mengandalkan hasil audit lama sebagai bukti ketersediaan. Persetujuan retensi, pemusnahan dan pemrosesan IP tetap prasyarat produksi.
 
-## Ringkasan audit langsung
+## Riwayat audit sebelum M17.1
 
 | Bagian | Bukti aktual | Makna |
 |---|---|---|
