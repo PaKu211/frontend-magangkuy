@@ -1,6 +1,7 @@
 import type { Monitoring } from "@mk/contracts/monitor";
 import { applicationRole } from "@mk/contracts/publishing";
 import { createRemoteJWKSet, type JWTVerifyGetKey, jwtVerify } from "jose";
+import type { HyperdriveBinding } from "./database";
 import type { FileBindings } from "./document-store";
 export type Config = Monitoring &
   FileBindings & {
@@ -15,7 +16,7 @@ export type Config = Monitoring &
     CLERK_ISSUER?: string;
     APP_ORIGIN?: string;
     DATABASE_URL?: string;
-    HYPERDRIVE?: { connectionString: string };
+    HYPERDRIVE?: HyperdriveBinding;
   };
 export type Identity = {
   issuer: string;

@@ -41,7 +41,7 @@ export function campusRoutes(verify: typeof authenticate, port?: CampusPort) {
       const token = c.req.header("Authorization")?.match(/^Bearer (\S+)$/i)?.[1];
       if (!token) return fail(401, "SESSION_REQUIRED");
       const env = c.env ?? {};
-      const url = env.HYPERDRIVE?.connectionString ?? env.DATABASE_URL;
+      const url = env.HYPERDRIVE ?? env.DATABASE_URL;
       const { APP_ORIGIN: origin, CLERK_ISSUER: issuer } = env;
       if (
         (task === "staffing"

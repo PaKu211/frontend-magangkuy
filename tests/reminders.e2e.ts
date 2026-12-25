@@ -123,6 +123,25 @@ test("removing a bookmark clears its schedule", async ({ page }) => {
 test("two local schedulers recover a lost acknowledgement without replay", async ({ page }) => {
   await start(page);
   await create(page, "test", "08:05");
+  // Allow only this synthetic second scheduler to share the tab's sessionStorage.
+  await page.route("**/notifikasi", async (route) => {
+    const response = await route.fetch();
+    const headers = response.headers();
+    expect(headers["x-frame-options"]).toBe("DENY");
+    expect(headers["content-security-policy"]).toContain("frame-ancestors 'none'");
+    await route.fulfill({
+      response,
+      headers: {
+        ...headers,
+        "x-frame-options": "SAMEORIGIN",
+        "content-security-policy":
+          headers["content-security-policy"]?.replace(
+            "frame-ancestors 'none'",
+            "frame-ancestors 'self'",
+          ) ?? "",
+      },
+    });
+  });
   await page.evaluate(() => {
     const frame = document.createElement("iframe");
     frame.src = "/notifikasi";

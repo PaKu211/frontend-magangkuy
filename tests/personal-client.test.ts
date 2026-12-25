@@ -238,7 +238,7 @@ it("F12 sends only valid PDFs to same-origin quarantine and rejects untrusted ta
   await expect(send()).resolves.toMatchObject({ state: "blocked" });
   expect(fetcher.mock.calls[5]?.[0]).toBe(path);
   expect(fetcher.mock.calls[5]?.[1]).toMatchObject({
-    body: file,
+    body: new Uint8Array(await file.arrayBuffer()),
     method: "PUT",
     redirect: "error",
     credentials: "omit",

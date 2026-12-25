@@ -6,13 +6,13 @@ test("catalogue, session bookmarks and health", async ({ page, request }, info) 
   const res = await request.get("/api/v1/health");
   expect(await res.json()).toEqual({ status: "ok" });
   await page.goto("/");
-  await expect(page.getByRole("article")).toHaveCount(12);
+  await expect(page.getByRole("article")).toHaveCount(18);
   await page.evaluate(() => document.fonts.ready);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.screenshot({ path: info.outputPath("catalog.png"), fullPage: false });
   const input = page.getByRole("searchbox");
   await input.fill("BANDUNG");
-  await expect(page.getByRole("article")).toHaveCount(1);
+  await expect(page.getByRole("article")).toHaveCount(2);
   const save = page.getByRole("button", { name: "Simpan Product Designer" });
   await save.press("Enter");
   await page.getByRole("button", { name: "Tersimpan (1)" }).click();
@@ -22,20 +22,20 @@ test("catalogue, session bookmarks and health", async ({ page, request }, info) 
   await page.getByText("Jelajahi lowongan").click();
   await input.fill("no-result");
   await page.getByText("Hapus pencarian").click();
-  await expect(page.getByRole("article")).toHaveCount(12);
+  await expect(page.getByRole("article")).toHaveCount(18);
   expect(errors).toEqual([]);
 });
 
 test("combine filters, sort, return to exact results and undo removal", async ({ page }) => {
   await page.goto("/jelajah");
-  await expect(page.getByRole("article")).toHaveCount(12);
+  await expect(page.getByRole("article")).toHaveCount(18);
   await page.getByRole("button", { name: "Filter", exact: true }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByLabel("Remote", { exact: true }).check();
   await dialog.getByLabel("Hybrid", { exact: true }).check();
   await dialog.getByLabel("Teknologi", { exact: true }).check();
   await dialog.getByRole("button", { name: /Tampilkan/ }).click();
-  await expect(page.getByRole("article")).toHaveCount(4);
+  await expect(page.getByRole("article")).toHaveCount(5);
   await page.getByLabel("Urutkan").selectOption("pay");
   await expect(page.getByRole("article").first()).toContainText("Mobile Developer");
   const url = page.url();
@@ -45,7 +45,7 @@ test("combine filters, sort, return to exact results and undo removal", async ({
   await page.keyboard.press("Escape");
   await expect(page).toHaveURL(url);
   await page.reload();
-  await expect(page.getByRole("article")).toHaveCount(4);
+  await expect(page.getByRole("article")).toHaveCount(5);
   await page.getByRole("button", { name: "Tersimpan (1)" }).click();
   await page.getByRole("button", { name: "Simpan Frontend Developer" }).click();
   await page.getByText("Urungkan").click();
@@ -86,11 +86,11 @@ test("filter preview is reversible and missing detail recovers", async ({ page }
   await page.screenshot({ path: info.outputPath("filters.png") });
   await page.keyboard.press("Escape");
   expect(page.url()).toBe(before);
-  await expect(page.getByRole("article")).toHaveCount(4);
+  await expect(page.getByRole("article")).toHaveCount(6);
   await page.goto("/lowongan/unknown");
   await expect(dialog).toContainText("Lowongan tidak ditemukan");
   await dialog.getByRole("button", { name: "Tutup" }).click();
-  await expect(page.getByRole("article")).toHaveCount(12);
+  await expect(page.getByRole("article")).toHaveCount(18);
 });
 
 test("persistent catalogue filters by skill and keeps deadlines, amounts and links accurate", async ({
@@ -198,7 +198,7 @@ test("catalogue reserves the result grid while the first page is loading", async
   });
   await page.goto("/jelajah");
   await expect(page.locator(".grid[aria-busy='true'] .sk")).toHaveCount(12);
-  await expect(page.getByRole("article")).toHaveCount(12);
+  await expect(page.getByRole("article")).toHaveCount(18);
 });
 
 test("mobile navigation stays in two rows after fonts load", async ({ page }) => {

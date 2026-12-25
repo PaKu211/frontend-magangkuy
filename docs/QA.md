@@ -214,3 +214,19 @@ Pengujian lokal API dan PostgreSQL sudah dijalankan pada M14.23, bukan verifikas
 ## M14.23 · Integrasi draf mitra
 
 Bangun aplikasi dengan `VITE_PERSONAL_WORKSPACE_ENABLED=true VITE_INTERNAL_DEMO_ENABLED=true VITE_CAMPUS_REPORTS_ENABLED=true pnpm build`. Jalankan `MK_INTERNAL_E2E=1 pnpm test:e2e tests/role-portal.e2e.ts tests/campus.e2e.ts --project=320 --project=1440 -g 'F14 draf|account refresh'`. Chromium sintetis 4/4 lulus. Uji PostgreSQL terpisah memeriksa pengajuan, penolakan konflik peran, versi lama, terbit, koreksi dan pengembalian. `pnpm build:demo` mengembalikan aset tanpa flag uji.
+
+## M14.24 · T11–12 dan matriks peramban
+
+- `pnpm test:postgres` menguji dua JWT sintetis bertanda tangan, penolakan ekspor dan penghapusan tanpa bukti baru, daftar tetap kosong, unduhan setelah verifikasi dan isolasi pemilik. Bukti ini bukan login Clerk nyata.
+- `pnpm test` memeriksa protokol pemindai tanpa layanan. Dengan clamd pada PATH dan basis resmi terkini, jalankan `CLAMAV_DATABASE=/direktori/basis python3 tools/test_scanner.py`. Alat membuat salinan sementara dengan satu penanda sintetis, menjalankan clamd khusus uji, memeriksa PDF bersih, batas 5 MiB, deteksi dan pemulihan, lalu menghentikan proses. Tidak menggunakan malware atau berkas pengguna.
+- Jalankan Playwright pada build standar, lalu bangun dengan tiga flag M14.23. Gunakan `MK_INTERNAL_E2E=1 MK_WORKSPACE_E2E=1 pnpm test:e2e tests/workspace-account.e2e.ts tests/role-portal.e2e.ts tests/campus.e2e.ts`. Skrip CI menjalankan rangkaian privat terpisah. Gambar baru masuk direktori keluaran Playwright, bukan menimpa bukti akademik. Pratinjau HTTP lokal tidak mengubah subresource menjadi HTTPS; header produksi tetap utuh. Hanya tes dua penjadwal yang mengizinkan frame dengan origin sama melalui intersepsi setelah memeriksa kebijakan asli.
+
+## M14.25 · T01–02, T11, N04 melalui Worker lokal
+
+`pnpm test:postgres` membangun bundle Worker utama lewat dry-run dengan direktori aset kosong. `apps/api/src/worker-pg.test.ts` memakai workerd melalui Miniflare tanpa DATABASE_URL cadangan. PostgreSQL sementara menolak koneksi tanpa TLS untuk login API. Dengan CA yang salah katalog harus menjawab 503 tanpa data contoh. Dengan CA sesuai: katalog persisten 200, profil anonim 401, dua sesi A → B → A terisolasi dan tidak disimpan cache, ekspor dengan faktor kedaluwarsa 403, pengajuan ulang identik tetap satu tanda terima, pembacaan lintas akun 404. JWKS dan akun sintetis, bukan sesi Clerk riil. `apps/api/src/session.test.ts` memeriksa URL langsung serta ketidakcocokan host binding.
+
+## M14.26 · T12 dari Worker sampai pemindai
+
+Dengan prasyarat `pnpm test:postgres`, Node 24, clamd dan basis resmi terkini, jalankan `CLAMAV_DATABASE=/direktori/basis python3 tools/test_scanner.py --worker`. Runner menambahkan penanda sintetis hanya pada salinan sementara. Workerd memakai binding PDF_SCANNER lewat soket Unix, R2 emulasi, Hyperdrive lokal, PostgreSQL TLS dan JWT sintetis. Periksa log deteksi `Magangkuy.Test.UNOFFICIAL FOUND`, hasil satu tes bundle dan 15 tes native, restore dan rollback. PDF bersih harus kembali byte demi byte. Akun lain tidak dapat membuat tiket atau menggunakan tiket pemilik; pemilik tetap dapat mengunduh sekali saja. Penanda atau putusnya soket HTTP harus menghasilkan blocked dan menolak tiket. Tanpa `--worker`, pengujian langsung adaptor tetap terpisah.
+
+`pnpm test:postgres` tanpa ClamAV juga memeriksa kegagalan tertutup: binding tidak dipasang menghasilkan 503 dan mesin tidak tersedia di belakang adaptor menghasilkan blocked. Kedua jalur tidak menguji bucket Supabase nyata atau jaringan Cloudflare privat.

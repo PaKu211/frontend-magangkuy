@@ -1,7 +1,7 @@
 import { type Job, keys, sorts } from "@mk/contracts/catalog";
 import { publicLink } from "@mk/contracts/imports";
 import { identifier } from "@mk/contracts/personal";
-import postgres from "postgres";
+import { connectDatabase, type DatabaseTarget } from "./database";
 
 type Listing = {
   id: string;
@@ -68,7 +68,7 @@ type Search = {
   total: number;
   asOf: string;
 };
-export async function databaseJobs(url: string, p: URLSearchParams, id?: string) {
+export async function databaseJobs(url: DatabaseTarget, p: URLSearchParams, id?: string) {
   const limit = Number(p.get("limit") ?? 20),
     terms = p.get("q") ?? "",
     sort = p.get("sort") ?? "newest",
@@ -86,13 +86,7 @@ export async function databaseJobs(url: string, p: URLSearchParams, id?: string)
     [...refs, ...(cursor !== null ? [cursor] : [])].some((x) => !identifier.safeParse(x).success)
   )
     throw new RangeError();
-  const db = postgres(url, {
-    max: 1,
-    prepare: false,
-    connect_timeout: 5,
-    ssl: "verify-full",
-    fetch_types: false,
-  });
+  const { db, close } = connectDatabase(url);
   try {
     return await db.begin("isolation level repeatable read read only", async (tx) => {
       const page =
@@ -141,10 +135,10 @@ export async function databaseJobs(url: string, p: URLSearchParams, id?: string)
       };
     });
   } finally {
-    await db.end({ timeout: 1 });
+    await close();
   }
 }
-export async function catalogPage(url: string, limit = 20, after?: string) {
+export async function catalogPage(url: DatabaseTarget, limit = 20, after?: string) {
   if (
     !Number.isInteger(limit) ||
     limit < 1 ||
@@ -152,13 +146,7 @@ export async function catalogPage(url: string, limit = 20, after?: string) {
     (after !== undefined && !identifier.safeParse(after).success)
   )
     throw new RangeError("Invalid catalog page");
-  const sql = postgres(url, {
-    max: 1,
-    prepare: false,
-    connect_timeout: 5,
-    ssl: "verify-full",
-    fetch_types: false,
-  });
+  const { db: sql, close } = connectDatabase(url);
   try {
     return await sql.begin("isolation level repeatable read read only", async (tx) => {
       const cursor = after ? await tx`select id from mk.published_catalog where id=${after}` : null;
@@ -175,6 +163,6 @@ export async function catalogPage(url: string, limit = 20, after?: string) {
       return { items, nextCursor: rows.length > limit ? (items.at(-1)?.id ?? null) : null };
     });
   } finally {
-    await sql.end({ timeout: 1 });
+    await close();
   }
 }

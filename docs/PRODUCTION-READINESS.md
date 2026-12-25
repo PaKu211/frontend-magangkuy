@@ -1,8 +1,12 @@
 # Kesiapan layanan kampus
 
-**Status 24 Desember 2026: pengembangan menuju produksi; belum layak menerima data mahasiswa nyata.** Halaman yang berhasil dimuat dan tes lokal yang lulus belum membuktikan seluruh layanan produksi.
+**Status 25 Desember 2026: pengembangan menuju produksi; belum layak menerima data mahasiswa nyata.** Halaman yang berhasil dimuat dan tes lokal yang lulus belum membuktikan seluruh layanan produksi.
 
 Dokumen ini membedakan bukti aktual, pekerjaan teknis dan keputusan kampus. Panduan istilah tersedia di [database untuk pengelola](DATABASE-GUIDE.md).
+
+## Pembaruan M14.24
+
+ClamAV lokal lulus uji PDF sintetis hingga 5 MiB. Integrasi privat di jaringan Worker dan Storage belum terbukti. Login Clerk dua pengguna belum terbukti; JWT sintetis tidak menggantikannya. Subdomain workers.dev lama memberi HTTP 404 pada health. Jangan mengandalkan hasil audit lama sebagai bukti ketersediaan. Persetujuan retensi, pemusnahan dan pemrosesan IP tetap prasyarat produksi.
 
 ## Ringkasan audit langsung
 
@@ -71,3 +75,15 @@ Hasil lokal 24 Desember: `pnpm check` lulus (69 tes unit/integrasi, 175 tes brow
 Jalankan `pnpm check`, `pnpm test:postgres`, `pnpm worker:check`, dan pengujian workspace aktif sesuai [QA](QA.md). Mesin Windows audit ini belum bisa menjalankan PostgreSQL sementara: `bash` mengarah ke WSL2 yang gagal mulai karena virtualisasi tidak tersedia. Gunakan runner Linux dengan PostgreSQL untuk membuktikan suite native; jangan menganggapnya lulus dari hasil PGlite.
 
 Perubahan UI/profil ini tidak memerlukan migrasi. Rollback dengan mengembalikan commit aplikasi dan mempertahankan `VITE_PERSONAL_WORKSPACE_ENABLED=false`. Audit tidak mengubah data atau konfigurasi cloud. Nilai rahasia tidak dicatat.
+
+## Pemeriksaan terbatas 25 Desember 2026
+
+Melalui Supabase MCP, 30/30 tabel mk ber-RLS, login portal bukan superuser dan tidak memiliki BYPASSRLS langsung, bucket privat kosong. Fungsi request_privacy dan partner_change belum terpasang. Cloudflare CLI memverifikasi origin Hyperdrive sintetis dengan cache nonaktif; `python3 tools/check_private.py` lulus dry-run binding, bukan koneksi remote. Pencarian Sentry untuk staging dalam tujuh hari tidak menghasilkan event. Belum ada bukti penyaringan IP atau pengiriman baru. Tidak ada persetujuan institusi untuk memproses data nyata.
+
+## M14.25 · Transport database Worker
+
+Jalur bundle Worker → binding Hyperdrive Miniflare → PostgreSQL TLS telah diuji lokal, termasuk penolakan CA lain. `cf hyperdrive get` tidak menampilkan sslmode pada origin saat pemeriksaan. Jangan menyimpulkan mode TLS remote dari hasil lokal atau menyamakan dry-run dengan deploy. Verifikasi koneksi dan konfigurasi sertifikat origin pada lingkungan privat tetap wajib sebelum pilot.
+
+## M14.26 · Karantina dokumen
+
+Bundle Worker berhasil memindai PDF menggunakan ClamAV lokal melalui soket Unix dan menyimpan status di PostgreSQL. Pengujian ini memakai R2 emulasi. Belum ada rute pemindai dari edge, otorisasi layanan di jaringan privat atau hasil uji penyimpanan Supabase nyata. Pertahankan DOCUMENTS_ENABLED nonaktif di lingkungan bersama sampai bukti itu tersedia.

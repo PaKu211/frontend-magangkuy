@@ -3,6 +3,7 @@ import { generateKeyPair, SignJWT } from "jose";
 import { expect, it, vi } from "vitest";
 import { profileFixture } from "../../../packages/db/profile-fixture";
 import { createApp } from "./app";
+import { connectDatabase } from "./database";
 import { authenticate } from "./session";
 
 it("reads only verified application roles and recent second-factor evidence", async () => {
@@ -104,3 +105,18 @@ it("T01–02 isolates signed sessions and distinguishes revoked access from a st
     await db.close();
   }
 }, 30000);
+
+it("keeps TLS verification on direct URLs and rejects a mismatched Hyperdrive target", () => {
+  const url = "postgres://binding.hyperdrive.local/postgres";
+  connectDatabase(url);
+  expect(connect).toHaveBeenLastCalledWith(url, expect.objectContaining({ ssl: "verify-full" }));
+  const binding = {
+    host: "binding.hyperdrive.local",
+    connectionString: "postgres://database.example.org/postgres",
+    connect: () => undefined,
+  };
+  expect(() => connectDatabase(binding)).toThrow("Invalid Hyperdrive binding");
+  expect(() => connectDatabase({ ...binding, host: "database.example.org" })).toThrow(
+    "Invalid Hyperdrive binding",
+  );
+});

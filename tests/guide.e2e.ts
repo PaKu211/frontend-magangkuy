@@ -1,5 +1,3 @@
-import { mkdir } from "node:fs/promises";
-import { resolve } from "node:path";
 import { expect, test } from "@playwright/test";
 
 test("panduan mahasiswa dapat dibaca dengan keyboard dan layar sempit", async ({
@@ -19,9 +17,8 @@ test("panduan mahasiswa dapat dibaca dengan keyboard dan layar sempit", async ({
     "https://maganghub.kemnaker.go.id/",
   );
   if (["390", "1440"].includes(testInfo.project.name)) {
-    await mkdir(resolve("docs/screens"), { recursive: true });
     await page.screenshot({
-      path: `docs/screens/guide-${testInfo.project.name}.png`,
+      path: testInfo.outputPath("guide.png"),
       fullPage: true,
     });
   }

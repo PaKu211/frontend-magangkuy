@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, it, vi } from "vitest";
 import { privateFiles, supabase } from "../apps/api/src/private-storage";
 
@@ -103,10 +104,15 @@ it("demo has only health and public catalog, even if account flags leak in", asy
 });
 
 it("serves example jobs only in explicit fixture mode and keeps private routes closed", async () => {
-  const env = { DEMO_SOURCE: "fixture", CATALOG_ENABLED: "false" };
+  const env = JSON.parse(
+    readFileSync(new URL("../wrangler.staging.jsonc", import.meta.url), "utf8"),
+  ).previews.vars;
+  expect(env).toMatchObject({ DEMO_SOURCE: "fixture", CATALOG_ENABLED: "false" });
   const get = (path: string) => demo.request(`/api/v1/${path}`, {}, env);
   expect(await (await get("listings")).json()).toMatchObject({ total: 18, persistent: false });
-  expect((await get("documents")).status).toBe(404);
+  for (const path of ["documents", "me", "me/privacy-requests", "partner/drafts"])
+    expect((await get(path)).status).toBe(404);
+  expect((await demo.request("/api/v1/me", { method: "PATCH" }, env)).status).toBe(405);
   expect(
     (await demo.request("/api/v1/listings", {}, { ...env, CATALOG_ENABLED: "true" })).status,
   ).toBe(503);

@@ -76,7 +76,7 @@ test("published position receives a candidate only after explicit recruiter assi
     description: "Riset produk",
     requirements: "SQL",
   }))
-    await page.locator(`[name=${key}]`).fill(val);
+    await page.locator(`form [name=${key}]`).fill(val);
   await btn("Simpan draf").click();
   const job = page.locator("article").filter({ hasText: title });
   await job.getByText("Ajukan").click();

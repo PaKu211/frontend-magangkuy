@@ -35,7 +35,7 @@ test("track a position without submitting, change stage and keep notes", async (
   await expect(page.locator(".history li")).toHaveCount(2);
   await button(page, "Pulihkan").click();
   await confirm(page, "Pulihkan");
-  await expect(button(page, "Daftar (1)")).toBeVisible();
+  await expect(button(page, "Aktif (1)")).toBeVisible();
 });
 test("browse, filter, compare exported data and clear local samples", async ({ page }, info) => {
   await page.goto("/lamaran");
@@ -48,12 +48,12 @@ test("browse, filter, compare exported data and clear local samples", async ({ p
   await expect(page.locator(".item")).toHaveCount(1);
   await page.getByLabel("Cari lamaran").fill("tidak ada");
   await button(page, "Hapus filter").click();
-  await button(page, "Ekspor").click();
+  await button(page, "Cadangan").click();
   for (const kind of ["CSV", "JSON"]) {
     const waiting = page.waitForEvent("download");
     await page
       .getByRole("dialog")
-      .getByRole("button", { name: new RegExp(kind) })
+      .getByRole("button", { name: new RegExp(`^${kind} ·`) })
       .click();
     const file = await waiting;
     const data = await readFile(await file.path(), "utf8");

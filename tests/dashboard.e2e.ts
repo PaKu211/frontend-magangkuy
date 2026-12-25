@@ -15,12 +15,12 @@ test("empty home, keyboard, saved deadline and tracker handoff", async ({ page }
   await page.clock.setFixedTime(new Date(now));
   await page.goto("/jelajah");
   await btn(page, "Beranda").press("Enter");
-  await expect(btn(page, "Catat lamaran")).toBeVisible();
+  await expect(btn(page, "Catat lamaran luar")).toBeVisible();
   await widthOk(page);
   await btn(page, "Jelajahi lowongan").click();
   await btn(page, "Simpan Frontend Developer").click();
   await btn(page, "Beranda").click();
-  await expect(page.locator(".summary dd")).toHaveText(["1", "0", "0"]);
+  await expect(page.locator(".kpiCard .num")).toHaveText(["1", "0", "0", "0"]);
   await page.locator(".dueRow").click();
   await page.getByRole("dialog").getByRole("button", { name: "Catat lamaran" }).click();
   await btn(page, "Beranda").click();
@@ -31,7 +31,7 @@ test("empty home, keyboard, saved deadline and tracker handoff", async ({ page }
   await page.getByLabel("Tahap berikutnya").selectOption("submitted");
   await btn(page, "Saya sudah melamar").click();
   await btn(page, "Beranda").click();
-  await expect(page.locator(".summary dd")).toHaveText(["1", "1", "1"]);
+  await expect(page.locator(".kpiCard .num")).toHaveText(["1", "1", "0", "0"]);
   await expect(page.locator(".dueRow")).toHaveCount(0);
   await page.locator(".updates button").first().click();
   await expect(page.locator(".record .stage")).toHaveText("Dilamar");
@@ -61,7 +61,7 @@ test("WIB midnight moves deadlines once and local data survives catalog failure"
   await page.route("**/api/v1/listings**", (route) => route.abort(), { times: 1 });
   await page.goto("/beranda");
   await expect(page.locator(".dueRow")).toHaveCount(3);
-  await btn(page, "Coba lagi").click();
+  await page.locator(".deadlines").getByRole("button", { name: "Coba lagi" }).click();
   await expect(page.locator(".dueRow")).toHaveCount(4);
   await expect(page.locator(".agenda h3 span")).toHaveText(["1", "1", "2"]);
   await page.evaluate(() => document.fonts.ready);

@@ -110,3 +110,24 @@ Jangan menganggap UI ini sudah mengaktifkan penyimpanan lintas sesi. Sampai sesi
 `pnpm dev` mengikat loopback. Jangan membuka Vite ke jaringan untuk melewati pemeriksaan host. Sampling Sentry tanpa nilai eksplisit adalah nol. Periksa pemrosesan IP penyedia sebelum mengaktifkan pengiriman. `apps/web/public/_headers` berlaku untuk aset statis, direplikasi pada pratinjau Vite. CSP aset membatasi frame, objek, base dan handler inline; allowlist skrip Clerk belum diberlakukan. Uji OAuth dan MFA sebelum memperketat script-src.
 
 Gunakan `cf` untuk pemeriksaan Cloudflare. Sebelum mengaktifkan limiter, periksa keunikan namespace, biaya, privasi alamat sumber yang menjadi kunci sementara di edge, dan dampak NAT kampus. Jangan catat IP atau header otorisasi. Verifikasi `API_LIMIT` di kedua bundle melalui `pnpm worker:check` (dry-run Wrangler lokal). Untuk rollback gunakan versi Worker terakhir yang teruji tanpa mengaktifkan rute privat pada demo. Pemeriksaan ini tidak menyetujui deploy.
+
+## M14.24 · Pemindai PDF lokal dan syarat aktivasi
+
+Jalankan sebagai akun non-root terisolasi. Gunakan ClamAV dengan pembaruan resmi FreshClam. Tambahkan `DatabaseDirectory`, `LocalSocket` dan `TemporaryDirectory` absolut ke salinan `tools/clamd.conf`. Gunakan direktori privat mode 0700, ruang sementara terbatas dan terpisah dari bucket. Jalankan clamd dengan `TZ=UTC` dan adaptor `node apps/api/scanner.ts` dengan `CLAMD_SOCKET` menunjuk LocalSocket dan `SCANNER_SOCKET` menunjuk soket HTTP lain. Batasi akses kedua soket, jangan publikasikan TCP clamd. Pantau kegagalan pembaruan dan usia basis yang telah dimuat; pemeriksaan dilakukan setiap pemindaian. Basis lebih dari 72 jam, jam masa depan, respons ambigu, kegagalan mesin dan waktu habis tidak memberi izin baca. Penghentian operasi: matikan DOCUMENTS_ENABLED terlebih dahulu. Jangan memasang basis pengujian pada host layanan.
+
+Binding Worker memerlukan jalur terautentikasi privat terpisah yang mempertahankan byte PDF dan Content-Length. Jalur itu belum terpasang. Sebelum aktivasi, uji kegagalan jaringan, saturasi empat koneksi, timeout, penolakan akses tanpa identitas layanan, kebersihan log, penghapusan sementara, kapasitas dan biaya. Pemindai bukan bukti bahwa PDF aman dirender langsung.
+
+## M14.24 · Pemeriksaan Worker privat tanpa deploy
+
+`python3 tools/check_private.py` membaca metadata melalui `cf hyperdrive list`, mencocokkan origin sintetis, port 5432, database postgres, login mk_portal_backend dan cache nonaktif. Skrip menolak kecocokan ganda dan membuat konfigurasi sementara terpisah tanpa aset, rute, workers.dev, pratinjau publik atau autentikasi aktif. Wrangler hanya menjalankan dry-run lokal; konfigurasi dibuang setelahnya. Uji negatif tanpa akun Cloudflare: `python3 -B tools/test_private.py`. Ini bukan bukti sesi Worker, hak SQL efektif, API privat atau konfigurasi Access. Jangan menggunakan target sintetis untuk data nyata.
+
+## Penanganan permintaan pemusnahan sebelum persetujuan institusi
+
+- Permintaan tetap menunggu. Tanda terima tidak membuktikan penghapusan, penutupan akun, pencabutan sesi atau purging cadangan. Jangan menjanjikan batas waktu yang belum disahkan.
+- Inventarisasi profil, catatan, simpanan, riwayat lamaran, lampiran yang dipakai, objek karantina, identitas, notifikasi, audit, cadangan dan salinan pada pemroses. Gunakan ID kasus di sistem terbatas, bukan isi PDF atau catatan di log.
+- Minta pemilik kebijakan dan peninjau privasi menetapkan dasar pemrosesan, pemicu dan durasi per kategori, pengecualian akademik atau legal hold, pemegang kewenangan, serta penanganan pemulihan cadangan. Jika belum jelas, jangan jalankan pemusnahan.
+- Setelah disetujui, latih prosedur pada salinan sintetis, termasuk kegagalan parsial, retry idempoten, bukti isolasi akun lain dan pemulihan yang tidak menghidupkan data terhapus. Tinjau hasil secara independen sebelum membuka operasi destruktif. Tidak tersedia jadwal penghapusan akun otomatis.
+
+## M14.27 · Cloudflare Builds untuk katalog baca saja
+
+Worker `magangkuy-staging` mengikuti `main`. Periksa `cf builds workers get` dengan tag skrip sebelum merge. Kedua build memakai `pnpm run build:demo`. Deploy main memakai `pnpm exec wrangler deploy --config wrangler.staging.jsonc`. Preview cabang memakai `pnpm exec wrangler preview --ignore-base-config --config wrangler.staging.jsonc` dengan fixture lokal, limiter 141704 dan tanpa akses database. Jangan menjalankan deploy tanpa target eksplisit dari root karena `wrangler.jsonc` adalah Worker privat. Jangan aktifkan workers.dev atau rute privat untuk menyelesaikan kegagalan preview. Setelah merge, periksa versi dan distribusi trafik melalui `cf workers deployments list`, terpisah dari pemeriksaan HTTP. Jika terjadi regresi, pulihkan versi staging sebelumnya tanpa mengubah database.

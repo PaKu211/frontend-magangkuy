@@ -41,7 +41,7 @@ export function personalRoutes(
       const token = c.req.header("Authorization")?.match(/^Bearer (\S+)$/i)?.[1];
       if (!token) return fail("SESSION_REQUIRED", 401);
       const { APP_ORIGIN: origin, CLERK_ISSUER: issuer } = env;
-      const url = env.HYPERDRIVE?.connectionString ?? env.DATABASE_URL;
+      const url = env.HYPERDRIVE ?? env.DATABASE_URL;
       if (
         !url ||
         !origin ||

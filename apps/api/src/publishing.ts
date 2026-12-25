@@ -31,7 +31,7 @@ export function publishingRoutes(verify = authenticate, store = publishingStore)
       )
         return c.notFound();
       const env = c.env ?? {};
-      const url = env.HYPERDRIVE?.connectionString ?? env.DATABASE_URL;
+      const url = env.HYPERDRIVE ?? env.DATABASE_URL;
       if (env.CAMPUS_ENABLED !== "true" || !url) return fail(503, "PUBLISHING_UNAVAILABLE");
       let identity: Identity | null = null;
       if (!publicRead) {

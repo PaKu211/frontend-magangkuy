@@ -490,8 +490,8 @@ function App() {
               </div>
             )}
           </section>
-          <div className="quick">
-            {(quickModes.length ? quickModes : ["Remote", "Hybrid", "Onsite"]).map((m) => (
+          <div className="quick" aria-busy={!collection && status === "loading"}>
+            {(quickModes.length ? quickModes : ["Hybrid", "Onsite", "Remote"]).map((m) => (
               <button
                 key={m}
                 type="button"
@@ -502,18 +502,6 @@ function App() {
                 {m}
               </button>
             ))}
-            {!collection &&
-              quickFields.map((field) => (
-                <button
-                  key={field}
-                  type="button"
-                  aria-pressed={p.has("field", field)}
-                  onClick={() => params(flip(p, "field", field))}
-                >
-                  {p.has("field", field) && <Check aria-hidden="true" />}
-                  {field}
-                </button>
-              ))}
             {!collection && (
               <>
                 <button
@@ -543,6 +531,18 @@ function App() {
                 </button>
               </>
             )}
+            {!collection &&
+              quickFields.map((field) => (
+                <button
+                  key={field}
+                  type="button"
+                  aria-pressed={p.has("field", field)}
+                  onClick={() => params(flip(p, "field", field))}
+                >
+                  {p.has("field", field) && <Check aria-hidden="true" />}
+                  {field}
+                </button>
+              ))}
             {filters
               .filter(
                 (f) =>

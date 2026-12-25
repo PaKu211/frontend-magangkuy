@@ -21,8 +21,8 @@ const first = await read("listings?limit=18");
 const fixture = process.argv[2] === "--fixture";
 assert.equal(first.persistent, !fixture);
 if (fixture) {
-  assert.equal(first.total, 12);
-  assert.equal(first.items.length, 12);
+  assert.equal(first.total, 18);
+  assert.equal(first.items.length, 18);
   assert.equal(first.nextCursor, null);
   assert.equal((await read("listings?q=React")).total, 1);
 } else {

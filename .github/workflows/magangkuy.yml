@@ -37,7 +37,7 @@ jobs:
           VITE_INTERNAL_DEMO_ENABLED: "true"
           VITE_CAMPUS_REPORTS_ENABLED: "true"
       - name: Test partner drafts and independent campus approval
-        run: pnpm exec playwright test tests/role-portal.e2e.ts tests/campus.e2e.ts --project=320 --project=1440 -g 'F14 draf|account refresh'
+        run: pnpm exec playwright test tests/role-portal.e2e.ts tests/campus.e2e.ts -g 'F14 draf|account refresh'
         env:
           MK_INTERNAL_E2E: "1"
       - name: Test profile conflicts and session changes

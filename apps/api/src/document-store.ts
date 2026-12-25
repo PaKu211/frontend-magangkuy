@@ -1,4 +1,5 @@
 import postgres from "postgres";
+import { connectDatabase } from "./database";
 import type { DocumentPort, Stored } from "./documents";
 import { privateFiles, type R2Files, type StorageConfig } from "./private-storage";
 import type { Config } from "./session";
@@ -23,7 +24,7 @@ export async function checksum(data: Uint8Array) {
 
 // Construct one adapter per authenticated request. Never share the principal across requests.
 export function configuredDocuments(env: Config): DocumentPort | undefined {
-  const url = env.HYPERDRIVE?.connectionString ?? env.DATABASE_URL;
+  const url = env.HYPERDRIVE ?? env.DATABASE_URL;
   const secret = env.DOCUMENT_RATE_SECRET;
   const bucket = privateFiles(env),
     scanner = env.PDF_SCANNER,
@@ -38,17 +39,10 @@ export function configuredDocuments(env: Config): DocumentPort | undefined {
     !origin?.startsWith("https://")
   )
     return;
-  const connect = () =>
-    postgres(url, {
-      max: 1,
-      prepare: false,
-      connect_timeout: 5,
-      ssl: "verify-full",
-      fetch_types: false,
-    });
+  const connect = () => connectDatabase(url);
   let actor: string | undefined;
   async function transaction<T>(run: (tx: Tx) => Promise<T>) {
-    const db = connect();
+    const { db, close } = connect();
     try {
       return await db.begin(async (tx) => {
         if (!actor) throw Error("Missing identity");
@@ -58,7 +52,7 @@ export function configuredDocuments(env: Config): DocumentPort | undefined {
         return run(tx);
       });
     } finally {
-      await db.end({ timeout: 1 });
+      await close();
     }
   }
   async function metadata(tx: Tx, id: string) {
@@ -80,7 +74,7 @@ export function configuredDocuments(env: Config): DocumentPort | undefined {
         new Uint8Array(await crypto.subtle.sign("HMAC", key, encoder.encode(source))),
         (b) => b.toString(16).padStart(2, "0"),
       ).join("");
-      const db = connect();
+      const { db, close } = connect();
       try {
         const [row] = await db.begin(async (tx) => {
           const [u] =
@@ -95,7 +89,7 @@ export function configuredDocuments(env: Config): DocumentPort | undefined {
         actor = row?.id ?? undefined;
         return actor ?? null;
       } finally {
-        await db.end({ timeout: 1 });
+        await close();
       }
     },
     async list() {
@@ -168,13 +162,9 @@ export function configuredDocuments(env: Config): DocumentPort | undefined {
         }
         text += decoder.decode(part.value, { stream: true });
       }
-      const verdict: unknown = JSON.parse(text + decoder.decode());
-      return (
-        !!verdict &&
-        typeof verdict === "object" &&
-        Object.keys(verdict).length === 1 &&
-        "clean" in verdict &&
-        verdict.clean === true
+      // JSON.parse alone silently accepts duplicate (and potentially conflicting) verdicts.
+      return /^[ \t\r\n]*\{[ \t\r\n]*"clean"[ \t\r\n]*:[ \t\r\n]*true[ \t\r\n]*\}[ \t\r\n]*$/.test(
+        text + decoder.decode(),
       );
     },
     async finish(id, key, state, digest) {

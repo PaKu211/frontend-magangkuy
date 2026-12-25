@@ -119,3 +119,13 @@ Sentry menerima kode tetap dan metadata rilis melalui transport envelope minimal
 ## Batas penerapan
 
 Demo memakai data sintetis. Pilot memerlukan persetujuan kampus, kebijakan akses dan retensi, uji pemulihan serta penanggung jawab insiden. Evaluasi Azure, VPS kampus, Cloudflare berbayar atau hibrida berdasarkan biaya operasi termasuk waktu admin, dukungan, lokasi data, backup dan hasil pengujian. Keputusan produksi menunggu bukti pilot.
+
+## ADR-10 · Pemindai privat ClamAV · 25 Desember 2026
+
+F12 membutuhkan hasil positif dalam 10 detik. Menjalankan clamscan per unggahan memuat ulang basis tanda tangan dan melampaui batas tersebut. Pilihan lokal: clamd yang sudah siap, bukan layanan pengunggahan PDF pihak ketiga. `apps/api/scanner.ts` berjalan dengan Node 24 di luar Worker, menerima HTTP lewat soket Unix dan mengirim INSTREAM, bukan path. Tidak ada port TCP atau kredensial bucket. Konsekuensi: perlu host terisolasi, pembaruan basis tanda tangan, jam UTC, kapasitas memori dan penghubung privat dari binding PDF_SCANNER. Cloudflare Worker tidak dapat membuka soket Unix host secara langsung. Untuk rollback, tutup unggahan, lepas binding lalu hentikan adaptor. Jangan mengubah status dokumen terblokir menjadi siap.
+
+## ADR-11 · Jalur PostgreSQL langsung dan Hyperdrive · 25 Desember 2026
+
+Memaksakan TLS driver pada binding Hyperdrive membuat katalog Worker lokal mengembalikan 503: proksi sudah menangani TLS ke origin. Mematikan TLS secara global atau berdasarkan nama host dalam URL saja tidak dapat diterima. `apps/api/src/database.ts` mempertahankan `verify-full` untuk URL langsung. Hanya objek binding dengan fungsi connect serta host virtual `.hyperdrive.local` yang sesuai dengan connectionString menggunakan transport internal tanpa negosiasi TLS kedua. Tidak ada fallback ke URL langsung bila binding rusak. Login maintenance tetap terpisah.
+
+Proksi bertanggung jawab memverifikasi TLS ke PostgreSQL. Miniflare memakai `sslmode=verify-full` dan CA klaster sementara. Putus sebelum startup bisa mengulang timeout driver; pembukaan koneksi binding dibatasi lima detik hingga parameter server pertama. Batas ini bukan timeout transaksi. Sebelum rilis, buktikan verifikasi origin Cloudflare secara terpisah, cache mati dan pembatasan role. Untuk rollback, hentikan trafik privat dan lepas binding. Gunakan URL langsung hanya pada runtime yang dapat memverifikasi sertifikat basis data. Jangan mengganti dengan TLS opsional.

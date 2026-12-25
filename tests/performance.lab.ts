@@ -27,7 +27,7 @@ test("N01 public JavaScript and five fresh visits", async ({ browser, baseURL },
           scripts.push(res.body().then((body) => gzipSync(body).length));
       });
       await page.goto(new URL("/jelajah", baseURL).href);
-      await expect(page.getByRole("article")).toHaveCount(12);
+      await expect(page.getByRole("article")).toHaveCount(18);
       await page.evaluate(() => document.fonts.ready);
       await page.waitForFunction(() => window.lab.LCP !== undefined);
       const bytes = (await Promise.all(scripts)).reduce((s, b) => s + b, 0);

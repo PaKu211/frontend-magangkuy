@@ -1,6 +1,30 @@
-# Serah terima Magangkuy · 24 Desember 2026
+# Serah terima Magangkuy · 25 Desember 2026
 
 ## Status terbaru · audit layanan, profil dan identitas ITTS
+
+### M14.27 · Pemisahan build staging dan preview · 25 Desember 2026
+
+PR #15 menggabungkan pekerjaan hingga M14.26. GitHub Actions pertama lulus; Cloudflare Builds awal gagal karena perintah preview membaca konfigurasi default tanpa blok previews. Konfigurasi build staging kini menunjuk `wrangler.staging.jsonc` secara eksplisit untuk main dan preview. Preview hanya memakai fixture, limiter tersendiri dan semua fitur privat mati. Periksa hasil build terbaru dan versi aktif sebelum menyimpulkan deploy berhasil. CI kedua mendeteksi CLS 0,112 pada ponsel. Preload font lokal, posisi tombol tetap dan ruang filter saat memuat memberi CLS p75 0 pada lima kunjungan lab lokal, tanpa mengubah ambang. Versi staging sebelum merge `ea9e99e3-973e-4349-ba7f-c41d585dd015`. Tidak ada persetujuan produksi data nyata.
+
+### M14.26 · T12 lintas komponen · 25 Desember 2026
+
+Basis 867ebd6. `tools/test_scanner.py --worker` menjalankan clamd dengan basis sementara dan penanda sintetis. `apps/api/src/worker-pg.test.ts` menguji bundle workerd → R2 emulasi → binding pemindai via soket Unix → ClamAV dan status PostgreSQL melalui Hyperdrive lokal. Hasil: berkas bersih identik, tiket sekali pakai, pengguna lain ditolak, penanda terdeteksi, konektor mati tetap memblokir. `pnpm test:postgres` tanpa mesin dan runner dengan mesin masing-masing lulus 1 tes Worker + 15 tes native, restore dan rollback. Typecheck lulus. Lihat QA M14.26.
+
+Tidak ada perubahan layanan aktif. Bukti ini tidak mencakup jaringan privat Cloudflare, Storage Supabase nyata atau sesi Clerk asli. Belum layak untuk data mahasiswa nyata.
+
+### M14.25 · Worker lokal melalui Hyperdrive · 25 Desember 2026
+
+Basis 8d49040. `apps/api/src/database.ts` membedakan binding dari URL langsung; koneksi langsung tetap verify-full. Sebelum perbaikan, bundle utama mengembalikan 503 untuk katalog persisten dan proksi dengan CA salah berulang melebihi 30 detik. Pengujian runtime di `apps/api/src/worker-pg.test.ts` kini lulus pada klaster sekali pakai, termasuk penolakan CA salah, sesi A/B dan ekspor privat. `pnpm test:postgres` 1 tes Worker + 15 tes native, restore, rollback dan upgrade lulus. `pnpm test` 85 lulus, satu integrasi ClamAV dilewati. Typecheck, lint (18 peringatan), tiga dry-run dan pemeriksaan binding privat lulus. Lihat ADR-11 dan QA.
+
+Cloudflare CLI hanya mengonfirmasi konfigurasi target, bukan verifikasi TLS origin. Belum ada uji Worker remote, dua sesi Clerk nyata, penghubung pemindai privat atau persetujuan penggunaan data nyata. Tidak ada perubahan lingkungan aktif atau deploy pada tahap ini. Jangan mengaktifkan target demo untuk data nyata.
+
+### M14.24 · Pemindai privat, sesi dan regresi lintas browser · 25 Desember 2026
+
+Pada basis main 330146e, CI 51649777929 gagal 78 tes. Koreksi lokal: katalog 18 posisi, kontrol tracker dan beranda, tes penjadwal terisolasi, pratinjau HTTP WebKit, unggah byte yang sudah divalidasi dan tangkapan layar terpisah. Chromium empat lebar 168 lulus, Firefox/WebKit 38 lulus sebelum perluasan portal. Build privat 39/40 awal, setelah perbaikan PDF 6/6 dan portal/publikasi Firefox/WebKit 16/16. Ini hasil beberapa eksekusi lokal, bukan CI remote atau perangkat fisik. N01 p75 lab LCP 1016 ms, INP 120 ms, CLS 0,0292. N02 lokal 50 permintaan p95 198 ms tanpa 5xx, bukan beban staging 15 menit.
+
+`apps/api/scanner.ts` dan `tools/clamd.conf`: ClamAV 1.5.5 nyata lulus T12 2/2 lewat soket Unix, basis resmi dengan penanda uji dalam salinan terpisah. Belum ada konektor Worker ke pemindai. `pnpm test` 84 lulus dan satu integrasi ClamAV dilewati (dijalankan lewat runner khusus). PostgreSQL 15/15 termasuk T11 dua JWT sintetis dan rollback. Lint 18 peringatan, build akun dan demo, typecheck, audit dan tiga dry-run lulus. Klaster interaktif kini sampai 016 tanpa restart. Belum terbukti dua sesi Clerk nyata; jangan mengakses akun pribadi. Supabase remote terakhir diketahui 014. `node tools/check-demo.mjs` menerima 404 pada health subdomain lama. Cloudflare menunjukkan deployment Wrangler 24 Desember 19:07 UTC, nol aplikasi Access. Jangan membuka workers.dev atau memasang data privat pada katalog. Belum ada persetujuan retensi, bukti ingest Sentry atau koneksi Hyperdrive nyata.
+
+Pemeriksaan lanjutan: `python3 tools/check_private.py` lulus untuk satu Hyperdrive sintetis, login runtime, cache nonaktif dan dry-run Worker tanpa rute. Supabase MCP: RLS 30/30, bucket privat kosong dan dua fungsi 016/019 belum ada. Sentry staging tujuh hari: tidak ada hasil. Belum ada deploy, push atau perubahan remote untuk M14.24.
 
 ### M14.23 · Verifikasi integrasi lokal F11–18
 

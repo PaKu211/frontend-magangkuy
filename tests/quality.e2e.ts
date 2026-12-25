@@ -21,7 +21,7 @@ const routes = [
   "/panduan",
   "/ruang-kerja",
 ];
-test("keyboard skips repeated navigation and preserves catalog actions", async ({ page }) => {
+test("keyboard skips repeated navigation and preserves catalog actions", async ({ page }, info) => {
   await page.goto("/jelajah");
   const skip = page.getByRole("button", { name: "Lewati ke konten utama" });
   await expect(skip).toBeAttached();
@@ -31,9 +31,9 @@ test("keyboard skips repeated navigation and preserves catalog actions", async (
   await expect(page.getByRole("main")).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(page.getByRole("searchbox", { name: "Cari lowongan" })).toBeFocused();
-  await expect(page.getByRole("article")).toHaveCount(12);
+  await expect(page.getByRole("article")).toHaveCount(18);
   await page.screenshot({
-    path: `docs/screens/catalog-upgrade-${page.viewportSize()?.width}.png`,
+    path: info.outputPath("catalog-upgrade.png"),
     fullPage: true,
   });
 });
@@ -43,7 +43,7 @@ test("N03 accessible names, semantics, contrast and reflow", async ({ page }) =>
     await page.goto(route);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
-    if (route === "/jelajah") await expect(page.getByRole("article")).toHaveCount(12);
+    if (route === "/jelajah") await expect(page.getByRole("article")).toHaveCount(18);
     await page.addScriptTag({ content: axe.source });
     const issues = await page.evaluate(async () => {
       const result = await window.axe.run({

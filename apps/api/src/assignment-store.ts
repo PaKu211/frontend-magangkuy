@@ -1,10 +1,11 @@
 import type { CampusAction } from "@mk/contracts/campus";
 import { Denied } from "@mk/contracts/partner";
 import postgres from "postgres";
+import { connectDatabase, type DatabaseTarget } from "./database";
 import type { Identity } from "./session";
 
 export async function assignRecruiter(
-  url: string,
+  url: DatabaseTarget,
   identity: Identity,
   campus: string,
   op: Extract<CampusAction, { type: "assignment" }>,
@@ -18,13 +19,7 @@ export async function assignRecruiter(
     op.version > 2147483647
   )
     throw new Denied("Invalid", 422);
-  const sql = postgres(url, {
-    max: 1,
-    prepare: false,
-    connect_timeout: 5,
-    ssl: "verify-full",
-    fetch_types: false,
-  });
+  const { db: sql, close } = connectDatabase(url);
   try {
     return await sql.begin(async (tx) => {
       const [user] =
@@ -44,6 +39,6 @@ export async function assignRecruiter(
     }
     throw e;
   } finally {
-    await sql.end({ timeout: 1 });
+    await close();
   }
 }

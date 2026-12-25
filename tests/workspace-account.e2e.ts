@@ -1,5 +1,3 @@
-import { mkdir } from "node:fs/promises";
-import { resolve } from "node:path";
 import { expect, test } from "@playwright/test";
 import axe from "axe-core";
 
@@ -104,9 +102,8 @@ test("profil akun: simpan, konflik versi dan pergantian sesi", async ({ page }, 
   );
   expect(violations).toEqual([]);
   if (["390", "1440"].includes(testInfo.project.name)) {
-    await mkdir(resolve("docs/screens"), { recursive: true });
     await page.screenshot({
-      path: `docs/screens/profile-${testInfo.project.name}.png`,
+      path: testInfo.outputPath("profile.png"),
       fullPage: true,
     });
   }
