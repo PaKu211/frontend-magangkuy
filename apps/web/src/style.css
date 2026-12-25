@@ -942,6 +942,10 @@ th .logo {
     margin-bottom: 12px;
     gap: 6px;
   }
+  .quick[aria-busy="true"] {
+    min-height: 144px;
+    align-content: flex-start;
+  }
   .quick button {
     font-size: 0.8rem;
     padding: 0 12px;

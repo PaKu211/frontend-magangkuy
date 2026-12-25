@@ -4,7 +4,7 @@
 
 ### M14.27 · Pemisahan build staging dan preview · 25 Desember 2026
 
-PR #15 menggabungkan pekerjaan hingga M14.26. GitHub Actions pertama lulus; Cloudflare Builds awal gagal karena perintah preview membaca konfigurasi default tanpa blok previews. Konfigurasi build staging kini menunjuk `wrangler.staging.jsonc` secara eksplisit untuk main dan preview. Preview hanya memakai fixture, limiter tersendiri dan semua fitur privat mati. Periksa hasil build terbaru dan versi aktif sebelum menyimpulkan deploy berhasil. Versi staging sebelum merge `ea9e99e3-973e-4349-ba7f-c41d585dd015`. Tidak ada persetujuan produksi data nyata.
+PR #15 menggabungkan pekerjaan hingga M14.26. GitHub Actions pertama lulus; Cloudflare Builds awal gagal karena perintah preview membaca konfigurasi default tanpa blok previews. Konfigurasi build staging kini menunjuk `wrangler.staging.jsonc` secara eksplisit untuk main dan preview. Preview hanya memakai fixture, limiter tersendiri dan semua fitur privat mati. Periksa hasil build terbaru dan versi aktif sebelum menyimpulkan deploy berhasil. CI kedua mendeteksi CLS 0,112 pada ponsel. Preload font lokal, posisi tombol tetap dan ruang filter saat memuat memberi CLS p75 0 pada lima kunjungan lab lokal, tanpa mengubah ambang. Versi staging sebelum merge `ea9e99e3-973e-4349-ba7f-c41d585dd015`. Tidak ada persetujuan produksi data nyata.
 
 ### M14.26 · T12 lintas komponen · 25 Desember 2026
 
