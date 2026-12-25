@@ -3,7 +3,7 @@
   "main": "apps/api/src/staging.ts",
   "compatibility_date": "2026-01-01",
   "compatibility_flags": ["nodejs_compat"],
-  "workers_dev": false,
+  "workers_dev": true,
   "preview_urls": false,
   "ratelimits": [
     { "name": "API_LIMIT", "namespace_id": "141702", "simple": { "limit": 120, "period": 60 } }

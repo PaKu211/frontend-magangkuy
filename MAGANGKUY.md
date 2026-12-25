@@ -2,6 +2,8 @@
 
 Acuan produk 1.0 · 21 Desember 2026 · Draf untuk tinjauan pemilik. Nomor versi berlaku untuk dokumen. Belum ada persetujuan institusi atau rilis produksi.
 
+**Edisi akademik:** [tur, arsitektur, peran dan tanya jawab](docs/PRESENTASI.md) · [PDF](docs/Magangkuy.pdf) · [skema lengkap](docs/SCHEMA.md).
+
 | Pertanyaan | Dokumen utama |
 |---|---|
 | Masalah apa yang kita pecahkan dan untuk siapa? | [PRD](docs/PRD.md) |

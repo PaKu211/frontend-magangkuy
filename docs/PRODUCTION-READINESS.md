@@ -91,3 +91,7 @@ Bundle Worker berhasil memindai PDF menggunakan ClamAV lokal melalui soket Unix 
 ## M15.1 · Pembaruan database demo
 
 Menggantikan informasi ketertinggalan skema pada M14.24: migrasi remote sampai 019 sudah terpasang. Sebelum dan sesudah migrasi: 25 lowongan, 24 terbit, nol identitas, lamaran dan permintaan privasi. RLS aktif pada 30 tabel. Dua fungsi sensitif menolak konteks tanpa aktor. Pemeriksaan koneksi sebagai login portal belum selesai; sesi pengelola tidak boleh berganti menjadi role tersebut. Fitur privat tetap mati di staging.
+
+## M16 · Finalisasi presentasi akademik
+
+Pengecualian M16: workers.dev diizinkan hanya pada Worker staging katalog baca saja. Data privat, monitoring, sesi nyata dan pemindai remote tidak diaktifkan. Catatan HTTP 404 sebelumnya berlaku sebelum rilis akademik.

@@ -8,7 +8,7 @@ Panduan untuk pengembang baru dan pengelola kampus. Untuk kolom, batasan dan uru
 
 Bayangkan lemari arsip kampus. Tabel `documents` adalah nama map; `document_versions` adalah daftar revisi isi map; berkas sebenarnya berada di lemari privat Supabase Storage. Tabel `attachments` mencatat revisi mana yang secara khusus dibagikan untuk suatu lamaran. Mengganti CV hari ini tidak mengganti CV pada lamaran kemarin.
 
-Skema `mk` adalah ruang khusus data aplikasi di PostgreSQL. Nama tabel memakai bahasa Inggris agar konsisten dengan kode. Berikut arti seluruh 28 tabel yang ditemukan pada audit 24 Desember 2026.
+Skema `mk` adalah ruang khusus data aplikasi di PostgreSQL. Nama tabel memakai bahasa Inggris agar konsisten dengan kode. Berikut arti seluruh 30 tabel setelah migrasi 019. Lihat [kamus kolom dan relasi](SCHEMA.md).
 
 ## 1. Akun dan lingkungan kampus
 
@@ -34,6 +34,8 @@ Skema `mk` adalah ruang khusus data aplikasi di PostgreSQL. Nama tabel memakai b
 | `applications` | Lamaran internal atau catatan eksternal | Pemilik, status, cuplikan judul/perusahaan dan persetujuan sesuai sumber |
 | `status_events` | Riwayat perubahan status | Peristiwa baru ditambahkan; riwayat lama tidak ditulis ulang |
 | `notes` | Catatan privat mahasiswa | Tidak menjadi bagian dari data kandidat untuk perusahaan |
+| `announcements` | Pengumuman kampus | Versi dan waktu penarikan membedakan ralat dari penghapusan |
+| `publication_requests` | Tanda terima publikasi | Mencegah penerbitan ganda saat permintaan diulang |
 | `reports` | Pengaduan lowongan | Identitas pelapor tidak dibagikan kepada mitra |
 | `reviews` | Keputusan moderasi | Mengikat keputusan dengan versi lowongan yang ditinjau |
 

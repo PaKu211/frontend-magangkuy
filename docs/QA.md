@@ -230,3 +230,7 @@ Bangun aplikasi dengan `VITE_PERSONAL_WORKSPACE_ENABLED=true VITE_INTERNAL_DEMO_
 Dengan prasyarat `pnpm test:postgres`, Node 24, clamd dan basis resmi terkini, jalankan `CLAMAV_DATABASE=/direktori/basis python3 tools/test_scanner.py --worker`. Runner menambahkan penanda sintetis hanya pada salinan sementara. Workerd memakai binding PDF_SCANNER lewat soket Unix, R2 emulasi, Hyperdrive lokal, PostgreSQL TLS dan JWT sintetis. Periksa log deteksi `Magangkuy.Test.UNOFFICIAL FOUND`, hasil satu tes bundle dan 15 tes native, restore dan rollback. PDF bersih harus kembali byte demi byte. Akun lain tidak dapat membuat tiket atau menggunakan tiket pemilik; pemilik tetap dapat mengunduh sekali saja. Penanda atau putusnya soket HTTP harus menghasilkan blocked dan menolak tiket. Tanpa `--worker`, pengujian langsung adaptor tetap terpisah.
 
 `pnpm test:postgres` tanpa ClamAV juga memeriksa kegagalan tertutup: binding tidak dipasang menghasilkan 503 dan mesin tidak tersedia di belakang adaptor menghasilkan blocked. Kedua jalur tidak menguji bucket Supabase nyata atau jaringan Cloudflare privat.
+
+## M16 · Finalisasi presentasi akademik
+
+`tests/presentation.e2e.ts` memeriksa delapan slide, lebar layar, keyboard dan lima contoh lamaran pada tab yang sama. Build demo: 18 skenario presentasi, tracker, mitra dan kampus lulus pada 320/1440. PDF delapan halaman tanpa luapan saat cetak. `python3 tools/check_docs.py` memeriksa tautan, cakupan 30 tabel dan 44 relasi.
