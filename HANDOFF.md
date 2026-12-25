@@ -1,5 +1,7 @@
 # Serah terima Magangkuy · 25 Desember 2026
 
+M17.1 · Clerk development di /masuk dan verifikasi JWT read-only. Binding CLERK_ISSUER dan SENTRY_DSN disetel melalui cf; publishable key hanya untuk build main. Event Sentry via proksi kode tetap dengan pembatasan edge. Uji terarah 13/13 dan dry-run staging lulus. Belum ada SSO, data privat atau sinkronisasi riwayat. Periksa build dan ingest setelah merge.
+
 ## Status terbaru · audit layanan, profil dan identitas ITTS
 
 ### M16 · Edisi akademik 1.0.0 · 25 Desember 2026

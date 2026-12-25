@@ -1,4 +1,4 @@
-// Public synthetic demo. Private endpoints and account verifiers are not in this bundle.
+// Public synthetic demo. Session verification grants no access to personal records.
 
 import { health, healthPath } from "@mk/contracts";
 import { monitor } from "@mk/contracts/monitor";
@@ -6,23 +6,61 @@ import { Hono } from "hono";
 import { catalog, createCatalog } from "./catalog";
 import { asJob } from "./catalog-store";
 import { apiSecurity } from "./security";
-import type { Config } from "./session";
+import { authenticate, type Config } from "./session";
 
-const demo = new Hono<{
-  Bindings: Config & {
-    DEMO_SOURCE?: string;
-    DEMO_CATALOG_URL?: string;
-    DEMO_PUBLISHABLE_KEY?: string;
-  };
-}>();
+type Bindings = Config & {
+  SESSION_CHECK_ENABLED?: string;
+  RELEASE?: { id: string };
+  EVENT_LIMIT?: Config["API_LIMIT"];
+  DEMO_SOURCE?: string;
+  DEMO_CATALOG_URL?: string;
+  DEMO_PUBLISHABLE_KEY?: string;
+};
+const demo = new Hono<{ Bindings: Bindings }>();
+async function sendEvent(
+  env: Bindings,
+  kind: "catalog_failure" | "ui_exception" | "ui_rejection",
+  id?: string,
+) {
+  if (env.SENTRY_ENVIRONMENT !== "staging") return;
+  if (env.RELEASE && !(await env.EVENT_LIMIT?.limit({ key: "staging" }).catch(() => null))?.success)
+    return;
+  const release = env.RELEASE?.id.replaceAll("-", "") ?? env.SENTRY_RELEASE;
+  if (release) await monitor({ ...env, SENTRY_RELEASE: release })?.(kind, id);
+}
 demo.use("*", apiSecurity);
+demo.post("/api/v1/events/:kind", async (c) => {
+  const kind = c.req.param("kind");
+  if (
+    !c.env?.RELEASE ||
+    !c.env.EVENT_LIMIT ||
+    !c.env.APP_ORIGIN ||
+    c.env.SENTRY_ENVIRONMENT !== "staging" ||
+    (kind !== "ui_exception" && kind !== "ui_rejection")
+  )
+    return c.notFound();
+  if (
+    c.req.header("Origin") !== c.env.APP_ORIGIN ||
+    c.req.header("Sec-Fetch-Site") !== "same-origin" ||
+    c.req.raw.body ||
+    new URL(c.req.url).search
+  )
+    return c.body(null, 403);
+  const event = sendEvent(c.env, kind);
+  try {
+    c.executionCtx.waitUntil(event);
+  } catch {
+    await event;
+  }
+  return c.body(null, 204);
+});
 demo.use("*", async (c, next) => {
   await next();
   if (c.res.status < 500) return;
   const id = crypto.randomUUID().replaceAll("-", "");
   c.header("X-Request-Id", id);
   if (c.env?.SENTRY_ENVIRONMENT !== "staging") return;
-  const report = monitor(c.env)?.("catalog_failure", id);
+  const report = sendEvent(c.env, "catalog_failure", id);
   if (report) {
     try {
       c.executionCtx.waitUntil(report);
@@ -44,6 +82,25 @@ demo.use("*", async (c, next) => {
   )
     return c.json({ error: { code: "CATALOG_UNAVAILABLE" } }, 503);
   await next();
+});
+demo.get("/api/v1/session", async (c) => {
+  const { CLERK_ISSUER: issuer, APP_ORIGIN: origin, SESSION_CHECK_ENABLED: enabled } = c.env ?? {};
+  if (
+    enabled !== "true" ||
+    !issuer ||
+    !/^https:\/\/[a-z0-9-]+\.clerk\.accounts\.dev$/.test(issuer) ||
+    !origin
+  )
+    return c.notFound();
+  const token = c.req.header("Authorization")?.match(/^Bearer (\S+)$/)?.[1];
+  if (!token || (c.req.header("Origin") && c.req.header("Origin") !== origin))
+    return c.body(null, 401);
+  try {
+    await authenticate(token, issuer, origin);
+    return c.json({ verified: true });
+  } catch {
+    return c.body(null, 401);
+  }
 });
 demo.get(healthPath, (c) => c.json(health.parse({ status: "ok" })));
 demo.on("GET", ["/api/v1/listings", "/api/v1/listings/:id"], async (c, next) => {

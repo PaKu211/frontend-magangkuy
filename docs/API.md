@@ -294,3 +294,9 @@ Semua jalur di bawah `/api/v1`, memerlukan Bearer, AUTH dan PERSONAL. `POST /rem
 ## M14.24 · Kontrak internal F12
 
 Hanya lewat soket privat: `POST /v1/scan` dengan `Content-Type: application/pdf`, tanpa Content-Encoding, Content-Length 1–5242880 dan isi PDF mentah. Tidak menerima nama berkas atau URL. Respons JSON tanpa cache: 200 `{"clean":true}` untuk hasil bersih; 200 `{"clean":false}` untuk deteksi; 404 rute lain, 413 ukuran atau panjang tidak sesuai, 415 format, 422 isi tidak cocok, 503 mesin atau tanda tangan tidak tersedia. Koneksi dapat diputus setelah 9 detik. API menolak jawaban ambigu termasuk kunci clean ganda, data tambahan atau lebih dari 1 KiB. Ini bukan endpoint publik API v1 mahasiswa.
+
+## M17.1 · Login dan telemetri staging
+
+`GET /api/v1/session` hanya untuk pemeriksaan token Clerk development pada origin aplikasi. Server memeriksa tanda tangan JWKS, issuer, azp, masa berlaku dan status sesi. Hasil 200 `{"verified":true}` tanpa identitas; token hilang, tidak valid atau origin salah 401. Tanpa konfigurasi 404. Respons tidak di-cache. Tidak memberikan akses ke profil atau data organisasi. Pemeriksaan JWT bukan pemeriksaan pencabutan sesi secara daring.
+
+`POST /api/v1/events/ui_exception` dan `POST /api/v1/events/ui_rejection` adalah pengecualian terhadap demo baca saja, bukan mutasi data aplikasi. Hanya same-origin, tanpa body maupun query; nama selain dua kode ditolak. Respons 204 bukan jaminan ingest. Galat katalog 5xx dilaporkan server sebagai `catalog_failure`. Pembatasan bersama lima upaya per menit per lokasi edge dan maksimal tiga per pemuatan halaman. Klien tidak boleh mengirim isi galat, URL, email, cookie atau identitas dalam payload. Sampling nol menghentikan pengiriman ke Sentry.

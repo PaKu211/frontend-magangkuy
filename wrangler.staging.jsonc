@@ -5,8 +5,10 @@
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": true,
   "preview_urls": false,
+  "version_metadata": { "binding": "RELEASE" },
   "ratelimits": [
-    { "name": "API_LIMIT", "namespace_id": "141702", "simple": { "limit": 120, "period": 60 } }
+    { "name": "API_LIMIT", "namespace_id": "141702", "simple": { "limit": 120, "period": 60 } },
+    { "name": "EVENT_LIMIT", "namespace_id": "141705", "simple": { "limit": 5, "period": 60 } }
   ],
   "previews": {
     "ratelimits": [
@@ -39,7 +41,9 @@
     "PARTNER_ENABLED": "false",
     "PERSONAL_ENABLED": "false",
     "CAMPUS_ENABLED": "false",
+    "APP_ORIGIN": "https://magangkuy-staging.mlar.workers.dev",
+    "SESSION_CHECK_ENABLED": "true",
     "SENTRY_ENVIRONMENT": "staging",
-    "SENTRY_SAMPLE_RATE": "0"
+    "SENTRY_SAMPLE_RATE": "1"
   }
 }

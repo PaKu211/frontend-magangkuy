@@ -40,7 +40,11 @@ for file, (name, entry) in targets.items():
         for target in (config, preview):
             for flag in ('AUTH', 'DOCUMENTS', 'PARTNER', 'PERSONAL', 'CAMPUS'):
                 require(target['vars'][flag + '_ENABLED'] == 'false', f'Private staging flag: {flag}')
-            require(target['vars']['SENTRY_SAMPLE_RATE'] == '0', 'Demo telemetry must be off')
+        require(preview['vars']['SENTRY_SAMPLE_RATE'] == '0' and
+                'SESSION_CHECK_ENABLED' not in preview['vars'], 'Preview must remain anonymous')
+        require(config['vars']['SENTRY_ENVIRONMENT'] == 'staging' and
+                config['ratelimits'][1]['name'] == 'EVENT_LIMIT' and
+                config['ratelimits'][1]['simple'] == {'limit': 5, 'period': 60}, 'Missing telemetry budget')
 
 tracked = subprocess.check_output(['git', 'ls-files', '-z'], cwd=root).split(b'\0')
 for path in tracked:
