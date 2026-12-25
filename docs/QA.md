@@ -214,3 +214,9 @@ Pengujian lokal API dan PostgreSQL sudah dijalankan pada M14.23, bukan verifikas
 ## M14.23 · Integrasi draf mitra
 
 Bangun aplikasi dengan `VITE_PERSONAL_WORKSPACE_ENABLED=true VITE_INTERNAL_DEMO_ENABLED=true VITE_CAMPUS_REPORTS_ENABLED=true pnpm build`. Jalankan `MK_INTERNAL_E2E=1 pnpm test:e2e tests/role-portal.e2e.ts tests/campus.e2e.ts --project=320 --project=1440 -g 'F14 draf|account refresh'`. Chromium sintetis 4/4 lulus. Uji PostgreSQL terpisah memeriksa pengajuan, penolakan konflik peran, versi lama, terbit, koreksi dan pengembalian. `pnpm build:demo` mengembalikan aset tanpa flag uji.
+
+## M14.24 · T11–12 dan matriks peramban
+
+- `pnpm test:postgres` menguji dua JWT sintetis bertanda tangan, penolakan ekspor dan penghapusan tanpa bukti baru, daftar tetap kosong, unduhan setelah verifikasi dan isolasi pemilik. Bukti ini bukan login Clerk nyata.
+- `pnpm test` memeriksa protokol pemindai tanpa layanan. Dengan clamd pada PATH dan basis resmi terkini, jalankan `CLAMAV_DATABASE=/direktori/basis python3 tools/test_scanner.py`. Alat membuat salinan sementara dengan satu penanda sintetis, menjalankan clamd khusus uji, memeriksa PDF bersih, batas 5 MiB, deteksi dan pemulihan, lalu menghentikan proses. Tidak menggunakan malware atau berkas pengguna.
+- Jalankan Playwright pada build standar, lalu bangun dengan tiga flag M14.23. Gunakan `MK_INTERNAL_E2E=1 MK_WORKSPACE_E2E=1 pnpm test:e2e tests/workspace-account.e2e.ts tests/role-portal.e2e.ts tests/campus.e2e.ts`. Skrip CI menjalankan rangkaian privat terpisah. Gambar baru masuk direktori keluaran Playwright, bukan menimpa bukti akademik. Pratinjau HTTP lokal tidak mengubah subresource menjadi HTTPS; header produksi tetap utuh. Hanya tes dua penjadwal yang mengizinkan frame dengan origin sama melalui intersepsi setelah memeriksa kebijakan asli.

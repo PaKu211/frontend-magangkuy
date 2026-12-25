@@ -2,6 +2,14 @@
 
 ## Status terbaru · audit layanan, profil dan identitas ITTS
 
+### M14.24 · Pemindai privat, sesi dan regresi lintas browser · 25 Desember 2026
+
+Pada basis main 330146e, CI 51649777929 gagal 78 tes. Koreksi lokal: katalog 18 posisi, kontrol tracker dan beranda, tes penjadwal terisolasi, pratinjau HTTP WebKit, unggah byte yang sudah divalidasi dan tangkapan layar terpisah. Chromium empat lebar 168 lulus, Firefox/WebKit 38 lulus sebelum perluasan portal. Build privat 39/40 awal, setelah perbaikan PDF 6/6 dan portal/publikasi Firefox/WebKit 16/16. Ini hasil beberapa eksekusi lokal, bukan CI remote atau perangkat fisik. N01 p75 lab LCP 1016 ms, INP 120 ms, CLS 0,0292. N02 lokal 50 permintaan p95 198 ms tanpa 5xx, bukan beban staging 15 menit.
+
+`apps/api/scanner.ts` dan `tools/clamd.conf`: ClamAV 1.5.5 nyata lulus T12 2/2 lewat soket Unix, basis resmi dengan penanda uji dalam salinan terpisah. Belum ada konektor Worker ke pemindai. `pnpm test` 84 lulus dan satu integrasi ClamAV dilewati (dijalankan lewat runner khusus). PostgreSQL 15/15 termasuk T11 dua JWT sintetis dan rollback. Lint 18 peringatan, build akun dan demo, typecheck, audit dan tiga dry-run lulus. Klaster interaktif kini sampai 016 tanpa restart. Belum terbukti dua sesi Clerk nyata; jangan mengakses akun pribadi. Supabase remote terakhir diketahui 014. `node tools/check-demo.mjs` menerima 404 pada health subdomain lama. Cloudflare menunjukkan deployment Wrangler 24 Desember 19:07 UTC, nol aplikasi Access. Jangan membuka workers.dev atau memasang data privat pada katalog. Belum ada persetujuan retensi, bukti ingest Sentry atau koneksi Hyperdrive nyata.
+
+Pemeriksaan lanjutan: `python3 tools/check_private.py` lulus untuk satu Hyperdrive sintetis, login runtime, cache nonaktif dan dry-run Worker tanpa rute. Supabase MCP: RLS 30/30, bucket privat kosong dan dua fungsi 016/019 belum ada. Sentry staging tujuh hari: tidak ada hasil. Belum ada deploy, push atau perubahan remote untuk M14.24.
+
 ### M14.23 · Verifikasi integrasi lokal F11–18
 
 Validasi pada klaster PostgreSQL sementara terpisah hingga 019. Perbaikan: constraint privasi menerima permintaan erase tanpa format, payload publikasi dan perubahan draf melalui cast text sebelum jsonb, AbortSignal formulir pengumuman, fixture JWT menjaga waktu penerbitan yang sedang diuji. `pnpm test:postgres` 15/15 termasuk uji HTTP pengumuman, restore dan rollback; `pnpm test` 83/83; typecheck dan lint lulus (18 peringatan). Build akun dengan tiga flag uji dan build demo lulus. Chromium sintetis: draf dan pencabutan akses 4/4 pada 320/1440, ruang kerja dan publikasi 8/8 pada 320. CI ditambah skenario F14. Dry-run tiga Worker dan pemeriksaan keamanan lokal lulus.

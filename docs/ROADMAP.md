@@ -87,3 +87,7 @@ Implementasi lokal permintaan, verifikasi ulang, tanda terima dan ekspor. Migras
 ## M14.22 · Alur perusahaan dan moderator
 
 Kode lokal F14 menghubungkan portal, layanan mitra, tinjauan kampus dan PostgreSQL 019. Tindakan internal tetap khusus pengujian. Migrasi 016–019, pengujian penerimaan F11–18 dan uji dua akun nyata masih menjadi prasyarat sebelum pilot. Aturan akademik, peran operator, retensi dan kebijakan persetujuan produksi menunggu keputusan kampus.
+
+## M14.24 · Bukti praproduksi
+
+Pemindai ClamAV lewat soket privat, verifikasi ulang JWT sintetis, perbaikan CI Playwright dan dry-run Hyperdrive lokal tersedia. Berikutnya: buktikan sesi Clerk pada akun uji terpisah, konektor pemindai dan koneksi database pada Worker terisolasi. Jangan membuka pilot hanya berdasarkan tes lokal. Lihat [status layanan](PRODUCTION-READINESS.md) dan [operasi](OPERATIONS.md).
