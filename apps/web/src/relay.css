@@ -508,6 +508,35 @@
 .relayRequirement {
   padding: 0 2px;
 }
+.relayShare {
+  margin: 14px 0;
+  padding: 12px;
+  border: 1px solid var(--relay-line);
+  border-radius: 14px;
+  font-size: 13px;
+}
+.relayShare summary {
+  cursor: pointer;
+  color: var(--relay-teal);
+  font-weight: 700;
+  padding: 6px 0;
+}
+.relayShare input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  margin: 6px 0 10px;
+  padding: 10px;
+  color: #16324c;
+  border: 1px solid #8396a3;
+  border-radius: 8px;
+  font-size: 16px;
+}
+.relayShare span {
+  display: block;
+  margin-top: 6px;
+}
 .relayCardActions {
   display: grid;
   gap: 12px;

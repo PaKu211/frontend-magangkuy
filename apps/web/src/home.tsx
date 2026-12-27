@@ -185,13 +185,13 @@ export default function Home({
               <ArrowRight aria-hidden="true" />
             </button>
           </div>
-          <a className="homeRelayCTA" href="/relay?lang=en">
+          <a className="homeRelayCTA" href="/relay">
             <span className="homeRelayMark" aria-hidden="true">
               R
             </span>
             <span className="homeRelayCopy">
-              <strong>Meet Relay</strong>
-              <small>Compare internships against your personal goals · English demo</small>
+              <strong>Coba Relay</strong>
+              <small>Bandingkan durasi lowongan contoh dengan targetmu</small>
             </span>
             <ArrowRight aria-hidden="true" />
           </a>

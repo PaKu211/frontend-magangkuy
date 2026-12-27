@@ -79,9 +79,35 @@ test("Relay has useful empty and retryable network-error states", async ({ page 
   );
 });
 
-test("Beranda has a discoverable Relay comparison CTA", async ({ page }) => {
+test("Beranda labels the sample roles in Indonesian", async ({ page }) => {
   await page.goto("/beranda");
-  await page.getByRole("link", { name: /Meet Relay/ }).click();
-  await expect(page).toHaveURL(/\/relay\?lang=en/);
-  await expect(page.getByRole("heading", { name: "Find an internship that fits." })).toBeVisible();
+  const link = page.getByRole("link", { name: /Coba Relay.*lowongan contoh/i });
+  await expect(link).toBeVisible();
+  await link.press("Enter");
+  await expect(page).toHaveURL(/\/relay$/);
+  await expect(page.getByRole("heading", { name: "Magang mana yang cocok?" })).toBeVisible();
+});
+
+test("Share a comparison without leaking private inputs", async ({ page }) => {
+  await page.goto("/relay?lang=en&weeks=99&extra=private#private");
+  await expect(page.getByLabel("Minimum duration")).toHaveValue("12");
+  await page.getByLabel("Minimum duration").selectOption("16");
+  await page.getByLabel("Search internships").fill("designer");
+  await page.locator(".fitSkills input").first().check();
+  await page.getByText("Share comparison", { exact: true }).press("Enter");
+  const field = page.getByLabel("Comparison link", { exact: true });
+  const url = new URL(await field.inputValue());
+  await page.evaluate(() => Object.defineProperty(navigator, "clipboard", { value: undefined }));
+  await page.getByRole("button", { name: "Copy link" }).press("Enter");
+  await expect(page.getByText("Select the link and copy it manually.")).toBeVisible();
+  expect(url.href).toBe(
+    `${new URL(page.url()).origin}/relay?job=a0000000-0000-4000-8000-000000000002&weeks=16&lang=en`,
+  );
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.goto(url.href);
+  await expect(page.getByText("Short by 4 weeks", { exact: true })).toBeVisible();
+  await expect(page.locator(".fitSkills input").first()).not.toBeChecked();
+  await expect(page.getByLabel("Search internships")).toHaveValue("");
+  await page.getByRole("link", { name: "Bahasa Indonesia" }).click();
+  await expect(page.getByText("Kurang 4 minggu", { exact: true })).toBeVisible();
 });

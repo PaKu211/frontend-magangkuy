@@ -1,12 +1,14 @@
 # Serah terima Magangkuy · 27 Desember 2026
 
+V4.2 · F03/F04: tombol Bagikan perbandingan membuat tautan dari posisi contoh, durasi dan bahasa. Jika penyalinan otomatis gagal, pilih teks tautan. Beranda membuka demo Indonesia. Rincian pengujian dan batas rilis ada di [panduan Relay](docs/RELAY-HANDOFF.md).
+
 V4.1 · F03/F04: `pnpm build` lalu `pnpm test:relay` menguji izin lintas origin (`localhost` → `127.0.0.1`) dengan graf asli dan model skrip, termasuk penolakan tanpa kontak. Ini bukan penerbit independen. Staging V4 `7d1b790` lulus pemeriksa resmi `--scripted-only` dan CI. Perubahan V4.1 terbatas pada Vite lokal, tes dan dokumentasi.
 
 V4 · F03/F04: `magangkuy_planner` membedakan nama jaringan dari rute `/relay` agar pemeriksa tidak membuka katalog `/`. Integrasi yang menyebut nama jaringan lama harus memperbarui referensinya. `relay_guide` dapat meminta `evidence_review` memeriksa informasi yang hilang atau bertentangan tanpa alat tambahan. Panel aktivitas menampilkan status panggilan terakhir, bukan bukti akurasi. Tiga jaringan pendamping tetap satu penerbit. Uji `tests/peers.e2e.ts` memakai respons skrip lokal, tanpa biaya. Uji resmi lokal `node conformance/check_site.mjs http://127.0.0.1:3000/relay --local-site --scripted-only --chrome <chromium>` lulus dari checkout penyelenggara. P2 belum diuji: hanya jalankan satu permintaan sintetis dengan kuota yang disetujui, tanpa pengulangan otomatis.
 
 Relay F03/F04: `tests/fit-relay.e2e.ts` menguji pencarian kata kunci Indonesia/Inggris (contoh `remote SQL`), keahlian lokal, checklist per posisi dan draf pertanyaan tanpa pengiriman. Pilihan tidak masuk ke `read_comparison`, hilang saat muat ulang. Tenggat kosong berarti belum diketahui, bukan kedaluwarsa. Tidak ada migrasi atau biaya model.
 
-**Mulai dari [serah terima Relay](docs/RELAY-HANDOFF.md)** untuk F03/F04/F07. Versi aplikasi `b2ad8fd` sudah di staging, CI lulus dan PR #24 belum di-merge. Hambatan: OAuth administratif Clerk MCP (`invalid_redirect_uri`), pengujian sesi, inferensi nyata dan pemeriksaan halaman resmi. Login aplikasi dan konektor admin berbeda. Belum submit Devpost.
+**Mulai dari [serah terima Relay](docs/RELAY-HANDOFF.md)** untuk F03/F04/F07. PR #24 belum di-merge. Pemeriksaan resmi staging dengan model skrip lulus. Pengujian sesi dan inferensi nyata belum selesai. Login aplikasi dan konektor admin berbeda. Belum submit Devpost.
 
 ADR Relay 2026-12-27: gunakan runtime browser referensi alih-alih agen server untuk interoperabilitas. `apps/web/public/relay-runtime` salinan utuh Apache-2.0 dari cognizant-ai-labs/agentic-web commit a5efcf59148eebb7f37a97874532f9f6d03637df, examples/guesthouse_agentified/runtime, dikecualikan dari format Biome. Aksi read_comparison hanya baca. Benchmark lokal tanpa permintaan LLM: 12 minggu vs target 12 dan 16, periksa status pembimbing tidak diketahui; batas biaya proyek nol, model pilihan pengguna dapat berbayar. Jangan gunakan data pribadi. Batalkan dengan mengembalikan perubahan branch, tanpa migrasi.
 

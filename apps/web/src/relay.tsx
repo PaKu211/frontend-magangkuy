@@ -159,6 +159,54 @@ function Assistant({ en }: { en: boolean }) {
     </section>
   );
 }
+const targets = [12, 16, 20, 24];
+
+function ComparisonLink({ id, minimum, en }: { id: string; minimum: number; en: boolean }) {
+  const url = new URL("/relay", location.origin);
+  url.searchParams.set("job", id);
+  url.searchParams.set("weeks", String(minimum));
+  if (en) url.searchParams.set("lang", "en");
+  const [result, setResult] = useState<"copied" | "manual" | null>(null);
+  return (
+    <details className="relayShare">
+      <summary>{en ? "Share comparison" : "Bagikan perbandingan"}</summary>
+      <p>
+        {en
+          ? "Only the sample role, target duration and language are shared. Your search and checklist stay private."
+          : "Tautan hanya memuat posisi contoh, target durasi, dan bahasa. Pencarian dan daftar persiapan tetap pribadi."}
+      </p>
+      <label>
+        {en ? "Comparison link" : "Tautan perbandingan"}
+        <input readOnly value={url.href} onFocus={(event) => event.currentTarget.select()} />
+      </label>
+      <button
+        type="button"
+        className="relaySecondary"
+        onClick={async () => {
+          try {
+            await navigator.clipboard.writeText(url.href);
+            setResult("copied");
+          } catch {
+            setResult("manual");
+          }
+        }}
+      >
+        {en ? "Copy link" : "Salin tautan"}
+      </button>
+      <span aria-live="polite">
+        {result === "copied"
+          ? en
+            ? "Link copied."
+            : "Tautan disalin."
+          : result === "manual"
+            ? en
+              ? "Select the link and copy it manually."
+              : "Pilih tautan dan salin secara manual."
+            : null}
+      </span>
+    </details>
+  );
+}
 function Position({ job, minimum, en }: { job: Job; minimum: number; en: boolean }) {
   const [confirm, setConfirm] = useState(false);
   const [saved, setSaved] = useState(() => readEntries().some((entry) => entry.id === job.id));
@@ -271,6 +319,7 @@ function Position({ job, minimum, en }: { job: Job; minimum: number; en: boolean
         <strong>{en ? "Role requirements" : "Persyaratan posisi"}</strong>
         <p>{en ? (english[job.title] ?? job.requirement) : job.requirement}</p>
       </div>
+      <ComparisonLink key={String(en)} id={job.id} minimum={minimum} en={en} />
       <div className="relayCardActions">
         <a
           className="relaySource"
@@ -344,7 +393,9 @@ export default function Relay() {
   const [id, setId] = useState(
     () => new URLSearchParams(location.search).get("job") ?? "a0000000-0000-4000-8000-000000000002",
   );
-  const [minimum, setMinimum] = useState(12);
+  const [minimum, setMinimum] = useState(
+    () => targets.find((weeks) => String(weeks) === params.get("weeks")) ?? 12,
+  );
   const [query, setQuery] = useState("");
   const [mode, setMode] = useState("");
   const [field, setField] = useState("");
@@ -458,7 +509,7 @@ export default function Relay() {
               value={minimum}
               onChange={(event) => setMinimum(Number(event.target.value))}
             >
-              {[12, 16, 20, 24].map((weeks) => (
+              {targets.map((weeks) => (
                 <option key={weeks} value={weeks}>
                   {weeks} {en ? "weeks" : "minggu"}
                 </option>
