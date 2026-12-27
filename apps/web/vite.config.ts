@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { type Connect, defineConfig, loadEnv } from "vite";
 import api from "../api/src/index";
+import staging from "../api/src/staging";
 import { requestLimit, responseBytes } from "./api-bridge";
 
 const env = loadEnv("development", import.meta.dirname, [
@@ -53,10 +54,11 @@ const bridge: Connect.NextHandleFunction = async (req, res, next) => {
       }
       chunks.push(chunk);
     }
-    const response = await api.request(
+    const relay = req.url.startsWith("/api/v1/relay/listings");
+    const response = await (relay ? staging : api).request(
       req.url,
       { method: req.method ?? "GET", headers, ...(size ? { body: Buffer.concat(chunks) } : {}) },
-      env,
+      relay ? { DEMO_SOURCE: "fixture", CATALOG_ENABLED: "false" } : env,
     );
     res.writeHead(response.status, Object.fromEntries(response.headers));
     res.end(await responseBytes(response));
@@ -67,6 +69,7 @@ const bridge: Connect.NextHandleFunction = async (req, res, next) => {
 const assetHeaders = Object.fromEntries(
   readFileSync(new URL("./public/_headers", import.meta.url), "utf8")
     .trim()
+    .replace(/\r?\n\r?\n[\s\S]*$/, "")
     .split("\n")
     .slice(1)
     .map((line) => {

@@ -18,6 +18,7 @@
   padding: clamp(24px, 4vw, 44px);
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   justify-content: center;
   background:
     radial-gradient(ellipse at 0% 0%, rgb(216 255 255 / 46%), transparent 26rem), var(--mk-surface);
@@ -50,6 +51,57 @@
   flex-wrap: wrap;
   gap: 10px;
   margin-top: 22px;
+}
+.homeRelayCTA {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: min(100%, 430px);
+  margin-top: 22px;
+  padding: 12px 14px;
+  border: 1px solid #cfe4e1;
+  border-radius: 13px;
+  background: linear-gradient(110deg, #f2f9f7, #f7fbfa);
+  color: var(--mk-ink);
+  text-decoration: none;
+  transition:
+    border-color var(--mk-motion),
+    transform var(--mk-motion);
+}
+.homeRelayCTA:hover {
+  border-color: var(--mk-teal);
+  text-decoration: none;
+  transform: translateY(-1px);
+}
+.homeRelayCopy {
+  display: grid;
+  flex: 1;
+  gap: 3px;
+}
+.homeRelayCTA strong {
+  color: var(--mk-pressed);
+  font-size: 0.87rem;
+}
+.homeRelayCTA small {
+  color: var(--mk-muted);
+  font-size: 0.72rem;
+  line-height: 1.45;
+}
+.homeRelayCTA > svg {
+  width: 17px;
+  color: var(--mk-brand);
+}
+.homeRelayMark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  background: linear-gradient(140deg, var(--mk-pressed), var(--mk-teal));
+  color: #fff;
+  font-size: 18px;
+  font-weight: 800;
 }
 .homeHeroMedia {
   position: relative;

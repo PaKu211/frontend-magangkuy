@@ -1,5 +1,7 @@
 # Kontrak HTTP v1
 
+Pada staging saja, `GET /api/v1/relay/listings` dan `GET /api/v1/relay/listings/:id` memakai kontrak katalog untuk data contoh tetap, `persistent: false`, tanpa akses akun. Batas query seperti katalog (422 bila tidak valid), tulis ditolak (405). Bukan cadangan saat Supabase gagal.
+
 Prefix /api/v1. JSON UTF-8, UUID, RFC 3339 dengan offset. Kecuali GET publik, kirim Authorization Bearer sesi Clerk. Server menetapkan aktor. Reject field asing. Cursor opaque, limit default 20 maksimum 50. Daftar mengembalikan items dan nextCursor nullable. Detail mengembalikan data dan version. Gunakan ETag versi kuat pada resource berversi. PATCH dan transisi mensyaratkan If-Match. POST pembentuk resource mensyaratkan Idempotency-Key acak unik per aksi. Replay identik mengembalikan hasil semula setelah cek ulang izin. Isi berbeda pada key sama menghasilkan 409.
 
 | ID | Operasi relatif | Masukan → hasil |

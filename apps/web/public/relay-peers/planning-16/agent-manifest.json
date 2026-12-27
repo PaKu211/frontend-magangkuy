@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "brand": "Magangkuy Relay — Personal planning (16-week preference)",
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": []
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "theme": {
+    "primary": "#055884"
+  },
+  "networks": [
+    {
+      "name": "planning_16",
+      "front_man": "planning_16",
+      "hocon": "./planning_16.network.json",
+      "description": "Compare a personal 16-week duration preference against a paid role, without claiming academic rules.",
+      "sample_queries": ["Does this role fit my personal 16-week target?"]
+    }
+  ],
+  "allowed_peers": []
+}

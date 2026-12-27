@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "brand": "Magangkuy Relay — Employer evidence coach",
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": []
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "theme": {
+    "primary": "#055884"
+  },
+  "networks": [
+    {
+      "name": "employer_evidence",
+      "front_man": "employer_evidence",
+      "hocon": "./employer_evidence.network.json",
+      "description": "Help identify duration and supervision evidence to confirm directly with an employer.",
+      "sample_queries": ["What should I ask the employer about supervision?"]
+    }
+  ],
+  "allowed_peers": []
+}

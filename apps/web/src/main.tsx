@@ -49,6 +49,7 @@ import {
 } from "./panels";
 import "./style.css";
 import "./tracker.css";
+import "./catalog-relay.css";
 
 const Relay = lazy(() => import("./relay"));
 const Account = lazy(() => import("./account"));
@@ -583,6 +584,19 @@ function App() {
               </button>
             )}
           </div>
+          {!collection && (
+            <aside className="catalogRelay" aria-label="Magangkuy Relay">
+              <div>
+                <strong>Target durasi magangmu sudah jelas?</strong>
+                <p>
+                  Cek selisih durasi dan siapkan pertanyaan untuk perekrut dengan lowongan contoh.
+                </p>
+              </div>
+              <a href="/relay">
+                Buka Relay <ArrowRight aria-hidden="true" />
+              </a>
+            </aside>
+          )}
           <div className="heading">
             <h2 aria-live="polite">
               {status === "ready"
@@ -767,7 +781,11 @@ function App() {
                   <button
                     type="button"
                     onClick={() =>
-                      q || filters.length ? params(new URLSearchParams()) : go("/jelajah")
+                      q
+                        ? change("q", "")
+                        : filters.length
+                          ? params(new URLSearchParams())
+                          : go("/jelajah")
                     }
                   >
                     {q ? "Hapus pencarian" : filters.length ? "Hapus filter" : "Jelajahi lowongan"}
@@ -934,7 +952,7 @@ if (sendUiEvent) {
     if (remaining-- > 0) void sendUiEvent("ui_rejection");
   });
 }
-if (import.meta.env.MODE === "demo") {
+if (import.meta.env.MODE === "demo" && !["/relay", "/relay/"].includes(location.pathname)) {
   const banner = document.createElement("aside");
   banner.className = "demoBanner";
   banner.textContent = "Demo akademik · Gunakan data fiktif. ";

@@ -5,11 +5,10 @@
       "name": "relay",
       "front_man": "relay_guide",
       "hocon": "./relay.network.json",
-      "description": "Compare paid internships against a personal duration target and identify missing evidence. No academic approval or applications.",
+      "description": "Personal internship planning and employer evidence coaching; not academic rules.",
       "sample_queries": [
-        "What remote internships are paid?",
-        "Does the selected role meet my duration target?",
-        "What should I ask the employer?"
+        "Compare personal 12 and 16 week targets",
+        "What evidence should I ask an employer to provide?"
       ]
     }
   ],
@@ -18,7 +17,7 @@
     "mock": false,
     "byok_router": "https://api.otari.ai/api/v1"
   },
-  "allowed_peers": [],
+  "allowed_peers": ["http://127.0.0.1:3000"],
   "peer_policy": {
     "mode": "closed",
     "deny_origins": []

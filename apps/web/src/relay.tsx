@@ -3,153 +3,301 @@ import { useEffect, useState } from "react";
 import { readEntries, temporary, track } from "./tab-store";
 import "./relay.css";
 
-function valid(j: Job) {
-  return (
-    j &&
-    !j.live &&
-    typeof j.id === "string" &&
-    /^[a-f0-9-]{36}$/i.test(j.id) &&
-    [j.title, j.company, j.mode, j.city, j.requirement].every(
-      (v) => typeof v === "string" && v.length < 2000,
-    ) &&
-    Number.isInteger(j.logo) &&
-    typeof j.pay === "number" &&
-    j.pay > 0 &&
-    (j.durationWeeks === null || (Number.isSafeInteger(j.durationWeeks) && j.durationWeeks > 0)) &&
-    (j.deadline === null || typeof j.deadline === "string")
+const catalogPath = import.meta.env.MODE === "demo" ? "/api/v1/relay/listings" : "/api/v1/listings";
+const english: Record<string, string> = {
+  Teknologi: "Technology",
+  Desain: "Design",
+  Pemasaran: "Marketing",
+  Produk: "Product",
+  Keuangan: "Finance",
+  Operasional: "Operations",
+  "Frontend Developer": "Include a React project that we can review.",
+  "Product Designer": "Attach one case study explaining your design decisions.",
+  "Data Analyst": "Write SQL queries with JOIN and explain the results.",
+  "Backend Developer": "Know the basics of HTTP and relational databases.",
+  "Social Media Specialist": "Bring two original content samples.",
+  "Mobile Developer": "Have experience building a simple Flutter app.",
+  "Data Engineer": "Be comfortable processing CSV files in Python.",
+  "Graphic Designer": "Submit three examples of illustration or layout work.",
+  "Digital Marketing": "Read traffic reports and summarize the findings.",
+  "Product Manager Intern": "Show an interest in user research and cross-team communication.",
+  "Cloud Infrastructure Intern": "Understand Linux, Git and networking basics.",
+  "Business Intelligence Intern": "Work with large tables and prepare visual summaries.",
+  "Finance & Accounting Intern": "Pay close attention to numbers and understand basic accounting.",
+  "People Operations Intern": "Keep records organized and communicate warmly with candidates.",
+  "Motion Graphic Designer": "Include a showreel link or two short animation samples.",
+  "QA Engineer": "Know JavaScript and the basics of application testing.",
+};
+
+function valid(job: Job) {
+  return Boolean(
+    job &&
+      typeof job.id === "string" &&
+      /^[a-f0-9-]{36}$/i.test(job.id) &&
+      !job.live &&
+      [job.title, job.company, job.mode, job.city, job.requirement, job.field].every(
+        (value) => typeof value === "string" && value.length < 2000,
+      ) &&
+      Number.isInteger(job.logo) &&
+      typeof job.pay === "number" &&
+      job.pay > 0 &&
+      (job.durationWeeks === null ||
+        (Number.isSafeInteger(job.durationWeeks) && job.durationWeeks > 0)) &&
+      (job.deadline === null || typeof job.deadline === "string"),
   );
 }
-function Assistant() {
+function Assistant({ en }: { en: boolean }) {
   const [failed, setFailed] = useState(false);
   useEffect(() => {
-    const url = new URL("/relay-runtime/index.js", location.origin).href;
-    import(/* @vite-ignore */ url)
+    let active = true;
+    import(/* @vite-ignore */ new URL("/relay-runtime/index.js", location.origin).href)
       .then(({ boot }) =>
         boot("#agent-app", {
-          originUrl: location.origin + "/",
-          sandboxWorkerUrl: location.origin + "/relay-runtime/sandbox-worker.js",
+          originUrl: `${location.origin}/`,
+          sandboxWorkerUrl: `${location.origin}/relay-runtime/sandbox-worker.js`,
         }),
       )
-      .then(() =>
-        document.querySelector("#ns-input")?.setAttribute("aria-label", "Pertanyaan untuk Relay"),
-      )
-      .catch(() => setFailed(true));
+      .then(() => document.querySelector("#ns-input")?.setAttribute("aria-label", "Relay"))
+      .catch(() => {
+        if (active) setFailed(true);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
   return (
-    <section className="relayCard">
-      <h2>Asisten Relay</h2>
-      <p>
-        Opsional · Pesan dan ringkasan lowongan dapat dikirim ke penyedia AI pilihanmu dan dikenakan
-        biaya. Gunakan data contoh saja. Asisten tidak bisa mengirim lamaran.
-      </p>
-      {failed && (
-        <p role="alert">Asisten tidak tersedia. Perbandingan manual tetap bisa digunakan.</p>
-      )}
-      <div id="agent-app">
-        <div data-ns-slot="header" />
-        <div data-ns-slot="agents" />
-        <details>
-          <summary>AI model settings</summary>
-          <div data-ns-slot="settings" />
-        </details>
-        <div data-ns-slot="chat" />
-      </div>
+    <section className="relayCard relayAssistant">
+      <details open>
+        <summary>✳ {en ? "Relay assistant · optional" : "Asisten Relay · opsional"}</summary>
+        <p className="relayNote">
+          {en
+            ? "AI can send your question and a role summary to your provider and incur costs. Use sample data only; no applications are submitted."
+            : "Asisten AI dapat mengirim pertanyaan dan ringkasan posisi ke penyedia pilihanmu serta menimbulkan biaya. Gunakan data contoh saja; asisten tidak mengirim lamaran."}
+        </p>
+        {failed && (
+          <p role="status" className="relayError">
+            {en
+              ? "Assistant unavailable; manual comparison still works."
+              : "Asisten tidak tersedia; perbandingan manual tetap berfungsi."}
+          </p>
+        )}
+        <div id="agent-app">
+          <div data-ns-slot="header" />
+          <div data-ns-slot="agents" />
+          <details>
+            <summary>{en ? "AI model settings" : "Pengaturan model AI"}</summary>
+            <div data-ns-slot="settings" />
+          </details>
+          <div data-ns-slot="chat" />
+        </div>
+      </details>
     </section>
   );
 }
-function Position({ job, minimum }: { job: Job; minimum: number }) {
+function Position({ job, minimum, en }: { job: Job; minimum: number; en: boolean }) {
   const [confirm, setConfirm] = useState(false);
-  const [saved, setSaved] = useState(() => readEntries().some((e) => e.id === job.id));
+  const [saved, setSaved] = useState(() => readEntries().some((entry) => entry.id === job.id));
   const [error, setError] = useState(false);
-  const weeks = job.durationWeeks;
-  const gap = weeks === null ? null : minimum - weeks;
+  const gap = job.durationWeeks === null ? null : minimum - job.durationWeeks;
   return (
-    <section className="relayCard">
-      <small>
-        {job.company} · {job.city} · {job.mode}
-      </small>
-      <h2>{job.title}</h2>
-      <p>
-        Rp {job.pay?.toLocaleString("id-ID")} ·{" "}
-        {weeks === null ? "Durasi tidak diketahui" : `${weeks} minggu`}
-      </p>
-      <div className="relayResult" aria-live="polite">
+    <section className="relayCard relayComparison">
+      <div className="relayCompany">
+        <span className="relayLogo" aria-hidden="true">
+          {job.company[0]}
+        </span>
+        <div>
+          <span className="relayEyebrow">
+            {job.company} · {job.city} · {job.mode}
+          </span>
+          <h2>{job.title}</h2>
+        </div>
+      </div>
+      <div className="relayEvidenceHead">
+        <div>
+          <span className="relayEyebrow">{en ? "Your personal target" : "Target pribadimu"}</span>
+          <h3>
+            {en
+              ? "Compare public evidence with your chosen target"
+              : "Bandingkan bukti publik dengan target pilihanmu"}
+          </h3>
+        </div>
+        <span className="relayTargetChip">
+          {minimum} {en ? "weeks" : "minggu"}
+        </span>
+      </div>
+      <div className="relayFacts">
+        <div className="relayFact">
+          <span>{en ? "Sample compensation" : "Kompensasi contoh"}</span>
+          <strong>
+            Rp {job.pay?.toLocaleString(en ? "en-US" : "id-ID")}{" "}
+            <small>{en ? "/ month" : "/ bulan"}</small>
+          </strong>
+        </div>
+        <div className="relayFact">
+          <span>{en ? "Listed duration" : "Durasi lowongan"}</span>
+          <strong>
+            {job.durationWeeks === null
+              ? en
+                ? "Not listed"
+                : "Tidak dicantumkan"
+              : `${job.durationWeeks} ${en ? "weeks" : "minggu"}`}
+          </strong>
+        </div>
+        <div className="relayFact">
+          <span>{en ? "Deadline" : "Batas pendaftaran"}</span>
+          <strong>
+            {job.deadline
+              ? new Date(`${job.deadline}T12:00:00Z`).toLocaleDateString(en ? "en-US" : "id-ID", {
+                  day: "numeric",
+                  month: "short",
+                  timeZone: "UTC",
+                })
+              : en
+                ? "Not listed"
+                : "Tidak dicantumkan"}
+          </strong>
+        </div>
+      </div>
+      <div
+        className={`relayResult ${gap !== null && gap > 0 ? "relayResult--short" : ""}`}
+        aria-live="polite"
+      >
+        <span className="relayEyebrow">{en ? "Your target" : "Target pribadimu"}</span>
         <strong>
-          {gap === null
-            ? "Perlu konfirmasi durasi"
-            : gap > 0
-              ? `Kurang ${gap} minggu`
-              : "Durasi memenuhi batas"}
+          <span className="relayResultText">
+            {gap === null
+              ? en
+                ? "Duration not listed"
+                : "Durasi tidak dicantumkan"
+              : gap > 0
+                ? en
+                  ? `Short by ${gap} weeks`
+                  : `Kurang ${gap} minggu`
+                : en
+                  ? "Duration meets your target"
+                  : "Durasi memenuhi targetmu"}
+          </span>
         </strong>
         <p>
-          {weeks ?? "?"} minggu ditawarkan · minimum {minimum} minggu pilihanmu
+          {job.durationWeeks ?? "?"} / {minimum} {en ? "weeks" : "minggu"}
         </p>
         <progress
-          value={Math.min(weeks ?? 0, minimum)}
+          value={Math.min(job.durationWeeks ?? 0, minimum)}
           max={minimum}
-          aria-label="Durasi terhadap target"
+          aria-label={en ? "Duration against personal target" : "Durasi terhadap target pribadi"}
         />
       </div>
-      <h3>Pembimbing belum dikonfirmasi</h3>
-      <p>
-        Contoh pertanyaan: “Apakah posisi {job.title} menyediakan pembimbing industri
-        {weeks === null ? " dan berapa lama durasinya" : ""}?”
-      </p>
-      <p>
-        <b>Siapkan:</b> {job.requirement}
-      </p>
-      <a href={`/lowongan/${job.id}`}>Lihat sumber lowongan →</a>
-      {saved ? (
-        <p role="status">
-          Sudah tercatat.{" "}
-          {temporary() ? (
-            "Hanya di memori halaman."
-          ) : (
-            <a href={`/lamaran/${job.id}`}>Buka catatan</a>
-          )}
-        </p>
-      ) : confirm ? (
+      <div className="relayVerify">
+        <span className="relayVerifyIcon" aria-hidden="true">
+          ?
+        </span>
         <div>
-          <p>Catat sebagai Persiapan? Tidak ada yang dikirim ke perusahaan.</p>
-          <button
-            type="button"
-            onClick={() => {
-              try {
-                track(job);
-                setSaved(true);
-              } catch {
-                setError(true);
-              }
-            }}
-          >
-            Ya, catat di tab ini
-          </button>{" "}
-          <button type="button" onClick={() => setConfirm(false)}>
-            Batal
-          </button>
+          <strong>
+            {en ? "Industry supervision unconfirmed" : "Pembimbing belum dikonfirmasi"}
+          </strong>
+          <p>
+            {en
+              ? "Ask the employer directly about placement length and supervision."
+              : "Tanyakan langsung kepada perusahaan tentang durasi dan pembimbing."}
+          </p>
         </div>
-      ) : (
-        <button type="button" onClick={() => setConfirm(true)}>
-          Catat persiapan
-        </button>
-      )}
-      {error && <p role="alert">Gagal menyimpan. Periksa penyimpanan tab.</p>}
+      </div>
+      <div className="relayRequirement">
+        <strong>{en ? "Role requirements" : "Persyaratan posisi"}</strong>
+        <p>{en ? (english[job.title] ?? job.requirement) : job.requirement}</p>
+      </div>
+      <div className="relayCardActions">
+        <a
+          className="relaySource"
+          href={`${catalogPath}/${job.id}`}
+          target="_blank"
+          rel="noreferrer"
+        >
+          {en ? "View listing source" : "Lihat sumber lowongan"} ↗
+        </a>
+        {saved ? (
+          <p role="status">
+            <strong>✓ {en ? "Preparation recorded." : "Persiapan tercatat."}</strong>
+            <br />
+            <span>
+              {temporary() ? (en ? "Kept in page memory only." : "Hanya di memori halaman.") : ""}
+            </span>{" "}
+            {!temporary() && (
+              <a href={`/lamaran/${job.id}`}>
+                {en ? "Open application note" : "Buka catatan lamaran"}
+              </a>
+            )}
+          </p>
+        ) : confirm ? (
+          <div className="relayConfirm">
+            <p>
+              {en
+                ? "Record as Preparing? Nothing will be sent to the employer."
+                : "Catat sebagai Persiapan? Tidak ada yang dikirim ke perusahaan."}
+            </p>
+            <div>
+              <button
+                type="button"
+                className="relayPrimary"
+                onClick={() => {
+                  try {
+                    track(job);
+                    setSaved(true);
+                  } catch {
+                    setError(true);
+                  }
+                }}
+              >
+                {en ? "Yes, track in this tab" : "Ya, catat di tab ini"}
+              </button>
+              <button type="button" className="relaySecondary" onClick={() => setConfirm(false)}>
+                {en ? "Cancel" : "Batal"}
+              </button>
+            </div>
+            {error && (
+              <p role="alert" className="relayError">
+                {en
+                  ? "Could not save. Check tab storage."
+                  : "Tidak dapat menyimpan. Periksa penyimpanan tab."}
+              </p>
+            )}
+          </div>
+        ) : (
+          <button type="button" className="relayPrimary" onClick={() => setConfirm(true)}>
+            {en ? "Track preparation" : "Catat persiapan"} →
+          </button>
+        )}
+      </div>
     </section>
   );
 }
 export default function Relay() {
+  const params = new URLSearchParams(location.search);
+  const [en, setEn] = useState(() => params.get("lang") === "en");
   const [jobs, setJobs] = useState<Job[] | null>(null);
   const [failed, setFailed] = useState(false);
-  const [remote, setRemote] = useState(true);
-  const [id, setId] = useState("");
+  const [id, setId] = useState(
+    () => new URLSearchParams(location.search).get("job") ?? "a0000000-0000-4000-8000-000000000002",
+  );
   const [minimum, setMinimum] = useState(12);
+  const [query, setQuery] = useState("");
+  const [mode, setMode] = useState("");
+  const [field, setField] = useState("");
   useEffect(() => {
+    document.documentElement.lang = en ? "en" : "id";
     document.title = "Relay · Magangkuy";
-    const ctl = new AbortController();
-    fetch("/api/v1/listings?payType=paid&limit=50", { signal: ctl.signal, credentials: "omit" })
-      .then(async (r) => {
-        if (!r.ok) throw Error();
-        const data = await r.json();
+  }, [en]);
+  const [attempt, retry] = useState(0);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: retry the same endpoint on demand
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch(`${catalogPath}?payType=paid&limit=50`, {
+      signal: controller.signal,
+      credentials: "omit",
+    })
+      .then(async (response) => {
+        if (!response.ok) throw Error();
+        const data = await response.json();
         if (
           data.persistent !== false ||
           data.asOf !== exampleDate ||
@@ -157,88 +305,250 @@ export default function Relay() {
           !data.items.every(valid)
         )
           throw Error();
-        setJobs(data.items.filter((j: Job) => (days(j) ?? -1) >= 0));
+        setJobs(data.items.filter((job: Job) => (days(job) ?? -1) >= 0));
       })
       .catch(() => {
-        if (!ctl.signal.aborted) setFailed(true);
+        if (!controller.signal.aborted) setFailed(true);
       });
-    return () => ctl.abort();
-  }, []);
-  const options = jobs?.filter((j) => !remote || j.mode === "Remote") ?? [];
-  const job = options.find((j) => j.id === id) ?? options[0];
+    return () => controller.abort();
+  }, [attempt]);
+  const available = jobs ?? [];
+  const matches = available.filter(
+    (job) =>
+      (!mode || job.mode === mode) &&
+      (!field || job.field === field) &&
+      `${job.title} ${job.company} ${job.city} ${job.requirement} ${job.field ?? ""}`
+        .toLowerCase()
+        .includes(query.trim().toLowerCase()),
+  );
+  const options = matches;
+  const job = options.find((item) => item.id === id) ?? options[0];
+  const modes = [...new Set(available.map((item) => item.mode))].sort();
+  const fields = [
+    ...new Set(available.map((item) => item.field).filter(Boolean)),
+  ].sort() as string[];
+  const toggleLanguage = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    event.preventDefault();
+    const next = !en;
+    setEn(next);
+    const url = new URL(location.href);
+    if (next) url.searchParams.set("lang", "en");
+    else url.searchParams.delete("lang");
+    history.replaceState({}, "", url);
+  };
+  const title = en ? "Find an internship that fits." : "Magang mana yang cocok?";
   return (
     <main className="relay">
-      <a href="/jelajah">← Magangkuy</a>
-      <header>
-        <small>RELAY / DEMO · 21 DES 2026</small>
-        <h1>Magang mana yang cocok?</h1>
-        <p>Bandingkan posisi berbayar dengan targetmu. Data contoh, bukan keputusan akademik.</p>
+      <nav className="relayTopbar">
+        <a className="relayBack" href="/jelajah">
+          ← Magangkuy
+        </a>
+        <a
+          className="relayLanguage"
+          href={en ? "/relay" : "/relay?lang=en"}
+          onClick={toggleLanguage}
+        >
+          文 {en ? "Bahasa Indonesia" : "English"}
+        </a>
+      </nav>
+      <header className="relayHero">
+        <div className="relayHeroCopy">
+          <span className="relayBadge">
+            <span className="relayPulse" />
+            {en ? "RELAY · SAMPLE SPACE" : "RELAY · RUANG COBA"}
+          </span>
+          <h1>{title}</h1>
+          <small>
+            {en ? "Simulation date: 21 December 2026" : "Tanggal simulasi: 21 Desember 2026"}
+          </small>
+          <p className="relayLead">
+            {en
+              ? "Discover paid roles that line up with your personal goals."
+              : "Temukan posisi berbayar yang sejalan dengan target pribadimu."}
+          </p>
+          <p className="relayDisclosure">
+            {en
+              ? "Compare your target with sample data—not academic decisions or verified campus policies."
+              : "Bandingkan target pribadimu dengan data contoh—bukan keputusan akademik atau aturan kampus."}
+          </p>
+        </div>
+        <div className="relayHeroMark" aria-hidden="true">
+          <span>R</span>
+          <i />
+          <i />
+          <i />
+        </div>
       </header>
-      <div className="relayGrid">
-        <section className="relayCard">
-          <h2>Target pribadi</h2>
-          <label>
-            Batas minimum
-            <select value={minimum} onChange={(e) => setMinimum(Number(e.target.value))}>
-              {[12, 16, 20, 24].map((n) => (
-                <option value={n} key={n}>
-                  {n} minggu
+      <div className="relayWorkspace">
+        <aside className="relayCard relayFilters">
+          <span className="relayEyebrow">01 / {en ? "YOUR CRITERIA" : "KRITERIA PILIHANMU"}</span>
+          <h2>{en ? "Your personal target" : "Target pribadimu"}</h2>
+          <p className="relayNote">
+            {en
+              ? "Set your own goal—not a campus requirement."
+              : "Pilih targetmu sendiri—bukan aturan kampus."}
+          </p>
+          <label className="relayControlLabel">
+            {en ? "Minimum duration" : "Durasi minimum"}
+            <select
+              aria-label={en ? "Minimum duration" : "Batas minimum"}
+              value={minimum}
+              onChange={(event) => setMinimum(Number(event.target.value))}
+            >
+              {[12, 16, 20, 24].map((weeks) => (
+                <option key={weeks} value={weeks}>
+                  {weeks} {en ? "weeks" : "minggu"}
                 </option>
               ))}
             </select>
           </label>
-          <label>
+          <label className="relayControlLabel">
+            {en ? "Search internships" : "Cari posisi"}
             <input
-              type="checkbox"
-              checked={remote}
-              onChange={(e) => {
-                setRemote(e.target.checked);
-                setId("");
-              }}
-            />{" "}
-            Hanya remote
+              type="search"
+              aria-label={en ? "Search internships" : "Cari posisi contoh"}
+              placeholder={en ? "Role, company, city…" : "Peran, perusahaan, kota…"}
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+            />
           </label>
-          {failed ? (
-            <p role="alert">
-              Katalog contoh tidak tersedia. <a href="/relay">Coba lagi</a>
-            </p>
-          ) : !jobs ? (
-            <p role="status">Memuat…</p>
-          ) : (
-            <>
-              <small>{options.length} POSISI TERBUKA</small>
-              {options.map((j) => (
-                <button
-                  key={j.id}
-                  type="button"
-                  aria-pressed={job === j}
-                  onClick={() => setId(j.id)}
-                >
-                  {j.title} · {j.durationWeeks ?? "?"} minggu
-                </button>
+          <label className="relayControlLabel">
+            {en ? "Work style" : "Pola kerja"}
+            <select
+              aria-label={en ? "Work style" : "Pola kerja"}
+              value={mode}
+              onChange={(event) => setMode(event.target.value)}
+            >
+              <option value="">{en ? "Any work style" : "Semua pola"}</option>
+              {modes.map((value) => (
+                <option key={value} value={value}>
+                  {value}
+                </option>
               ))}
-            </>
+            </select>
+          </label>
+          <label className="relayControlLabel">
+            {en ? "Field" : "Bidang"}
+            <select
+              aria-label={en ? "Field" : "Bidang"}
+              value={field}
+              onChange={(event) => setField(event.target.value)}
+            >
+              <option value="">{en ? "All fields" : "Semua bidang"}</option>
+              {fields.map((value) => (
+                <option key={value} value={value}>
+                  {en ? (english[value] ?? value) : value}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className="relayPaidNote">
+            <span aria-hidden="true">✓</span>
+            {en ? "Paid sample roles only." : "Hanya posisi contoh dengan kompensasi."}
+          </div>
+          <div className="relayListHeading">
+            <h3>{en ? "Sample internships" : "Posisi contoh"}</h3>
+            {jobs && <span className="relayCount">{matches.length}</span>}
+          </div>
+          {failed ? (
+            <div className="relayEmpty" role="alert">
+              <p>
+                {en
+                  ? "The sample catalog is unavailable right now."
+                  : "Katalog contoh sedang tidak tersedia."}
+              </p>
+              <button
+                type="button"
+                className="relaySecondary"
+                onClick={() => {
+                  setFailed(false);
+                  retry((n) => n + 1);
+                }}
+              >
+                {en ? "Retry" : "Coba lagi"} ↻
+              </button>
+            </div>
+          ) : !jobs ? (
+            <p role="status" className="relayLoading">
+              <span className="relaySpinner" />
+              {en ? "Loading sample roles…" : "Memuat katalog contoh…"}
+            </p>
+          ) : matches.length === 0 ? (
+            <p role="status" className="relayEmpty">
+              {en
+                ? "No roles match these filters. Broaden your search to explore."
+                : "Tidak ada posisi yang cocok. Ubah pencarian atau filter."}
+            </p>
+          ) : (
+            <ul
+              className="relayOptionList"
+              aria-label={en ? "Select a role" : "Pilih posisi contoh"}
+            >
+              {options.map((item) => (
+                <li key={item.id}>
+                  <button
+                    type="button"
+                    className="relayOption"
+                    aria-pressed={job?.id === item.id}
+                    onClick={() => setId(item.id)}
+                  >
+                    <span className="relayOptionLogo" aria-hidden="true">
+                      {item.company[0]}
+                    </span>
+                    <span className="relayOptionCopy">
+                      <strong>{item.title}</strong>
+                      <small>
+                        {item.company} · {item.city}
+                      </small>
+                    </span>
+                    <span className="relayOptionWeeks">
+                      {item.durationWeeks ?? "?"}
+                      <small>{en ? "weeks" : "minggu"}</small>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
           )}
-        </section>
-        {job && <Position key={`${job.id}:${minimum}`} job={job} minimum={minimum} />}
+        </aside>
+        <div className="relayDetailColumn">
+          {job && jobs && (
+            <Position key={`${job.id}:${minimum}`} job={job} minimum={minimum} en={en} />
+          )}
+          <div className="relayFootnote">
+            <span aria-hidden="true">i</span>
+            {en
+              ? "Sample roles are not endorsements. Verify requirements with your institution and the employer."
+              : "Posisi contoh bukan rekomendasi. Verifikasi persyaratan dengan kampus dan perusahaan."}
+          </div>
+        </div>
       </div>
       {job && (
         <span hidden id="relay-evidence">
           {JSON.stringify({
             simulationDate: exampleDate,
+            selectedId: job.id,
+            selectedWeeks: job.durationWeeks,
             minimumWeeks: minimum,
             selected: job.title,
             supervision: "unknown",
-            paidOptions: options.map(({ title, company, mode, durationWeeks }) => ({
-              title,
-              company,
-              mode,
-              durationWeeks,
-            })),
+            paidOptions: options
+              .filter((item) => typeof item.pay === "number" && item.pay > 0)
+              .map(({ id: roleId, title: roleTitle, company, mode, durationWeeks }) => ({
+                id: roleId,
+                title: roleTitle,
+                company,
+                mode,
+                durationWeeks,
+              })),
           })}
         </span>
       )}
-      <Assistant />
+      <Assistant en={en} />
+      <footer>
+        <a href="/agent-manifest.json">Agent manifest</a> ·{" "}
+        <a href="/relay.network.json">Network JSON</a> · <a href="/links.json">Peer links</a>
+      </footer>
     </main>
   );
 }

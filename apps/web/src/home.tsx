@@ -185,6 +185,16 @@ export default function Home({
               <ArrowRight aria-hidden="true" />
             </button>
           </div>
+          <a className="homeRelayCTA" href="/relay?lang=en">
+            <span className="homeRelayMark" aria-hidden="true">
+              R
+            </span>
+            <span className="homeRelayCopy">
+              <strong>Meet Relay</strong>
+              <small>Compare internships against your personal goals · English demo</small>
+            </span>
+            <ArrowRight aria-hidden="true" />
+          </a>
         </div>
         <div className="homeHeroMedia" aria-hidden="true">
           <img src="/hero-campus.jpg" alt="" referrerPolicy="no-referrer" />

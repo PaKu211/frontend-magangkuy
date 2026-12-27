@@ -1,6 +1,10 @@
 {
   "version": 1,
   "networks": {
-    "relay": {}
+    "relay": {
+      "http://127.0.0.1:3000/relay-peers/planning-12/planning_12": "http://127.0.0.1:3000/relay-peers/planning-12/planning_12",
+      "http://127.0.0.1:3000/relay-peers/planning-16/planning_16": "http://127.0.0.1:3000/relay-peers/planning-16/planning_16",
+      "http://127.0.0.1:3000/relay-peers/employer-evidence/employer_evidence": "http://127.0.0.1:3000/relay-peers/employer-evidence/employer_evidence"
+    }
   }
 }
