@@ -17,6 +17,14 @@ const env = loadEnv("development", import.meta.dirname, [
   "VITE_PERSONAL_WORKSPACE_ENABLED",
 ]);
 const bridge: Connect.NextHandleFunction = async (req, res, next) => {
+  if (
+    ["/agent-manifest.json", "/relay.network.json", "/links.json"].includes(
+      req.url?.split("?")[0] ?? "",
+    )
+  ) {
+    res.setHeader("Access-Control-Allow-Origin", "*");
+    res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
+  }
   if (!req.url?.startsWith("/api/")) return next();
   try {
     const headers = new Headers();

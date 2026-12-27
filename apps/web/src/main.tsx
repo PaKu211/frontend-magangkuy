@@ -50,6 +50,7 @@ import {
 import "./style.css";
 import "./tracker.css";
 
+const Relay = lazy(() => import("./relay"));
 const Account = lazy(() => import("./account"));
 const Campus = lazy(() => import("./campus"));
 const Publishing = lazy(() => import("./publishing"));
@@ -959,6 +960,10 @@ if (root) {
         }
       >
         <LoginPage />
+      </Suspense>
+    ) : ["/relay", "/relay/"].includes(location.pathname) ? (
+      <Suspense fallback={<p role="status">Memuat Relay…</p>}>
+        <Relay />
       </Suspense>
     ) : location.pathname === "/portal" ? (
       <Suspense fallback={<p role="status">Memuat portal akun…</p>}>
