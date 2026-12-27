@@ -44,6 +44,17 @@ before publication. The read-only peers have no page actions and require no popu
 Provider inference runs in the visitor's browser on the caller's
 selected model/router; the peer host receives public asset GETs, not the visitor key.
 
+## Cross-origin consent
+
+Run `pnpm build` then `pnpm test:relay`. The browser opens the caller on
+`localhost` and reads the published graph on `127.0.0.1` only after approval.
+Declining must complete the turn without a peer request. The test checks the
+actual manifest and graph URLs, Origin, absence of cookies and Authorization,
+and a successful execution trace. These are two origins of the same publisher,
+not an independent organization or a live inference benchmark. A separate
+non-loopback Origin header checks that all six peer JSON files are public
+without adding that permission to the API or action script in Vite.
+
 ## Checks
 
 ```sh

@@ -17,12 +17,14 @@ const env = loadEnv("development", import.meta.dirname, [
   "DATABASE_URL",
   "VITE_PERSONAL_WORKSPACE_ENABLED",
 ]);
+const relayMetadata = new Set(["/agent-manifest.json", "/relay.network.json", "/links.json"]);
+for (const dir of ["planning-12", "planning-16", "employer-evidence"]) {
+  relayMetadata.add(`/relay-peers/${dir}/agent-manifest.json`);
+  relayMetadata.add(`/relay-peers/${dir}/${dir.replace("-", "_")}.network.json`);
+}
 const bridge: Connect.NextHandleFunction = async (req, res, next) => {
-  if (
-    ["/agent-manifest.json", "/relay.network.json", "/links.json"].includes(
-      req.url?.split("?")[0] ?? "",
-    )
-  ) {
+  const path = req.url?.split("?")[0] ?? "";
+  if (relayMetadata.has(path)) {
     res.setHeader("Access-Control-Allow-Origin", "*");
     res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
   }
