@@ -1,0 +1,68 @@
+.fitPanel {
+  margin-top: 16px;
+  padding: clamp(16px, 3vw, 28px);
+  display: grid;
+  gap: 14px;
+  font-size: 0.92rem;
+  color: #173a50;
+  overflow-wrap: anywhere;
+}
+.fitPanel h2 {
+  font-size: 1.2rem;
+}
+.fitPanel fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.fitPanel legend,
+.fitDraft {
+  font-weight: 700;
+  padding: 0;
+}
+.fitPanel fieldset label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  cursor: pointer;
+}
+.fitPanel input {
+  accent-color: #006662;
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.fitSkills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 8px;
+}
+.fitPanel .fitSkills label {
+  border: 1px solid #b5ced1;
+  padding: 4px 11px;
+  border-radius: 12px;
+}
+.fitSkills label:has(:checked) {
+  background: #def7f0;
+  border-color: #00706a;
+}
+.fitDraft textarea {
+  display: block;
+  width: 100%;
+  resize: vertical;
+  font: inherit;
+  line-height: 1.5;
+  font-weight: 400;
+  border: 1px solid #adbec9;
+  color: #1c425e;
+  background: #f7fbfd;
+  padding: 12px;
+  border-radius: 12px;
+  margin-top: 8px;
+}
+.fitPanel small {
+  color: #435b70;
+}

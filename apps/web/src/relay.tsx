@@ -2,6 +2,7 @@ import { days, exampleDate, type Job } from "@mk/contracts/catalog";
 import { useEffect, useState } from "react";
 import { readEntries, temporary, track } from "./tab-store";
 import "./relay.css";
+import { Fit, matchesRole } from "./relay-fit";
 
 const catalogPath = import.meta.env.MODE === "demo" ? "/api/v1/relay/listings" : "/api/v1/listings";
 const english: Record<string, string> = {
@@ -35,6 +36,10 @@ function valid(job: Job) {
       typeof job.id === "string" &&
       /^[a-f0-9-]{36}$/i.test(job.id) &&
       !job.live &&
+      Array.isArray(job.skills) &&
+      job.skills.length > 0 &&
+      job.skills.length <= 30 &&
+      job.skills.every((s) => typeof s === "string" && s.trim().length > 0 && s.length <= 100) &&
       [job.title, job.company, job.mode, job.city, job.requirement, job.field].every(
         (value) => typeof value === "string" && value.length < 2000,
       ) &&
@@ -305,7 +310,7 @@ export default function Relay() {
           !data.items.every(valid)
         )
           throw Error();
-        setJobs(data.items.filter((job: Job) => (days(job) ?? -1) >= 0));
+        setJobs(data.items.filter((job: Job) => (days(job) ?? 0) >= 0));
       })
       .catch(() => {
         if (!controller.signal.aborted) setFailed(true);
@@ -317,9 +322,7 @@ export default function Relay() {
     (job) =>
       (!mode || job.mode === mode) &&
       (!field || job.field === field) &&
-      `${job.title} ${job.company} ${job.city} ${job.requirement} ${job.field ?? ""}`
-        .toLowerCase()
-        .includes(query.trim().toLowerCase()),
+      matchesRole(job, query, `${english[job.title] ?? ""} ${english[job.field] ?? ""}`),
   );
   const options = matches;
   const job = options.find((item) => item.id === id) ?? options[0];
@@ -407,7 +410,10 @@ export default function Relay() {
             <input
               type="search"
               aria-label={en ? "Search internships" : "Cari posisi contoh"}
-              placeholder={en ? "Role, company, city…" : "Peran, perusahaan, kota…"}
+              maxLength={160}
+              placeholder={
+                en ? "Try: remote internship with SQL" : "Coba: magang remote untuk Figma"
+              }
               value={query}
               onChange={(event) => setQuery(event.target.value)}
             />
@@ -515,6 +521,7 @@ export default function Relay() {
           {job && jobs && (
             <Position key={`${job.id}:${minimum}`} job={job} minimum={minimum} en={en} />
           )}
+          <Fit job={job} minimum={minimum} en={en} />
           <div className="relayFootnote">
             <span aria-hidden="true">i</span>
             {en
