@@ -1,5 +1,7 @@
 # Serah terima Magangkuy · 27 Desember 2026
 
+V4 · F03/F04: `magangkuy_planner` membedakan nama jaringan dari rute `/relay` agar pemeriksa tidak membuka katalog `/`. Integrasi yang menyebut nama jaringan lama harus memperbarui referensinya. `relay_guide` dapat meminta `evidence_review` memeriksa informasi yang hilang atau bertentangan tanpa alat tambahan. Panel aktivitas menampilkan status panggilan terakhir, bukan bukti akurasi. Tiga jaringan pendamping tetap satu penerbit. Uji `tests/peers.e2e.ts` memakai respons skrip lokal, tanpa biaya. Uji resmi lokal `node conformance/check_site.mjs http://127.0.0.1:3000/relay --local-site --scripted-only --chrome <chromium>` lulus dari checkout penyelenggara. P2 belum diuji: hanya jalankan satu permintaan sintetis dengan kuota yang disetujui, tanpa pengulangan otomatis.
+
 Relay F03/F04: `tests/fit-relay.e2e.ts` menguji pencarian kata kunci Indonesia/Inggris (contoh `remote SQL`), keahlian lokal, checklist per posisi dan draf pertanyaan tanpa pengiriman. Pilihan tidak masuk ke `read_comparison`, hilang saat muat ulang. Tenggat kosong berarti belum diketahui, bukan kedaluwarsa. Tidak ada migrasi atau biaya model.
 
 **Mulai dari [serah terima Relay](docs/RELAY-HANDOFF.md)** untuk F03/F04/F07. Versi aplikasi `b2ad8fd` sudah di staging, CI lulus dan PR #24 belum di-merge. Hambatan: OAuth administratif Clerk MCP (`invalid_redirect_uri`), pengujian sesi, inferensi nyata dan pemeriksaan halaman resmi. Login aplikasi dan konektor admin berbeda. Belum submit Devpost.

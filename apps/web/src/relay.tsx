@@ -52,9 +52,25 @@ function valid(job: Job) {
   );
 }
 function Assistant({ en }: { en: boolean }) {
+  const [calls, setCalls] = useState<Record<string, string>>({});
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     let active = true;
+    const controller = new AbortController();
+    function onTrace(event: Event) {
+      if (!(event instanceof CustomEvent)) return;
+      const { kind, phase, network, status, agent } = event.detail;
+      if (kind === "run" && phase === "start") setCalls({});
+      const name = kind === "remote_call" ? network : kind === "agent" ? agent : null;
+      if (!["planning_12", "planning_16", "employer_evidence", "evidence_review"].includes(name))
+        return;
+      if (phase === "start" || phase === "end") {
+        setCalls((prev) => ({
+          ...prev,
+          [name]: phase === "start" ? "running" : status === "ok" ? "ok" : "error",
+        }));
+      }
+    }
     import(/* @vite-ignore */ new URL("/relay-runtime/index.js", location.origin).href)
       .then(({ boot }) =>
         boot("#agent-app", {
@@ -62,12 +78,16 @@ function Assistant({ en }: { en: boolean }) {
           sandboxWorkerUrl: `${location.origin}/relay-runtime/sandbox-worker.js`,
         }),
       )
-      .then(() => document.querySelector("#ns-input")?.setAttribute("aria-label", "Relay"))
+      .then(({ trace }) => {
+        trace.addEventListener("event", onTrace, { signal: controller.signal });
+        document.querySelector("#ns-input")?.setAttribute("aria-label", "Relay");
+      })
       .catch(() => {
         if (active) setFailed(true);
       });
     return () => {
       active = false;
+      controller.abort();
     };
   }, []);
   return (
@@ -85,6 +105,46 @@ function Assistant({ en }: { en: boolean }) {
               ? "Assistant unavailable; manual comparison still works."
               : "Asisten tidak tersedia; perbandingan manual tetap berfungsi."}
           </p>
+        )}
+        {!failed && (
+          <section
+            className="relayRun"
+            aria-live="polite"
+            aria-label={en ? "Last agent run" : "Aktivitas agen terakhir"}
+          >
+            <strong>{en ? "Last agent run" : "Aktivitas agen terakhir"}</strong>
+            <ul>
+              {Object.entries({
+                planning_12: en ? "12 weeks" : "12 minggu",
+                planning_16: en ? "16 weeks" : "16 minggu",
+                employer_evidence: en ? "Employer evidence" : "Bukti perusahaan",
+                evidence_review: en ? "Evidence review" : "Tinjauan bukti",
+              }).map(([key, label]) => {
+                const state = calls[key];
+                const text =
+                  state === "ok"
+                    ? en
+                      ? "replied"
+                      : "menjawab"
+                    : state === "running"
+                      ? en
+                        ? "working"
+                        : "memproses"
+                      : state === "error"
+                        ? en
+                          ? "failed"
+                          : "gagal"
+                        : en
+                          ? "not called"
+                          : "belum dipanggil";
+                return (
+                  <li key={key} data-state={state}>
+                    {label}: {text}
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
         )}
         <div id="agent-app">
           <div data-ns-slot="header" />

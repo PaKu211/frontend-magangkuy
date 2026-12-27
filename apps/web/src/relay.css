@@ -743,6 +743,31 @@
     max-height: 270px;
   }
 }
+.relayRun {
+  margin: 12px 0;
+  font-size: 13px;
+}
+.relayRun ul {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.relayRun li {
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: #eef3f8;
+  color: #31445c;
+}
+.relayRun li[data-state="ok"] {
+  background: #d7f5eb;
+  color: #085343;
+}
+.relayRun li[data-state="error"] {
+  background: #ffede7;
+  color: #872d11;
+}
 @media (prefers-reduced-motion: reduce) {
   .relaySpinner {
     animation: none;

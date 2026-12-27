@@ -9,7 +9,11 @@ test("Relay publishes three independent peer profiles, exact origin policy and l
   assert.deepEqual(m.allowed_peers, ["http://127.0.0.1:3000"]);
   assert.equal(m.peer_policy.mode, "closed");
   const tools = n.tools.find((x) => x.name === "relay_guide").tools;
-  assert.equal(tools.length, 4);
+  assert.equal(tools.length, 5);
+  assert.ok(tools.includes("evidence_review"));
+  const reviewer = n.tools.find((x) => x.name === "evidence_review");
+  assert.deepEqual(reviewer.tools, []);
+  assert.match(reviewer.instructions, /unknown/);
   assert.equal(tools[0], "website_read_comparison");
   for (const [dir, name, weeks] of [
     ["planning-12", "planning_12", 12],
@@ -27,7 +31,8 @@ test("Relay publishes three independent peer profiles, exact origin policy and l
     assert.match(net.tools[0].instructions, /not an academic requirement|nothing/);
   }
   const links = JSON.parse(await readFile(new URL("links.json", root)));
-  assert.equal(Object.keys(links.networks.relay).length, 3);
+  assert.notEqual(m.networks[0].name, "relay");
+  assert.equal(Object.keys(links.networks[m.networks[0].name]).length, 3);
 });
 test("read_comparison preserves usable UI evidence and reports missing or malformed data", async () => {
   const module = await import("../apps/web/public/relay-actions.js");
@@ -74,7 +79,7 @@ test("public URL generation binds every peer to that exact origin without broade
     const n = JSON.parse(await readFile(path.join(dir, "relay.network.json")));
     assert.ok(
       n.tools[0].tools
-        .slice(1)
+        .slice(1, -1)
         .every((u) => u.startsWith("https://relay.example/demo/relay-peers/")),
     );
   } finally {

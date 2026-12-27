@@ -2,7 +2,7 @@
   "brand": "Magangkuy Relay",
   "networks": [
     {
-      "name": "relay",
+      "name": "magangkuy_planner",
       "front_man": "relay_guide",
       "hocon": "./relay.network.json",
       "description": "Personal internship planning and employer evidence coaching; not academic rules.",
