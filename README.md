@@ -1,6 +1,6 @@
 # Magangkuy · v1.0.0 Academic Edition
 
-**[Coba Relay dengan target 16 minggu](https://magangkuy-staging.mlar.workers.dev/relay?weeks=16)** · [Panduan demo, pengujian dan status rilis](docs/RELAY-HANDOFF.md).
+**[English walkthrough with screenshots](docs/RELAY-DEMO.md)** · **[Coba Relay dengan target 16 minggu](https://magangkuy-staging.mlar.workers.dev/relay?weeks=16)** · [Panduan demo, pengujian dan status rilis](docs/RELAY-HANDOFF.md).
 
 **Magangkuy Relay** · `pnpm dev` → `/relay?lang=en` atau `/relay`. [Panduan jaringan dan uji](tools/relay-README.md). Demo memakai contoh tetap, tanpa login, tanpa keputusan kampus, tanpa pengiriman lamaran.
 

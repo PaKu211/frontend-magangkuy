@@ -6,6 +6,8 @@ V4 · F03/F04: `magangkuy_planner` membedakan nama jaringan dari rute `/relay` a
 
 ## Demo tanpa akun: cari magang 16 minggu
 
+[English walkthrough and screenshots](RELAY-DEMO.md) · [Hasil CI V4.3](https://github.com/PaKu211/frontend-magangkuy/actions/runs/52161081642). Versi staging `4f9a64f` lulus 52 tes browser lokal. Di staging, uji 390 dan 1440 px mencakup filter, fokus keyboard, persiapan dan tautan.
+
 1. Buka [Relay dengan target 16 minggu](https://magangkuy-staging.mlar.workers.dev/relay?weeks=16). Product Designer menawarkan 12 minggu, kurang 4 minggu. Centang salah satu persiapan.
 2. Pada V4.3, aktifkan **Hanya durasi yang memenuhi target**. Dari 15 posisi berbayar yang masih terbuka pada tanggal simulasi, 10 memenuhi target. Durasi yang belum diketahui tidak dihitung sebagai cocok. Daftar dan `read_comparison` menggunakan hasil yang sama.
 3. Ketik `Product Designer`. Saat hasil kosong, agen tidak mendapatkan posisi lama. Tekan **Atur ulang filter**. Fokus kembali ke pencarian, target tetap 16 minggu dan persiapan Product Designer tetap tercentang.
@@ -21,7 +23,7 @@ git log -1 --oneline
 git diff --stat 0b326803d5f3826835985714fd1d196e935f6c38 HEAD
 ~~~
 
-Baca `AGENTS.md` dan `HANDOFF.md`. Jika sudah punya checkout, cek perubahan lokal sebelum pindah branch. Jangan menimpa pekerjaan orang lain. Baseline akademik `0b32680`; versi aplikasi staging yang diuji sebelum V4.3 `9acd595`. [GitHub Actions](https://github.com/PaKu211/frontend-magangkuy/actions/runs/52160175079) dan Cloudflare lulus untuk versi itu. Commit dokumentasi berikutnya tidak otomatis mengganti versi staging. Cek SHA, status PR dan rilis aktif sebelum membuat perubahan.
+Baca `AGENTS.md` dan `HANDOFF.md`. Jika sudah punya checkout, cek perubahan lokal sebelum pindah branch. Jangan menimpa pekerjaan orang lain. Baseline akademik `0b32680`; versi aplikasi staging yang diuji `4f9a64f`. [GitHub Actions](https://github.com/PaKu211/frontend-magangkuy/actions/runs/52161081642) dan Cloudflare lulus untuk versi itu. Commit dokumentasi berikutnya tidak otomatis mengganti versi staging. Cek SHA, status PR dan rilis aktif sebelum membuat perubahan.
 
 Node 24, pnpm 11.8.0 dan Python 3. Dari root, tanpa kredensial:
 
@@ -52,6 +54,6 @@ Akses baca administratif Clerk untuk Magangkuy development sudah diverifikasi. D
 
 ## Kriteria selesai dan batas rilis
 
-- Gunakan [repo Cognizant](https://github.com/cognizant-ai-labs/agentic-web) terpisah. Referensi runtime Apache 2.0 `a5efcf59148eebb7f37a97874532f9f6d03637df`; kandidat versi saat pembukaan `e4a8727`. Pertahankan lisensi dan file vendor. Dari root repo Cognizant, sebagai pengguna non-root dengan Chrome bersandbox, jalankan `node conformance/check_site.mjs 'https://magangkuy-staging.mlar.workers.dev/relay?lang=en' --scripted-only --chrome /path/to/chrome` dengan path Chrome yang benar. Berkas dan halaman `/relay` pada `9acd595` lulus pemeriksaan resmi dengan `--scripted-only`. Jangan menonaktifkan sandbox. Simpan hasil terpisah untuk berkas, halaman dan panggilan model nyata.
+- Gunakan [repo Cognizant](https://github.com/cognizant-ai-labs/agentic-web) terpisah. Referensi runtime Apache 2.0 `a5efcf59148eebb7f37a97874532f9f6d03637df`; kandidat versi saat pembukaan `e4a8727`. Pertahankan lisensi dan file vendor. Dari root repo Cognizant, sebagai pengguna non-root dengan Chrome bersandbox, jalankan `node conformance/check_site.mjs 'https://magangkuy-staging.mlar.workers.dev/relay?lang=en' --scripted-only --chrome /path/to/chrome` dengan path Chrome yang benar. Berkas dan halaman `/relay` serta `/relay?lang=en` pada `4f9a64f` lulus pemeriksaan resmi dengan `--scripted-only`. Jangan menonaktifkan sandbox. Simpan hasil terpisah untuk berkas, halaman dan panggilan model nyata.
 - Uji inferensi dengan penyedia yang disetujui, tanpa biaya tak disetujui. Minta perbandingan dua target dan draf pertanyaan pembimbing. Pastikan tidak ada klaim persetujuan akademik. Jangan gunakan data pribadi. Verifikasi hak penggunaan kode dan aset, lisensi dan uraian kontribusi baru terhadap baseline. Materi Inggris, screenshot dan video browser YouTube publik kurang dari dua menit dengan penjelasan peserta sendiri. Jangan tampilkan rahasia atau menyajikan tes skrip sebagai model nyata.
 - Staging menggunakan `wrangler.staging.jsonc` dan `pnpm build:demo`. Pertahankan konfigurasi Clerk development, pembatas laju, Sentry dan Supabase. Preview PR tidak sama dengan rilis staging. Tidak ada migrasi. Bila rilis disetujui, simpan versi aktif sebelum perubahan dan pulihkan versi itu bila regresi. Verifikasi JSON dan CORS, halaman Relay, katalog mitra, `/api/v1/health` dan login. Jangan menyentuh Worker akun. Dokumen ini bukan izin untuk merge, deploy, mengubah akun atau submit.
