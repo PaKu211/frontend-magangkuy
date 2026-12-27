@@ -1,5 +1,7 @@
 # Serah terima Magangkuy · 27 Desember 2026
 
+V4.3 · F03/F04: daftar menampilkan selisih durasi sebelum posisi dibuka. Uji filter target, pemulihan hasil kosong dengan keyboard dan privasi checklist di `tests/fit-relay.e2e.ts`. Lihat [alur demo](docs/RELAY-HANDOFF.md) sebelum rilis.
+
 V4.2 · F03/F04: tombol Bagikan perbandingan membuat tautan dari posisi contoh, durasi dan bahasa. Jika penyalinan otomatis gagal, pilih teks tautan. Beranda membuka demo Indonesia. Rincian pengujian dan batas rilis ada di [panduan Relay](docs/RELAY-HANDOFF.md).
 
 V4.1 · F03/F04: `pnpm build` lalu `pnpm test:relay` menguji izin lintas origin (`localhost` → `127.0.0.1`) dengan graf asli dan model skrip, termasuk penolakan tanpa kontak. Ini bukan penerbit independen. Staging V4 `7d1b790` lulus pemeriksa resmi `--scripted-only` dan CI. Perubahan V4.1 terbatas pada Vite lokal, tes dan dokumentasi.

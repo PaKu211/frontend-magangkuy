@@ -212,6 +212,49 @@
 .relayControlLabel input::placeholder {
   color: #8d9aa8;
 }
+.relayTargetFilter {
+  margin-top: 14px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #42586b;
+}
+.relayTargetFilter label {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  min-height: 44px;
+  color: var(--relay-navy);
+  font-weight: 700;
+  cursor: pointer;
+}
+.relayTargetFilter input {
+  flex: none;
+  width: 19px;
+  height: 19px;
+  margin: 0;
+  accent-color: #07605f;
+}
+.relayTargetFilter button {
+  min-height: 44px;
+  padding: 0 4px;
+  border: none;
+  background: transparent;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font: inherit;
+  font-weight: 700;
+  color: #07605f;
+  cursor: pointer;
+}
+.relayMatch {
+  color: #914411;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.relayMatch[data-fit="true"] {
+  color: #066353;
+}
 .relayPaidNote {
   display: flex;
   align-items: flex-start;
@@ -313,16 +356,15 @@
   gap: 3px;
 }
 .relayOptionCopy strong {
-  overflow: hidden;
+  overflow-wrap: anywhere;
   color: #203448;
-  font-size: 11px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  font-size: 14px;
+  line-height: 1.35;
 }
 .relayOptionCopy small {
   overflow: hidden;
-  color: var(--relay-muted);
-  font-size: 10px;
+  color: #506478;
+  font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }

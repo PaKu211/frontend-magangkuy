@@ -1,5 +1,5 @@
 import { days, exampleDate, type Job } from "@mk/contracts/catalog";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { readEntries, temporary, track } from "./tab-store";
 import "./relay.css";
 import { Fit, matchesRole } from "./relay-fit";
@@ -397,6 +397,8 @@ export default function Relay() {
     () => targets.find((weeks) => String(weeks) === params.get("weeks")) ?? 12,
   );
   const [query, setQuery] = useState("");
+  const searchInput = useRef<HTMLInputElement>(null);
+  const [onlyFits, setOnlyFits] = useState(false);
   const [mode, setMode] = useState("");
   const [field, setField] = useState("");
   useEffect(() => {
@@ -435,7 +437,10 @@ export default function Relay() {
       (!field || job.field === field) &&
       matchesRole(job, query, `${english[job.title] ?? ""} ${english[job.field] ?? ""}`),
   );
-  const options = matches;
+  const fitting = matches.filter(
+    (item) => item.durationWeeks !== null && item.durationWeeks >= minimum,
+  );
+  const options = onlyFits ? fitting : matches;
   const job = options.find((item) => item.id === id) ?? options[0];
   const modes = [...new Set(available.map((item) => item.mode))].sort();
   const fields = [
@@ -519,6 +524,7 @@ export default function Relay() {
           <label className="relayControlLabel">
             {en ? "Search internships" : "Cari posisi"}
             <input
+              ref={searchInput}
               type="search"
               aria-label={en ? "Search internships" : "Cari posisi contoh"}
               maxLength={160}
@@ -559,13 +565,44 @@ export default function Relay() {
               ))}
             </select>
           </label>
+          {jobs && (
+            <div className="relayTargetFilter">
+              <label>
+                <input
+                  type="checkbox"
+                  checked={onlyFits}
+                  onChange={(event) => setOnlyFits(event.target.checked)}
+                />
+                {en ? "Only roles meeting my target" : "Hanya durasi yang memenuhi target"}
+              </label>
+              <div aria-live="polite">
+                {en
+                  ? `${fitting.length} of ${matches.length} roles last at least ${minimum} weeks`
+                  : `${fitting.length} dari ${matches.length} posisi berdurasi minimal ${minimum} minggu`}
+              </div>
+              {(query || field || mode || onlyFits) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuery("");
+                    setField("");
+                    setMode("");
+                    setOnlyFits(false);
+                    searchInput.current?.focus();
+                  }}
+                >
+                  {en ? "Reset filters" : "Atur ulang filter"}
+                </button>
+              )}
+            </div>
+          )}
           <div className="relayPaidNote">
             <span aria-hidden="true">✓</span>
             {en ? "Paid sample roles only." : "Hanya posisi contoh dengan kompensasi."}
           </div>
           <div className="relayListHeading">
             <h3>{en ? "Sample internships" : "Posisi contoh"}</h3>
-            {jobs && <span className="relayCount">{matches.length}</span>}
+            {jobs && <span className="relayCount">{options.length}</span>}
           </div>
           {failed ? (
             <div className="relayEmpty" role="alert">
@@ -590,7 +627,7 @@ export default function Relay() {
               <span className="relaySpinner" />
               {en ? "Loading sample roles…" : "Memuat katalog contoh…"}
             </p>
-          ) : matches.length === 0 ? (
+          ) : options.length === 0 ? (
             <p role="status" className="relayEmpty">
               {en
                 ? "No roles match these filters. Broaden your search to explore."
@@ -617,6 +654,22 @@ export default function Relay() {
                       <small>
                         {item.company} · {item.city}
                       </small>
+                      <span
+                        className="relayMatch"
+                        data-fit={item.durationWeeks !== null && item.durationWeeks >= minimum}
+                      >
+                        {item.durationWeeks === null
+                          ? en
+                            ? "Duration unknown"
+                            : "Durasi belum diketahui"
+                          : item.durationWeeks >= minimum
+                            ? en
+                              ? "Meets target"
+                              : "Memenuhi target"
+                            : en
+                              ? `${minimum - item.durationWeeks} weeks short`
+                              : `Kurang ${minimum - item.durationWeeks} minggu dari target`}
+                      </span>
                     </span>
                     <span className="relayOptionWeeks">
                       {item.durationWeeks ?? "?"}

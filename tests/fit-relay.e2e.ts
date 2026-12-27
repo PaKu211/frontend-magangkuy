@@ -1,5 +1,36 @@
 import { expect, test } from "@playwright/test";
 
+test("Filter by target and recover from zero matches without losing preparation", async ({
+  page,
+}) => {
+  await page.goto("/relay?lang=en&weeks=16");
+  const list = page.getByRole("list", { name: "Select a role" });
+  await expect(list.getByRole("button", { name: /Product Designer/ })).toContainText(
+    "4 weeks short",
+  );
+  await page.getByLabel("I have a work sample").check();
+  const toggle = page.getByRole("checkbox", { name: "Only roles meeting my target" });
+  await toggle.press("Space");
+  await expect(list.getByRole("button", { name: /Product Designer/ })).toHaveCount(0);
+  const data = JSON.parse(await page.locator("#relay-evidence").innerText());
+  expect(data.paidOptions.every((x: { durationWeeks: number }) => x.durationWeeks >= 16)).toBe(
+    true,
+  );
+  await expect(list.getByRole("button")).toHaveCount(data.paidOptions.length);
+  const search = page.getByLabel("Search internships");
+  await search.fill("Product Designer");
+  await expect(page.locator("#relay-evidence")).toHaveCount(0);
+  await page.getByRole("button", { name: "Reset filters" }).press("Enter");
+  await expect(search).toBeFocused();
+  await expect(search).toHaveValue("");
+  await expect(toggle).not.toBeChecked();
+  await expect(page.getByLabel("Minimum duration")).toHaveValue("16");
+  await expect(page.getByLabel("I have a work sample")).toBeChecked();
+  await page.getByRole("link", { name: "Bahasa Indonesia" }).click();
+  await expect(page.locator(".relayOption[aria-pressed=true]")).toContainText("Kurang 4 minggu");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
 test("Search by intent, prepare evidence privately and compare a second role", async ({ page }) => {
   await page.goto("/relay?lang=en");
   await expect(page.locator(".relayResultText")).toBeVisible();

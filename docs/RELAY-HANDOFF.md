@@ -4,6 +4,13 @@ Catatan 27 Desember 2026. **Sudah di staging, belum submit Devpost.** Lanjutkan 
 
 V4 · F03/F04: `magangkuy_planner` membedakan nama jaringan dari rute `/relay` agar pemeriksa tidak membuka katalog `/`. Integrasi yang menyebut nama jaringan lama harus memperbarui referensinya. `relay_guide` dapat meminta `evidence_review` memeriksa informasi yang hilang atau bertentangan tanpa alat tambahan. Panel aktivitas menampilkan status panggilan terakhir, bukan bukti akurasi. Tiga jaringan pendamping tetap satu penerbit. Uji `tests/peers.e2e.ts` memakai respons skrip lokal, tanpa biaya. Uji resmi lokal `node conformance/check_site.mjs http://127.0.0.1:3000/relay --local-site --scripted-only --chrome <chromium>` lulus dari checkout penyelenggara. P2 belum diuji: hanya jalankan satu permintaan sintetis dengan kuota yang disetujui, tanpa pengulangan otomatis.
 
+## Demo tanpa akun: cari magang 16 minggu
+
+1. Buka [Relay dengan target 16 minggu](https://magangkuy-staging.mlar.workers.dev/relay?weeks=16). Product Designer menawarkan 12 minggu, kurang 4 minggu. Centang salah satu persiapan.
+2. Pada V4.3, aktifkan **Hanya durasi yang memenuhi target**. Dari 15 posisi berbayar yang masih terbuka pada tanggal simulasi, 10 memenuhi target. Durasi yang belum diketahui tidak dihitung sebagai cocok. Daftar dan `read_comparison` menggunakan hasil yang sama.
+3. Ketik `Product Designer`. Saat hasil kosong, agen tidak mendapatkan posisi lama. Tekan **Atur ulang filter**. Fokus kembali ke pencarian, target tetap 16 minggu dan persiapan Product Designer tetap tercentang.
+4. Pilih **Bagikan perbandingan**. Buka tautannya di tab baru. Target dan posisi ikut terbuka, tetapi pilihan persiapan tidak ikut disalin. Penyaringan hanya berlaku di halaman asal.
+
 ## Lanjutkan dari checkout baru
 
 ~~~sh
@@ -14,7 +21,7 @@ git log -1 --oneline
 git diff --stat 0b326803d5f3826835985714fd1d196e935f6c38 HEAD
 ~~~
 
-Baca `AGENTS.md` dan `HANDOFF.md`. Jika sudah punya checkout, cek perubahan lokal sebelum pindah branch. Jangan menimpa pekerjaan orang lain. Baseline akademik `0b32680`; versi aplikasi staging yang diuji `7d1b790`. [GitHub Actions](https://github.com/PaKu211/frontend-magangkuy/actions/runs/52157726857) dan Cloudflare lulus untuk versi itu. Commit dokumentasi berikutnya tidak otomatis mengganti versi staging. Cek SHA, status PR dan rilis aktif sebelum membuat perubahan.
+Baca `AGENTS.md` dan `HANDOFF.md`. Jika sudah punya checkout, cek perubahan lokal sebelum pindah branch. Jangan menimpa pekerjaan orang lain. Baseline akademik `0b32680`; versi aplikasi staging yang diuji sebelum V4.3 `9acd595`. [GitHub Actions](https://github.com/PaKu211/frontend-magangkuy/actions/runs/52160175079) dan Cloudflare lulus untuk versi itu. Commit dokumentasi berikutnya tidak otomatis mengganti versi staging. Cek SHA, status PR dan rilis aktif sebelum membuat perubahan.
 
 Node 24, pnpm 11.8.0 dan Python 3. Dari root, tanpa kredensial:
 
@@ -45,6 +52,6 @@ Akses baca administratif Clerk untuk Magangkuy development sudah diverifikasi. D
 
 ## Kriteria selesai dan batas rilis
 
-- Gunakan [repo Cognizant](https://github.com/cognizant-ai-labs/agentic-web) terpisah. Referensi runtime Apache 2.0 `a5efcf59148eebb7f37a97874532f9f6d03637df`; kandidat versi saat pembukaan `e4a8727`. Pertahankan lisensi dan file vendor. Dari root repo Cognizant, sebagai pengguna non-root dengan Chrome bersandbox, jalankan `node conformance/check_site.mjs 'https://magangkuy-staging.mlar.workers.dev/relay?lang=en' --scripted-only --chrome /path/to/chrome` dengan path Chrome yang benar. Berkas dan halaman `/relay` pada `7d1b790` lulus pemeriksaan resmi dengan `--scripted-only`. Jangan menonaktifkan sandbox. Simpan hasil terpisah untuk berkas, halaman dan panggilan model nyata.
+- Gunakan [repo Cognizant](https://github.com/cognizant-ai-labs/agentic-web) terpisah. Referensi runtime Apache 2.0 `a5efcf59148eebb7f37a97874532f9f6d03637df`; kandidat versi saat pembukaan `e4a8727`. Pertahankan lisensi dan file vendor. Dari root repo Cognizant, sebagai pengguna non-root dengan Chrome bersandbox, jalankan `node conformance/check_site.mjs 'https://magangkuy-staging.mlar.workers.dev/relay?lang=en' --scripted-only --chrome /path/to/chrome` dengan path Chrome yang benar. Berkas dan halaman `/relay` pada `9acd595` lulus pemeriksaan resmi dengan `--scripted-only`. Jangan menonaktifkan sandbox. Simpan hasil terpisah untuk berkas, halaman dan panggilan model nyata.
 - Uji inferensi dengan penyedia yang disetujui, tanpa biaya tak disetujui. Minta perbandingan dua target dan draf pertanyaan pembimbing. Pastikan tidak ada klaim persetujuan akademik. Jangan gunakan data pribadi. Verifikasi hak penggunaan kode dan aset, lisensi dan uraian kontribusi baru terhadap baseline. Materi Inggris, screenshot dan video browser YouTube publik kurang dari dua menit dengan penjelasan peserta sendiri. Jangan tampilkan rahasia atau menyajikan tes skrip sebagai model nyata.
 - Staging menggunakan `wrangler.staging.jsonc` dan `pnpm build:demo`. Pertahankan konfigurasi Clerk development, pembatas laju, Sentry dan Supabase. Preview PR tidak sama dengan rilis staging. Tidak ada migrasi. Bila rilis disetujui, simpan versi aktif sebelum perubahan dan pulihkan versi itu bila regresi. Verifikasi JSON dan CORS, halaman Relay, katalog mitra, `/api/v1/health` dan login. Jangan menyentuh Worker akun. Dokumen ini bukan izin untuk merge, deploy, mengubah akun atau submit.
