@@ -1,5 +1,7 @@
 # Peran Clerk dan penerbitan kampus
 
+Untuk masalah `invalid_redirect_uri` saat menghubungkan Clerk MCP, baca [serah terima Relay](RELAY-HANDOFF.md). Ini registrasi klien OAuth agen, bukan konfigurasi peran pengguna Magangkuy.
+
 ## Konfigurasi yang digunakan
 
 Peran aplikasi disimpan di **public metadata pengguna yang hanya dapat ditulis server/operator**, pada `magangkuy_role`. Jangan memakai `unsafeMetadata` atau menerima role dari formulir profil.
