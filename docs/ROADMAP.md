@@ -2,7 +2,7 @@
 
 ## M18 · Perjalanan mahasiswa (berjalan)
 
-M18.1 sudah di [staging](PRODUCTION-READINESS.md). M18.2 sudah diimplementasikan dan diuji lokal dengan data sintetis: tautan masuk sesi berakhir membawa hanya UUID lowongan; uji 320/768 lulus. Lihat [bukti dan batas QA](QA.md). Belum dipush/deploy; login Clerk nyata serta pemulihan sesudah login tetap perlu dibuktikan pada lingkungan akun uji yang disetujui. Selanjutnya, verifikasi alur akun tanpa data sungguhan; jangan deploy Worker akun atau mengubah Clerk production tanpa otorisasi terpisah.
+M18.1 sudah di [staging](PRODUCTION-READINESS.md). M18.2 telah diimplementasikan dan diuji lokal dengan data sintetis: tautan masuk sesi berakhir membawa hanya UUID lowongan; uji 320/768 lulus. Implementasi `8d6afe4` dan dokumentasi handoff `761fbe6` sudah dipush ke PR #24 (`feat/open-agentic-web` → `main`), head remote terakhir `761fbe6`. PR masih terbuka; pemeriksaan tercatat skipping, bukan lulus. M18.2 belum dideploy. Login Clerk nyata serta pemulihan sesudah login tetap perlu dibuktikan pada lingkungan akun uji yang disetujui. Selanjutnya, verifikasi alur akun tanpa data sungguhan; jangan deploy Worker akun atau mengubah Clerk production tanpa otorisasi terpisah.
 
 Dari detail lowongan, bedakan catatan di tab dan simpanan akun sebelum pengguna memilih. Tanpa akun, persiapan tetap bisa dibuka kembali di tab yang sama. Pada akun uji yang diizinkan, periksa ID posisi setelah login, pemulihan bookmark setelah masuk ulang dan isolasi akun kedua. Tidak ada pemindahan otomatis atau pengiriman lamaran. Lihat [status per lingkungan](PRODUCTION-READINESS.md).
 
