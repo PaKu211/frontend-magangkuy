@@ -1,4 +1,6 @@
-# Serah terima Magangkuy · 27 Desember 2026
+# Serah terima Magangkuy · 28 Desember 2026
+
+Mulai dari [status per lingkungan](docs/PRODUCTION-READINESS.md). Prioritas M18: bedakan simpanan akun dan catatan tab di detail lowongan, lalu uji kembali ke posisi yang sama setelah masuk.
 
 V4.4 · F03/F04: [bandingkan dua posisi](docs/RELAY-HANDOFF.md#bandingkan-dua-posisi). Sematan hanya di halaman aktif. Uji lokal terpisah dari bukti staging V4.3 berikut.
 
@@ -20,9 +22,9 @@ ADR Relay 2026-12-27: gunakan runtime browser referensi alih-alih agen server un
 
 ## 25 Desember 2026
 
-Atas instruksi finalisasi untuk lingkungan uji, metadata Clerk development menetapkan role `campus_admin`; membership akun pada organisasi sintetis aktif `Kampus Contoh`. `approved_by` tetap NULL: ini bukan persetujuan institusi atau mandat ITTS. Clerk melaporkan MFA akun `two_factor_enabled=false`; endpoint organisasi tetap menolak aksi sampai klaim faktor kedua segar. Akun perlu mendaftarkan MFA sendiri di profil. Tidak menyimpan email atau ID pengguna di catatan. Produksi institusi tetap memerlukan domain dan instance Clerk produksi, database terpisah, serta persetujuan tata kelola.Pengguna menyetujui penetapan akun Clerk development terverifikasi sebagai `campus_admin` untuk lingkungan uji pada `Kampus Contoh` (organisasi universitas sintetis yang sudah ada). Metadata Clerk `magangkuy_role` terpasang. Identitas dan membership `campus_admin` dibuat di Supabase dengan `state=pending`, `approved_by=NULL`; **belum memperoleh keanggotaan aktif atau akses admin**. Akun belum mendaftarkan MFA (Clerk mengonfirmasi `two_factor_enabled=false`). Tidak membuat organisasi institusi resmi, tidak mengubah membership aktif dan tidak menyimpan email/ID di catatan. Next: pengguna mengaktifkan MFA pada menu profil; approver institusi independen menetapkan persetujuan membership. Baru setelah itu uji MFA positif.
+Riwayat akses uji: permintaan awal berstatus `pending` (#22). Pembaruan #23 mencatat membership `campus_admin` aktif di Kampus Contoh, `approved_by=NULL`, MFA belum aktif. Aksi organisasi tetap memerlukan faktor kedua yang baru. Ini bukan mandat institusi.
 
-M17.4 · Portal organisasi di Worker akun uji versi `127a082a-4d83-425f-b4dd-6b2213173045` 100%. Role + membership + MFA wajib. Uji 87 lulus/1 opsional dilewati, PostgreSQL 1+15, Chromium 20/20, 13 fungsi remote terbatas, akun Clerk biasa ditolak pada lima rute. Nol admin/perekrut Clerk tertaut aktif. Tidak ada pemberian hak. Produksi masih perlu domain, instance Clerk produksi, DB institusi, penetapan operator dan uji MFA positif. Rollback dan langkah aktivasi di docs/OPERATIONS.md dan docs/CLERK-ROLES.md.
+M17.4 · Portal organisasi di Worker akun uji versi `127a082a-4d83-425f-b4dd-6b2213173045` 100%. Role + membership + MFA wajib. Uji 87 lulus/1 opsional dilewati, PostgreSQL 1+15, Chromium 20/20, 13 fungsi remote terbatas, akun Clerk biasa ditolak pada lima rute. Uji penolakan ini mendahului aktivasi membership contoh di #23. Produksi masih perlu domain, instance Clerk produksi, DB institusi, penetapan operator dan uji MFA positif. Rollback dan langkah aktivasi di docs/OPERATIONS.md dan docs/CLERK-ROLES.md.
 
 M17.3 · Worker `magangkuy-accounts` aktif, 100% versi `73691346-0e40-41f8-b361-0f3200e03b52`. Semua akun Clerk development dengan email terverifikasi dapat mengakses data sendiri. JWT memerlukan `mk_verified` boolean true dan azp khusus. Tidak ada hak organisasi otomatis. Koneksi edge melalui host virtual `.workers.alt` dan Hyperdrive verify-full berhasil. Dua akun sintetis Clerk, urutan A–B–A, telah membuktikan isolasi dan persistensi bookmark, lamaran, riwayat serta dasbor. Dokumen, portal organisasi, impor dan telemetri Worker akun nonaktif. Sentry hanya di staging. Lihat operasi dan QA sebelum rilis ulang. Belum untuk data mahasiswa nyata.
 

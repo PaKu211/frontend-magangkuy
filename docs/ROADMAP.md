@@ -1,5 +1,11 @@
 # Urutan implementasi dan batas rilis
 
+## M18 · Perjalanan mahasiswa (usulan, belum selesai)
+
+Dari detail lowongan, bedakan catatan di tab dan simpanan akun sebelum pengguna memilih. Tanpa akun, persiapan tetap bisa dibuka kembali di tab yang sama. Pada akun uji yang diizinkan, periksa ID posisi setelah login, pemulihan bookmark setelah masuk ulang dan isolasi akun kedua. Tidak ada pemindahan otomatis atau pengiriman lamaran. Lihat [status per lingkungan](PRODUCTION-READINESS.md).
+
+## Riwayat tahapan
+
 Satu perubahan kecil yang bisa diuji per PR. Tabel menunjukkan dependensi dan bukti penyelesaian, bukan persentase kemajuan.
 
 | Tahap | Dependensi | Artefak dan bukti |

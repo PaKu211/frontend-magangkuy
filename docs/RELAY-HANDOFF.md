@@ -1,6 +1,6 @@
 # Magangkuy Relay — mulai di sini
 
-Catatan 27 Desember 2026. **Sudah di staging, belum submit Devpost.** Lanjutkan [PR #24](https://github.com/PaKu211/frontend-magangkuy/pull/24) pada `feat/open-agentic-web`, bukan `main`. [Demo Indonesia](https://magangkuy-staging.mlar.workers.dev/relay) · [Demo juri](https://magangkuy-staging.mlar.workers.dev/relay?lang=en) · [Aturan](https://cognizant-agenticweb.devpost.com/rules). Tenggat 11 Januari 2027, 16.00 UTC / 23.00 WIB. Periksa ulang bila jadwal berubah.
+Catatan 28 Desember 2026. **Sudah di staging, belum submit Devpost.** Lanjutkan [PR #24](https://github.com/PaKu211/frontend-magangkuy/pull/24) pada `feat/open-agentic-web`, bukan `main`. [Demo Indonesia](https://magangkuy-staging.mlar.workers.dev/relay) · [Demo juri](https://magangkuy-staging.mlar.workers.dev/relay?lang=en) · [Aturan](https://cognizant-agenticweb.devpost.com/rules). Tenggat 11 Januari 2027, 16.00 UTC / 23.00 WIB. Periksa ulang bila jadwal berubah.
 
 ## Bandingkan dua posisi
 
@@ -31,7 +31,7 @@ git log -1 --oneline
 git diff --stat 0b326803d5f3826835985714fd1d196e935f6c38 HEAD
 ~~~
 
-Baca `AGENTS.md` dan `HANDOFF.md`. Jika sudah punya checkout, cek perubahan lokal sebelum pindah branch. Jangan menimpa pekerjaan orang lain. Baseline akademik `0b32680`; versi aplikasi staging yang diuji `4f9a64f`. [GitHub Actions](https://github.com/PaKu211/frontend-magangkuy/actions/runs/52161081642) dan Cloudflare lulus untuk versi itu. Commit dokumentasi berikutnya tidak otomatis mengganti versi staging. Cek SHA, status PR dan rilis aktif sebelum membuat perubahan.
+Baca `AGENTS.md` dan `HANDOFF.md`. Jika sudah punya checkout, cek perubahan lokal sebelum pindah branch. Jangan menimpa pekerjaan orang lain. Baseline akademik `0b32680`; staging V4.4 `9858fd9` lulus uji tabel di browser publik dan Stage 1 `--scripted-only` pada `/relay?lang=en`. Lihat [versi dan rollback](PRODUCTION-READINESS.md). Untuk V4.3 `4f9a64f`, [GitHub Actions](https://github.com/PaKu211/frontend-magangkuy/actions/runs/52161081642) dan Cloudflare lulus untuk versi itu. Commit dokumentasi berikutnya tidak otomatis mengganti versi staging. Cek SHA, status PR dan rilis aktif sebelum membuat perubahan.
 
 Node 24, pnpm 11.8.0 dan Python 3. Dari root, tanpa kredensial:
 

@@ -1,6 +1,18 @@
 # Kesiapan layanan kampus
 
-M17.4 · Portal perusahaan dan admin sudah tersedia pada Worker akun **uji**. Satu akun Clerk development uji memiliki role metadata `campus_admin`, pada organisasi sintetis `Kampus Contoh`; membership uji aktif atas permintaan eksplisit, tanpa `approved_by` institusi. MFA akun belum aktif, sehingga endpoint aksi organisasi tetap menolak akses. Akses institusi memerlukan domain, instance produksi, basis data terpisah, otorisasi pengelola dan persetujuan tata kelola data. Lihat [penetapan akses](CLERK-ROLES.md).
+## Status per lingkungan · 28 Desember 2026
+
+**Hanya data sintetis. Pilot dan produksi belum disetujui.** Gunakan tabel ini untuk keputusan rilis. Bagian bertanggal di bawah mencatat hasil pada waktu pengujian, bukan pemantauan langsung.
+
+| Lingkungan | Yang bisa dicoba | Batas dan bukti |
+|---|---|---|
+| [Katalog staging](https://magangkuy-staging.mlar.workers.dev/jelajah) | Buka detail dan catat persiapan di tab ini | `node tools/check-demo.mjs` lulus 12 permintaan, 24 posisi unik. Catatan tab tidak pindah otomatis ke akun dan tidak dikirim ke perusahaan. |
+| [Relay](https://magangkuy-staging.mlar.workers.dev/relay?weeks=16) | Sematkan Product Designer, cari `remote SQL` dan bandingkan dengan Data Engineer | [V4.4](RELAY-HANDOFF.md) memakai katalog simulasi terpisah. Sematan hilang saat muat ulang. Uji agen memakai respons skrip, bukan model nyata. |
+| Akun uji | Simpan posisi dan catat riwayat eksternal dengan akun sintetis yang diizinkan | [QA M17.3–17.4](QA.md) mencatat uji dua akun. Tidak diuji ulang pada rilis Relay. Unggah CV dan pengiriman resmi belum dibuka. |
+| Organisasi uji | [Clerk development](CLERK-ROLES.md) dan keanggotaan sintetis | Pada 25 Desember satu admin contoh sudah aktif di database, tetapi MFA belum aktif. Akses positif dengan MFA baru belum terbukti. Keanggotaan ini bukan persetujuan kampus. |
+| Pilot institusi | Belum boleh menggunakan data mahasiswa | Perlu lingkungan terpisah, persetujuan kampus, uji dokumen dan pengajuan, pemulihan, privasi telemetri serta penerimaan pengguna. |
+
+Rilis staging `9858fd9` pada 28 Desember: versi Worker `2ffc3506-22e7-4de8-82d6-b687023b2c46` menerima 100% trafik saat diperiksa. Versi sebelumnya `a2cc875f-3aa6-41be-af7a-1929a9ec930b`. Untuk pemulihan yang disetujui, cocokkan versi aktif dahulu, pulihkan versi sebelumnya hanya pada staging, lalu ulangi pemeriksaan katalog dan alur demo. Tidak ada migrasi untuk rilis ini.
 
 **Status 25 Desember 2026: pengembangan menuju produksi; belum layak menerima data mahasiswa nyata.** Halaman yang berhasil dimuat dan tes lokal yang lulus belum membuktikan seluruh layanan produksi.
 
@@ -18,7 +30,7 @@ Rilis `bc33b1221c854fe0a41175b874bcfe8c` menerima satu `ui_exception` sintetis y
 
 ## Pembaruan M14.24
 
-ClamAV lokal lulus uji PDF sintetis hingga 5 MiB. Integrasi privat di jaringan Worker dan Storage belum terbukti. Login Clerk dua pengguna belum terbukti; JWT sintetis tidak menggantikannya. Subdomain workers.dev lama memberi HTTP 404 pada health. Jangan mengandalkan hasil audit lama sebagai bukti ketersediaan. Persetujuan retensi, pemusnahan dan pemrosesan IP tetap prasyarat produksi.
+ClamAV lokal lulus uji PDF sintetis hingga 5 MiB. Integrasi privat di jaringan Worker dan Storage belum terbukti. Saat M14.24, login dua pengguna belum terbukti (lihat hasil berikutnya di M17.3); JWT sintetis tidak menggantikannya. Subdomain workers.dev lama memberi HTTP 404 pada health. Jangan mengandalkan hasil audit lama sebagai bukti ketersediaan. Persetujuan retensi, pemusnahan dan pemrosesan IP tetap prasyarat produksi.
 
 ## Riwayat audit sebelum M17.1
 
@@ -42,7 +54,7 @@ Worker staging versi 24 Desember menggunakan Clerk development hanya untuk penga
 ## Temuan yang perlu ditindaklanjuti
 
 1. **Pisahkan lingkungan data nyata dari demo.** Fungsi katalog demo anonim sengaja memakai SECURITY DEFINER dan dibatasi ke data sintetis. Jangan menambahkan mahasiswa nyata ke proyek ini atau memperluas fungsi tersebut menjadi API personal. [Penjelasan advisor Supabase](https://supabase.com/docs/guides/database/database-linter?lint=0028_anon_security_definer_function_executable).
-2. **Buktikan sesi dan koneksi personal.** Autentikasi ulang konektor Clerk, tinjau instance development yang sudah ada, pasang integrasi sesi resmi dan konfigurasi backend dari secret manager. Uji kedaluwarsa, pergantian akun dan penolakan lintas pemilik. Jangan membuat identitas simulasi menjadi jalur login publik.
+2. **Buktikan sesi dan koneksi personal.** Ulangi skenario M17.3 pada kandidat rilis yang diizinkan. Koneksi administratif Clerk tidak membuktikan sesi aplikasi. Uji kedaluwarsa, pergantian akun dan penolakan lintas pemilik. Jangan membuat identitas simulasi menjadi jalur login publik.
 3. **Lengkapi alur personal.** Profil kini memiliki UI baca/tulis di balik flag. Bookmark akun, catatan, pengingat server, pengajuan dan ekspor/hapus belum membentuk perjalanan produksi utuh.
 4. **Selesaikan berkas privat.** Butuh pemindai PDF nyata, karantina, kredensial server dan latihan pemulihan database beserta objek. Kebijakan consent/retensi harus menjadi versi resmi, bukan `sim-1`.
 5. **Perbaiki konfigurasi privasi telemetri.** Aktifkan penghilangan IP pada proyek Sentry, verifikasi retensi/kuota, lalu kirim kejadian sintetis dan periksa hasilnya. Jangan menambahkan identitas mahasiswa untuk memperbaiki hitungan pengguna. Isu `ui_exception` belum ditandai selesai karena tidak ada bukti akar penyebab.
