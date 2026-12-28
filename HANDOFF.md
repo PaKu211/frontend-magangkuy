@@ -1,5 +1,7 @@
 # Serah terima Magangkuy · 27 Desember 2026
 
+V4.4 · F03/F04: [bandingkan dua posisi](docs/RELAY-HANDOFF.md#bandingkan-dua-posisi). Sematan hanya di halaman aktif. Uji lokal terpisah dari bukti staging V4.3 berikut.
+
 Materi demo: [panduan Inggris dengan tangkapan layar](docs/RELAY-DEMO.md). Alur manual diverifikasi di staging `4f9a64f`; materi ini tidak memerlukan deploy baru.
 
 V4.3 · F03/F04: daftar menampilkan selisih durasi sebelum posisi dibuka. Uji filter target, pemulihan hasil kosong dengan keyboard dan privasi checklist di `tests/fit-relay.e2e.ts`. Lihat [alur demo](docs/RELAY-HANDOFF.md) sebelum rilis.

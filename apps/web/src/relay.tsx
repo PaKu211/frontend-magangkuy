@@ -253,7 +253,7 @@ function Position({ job, minimum, en }: { job: Job; minimum: number; en: boolean
               ? en
                 ? "Not listed"
                 : "Tidak dicantumkan"
-              : `${job.durationWeeks} ${en ? "weeks" : "minggu"}`}
+              : `${job.durationWeeks} ${weekUnit(job.durationWeeks, en)}`}
           </strong>
         </div>
         <div className="relayFact">
@@ -284,7 +284,7 @@ function Position({ job, minimum, en }: { job: Job; minimum: number; en: boolean
                 : "Durasi tidak dicantumkan"
               : gap > 0
                 ? en
-                  ? `Short by ${gap} weeks`
+                  ? `Short by ${gap} ${weekUnit(gap, en)}`
                   : `Kurang ${gap} minggu`
                 : en
                   ? "Duration meets your target"
@@ -383,6 +383,137 @@ function Position({ job, minimum, en }: { job: Job; minimum: number; en: boolean
         )}
       </div>
     </section>
+  );
+}
+function weekUnit(count: number | null, en: boolean) {
+  if (!en) return "minggu";
+  return count === 1 ? "week" : "weeks";
+}
+
+function targetLabel(item: Job, minimum: number, en: boolean) {
+  if (item.durationWeeks === null) return en ? "Duration unknown" : "Durasi belum diketahui";
+  const gap = minimum - item.durationWeeks;
+  if (gap <= 0) return en ? "Meets target" : "Memenuhi target";
+  return en ? `${gap} ${weekUnit(gap, en)} short` : `Kurang ${gap} minggu dari target`;
+}
+
+function Pair({
+  job,
+  catalog,
+  en,
+  minimum,
+}: {
+  job: Job | undefined;
+  catalog: Job[];
+  en: boolean;
+  minimum: number;
+}) {
+  const [pin, setPin] = useState<string | null>(null);
+  const pinned = catalog.find((item) => item.id === pin);
+  if (!job) return null;
+  const pair = pinned && pinned.id !== job.id ? [pinned, job] : null;
+  const unit = en ? "weeks" : "minggu";
+  const locale = en ? "en-US" : "id-ID";
+  const missing = en ? "Not listed" : "Tidak dicantumkan";
+  return (
+    <div className="relayPair">
+      <div className="relayPairBar">
+        <span aria-live="polite">
+          {pinned ? (
+            <>
+              <strong>
+                {en ? "Pinned" : "Disematkan"}: {pinned.title}
+              </strong>{" "}
+              ·{" "}
+              {pair
+                ? en
+                  ? "Only the current role is shared."
+                  : "Hanya posisi aktif yang dibagikan."
+                : en
+                  ? "Choose another role or search again."
+                  : "Pilih posisi lain atau cari lagi."}
+            </>
+          ) : (
+            job.title
+          )}
+        </span>
+        <button
+          className="relaySecondary"
+          type="button"
+          onClick={() => setPin(pinned ? null : job.id)}
+        >
+          {pinned
+            ? en
+              ? "Unpin"
+              : "Lepas sematan"
+            : en
+              ? "Pin for comparison"
+              : "Sematkan untuk dibandingkan"}
+        </button>
+      </div>
+      {pair && (
+        <table>
+          <caption>{en ? "Compare two roles" : "Bandingkan dua posisi"}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{en ? "Role" : "Posisi"}</th>
+              {pair.map((item) => (
+                <th scope="col" key={item.id}>
+                  {item.title}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">{en ? "Duration" : "Durasi"}</th>
+              {pair.map((item) => (
+                <td key={item.id}>
+                  {item.durationWeeks === null
+                    ? missing
+                    : `${item.durationWeeks} ${weekUnit(item.durationWeeks, en)}`}
+                </td>
+              ))}
+            </tr>
+            <tr className="relayPairTarget">
+              <th scope="row">
+                Target: {minimum} {unit}
+              </th>
+              {pair.map((item) => (
+                <td key={item.id}>{targetLabel(item, minimum, en)}</td>
+              ))}
+            </tr>
+            <tr>
+              <th scope="row">{en ? "Pay/month" : "Gaji/bulan"}</th>
+              {pair.map((item) => (
+                <td key={item.id}>Rp {item.pay?.toLocaleString(locale)}</td>
+              ))}
+            </tr>
+            <tr>
+              <th scope="row">{en ? "Location" : "Lokasi"}</th>
+              {pair.map((item) => (
+                <td key={item.id}>
+                  {item.city} · {item.mode}
+                </td>
+              ))}
+            </tr>
+            <tr>
+              <th scope="row">{en ? "Deadline" : "Tenggat"}</th>
+              {pair.map((item) => (
+                <td key={item.id}>
+                  {item.deadline
+                    ? new Date(`${item.deadline}T12:00:00Z`).toLocaleDateString(locale, {
+                        dateStyle: "medium",
+                        timeZone: "UTC",
+                      })
+                    : missing}
+                </td>
+              ))}
+            </tr>
+          </tbody>
+        </table>
+      )}
+    </div>
   );
 }
 export default function Relay() {
@@ -658,22 +789,12 @@ export default function Relay() {
                         className="relayMatch"
                         data-fit={item.durationWeeks !== null && item.durationWeeks >= minimum}
                       >
-                        {item.durationWeeks === null
-                          ? en
-                            ? "Duration unknown"
-                            : "Durasi belum diketahui"
-                          : item.durationWeeks >= minimum
-                            ? en
-                              ? "Meets target"
-                              : "Memenuhi target"
-                            : en
-                              ? `${minimum - item.durationWeeks} weeks short`
-                              : `Kurang ${minimum - item.durationWeeks} minggu dari target`}
+                        {targetLabel(item, minimum, en)}
                       </span>
                     </span>
                     <span className="relayOptionWeeks">
                       {item.durationWeeks ?? "?"}
-                      <small>{en ? "weeks" : "minggu"}</small>
+                      <small>{weekUnit(item.durationWeeks, en)}</small>
                     </span>
                   </button>
                 </li>
@@ -682,6 +803,7 @@ export default function Relay() {
           )}
         </aside>
         <div className="relayDetailColumn">
+          <Pair job={job} catalog={available} minimum={minimum} en={en} />
           {job && jobs && (
             <Position key={`${job.id}:${minimum}`} job={job} minimum={minimum} en={en} />
           )}

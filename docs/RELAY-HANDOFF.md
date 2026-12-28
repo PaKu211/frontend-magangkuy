@@ -2,6 +2,14 @@
 
 Catatan 27 Desember 2026. **Sudah di staging, belum submit Devpost.** Lanjutkan [PR #24](https://github.com/PaKu211/frontend-magangkuy/pull/24) pada `feat/open-agentic-web`, bukan `main`. [Demo Indonesia](https://magangkuy-staging.mlar.workers.dev/relay) · [Demo juri](https://magangkuy-staging.mlar.workers.dev/relay?lang=en) · [Aturan](https://cognizant-agenticweb.devpost.com/rules). Tenggat 11 Januari 2027, 16.00 UTC / 23.00 WIB. Periksa ulang bila jadwal berubah.
 
+## Bandingkan dua posisi
+
+V4.4 — uji lokal setelah `npm run build` dengan `npm run test:relay`. Buka `/relay?weeks=16`, sematkan **Product Designer** dengan Enter, lalu cari `remote SQL`. Kolom pertama tetap menampilkan posisi sematan walau tidak cocok dengan pencarian. Kolom kedua mengikuti posisi aktif **Data Engineer**. Bandingkan durasi, selisih, kompensasi bulanan, lokasi dan tenggat. Tenggat kosong bukan berarti pendaftaran selalu terbuka.
+
+Naikkan target ke 20 minggu: masing-masing kurang 8 dan 4 minggu. Saat hasil kosong, tabel dan bukti agen menghilang. Ulangi pencarian untuk mengembalikan tabel. Tautan hanya membuka posisi aktif, target dan bahasa. Sematan tidak mengubah `read_comparison` dan hilang saat muat ulang. Tekan **Lepas sematan** untuk memilih pembanding baru tanpa memuat ulang.
+
+## Jaringan agen
+
 V4 · F03/F04: `magangkuy_planner` membedakan nama jaringan dari rute `/relay` agar pemeriksa tidak membuka katalog `/`. Integrasi yang menyebut nama jaringan lama harus memperbarui referensinya. `relay_guide` dapat meminta `evidence_review` memeriksa informasi yang hilang atau bertentangan tanpa alat tambahan. Panel aktivitas menampilkan status panggilan terakhir, bukan bukti akurasi. Tiga jaringan pendamping tetap satu penerbit. Uji `tests/peers.e2e.ts` memakai respons skrip lokal, tanpa biaya. Uji resmi lokal `node conformance/check_site.mjs http://127.0.0.1:3000/relay --local-site --scripted-only --chrome <chromium>` lulus dari checkout penyelenggara. P2 belum diuji: hanya jalankan satu permintaan sintetis dengan kuota yang disetujui, tanpa pengulangan otomatis.
 
 ## Demo tanpa akun: cari magang 16 minggu
