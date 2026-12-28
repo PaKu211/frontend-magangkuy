@@ -887,6 +887,13 @@ function App() {
                     : "Kelola simpanan akun"}
                 </a>
               )}
+              <div className="tabActionsNote">
+                <p id="tab-bookmark">
+                  <strong>Simpan</strong> menandai lowongan di tab ini. Simpanan tidak masuk ke
+                  akun.
+                </p>
+                <p id="tab-tracker">Catatan lamaran di tab ini tidak dikirim ke perusahaan.</p>
+              </div>
               {saveError && <p role="alert">{saveError}</p>}
               <div className="actions">
                 <button type="button" onClick={close}>
@@ -895,6 +902,7 @@ function App() {
                 <button
                   type="button"
                   className="primary"
+                  aria-describedby="tab-tracker"
                   onClick={() => {
                     try {
                       track(detail);
@@ -913,6 +921,7 @@ function App() {
                 </button>
                 <Save
                   j={detail}
+                  describedBy="tab-bookmark"
                   active={saved.includes(detail.id)}
                   toggle={() => save(detail.id)}
                 />

@@ -715,6 +715,14 @@ dialog[open] {
   display: flex;
   flex-direction: column;
 }
+.tabActionsNote {
+  background: var(--tint);
+  border-top: 1px solid var(--line);
+  padding: 10px clamp(16px, 4vw, 24px);
+  color: var(--mk-ink);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
 dialog::backdrop {
   background: rgb(10 34 60 / 68%);
 }

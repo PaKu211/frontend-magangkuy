@@ -1,5 +1,11 @@
 # Matriks penerimaan dan verifikasi
 
+## M18.1 · Batas penyimpanan di detail
+
+Di `/jelajah`, buka Frontend Developer dengan Enter. Periksa deskripsi tombol Simpan dan Catat lamaran dengan pembaca layar. Tekan Spasi pada Simpan: tombol berubah menjadi terpilih, tetapi belum ada lamaran. Tekan Enter pada Catat lamaran: tahap Persiapan tetap terlihat setelah memuat ulang tab. Uji otomatis `tests/tracker.e2e.ts` memeriksa deskripsi aksesibel dan navigasi keyboard, bukan suara pembaca layar atau sesi akun nyata.
+
+## Skenario penerimaan
+
 Ini rencana uji. Semua pengujian aplikasi berstatus belum dijalankan sampai ada bukti CI atau pengujian manual pada commit tertentu. Gunakan fixture [database](DATABASE.md) dan jam yang dapat dikendalikan. Setiap baris mencakup jalur berhasil dan batas yang harus diperiksa.
 
 | Tes | Hasil | SRS | Skenario dan pemeriksaan |

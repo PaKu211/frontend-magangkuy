@@ -91,11 +91,13 @@ export function Save({
   j,
   active,
   toggle,
+  describedBy,
   long = false,
 }: {
   j: Job;
   active: boolean;
   toggle: () => void;
+  describedBy?: string;
   long?: boolean;
 }) {
   return (
@@ -103,6 +105,7 @@ export function Save({
       type="button"
       className={long ? "primary" : "save"}
       aria-label={`Simpan ${j.title}`}
+      aria-describedby={describedBy}
       aria-pressed={active}
       onClick={toggle}
     >
