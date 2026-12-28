@@ -14,6 +14,8 @@
 
 Rilis staging [M18.1](https://github.com/PaKu211/frontend-magangkuy/commit/fd61daa655e8937a3318b701f4b252a425b1458b) pada 28 Desember: versi Worker `905ec12d-ddb8-47f2-af4d-bfee615de2fa` menerima 100% trafik saat diperiksa. Versi sebelumnya `2ffc3506-22e7-4de8-82d6-b687023b2c46` (`9858fd9`). Untuk pemulihan yang disetujui, cocokkan versi aktif dahulu, pulihkan versi sebelumnya hanya pada staging, lalu ulangi pemeriksaan katalog dan alur demo. Tidak ada migrasi untuk rilis ini.
 
+M18.2 (28 Desember 2026, lokal): `tests/workspace-account.e2e.ts` 10/10 lulus dengan API/session sintetis pada 320 dan 768 px; `npm test` 88 lulus/1 dilewati. Jalur `/masuk` hanya membawa UUID lowongan publik dan membuang parameter lain. Ini bukan bukti login Clerk, pemulihan sesi setelah login, atau kesiapan akun/produksi. Pemeriksaan Clerk read-only menemukan satu instance development dengan masuk email-code dan verifikasi email wajib; belum ada instance production. Tidak ada pengaturan Clerk, data, atau Worker yang diubah. M18.2 belum ada di rilis staging.
+
 **Status 25 Desember 2026: pengembangan menuju produksi; belum layak menerima data mahasiswa nyata.** Halaman yang berhasil dimuat dan tes lokal yang lulus belum membuktikan seluruh layanan produksi.
 
 Dokumen ini membedakan bukti aktual, pekerjaan teknis dan keputusan kampus. Panduan istilah tersedia di [database untuk pengelola](DATABASE-GUIDE.md).

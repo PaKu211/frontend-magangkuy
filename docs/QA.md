@@ -148,6 +148,12 @@ Uji pnpm test mencakup lebih dari 1.000 hasil, penanda usang, aktivasi ulang kem
 
 Uji staging terpisah harus mencakup Worker ke database melalui role terbatas, autentikasi, tiket privat dan pemindai asli, pemulihan, aksesibilitas perangkat fisik, 10.000 posisi dengan 50 klien selama 15 menit dan kuota layanan. Uji lokal tidak memenuhi syarat pilot tersebut.
 
+## M18.2 · Pertahankan lowongan setelah sesi berakhir
+
+Implementasi lokal membangun ulang tautan masuk hanya dari UUID lowongan yang valid: `/ruang-kerja?lowongan=<uuid>` → `/masuk?lowongan=<uuid>` → fallback Clerk kembali ke `/ruang-kerja?lowongan=<uuid>`. Parameter lain dan fragmen sengaja tidak diteruskan. Uji mengirim URL dengan catatan/fragmen sintetis, memicu pergantian sesi, lalu mengaktifkan tautan dengan Enter dan memastikan hanya UUID publik yang bertahan.
+
+Bukti lokal 28 Desember 2026: `VITE_PERSONAL_WORKSPACE_ENABLED=true npm run build` lulus; `MK_WORKSPACE_E2E=1 node_modules/.bin/playwright test tests/workspace-account.e2e.ts --project=320 --project=768` lulus 10/10; `npm test` lulus 88, 1 dilewati; uji utilitas terarah 1/1 (termasuk UUID huruf besar). Review independen tidak menemukan blocker. Belum menjalankan login Clerk nyata: instance yang diperiksa adalah development, tidak ada instance production, dan jalur Worker akun tidak diuji/deploy. Tanpa klaim bahwa callback Clerk eksternal sudah bekerja end-to-end.
+
 ## M14.12 · T19 ruang kerja mahasiswa
 
 `tests/workspace.e2e.ts` membuka `/ruang-kerja` pada 320, 390, 768 dan 1440 px. Dengan flag mati, halaman harus menjelaskan bahwa belum ada akun atau pengiriman, menonaktifkan ekspor/penghapusan, mempertahankan tautan simulasi dan tidak membuat permintaan ke endpoint personal. Uji juga fokus keyboard dasar. Halaman ini bukan bukti login, persistensi, Storage, scanner atau pengiriman nyata. Kasus tersebut tetap blocked sampai integrasi dibuka dan harus memakai dua pemilik sintetis serta akses negatif.

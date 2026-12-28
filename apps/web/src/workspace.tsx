@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import AccountJourney from "./account-journey";
+import { listingRoute } from "./listing-route";
 import { PersonalClientError, readWorkspace, sessionChanged } from "./personal-client";
 import PrivateDocuments from "./private-documents";
 import ProfileEditor from "./profile-editor";
@@ -131,10 +132,12 @@ export default function Workspace({
           <div>
             <h2>Sesi akun tidak tersedia</h2>
             <p>
-              Sesi berakhir atau akun berubah. Data pribadi telah ditutup. Setelah masuk kembali,
-              muat ulang ruang kerja.
+              Sesi berakhir atau akun berubah. Data pribadi telah ditutup.
+              {selected
+                ? " Masuk kembali untuk melanjutkan dari lowongan ini."
+                : " Masuk kembali untuk membuka ruang kerja."}
             </p>
-            <a href="/masuk">Masuk ke akun</a>
+            <a href={listingRoute("/masuk", selected?.id)}>Masuk ke akun</a>
             <button type="button" onClick={() => refresh((value) => value + 1)}>
               Periksa sesi kembali
             </button>

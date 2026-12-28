@@ -10,6 +10,7 @@ import {
 } from "@clerk/react";
 import { Info } from "lucide-react";
 import { type ReactNode, useEffect, useLayoutEffect, useState } from "react";
+import { listingRoute } from "./listing-route";
 import { AuthShell } from "./login-page";
 import { bridgeSession } from "./session-bridge";
 import "./workspace.css";
@@ -21,7 +22,7 @@ const destination = accountMode
   ? ["/portal", "/publikasi", "/pengumuman"].includes(location.pathname) ||
     location.pathname.startsWith("/akun/")
     ? "/portal"
-    : `/ruang-kerja${selected && /^[a-f0-9-]{36}$/i.test(selected) ? `?lowongan=${selected}` : ""}`
+    : listingRoute("/ruang-kerja", selected)
   : "/masuk";
 const localization = {
   ...idID,
