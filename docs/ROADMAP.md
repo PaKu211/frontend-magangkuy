@@ -1,6 +1,8 @@
 # Urutan implementasi dan batas rilis
 
-## M18 · Perjalanan mahasiswa (usulan, belum selesai)
+## M18 · Perjalanan mahasiswa (berjalan)
+
+M18.1 sudah di [staging](PRODUCTION-READINESS.md). Lihat [bukti keyboard](QA.md). M18.2 menargetkan pemulihan posisi setelah sesi berakhir.
 
 Dari detail lowongan, bedakan catatan di tab dan simpanan akun sebelum pengguna memilih. Tanpa akun, persiapan tetap bisa dibuka kembali di tab yang sama. Pada akun uji yang diizinkan, periksa ID posisi setelah login, pemulihan bookmark setelah masuk ulang dan isolasi akun kedua. Tidak ada pemindahan otomatis atau pengiriman lamaran. Lihat [status per lingkungan](PRODUCTION-READINESS.md).
 

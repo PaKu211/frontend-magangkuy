@@ -4,6 +4,8 @@
 
 Di `/jelajah`, buka Frontend Developer dengan Enter. Periksa deskripsi tombol Simpan dan Catat lamaran dengan pembaca layar. Tekan Spasi pada Simpan: tombol berubah menjadi terpilih, tetapi belum ada lamaran. Tekan Enter pada Catat lamaran: tahap Persiapan tetap terlihat setelah memuat ulang tab. Uji otomatis `tests/tracker.e2e.ts` memeriksa deskripsi aksesibel dan navigasi keyboard, bukan suara pembaca layar atau sesi akun nyata.
 
+Pada 28 Desember 2026, staging `fd61daa` lulus `node tools/check-demo.mjs` (12 permintaan). Pada [contoh Desainer Produk](https://magangkuy-staging.mlar.workers.dev/lowongan/19ff8409-4047-4562-b852-b14055e0970b), Spasi mengubah status Simpan. Siapkan lamaran membuka tahap Persiapan untuk ID yang sama dan tahap itu tetap terlihat setelah muat ulang. Enter juga membuka Persiapan pada posisi kedua. Tautan Kelola simpanan akun memuat ID posisi pertama. Pemeriksaan berhenti sebelum login, tanpa pengiriman ke perusahaan.
+
 ## Skenario penerimaan
 
 Ini rencana uji. Semua pengujian aplikasi berstatus belum dijalankan sampai ada bukti CI atau pengujian manual pada commit tertentu. Gunakan fixture [database](DATABASE.md) dan jam yang dapat dikendalikan. Setiap baris mencakup jalur berhasil dan batas yang harus diperiksa.

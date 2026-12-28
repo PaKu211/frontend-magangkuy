@@ -1,6 +1,6 @@
 # Serah terima Magangkuy · 28 Desember 2026
 
-Mulai dari [status per lingkungan](docs/PRODUCTION-READINESS.md). M18.1 (F04–F06): detail menjelaskan simpanan tab dan catatan persiapan sebelum tindakan. Uji lokal: 60 kasus Chromium katalog, dasbor dan tracker lulus. Berikutnya: uji kembali ke posisi yang sama setelah masuk pada lingkungan berizin.
+Mulai dari [status per lingkungan](docs/PRODUCTION-READINESS.md). M18.1 (F04–F06): detail menjelaskan simpanan tab dan catatan persiapan sebelum tindakan. Uji lokal: 60 kasus Chromium katalog, dasbor dan tracker lulus. Staging `fd61daa`: uji keyboard dan muat ulang tahap Persiapan lulus. Tautan akun membawa ID lowongan. Berikutnya: periksa tautan `/masuk` di `workspace.tsx` saat sesi berakhir karena saat ini ID posisi hilang di jalur tersebut. Uji dengan sesi sintetis sebelum verifikasi login pada lingkungan berizin.
 
 V4.4 · F03/F04: [bandingkan dua posisi](docs/RELAY-HANDOFF.md#bandingkan-dua-posisi). Sematan hanya di halaman aktif. Uji lokal terpisah dari bukti staging V4.3 berikut.
 

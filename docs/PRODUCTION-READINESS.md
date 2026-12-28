@@ -12,7 +12,7 @@
 | Organisasi uji | [Clerk development](CLERK-ROLES.md) dan keanggotaan sintetis | Pada 25 Desember satu admin contoh sudah aktif di database, tetapi MFA belum aktif. Akses positif dengan MFA baru belum terbukti. Keanggotaan ini bukan persetujuan kampus. |
 | Pilot institusi | Belum boleh menggunakan data mahasiswa | Perlu lingkungan terpisah, persetujuan kampus, uji dokumen dan pengajuan, pemulihan, privasi telemetri serta penerimaan pengguna. |
 
-Rilis staging `9858fd9` pada 28 Desember: versi Worker `2ffc3506-22e7-4de8-82d6-b687023b2c46` menerima 100% trafik saat diperiksa. Versi sebelumnya `a2cc875f-3aa6-41be-af7a-1929a9ec930b`. Untuk pemulihan yang disetujui, cocokkan versi aktif dahulu, pulihkan versi sebelumnya hanya pada staging, lalu ulangi pemeriksaan katalog dan alur demo. Tidak ada migrasi untuk rilis ini.
+Rilis staging [M18.1](https://github.com/PaKu211/frontend-magangkuy/commit/fd61daa655e8937a3318b701f4b252a425b1458b) pada 28 Desember: versi Worker `905ec12d-ddb8-47f2-af4d-bfee615de2fa` menerima 100% trafik saat diperiksa. Versi sebelumnya `2ffc3506-22e7-4de8-82d6-b687023b2c46` (`9858fd9`). Untuk pemulihan yang disetujui, cocokkan versi aktif dahulu, pulihkan versi sebelumnya hanya pada staging, lalu ulangi pemeriksaan katalog dan alur demo. Tidak ada migrasi untuk rilis ini.
 
 **Status 25 Desember 2026: pengembangan menuju produksi; belum layak menerima data mahasiswa nyata.** Halaman yang berhasil dimuat dan tes lokal yang lulus belum membuktikan seluruh layanan produksi.
 
