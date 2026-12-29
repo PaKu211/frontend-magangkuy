@@ -10,6 +10,10 @@ Pilih bidang, perusahaan, atau kota. Bandingkan hingga tiga posisi, baca sumber 
 
 [Asisten magang](#asisten-magang) · [Akun pribadi](#akun-pribadi) · [Menjalankan aplikasi publik](#rilis-publik-cloudflare) · [Edisi akademik](#edisi-akademik-dan-akun-pengujian-terpisah) · [Roadmap](docs/ROADMAP.md)
 
+## Mulai mengembangkan
+
+Baca [panduan setup dan status layanan](docs/SETUP.md) untuk memilih lingkungan, menyiapkan database lokal dan memahami hasil pengujian. Jalankan `pnpm check:services` untuk melihat layanan online yang merespons.
+
 ## Asisten magang
 
 **Didukung oleh [Keenable](https://keenable.ai/), sponsor teknologi pencarian dan AI Magangkuy.** Dukungan yang dilaporkan tim bernilai **US$400**, setara dengan **100.000 kredit per bulan**. Saldo, tarif, masa berlaku, dan penggunaan aktual mengikuti [dasbor organisasi](https://app.keenable.ai/console/billing). Nilai sponsor dan tanggal berakhir tidak ditanam di aplikasi.
@@ -75,9 +79,8 @@ Gunakan Node.js 24 dan pnpm. Dari root repositori, jalankan perintah berikut unt
 
 ```bash
 pnpm install --frozen-lockfile
-pnpm build:public
-pnpm exec wrangler d1 migrations apply PERSONAL_DB --local -c wrangler.public.jsonc
-pnpm exec wrangler dev --local --infer-origin-from-routes=false -c wrangler.public.jsonc --port 8790
+pnpm setup:public
+pnpm dev:public
 ```
 
 Buka `http://localhost:8790/jelajah`. Katalog membaca hingga 100 entri pertama per perusahaan melalui SmartRecruiters untuk Grab, Bosch Group dan Carousell Group. Hanya magang Indonesia yang lolos validasi yang tampil. Ketersediaan berubah mengikuti perekrut.

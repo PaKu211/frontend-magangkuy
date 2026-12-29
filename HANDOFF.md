@@ -1,5 +1,15 @@
 # Serah terima Magangkuy · M18.3, M18.4 dan kurasi Keenable
 
+## Setup layanan publik dan pemulihan akun
+
+Basis branch lokal `feat/service-readiness` adalah `origin/work` di `131c351`, termasuk 11 commit setelah merge PR #24. Commit `303fc76` membawa perbaikan pemulihan dari `35a5c37` dengan tetap memakai helper login dan daftar dari work. Ikuti [panduan setup](docs/SETUP.md). Rilis Worker publik tidak diubah.
+
+- Monitor uptime Sentry aktif untuk GET health publik setiap lima menit. Pemantauan bisa dihentikan dari menu Uptime di Sentry. Tidak ada perubahan paket. D1 publik cocok dengan konfigurasi dan enam migrasi tercatat. Supabase demo sehat dengan 30 tabel mk. Staging lulus 12 permintaan. Satu ringkasan publik mengembalikan HTTP 200, kemungkinan dari cache.
+- Instalasi terkunci dan simulasi deploy lokal lulus. D1 lokal menjalankan enam migrasi dan uji akun lintas perangkat. Worker lokal menerima 503 dari jalur katalog langsung di lingkungan Cloud. Gunakan `pnpm dev:snapshot` untuk 10 posisi yang tersedia saat pemeriksaan. Uji pemulihan akademik 12/12 dan login simulasi 6/6 lulus pada Chromium 320 dan 768 px. Tes Node 13 lulus dan Vitest 103 lulus, satu dilewati.
+- Pemeriksaan layanan biasa lulus, mode ketat gagal sesuai kondisi saat ini. Instance Clerk Production belum tersedia, DNS frontend belum ada dan token Worker untuk penerusan email tidak tersedia di proses lokal. Rotasi Keenable masih perlu akses organisasi. Tidak ada migrasi remote atau perubahan konfigurasi login. Untuk membatalkan alat lokal, kembalikan commit setup dan hentikan server.
+
+## Riwayat rilis publik
+
 Tambahan F01-P. Gunakan `pnpm check:clerk` dan [langkah Google](docs/PUBLIC-OPERATIONS.md#clerk-dan-google). CNAME Clerk belum ada, wildcard aktif. [Pilot Clerk](https://uji.magangkuy.xyz/masuk-clerk) dan [simulasi email](docs/STUDENT-EMAIL.md) aktif di Worker uji dengan PILOT_DB terpisah. Google mencapai halaman masuk. Uji persetujuan dan sinkronisasi dengan akun Google masih diperlukan. MX dan SPF khusus mhs.magangkuy.xyz aktif. Tidak ada pembelian lisensi.
 
 **Rilis publik aktif** di [magangkuy.xyz](https://magangkuy.xyz/jelajah). Baca [panduan operasi](docs/PUBLIC-OPERATIONS.md), [versi dan rollback](docs/PRODUCTION-READINESS.md) serta [QA](docs/QA.md). Aplikasi publik memakai D1 sampai migrasi 0006, Wrangler 4.177.0 dan Keenable auto dengan secret organisasi. Dukungan sponsor dijelaskan di [README](README.md#asisten-magang). Jaga pemisahan dari staging dan PostgreSQL akademik.
