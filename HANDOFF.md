@@ -4,7 +4,7 @@ Tambahan F01-P. Gunakan `pnpm check:clerk` dan [langkah Google](docs/PUBLIC-OPER
 
 **Rilis publik aktif** di [magangkuy.xyz](https://magangkuy.xyz/jelajah). Baca [panduan operasi](docs/PUBLIC-OPERATIONS.md), [versi dan rollback](docs/PRODUCTION-READINESS.md) serta [QA](docs/QA.md). Aplikasi publik memakai D1 sampai migrasi 0006, Wrangler 4.177.0 dan Keenable auto dengan secret organisasi. Dukungan sponsor dijelaskan di [README](README.md#asisten-magang). Jaga pemisahan dari staging dan PostgreSQL akademik.
 
-F01-P mencakup [penerusan Gmail](docs/STUDENT-EMAIL.md). Worker surat terpisah dan aturan literal diuji dengan satu alias sementara yang telah dibersihkan. ROUTING_API_TOKEN terpasang dan aktif. Izin baca aturan zona berhasil. Izin daftar alamat tujuan akun masih ditolak 403 kode 10000. Lanjutkan uji aktivasi saat diperbaiki.
+F01-P mencakup [penerusan Gmail](docs/STUDENT-EMAIL.md). Worker surat terpisah dan aturan literal diuji dengan satu alias sementara yang telah dibersihkan. ROUTING_API_TOKEN terpasang dan aktif. Izin baca aturan zona berhasil. Izin daftar alamat tujuan akun masih ditolak 403 kode 10000. Uji ulang masih gagal pada versi publik a45ca85f. Gunakan pemeriksaan baca terpisah `node tools/check-routing.mjs` di lingkungan penyimpan token sebelum menguji aktivasi lagi.
 
 F01-P memakai nama pengguna atau email dengan sandi serta opsi passkey. Uji Resend produksi dengan simulator berhasil untuk verifikasi, reset, dan ringkasan atas permintaan. Kunci pengiriman pertama dicabut setelah rotasi. Kunci Keenable yang sebelumnya berada di vars telah dipindahkan ke secret. Jadwalkan rotasi kunci tersebut di organisasi penyedia.
 

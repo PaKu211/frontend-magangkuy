@@ -27,6 +27,12 @@ Worker memeriksa penerima lengkap, status aktif dan Gmail terkonfirmasi di D1. I
 
 ### Diagnosis izin
 
+Untuk membedakan izin token dari konfigurasi Worker, jalankan `node tools/check-routing.mjs` dengan Node 24 terbaru di lingkungan tepercaya yang mendapatkan `ROUTING_API_TOKEN` dari pengelola rahasia. Jangan menaruh token dalam argumen perintah, berkas proyek atau chat. Pemeriksaan ini hanya membaca daftar tujuan akun dan aturan zona sesuai konfigurasi publik. Hasilnya terbatas pada status HTTP dan kode numerik. Tidak ada alamat yang dicetak, perubahan aturan atau pengiriman email.
+
+- Jika hanya **Tujuan akun** gagal, periksa izin dan cakupan akun. Keberhasilan **Aturan zona** tidak memastikan akses akun.
+- Jika kedua pemeriksaan lokal berhasil tetapi Worker gagal, cocokkan token yang dipakai, pembatasan IP dan versi aktif Worker. Mengedit izin token yang sama tidak memerlukan deploy ulang. Token pengganti perlu disimpan sebagai Secret lalu dirilis di Worker publik.
+- Dua hasil OK membuktikan akses baca saja. Periksa aktivasi dan aturan penerusan secara terpisah dengan akun uji.
+
 Jika POST alias mengembalikan 503, lihat kode pada respons jaringan. `DESTINATION_READ_403_10000` berarti Cloudflare menolak pembacaan daftar tujuan. Periksa status token, izin **Email Routing Addresses** di tingkat akun, cakupan akun, masa berlaku dan pembatasan IP. Untuk `RULE_READ` atau `RULE_WRITE`, periksa **Email Routing Rules** di tingkat zona. Jika token diganti, perbarui secret Worker dan deploy. Jika hanya mengedit izin, cocokkan waktu penggunaan terakhir token di dasbor dengan waktu uji. Akses sukses melalui konektor admin tidak membuktikan Worker memiliki akses yang sama. Jangan mencatat header Authorization. Status otomatis di API hanya menandakan konfigurasi tersedia. Selalu uji aktivasi hingga status aktif.
 
 ## Aktivasi oleh admin tanpa token atau saat izin gagal
