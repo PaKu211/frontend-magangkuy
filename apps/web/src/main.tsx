@@ -2,6 +2,7 @@ import { monitor } from "@mk/contracts/monitor";
 import { allowed } from "@mk/contracts/reminders";
 import { current, stages } from "@mk/contracts/tracker";
 import { Bell, BellPlus, BriefcaseBusiness, Files, House, UserRound } from "lucide-react";
+import { listingId } from "./listing-route";
 import { useReminders } from "./reminder-store";
 import { readEntries, track } from "./tab-store";
 import "@fontsource-variable/plus-jakarta-sans";
@@ -127,7 +128,7 @@ function App() {
     location.pathname.startsWith("/lowongan/")
       ? location.pathname.slice(10)
       : location.pathname === "/ruang-kerja"
-        ? (url.searchParams.get("lowongan") ?? "")
+        ? (listingId(url.searchParams.get("lowongan"))?.toLowerCase() ?? "")
         : "",
   );
   const pinned = useRef<string[]>([]);
@@ -201,6 +202,8 @@ function App() {
   }
   useEffect(() => {
     function pop() {
+      const y = history.state?.listScroll;
+      if (typeof y === "number") requestAnimationFrame(() => window.scrollTo(0, y));
       setPanel(null);
       setUrl(new URL(location.href));
     }
@@ -240,6 +243,8 @@ function App() {
   const remote = live && !collection && !!page?.facets;
   const results = remote ? page.items : filterJobs(base, p);
   const detailId = url.pathname.startsWith("/lowongan/") ? url.pathname.slice(10) : null;
+  const selectedId = listingId(p.get("lowongan"))?.toLowerCase();
+  const selected = live && selectedId ? jobs.find((job) => job.id === selectedId) : undefined;
   const detail = jobs.find((j) => j.id === detailId);
   const entries = new Map(readEntries().map((row) => [row.id, row]));
   const section = guide
@@ -267,7 +272,10 @@ function App() {
   function go(path: string, replace = false, fromList = false) {
     const next = new URL(path, location.origin);
     if (replace) history.replaceState(null, "", next);
-    else history.pushState({ fromList }, "", next);
+    else {
+      if (fromList) history.replaceState({ ...history.state, listScroll: window.scrollY }, "");
+      history.pushState({ fromList }, "", next);
+    }
     setUrl(next);
     if (!path.startsWith("/lowongan/") && (!replace || path.startsWith("/lamaran/")))
       window.scrollTo(0, 0);
@@ -312,7 +320,7 @@ function App() {
   if (import.meta.env.MODE === "account")
     return (
       <Suspense fallback={<p role="status">Memuat ruang kerja…</p>}>
-        <Workspace selected={live ? jobs.find((job) => job.id === p.get("lowongan")) : undefined} />
+        <Workspace selected={selected} />
       </Suspense>
     );
   return (
@@ -437,9 +445,7 @@ function App() {
             </p>
           }
         >
-          <Workspace
-            selected={live ? jobs.find((job) => job.id === p.get("lowongan")) : undefined}
-          />
+          <Workspace selected={selected} />
         </Suspense>
       ) : docs ? (
         <Suspense fallback={<p className="wrap">Memuat dokumen…</p>}>

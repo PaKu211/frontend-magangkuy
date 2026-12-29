@@ -27,6 +27,7 @@ jobs:
         run: pnpm audit --audit-level=high
       - run: pnpm exec playwright install --with-deps chromium firefox webkit
       - run: pnpm check
+      - run: pnpm test:account
       - name: Test concurrent PostgreSQL submissions
         run: PATH="$(pg_config --bindir):$PATH" pnpm test:postgres
       - run: pnpm worker:check

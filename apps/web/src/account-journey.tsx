@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 import AccountDashboard from "./account-dashboard";
 import AccountReminders from "./account-reminders";
 import { InternalApplication, InternalDecision } from "./internal-application";
+import { catalogLink } from "./listing-route";
 import {
   accountApplications,
   addPrivateNote,
@@ -109,7 +110,10 @@ export default function AccountJourney({ data, selected, signal, invalidate }: P
   function bookmark(job: (typeof saved)[number], save: boolean) {
     void run("bookmark", async () => {
       await setBookmark(userId, job.id, save, signal);
-      setSaved(save ? [job, ...saved] : saved.filter((x) => x.id !== job.id));
+      setSaved((current) => {
+        const rest = current.filter((x) => x.id !== job.id);
+        return save ? [job, ...rest] : rest;
+      });
       return save ? "Lowongan tersimpan di akun." : "Lowongan dilepas dari akun.";
     });
   }
@@ -229,7 +233,7 @@ export default function AccountJourney({ data, selected, signal, invalidate }: P
             {saved.map((job) => (
               <li key={job.id}>
                 {job.title ? (
-                  <a href={`/lowongan/${job.id}`}>
+                  <a href={catalogLink(job.id)}>
                     {job.title} · {job.company}
                   </a>
                 ) : (

@@ -129,6 +129,7 @@ test("simpanan akun terpisah dari tracker, tahap bertahan setelah muat ulang", a
     status: "preparing",
     version: 1,
   };
+  let attempts = 0;
   let saved = false,
     created = false,
     fail = true;
@@ -147,7 +148,23 @@ test("simpanan akun terpisah dari tracker, tahap bertahan setelah muat ulang", a
   await page.route("**/api/v1/me/bookmarks?*", (route) =>
     route.fulfill({ json: { items: saved ? [job] : [], nextCursor: null } }),
   );
+  await page.route("**/api/v1/me/dashboard", (route) =>
+    route.fulfill({
+      json: {
+        counts: { bookmarks: Number(saved), active: 0, submitted: 0 },
+        zone: "Asia/Jakarta",
+        todayDate: "2026-12-24",
+        empty: !saved,
+        overdue: [],
+        today: [],
+        upcoming: [],
+        recent: [],
+      },
+    }),
+  );
   await page.route(`**/api/v1/me/bookmarks/${id}`, (route) => {
+    attempts++;
+    if (attempts === 3) return route.abort("failed");
     if (fail) {
       fail = false;
       return route.fulfill({ status: 503, json: {} });
@@ -186,8 +203,17 @@ test("simpanan akun terpisah dari tracker, tahap bertahan setelah muat ulang", a
   await save.press("Enter");
   await expect(page.getByText(/Perubahan belum terkonfirmasi/)).toBeVisible();
   await expect(page.getByText(/Belum ada lowongan tersimpan di akun/)).toBeVisible();
-  await save.press("Enter");
-  await expect(page.getByText(/Lowongan tersimpan di akun/)).toBeVisible();
+  await expect(page.getByText(/^0 simpanan/)).toBeVisible();
+  await save.evaluate((button) => {
+    (button as HTMLButtonElement).click();
+    (button as HTMLButtonElement).click();
+  });
+  await expect(page.getByText(/^1 simpanan/)).toBeVisible();
+  expect(attempts).toBe(2);
+  expect(created).toBe(false);
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Lepas dari akun" })).toHaveCount(1);
+  await expect(page.getByText(/^1 simpanan/)).toBeVisible();
   await expect(page.getByText(/Belum ada lamaran di akun/)).toBeVisible();
   await page.getByLabel("Posisi", { exact: true }).fill(application.title);
   await page.getByLabel("Perusahaan", { exact: true }).fill(application.company);
@@ -200,7 +226,11 @@ test("simpanan akun terpisah dari tracker, tahap bertahan setelah muat ulang", a
   await page.reload();
   await expect(page.getByText("Dilamar", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Lepas dari akun" }).press("Enter");
+  await expect(page.getByText(/Perubahan belum terkonfirmasi/)).toBeVisible();
+  await expect(page.getByText(/^1 simpanan/)).toBeVisible();
+  await page.getByRole("button", { name: "Lepas dari akun" }).press("Enter");
   await expect(save).toBeVisible();
+  await expect(page.getByText(/^0 simpanan/)).toBeVisible();
   await expect(page.getByText("Dilamar", { exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.evaluate(() => window.dispatchEvent(new Event("magangkuy:session-changed")));

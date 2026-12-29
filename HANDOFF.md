@@ -1,4 +1,15 @@
-# Serah terima Magangkuy · 28 Desember 2026
+# Serah terima Magangkuy · M18.3, M18.4 dan kurasi Keenable
+
+Basis `work` dan `origin/main` lokal di `0c51665` (merge PR #24). [Roadmap](docs/ROADMAP.md) dan [kesiapan produksi](docs/PRODUCTION-READINESS.md) memisahkan pekerjaan lokal dari verifikasi layanan.
+
+- F01/F04 · Jalur masuk dan daftar mempertahankan UUID publik. Batal masuk menuju detail pada origin katalog. Tautan eksternal dan formulir internal menutup saat melewati tenggat.
+- F05/F06 · Daftar simpanan unik, posisi gulir saat kembali, pengujian klik ganda, 503, koneksi putus saat melepas, hitungan dan riwayat.
+- F14/F18 · [Keenable](README.md#kurasi-lowongan-dengan-keenable) hanya melalui proses operator dengan batas lokal bulanan dan tanggal akhir UTC. Admin meninjau JSON sebelum publikasi. Uji endpoint publik tanpa kunci mengembalikan lima hasil HTTPS. Kunci organisasi, saldo dan masa aktif belum terverifikasi. Tidak ada pengiriman data mahasiswa.
+- [Uji lokal](docs/QA.md) memakai Chromium sistem 320 dan 768 px. Enam kasus mode akun dengan Clerk tiruan dan 36 kasus katalog, publikasi serta ruang akun lulus. Vitest 88 lulus dan satu dilewati. Tiga tes Keenable, lima tes Python biaya dan konfigurasi privat, typecheck, pemeriksaan dokumen dan keamanan lulus. Lint 26 peringatan dan 7 info. Audit dependensi tidak menemukan kerentanan yang diketahui. Build standar dan tiga dry-run Worker lulus. Bundle standar tidak memuat formulir Clerk tiruan maupun kunci Keenable.
+
+Lanjutan prioritas adalah uji A–B–A dengan Clerk development yang disetujui, lalu MFA dan verifikasi institusi. Belum ada migrasi, aktivasi kredit, deploy atau persetujuan produksi. Uji terarah belum mencakup browser lain atau PostgreSQL eksternal.
+
+## Riwayat 28 Desember 2026 sebelum merge
 
 Mulai dari [status per lingkungan](docs/PRODUCTION-READINESS.md). M18.1 (F04–F06) sudah di staging. M18.2: jalur masuk ulang mempertahankan hanya ID UUID lowongan dan membuang parameter/fragmen lain. Perubahan di `apps/web/src/listing-route.ts`, `auth.tsx`, `workspace.tsx`; uji sintetis: 10/10 kasus ruang akun pada 320/768 px, 88 unit/integrasi lulus dan 1 dilewati. Build flag aktif dan build default lulus; lint keluar 0 dengan 26 warning/7 info. Review independen tidak menemukan blocker. Commit `8d6afe4` sudah dipush ke `feat/open-agentic-web`; pembaruan dokumentasi `761fbe6` juga sudah dipush dan remote terakhir terverifikasi pada SHA tersebut. PR #24 masih OPEN; checks `skipping`. M18.2 belum ada di staging. Belum ada login Clerk nyata atau deploy Worker akun. Selanjutnya: verifikasi login hanya pada lingkungan dan akun uji yang disetujui; tidak ada konfigurasi Clerk atau cloud yang diubah.
 
@@ -16,7 +27,7 @@ V4 · F03/F04: `magangkuy_planner` membedakan nama jaringan dari rute `/relay` a
 
 Relay F03/F04: `tests/fit-relay.e2e.ts` menguji pencarian kata kunci Indonesia/Inggris (contoh `remote SQL`), keahlian lokal, checklist per posisi dan draf pertanyaan tanpa pengiriman. Pilihan tidak masuk ke `read_comparison`, hilang saat muat ulang. Tenggat kosong berarti belum diketahui, bukan kedaluwarsa. Tidak ada migrasi atau biaya model.
 
-**Mulai dari [serah terima Relay](docs/RELAY-HANDOFF.md)** untuk F03/F04/F07. PR #24 belum di-merge. Pemeriksaan resmi staging dengan model skrip lulus. Pengujian sesi dan inferensi nyata belum selesai. Login aplikasi dan konektor admin berbeda. Belum submit Devpost.
+**Mulai dari [serah terima Relay](docs/RELAY-HANDOFF.md)** untuk F03/F04/F07. Catatan ini mendahului merge PR #24. Pemeriksaan resmi staging dengan model skrip lulus. Pengujian sesi dan inferensi nyata belum selesai. Login aplikasi dan konektor admin berbeda. Belum submit Devpost.
 
 ADR Relay 2026-12-27: gunakan runtime browser referensi alih-alih agen server untuk interoperabilitas. `apps/web/public/relay-runtime` salinan utuh Apache-2.0 dari cognizant-ai-labs/agentic-web commit a5efcf59148eebb7f37a97874532f9f6d03637df, examples/guesthouse_agentified/runtime, dikecualikan dari format Biome. Aksi read_comparison hanya baca. Benchmark lokal tanpa permintaan LLM: 12 minggu vs target 12 dan 16, periksa status pembimbing tidak diketahui; batas biaya proyek nol, model pilihan pengguna dapat berbayar. Jangan gunakan data pribadi. Batalkan dengan mengembalikan perubahan branch, tanpa migrasi.
 

@@ -4,6 +4,7 @@ import { options, policy } from "@mk/contracts/partner";
 import { type Stage, stages } from "@mk/contracts/tracker";
 import { useState } from "react";
 import type { readWorkspace } from "./personal-client";
+import { closed, useListingClosed } from "./use-listing-closed";
 
 type Data = Awaited<ReturnType<typeof readWorkspace>>;
 export function InternalApplication({
@@ -21,7 +22,9 @@ export function InternalApplication({
   const [selection, select] = useState<Record<string, string>>({});
   const ready = data.documents?.items.filter((v) => v.state === "ready") ?? [];
   const chosen = ready.filter((v) => selection[v.kind] === v.id);
-  if (job.live?.channel !== "internal" || job.live.expired) return null;
+  const expired = useListingClosed(job.live);
+  if (job.live?.channel !== "internal") return null;
+  if (expired) return <p>Pendaftaran sudah ditutup.</p>;
   return (
     <section aria-label="Pengajuan internal">
       <h3>Ajukan ke {job.company}</h3>
@@ -34,7 +37,8 @@ export function InternalApplication({
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            if (consent && chosen.some((v) => v.kind === "cv")) submit(chosen.map((v) => v.id));
+            if (!closed(job.live) && consent && chosen.some((v) => v.kind === "cv"))
+              submit(chosen.map((v) => v.id));
           }}
         >
           <p>

@@ -49,11 +49,13 @@ function GoogleIcon() {
 }
 
 export function AuthShell({
+  back = "/jelajah",
   children,
   eyebrow = "RUANG MAHASISWA · ITTS",
 }: {
   children: React.ReactNode;
   eyebrow?: string;
+  back?: string;
 }) {
   return (
     <main className="authPage">
@@ -123,9 +125,9 @@ export function AuthShell({
         </section>
 
         <section className="authPanel" aria-label="Form masuk akun">
-          <a className="authBack" href="/jelajah">
+          <a className="authBack" href={back}>
             <ArrowLeft aria-hidden="true" />
-            Kembali ke Jelajah
+            {back.includes("/lowongan/") ? "Kembali ke detail lowongan" : "Kembali ke Jelajah"}
           </a>
           {children}
         </section>

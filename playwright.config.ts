@@ -14,7 +14,7 @@ const browserProjects = process.env.PLAYWRIGHT_CHROMIUM_ONLY
 export default defineConfig({
   testMatch: "**/tests/*.e2e.ts",
   workers: 3,
-  use: { baseURL: "http://127.0.0.1:4173" },
+  use: { baseURL: process.env.MK_LOGIN_E2E ? "http://127.0.0.1:4186" : "http://127.0.0.1:4173" },
   projects: [
     ...[320, 390, 768, 1440].map((width) => ({
       name: String(width),
@@ -28,8 +28,10 @@ export default defineConfig({
       use: { launchOptions: chromiumOptions, viewport: { width: 390, height: 900 } },
     },
   ],
-  webServer: {
-    command: "npm exec -- vite preview apps/web --host 127.0.0.1 --strictPort",
-    url: "http://127.0.0.1:4173/api/v1/health",
-  },
+  webServer: process.env.MK_LOGIN_E2E
+    ? []
+    : {
+        command: "npm exec -- vite preview apps/web --host 127.0.0.1 --strictPort",
+        url: "http://127.0.0.1:4173/api/v1/health",
+      },
 });

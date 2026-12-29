@@ -22,6 +22,35 @@ Untuk demonstrasi kelas, gunakan satu tab dan data fiktif. Buka Lamaran saat kos
 
 Magangkuy membantu mahasiswa menemukan peluang, menyiapkan berkas dan mengikuti perjalanan lamaran. **Status saat ini: evaluasi demo, belum produksi untuk data mahasiswa nyata.** Branch utama adalah `main`.
 
+## Kurasi lowongan dengan Keenable
+
+Dukungan kredit **US$400** dari [Keenable](https://keenable.ai/) ditujukan untuk penemuan sumber lowongan publik. Nilai ini berdasarkan informasi pemilik proyek. Perkiraan masa pakai 3–6 bulan masih perlu dikonfirmasi di dasbor penyedia. Aplikasi tidak mengasumsikan saldo atau tanggal kedaluwarsa tertentu.
+
+Operator menjalankan pencarian secara manual di mesin tepercaya dengan Node.js 24. Admin dapat meninjau hasil di **/publikasi → Lowongan magang → Impor kandidat Keenable**. Hanya judul dan tautan HTTPS yang dapat disalin ke kolom kosong. Periksa domain, izin mitra, isi dan tenggat sebelum menerbitkan. Impor tidak membuat publikasi, bookmark atau lamaran. Katalog dan pengisian manual tetap berfungsi tanpa Keenable.
+
+| Variabel lingkungan operator | Pengaturan |
+|---|---|
+| `KEENABLE_ENABLED` | Hanya `true` mengaktifkan pencarian. Matikan dengan `false`. |
+| `KEENABLE_API_KEY` | Injeksikan dari secret manager hanya ke proses operator. Jangan gunakan awalan `VITE_`, simpan di Git, atau tempel di chat. |
+| `KEENABLE_UNTIL` | Tanggal penghentian eksklusif `YYYY-MM-DD` pukul 00.00 UTC. Pilih tanggal paling lambat saat kredit berakhir. |
+| `KEENABLE_MONTHLY_REQUESTS` | Batas jumlah percobaan per bulan UTC, bilangan bulat positif. Sesuaikan dengan [harga dan saldo aktual](https://docs.keenable.ai/credits.md). |
+| `KEENABLE_LEDGER` | Path absolut berkas SQLite pada volume persisten satu mesin operator. Gunakan berkas yang sama setiap kali. |
+
+Setelah variabel tersedia, jalankan dari root proyek. Gunakan bidang dan lokasi umum. Jangan masukkan nama mahasiswa, catatan, CV atau informasi privat.
+
+~~~sh
+pnpm --silent discover "Teknologi Bandung" > /tmp/kandidat-magangkuy.json
+~~~
+
+Satu eksekusi meminta hingga lima hasil dari [Search API](https://docs.keenable.ai/api-reference/search.md). Berkas di atas ditimpa oleh shell, termasuk saat pencarian gagal. Gunakan berkas baru untuk menyimpan hasil sebelumnya. Tidak ada pengulangan otomatis. Setiap percobaan menghabiskan satu slot lokal sebelum permintaan, termasuk saat gagal. Penghitung hanya menyimpan bulan dan jumlah. Batas ini tidak mencakup pemakaian lain di organisasi atau mesin dengan berkas berbeda. Pantau tagihan penyedia dan cabut kunci setelah program berakhir. Jalankan `node --test tests/keenable.test.mjs` untuk menguji tanpa biaya.
+
+## Pengujian alur mahasiswa M18.3 dan M18.4
+
+- `pnpm test:account` menjalankan build mode akun terisolasi dengan Clerk tiruan pada 320 dan 768 px. Arahkan `VITE_CATALOG_ORIGIN` pada build akun ke origin HTTPS katalog yang disetujui. Bawaan akun uji mengarah ke staging.
+- `pnpm build` lalu `pnpm exec playwright test web.e2e.ts publishing.e2e.ts --project=320 --project=768` memeriksa katalog dan kurasi.
+- `VITE_PERSONAL_WORKSPACE_ENABLED=true pnpm build` lalu `MK_WORKSPACE_E2E=1 pnpm exec playwright test workspace-account.e2e.ts --project=320 --project=768` menguji simpanan akun. Kembalikan build standar dengan `pnpm build`.
+- Sebelum rilis, jalankan [verifikasi A–B–A](docs/ROADMAP.md#skenario-penerimaan-m18) di lingkungan uji yang disetujui. Lihat [syarat produksi](docs/PRODUCTION-READINESS.md).
+
 ## Mulai sesuai kebutuhanmu
 
 | Kamu ingin… | Buka |

@@ -1,6 +1,6 @@
 # Magangkuy Relay — mulai di sini
 
-Catatan 28 Desember 2026. **Sudah di staging, belum submit Devpost.** Lanjutkan [PR #24](https://github.com/PaKu211/frontend-magangkuy/pull/24) pada `feat/open-agentic-web`, bukan `main`. [Demo Indonesia](https://magangkuy-staging.mlar.workers.dev/relay) · [Demo juri](https://magangkuy-staging.mlar.workers.dev/relay?lang=en) · [Aturan](https://cognizant-agenticweb.devpost.com/rules). Tenggat 11 Januari 2027, 16.00 UTC / 23.00 WIB. Periksa ulang bila jadwal berubah.
+Catatan 28 Desember 2026. **Sudah di staging, belum submit Devpost.** [PR #24](https://github.com/PaKu211/frontend-magangkuy/pull/24) sudah digabung di `0c51665`. Mulai perubahan baru dari `main`. [Demo Indonesia](https://magangkuy-staging.mlar.workers.dev/relay) · [Demo juri](https://magangkuy-staging.mlar.workers.dev/relay?lang=en) · [Aturan](https://cognizant-agenticweb.devpost.com/rules). Tenggat 11 Januari 2027, 16.00 UTC / 23.00 WIB. Periksa ulang bila jadwal berubah.
 
 ## Bandingkan dua posisi
 
@@ -24,7 +24,7 @@ V4 · F03/F04: `magangkuy_planner` membedakan nama jaringan dari rute `/relay` a
 ## Lanjutkan dari checkout baru
 
 ~~~sh
-git clone --branch feat/open-agentic-web https://github.com/PaKu211/frontend-magangkuy.git
+git clone --branch main https://github.com/PaKu211/frontend-magangkuy.git
 cd frontend-magangkuy
 git status -sb
 git log -1 --oneline

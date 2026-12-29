@@ -2,9 +2,38 @@
 
 ## M18 · Perjalanan mahasiswa (berjalan)
 
-M18.1 sudah di [staging](PRODUCTION-READINESS.md). M18.2 telah diimplementasikan dan diuji lokal dengan data sintetis: tautan masuk sesi berakhir membawa hanya UUID lowongan; uji 320/768 lulus. Implementasi `8d6afe4` dan dokumentasi handoff `761fbe6` sudah dipush ke PR #24 (`feat/open-agentic-web` → `main`), head remote terakhir `761fbe6`. PR masih terbuka; pemeriksaan tercatat skipping, bukan lulus. M18.2 belum dideploy. Login Clerk nyata serta pemulihan sesudah login tetap perlu dibuktikan pada lingkungan akun uji yang disetujui. Selanjutnya, verifikasi alur akun tanpa data sungguhan; jangan deploy Worker akun atau mengubah Clerk production tanpa otorisasi terpisah.
+**Target verifikasi akun** — Mahasiswa yang sesinya berakhir bisa kembali ke posisi yang sama, melihat simpanannya, lalu mencatat lamaran eksternal secara sengaja. Akun lain di perangkat yang sama harus tetap bersih.
 
-Dari detail lowongan, bedakan catatan di tab dan simpanan akun sebelum pengguna memilih. Tanpa akun, persiapan tetap bisa dibuka kembali di tab yang sama. Pada akun uji yang diizinkan, periksa ID posisi setelah login, pemulihan bookmark setelah masuk ulang dan isolasi akun kedua. Tidak ada pemindahan otomatis atau pengiriman lamaran. Lihat [status per lingkungan](PRODUCTION-READINESS.md).
+M18.3 dan M18.4 tersedia di kode lokal. Lihat [uji regresi](QA.md) dan [integrasi kurasi opsional](../README.md#kurasi-lowongan-dengan-keenable). Langkah selanjutnya adalah verifikasi dua akun di lingkungan terisolasi.
+
+### Hasil tinjauan pada `0c51665`
+
+- PR #24 sudah digabung ke `main` pada salinan lokal. Bukti [staging](PRODUCTION-READINESS.md) terakhir untuk perjalanan mahasiswa mencakup M18.1. Belum ada bukti rilis M18.2 di sana.
+- `apps/web/src/listing-route.ts` membangun ulang URL dari UUID. `workspace.tsx` memakai fungsi itu untuk masuk ulang. Di `auth.tsx`, tujuan ke ruang kerja bergantung pada mode build `account`. Mengaktifkan ruang kerja saja tidak memilih mode tersebut.
+- [Uji M18.2](QA.md#m182--pertahankan-lowongan-setelah-sesi-berakhir) berhenti di URL masuk. Karena itu, regresi setelah autentikasi masih bisa lolos. Uji dua akun M17.3 mendahului perubahan ini.
+- Katalog, ruang akun dan Relay memiliki penyimpanan berbeda. Pertahankan persiapan tab, bookmark akun, sematan perbandingan dan riwayat lamaran sebagai tindakan terpisah. Jalur manual tetap tersedia tanpa model.
+
+### Urutan kerja yang diusulkan
+
+Satu PR per perubahan yang dapat diuji. ID merujuk ke [SRS](SRS.md) dan [matriks QA](QA.md). Nomor setelah M18.4 adalah usulan.
+
+| Prioritas | Paket dan dependensi | Kriteria selesai |
+|---|---|---|
+| P0 · M18.3 | Web dan QA · F01/F04, T01/T04. Implementasi lokal mencakup tujuan kembali dalam mode akun dan perpindahan masuk ↔ daftar. | UUID valid kembali ke posisi semula. Batal masuk mempertahankan detail. Tujuan lintas origin ditolak. ID rusak kembali ke ruang kerja tanpa pilihan. Parameter tambahan dan fragmen hilang. Posisi yang sudah tutup tidak bisa dilamar. Uji keyboard di 320 dan 768 px. |
+| P0 · M18.4 | Web dan API · F05/F06, T05/T06. Implementasi lokal mencakup klik ganda, kegagalan jaringan, hitungan dan navigasi kembali. | Klik ganda menghasilkan satu bookmark. Saat jaringan gagal, status dan jumlah kembali konsisten. Coba lagi lalu muat ulang. Filter dan posisi gulir pulih. Tidak ada lamaran baru atau kiriman ke mitra. |
+| P0 · Verifikasi M18 | QA dan operator · setelah dua paket di atas dan tersedia lingkungan akun yang disetujui. | Jalankan skenario A–B–A di bawah dengan Clerk development. Hentikan rilis bila tujuan salah, data tertukar, atau sesi lama masih dapat menulis. |
+| P1 · M19 | Portal dan API · F14/F18, T14/T18. Perlu organisasi sintetis, keanggotaan dan MFA uji. | Admin dengan MFA baru dapat meninjau draf yang berwenang. Tanpa MFA, beda kampus dan persetujuan sendiri ditolak. Draf tetap privat sampai disetujui. |
+| P1 · M20 | Privasi dan dokumen · F11/F12, T11/T12. Perlu penyimpanan dan pemindai terisolasi. | Ekspor memerlukan autentikasi ulang. PDF tetap dikarantina saat pemindai gagal. Tautan kedaluwarsa dan akses akun lain ditolak. Uji pemulihan sebelum membuka unggahan. |
+| P2 · M21 | Pengajuan internal · setelah M19 dan M20. F15/F16, T15/T16. | Persetujuan eksplisit mengikat versi CV. Kirim serentak menghasilkan satu pengajuan dan satu peristiwa. Cabut akses perekrut lalu pastikan permintaan berikut ditolak. |
+
+### Skenario penerimaan M18
+
+1. Buka detail publik, catat persiapan tab, masuk sebagai A dan pastikan tidak ada pemindahan otomatis. Simpan posisi ke akun A secara eksplisit.
+2. Akhiri sesi. Pakai Enter untuk masuk ulang sebagai A. Cocokkan UUID detail, jumlah bookmark dan ketiadaan lamaran otomatis.
+3. Keluar lalu masuk sebagai B di browser yang sama. Periksa tampilan, tombol kembali dan respons API untuk memastikan data privat A tidak terlihat. Coba tulis dengan sesi lama dan periksa penolakan.
+4. Masuk lagi sebagai A. Pastikan bookmark tetap satu. Lepas dan muat ulang. Catat versi build, mode, lebar layar dan hasil per langkah tanpa token atau identitas.
+
+**Keputusan rilis.** Jika integrasi belum tersedia, tandai pengujian terkait tertunda dan lanjutkan regresi lokal. Bila regresi muncul, batalkan perubahan terkait dan ulangi T01/T04–T06. Jangan mengaktifkan akses akun di Worker katalog. Pilot tetap menunggu [syarat institusi dan operasi](PRODUCTION-READINESS.md), termasuk retensi, pemulihan, privasi telemetri dan penerimaan pengguna. [Relay](RELAY-HANDOFF.md) berjalan terpisah dari keputusan pilot.
 
 ## Riwayat tahapan
 

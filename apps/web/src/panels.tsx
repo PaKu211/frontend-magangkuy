@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { JobCover } from "./job-cover";
+import { closed, useListingClosed } from "./use-listing-closed";
 
 const icons = [Orbit, Layers, Boxes, Sprout, Sun, ShieldCheck];
 export function Logo({ j }: { j: Pick<Job, "logo"> }) {
@@ -209,6 +210,7 @@ export function Filters({
   );
 }
 export function Details({ j }: { j: Job }) {
+  const expired = useListingClosed(j.live);
   return (
     <div className="panelbody detail">
       <JobCover src={j.coverImage} field={j.field} company={j.company} size="detail" />
@@ -247,7 +249,7 @@ export function Details({ j }: { j: Job }) {
           <p>
             Terbit {date(j.published)} · {j.company}
           </p>
-          {j.live.expired ? (
+          {expired ? (
             <p>Pendaftaran sudah ditutup.</p>
           ) : j.live.channel === "internal" ? (
             <p>
@@ -255,7 +257,14 @@ export function Details({ j }: { j: Job }) {
               dikirim ke perusahaan.
             </p>
           ) : j.live.url ? (
-            <a href={j.live.url} target="_blank" rel="noopener noreferrer">
+            <a
+              onClick={(e) => {
+                if (closed(j.live)) e.preventDefault();
+              }}
+              href={j.live.url}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               Buka pendaftaran di {new URL(j.live.url).hostname} ↗
             </a>
           ) : (

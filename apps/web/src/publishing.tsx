@@ -1,4 +1,4 @@
-import { announcementList, publication, roleLabels } from "@mk/contracts/publishing";
+import { announcementList, httpsUrl, publication, roleLabels } from "@mk/contracts/publishing";
 import { useEffect, useRef, useState } from "react";
 import {
   PersonalClientError,
@@ -17,6 +17,87 @@ const messages = {
   service: "Layanan belum tersedia. Isian tetap disimpan di halaman ini; coba lagi.",
   invalid: "Respons atau isian tidak valid. Periksa kembali data.",
 };
+
+type Source = { title: string; sourceUrl: string };
+function SourceImport() {
+  const [rows, setRows] = useState<Source[]>([]);
+  const [notice, say] = useState("");
+  const latest = useRef(0);
+  return (
+    <details>
+      <summary>Impor kandidat Keenable (opsional)</summary>
+      <p>
+        Periksa situs resmi mitra dan tenggat sebelum menerbitkan. Pilihan mengisi judul dan tautan
+        yang masih kosong.
+      </p>
+      <label>
+        Berkas JSON kandidat
+        <input
+          type="file"
+          accept=".json"
+          onChange={async (e) => {
+            const seq = ++latest.current;
+            const file = e.currentTarget.files?.[0];
+            setRows([]);
+            say("");
+            if (!file) return;
+            try {
+              if (file.size > 65536) throw Error();
+              const data: unknown = JSON.parse(await file.text());
+              if (latest.current !== seq) return;
+              if (
+                !Array.isArray(data) ||
+                data.length > 5 ||
+                data.some(
+                  (r) =>
+                    typeof r?.title !== "string" ||
+                    !r.title.trim() ||
+                    r.title.length > 140 ||
+                    !httpsUrl.safeParse(r.sourceUrl).success,
+                )
+              )
+                throw Error();
+              setRows(data);
+              if (!data.length) say("Tidak ada kandidat. Isi secara manual.");
+            } catch {
+              if (latest.current === seq)
+                say("Berkas tidak valid. Gunakan JSON Keenable hingga 64 KiB.");
+            }
+          }}
+        />
+      </label>
+      <ul>
+        {rows.map((row) => (
+          <li key={row.sourceUrl}>
+            <p>
+              {row.title} · {row.sourceUrl}
+            </p>
+            <button
+              type="button"
+              onClick={(e) => {
+                const form = e.currentTarget.form;
+                const title = form?.elements.namedItem("title");
+                const url = form?.elements.namedItem("sourceUrl");
+                if (!(title instanceof HTMLInputElement && url instanceof HTMLInputElement)) return;
+                if (title.value || url.value) {
+                  say("Kosongkan judul dan tautan sebelum memilih kandidat.");
+                  return;
+                }
+                title.value = row.title;
+                url.value = row.sourceUrl;
+                say("Kandidat disalin ke formulir. Periksa kembali sebelum terbit.");
+                title.focus();
+              }}
+            >
+              Pilih {row.title}
+            </button>
+          </li>
+        ))}
+      </ul>
+      <p aria-live="polite">{notice}</p>
+    </details>
+  );
+}
 
 function PublishForm({
   context,
@@ -126,6 +207,7 @@ function PublishForm({
           </select>
         </label>
         <div key={`${kind}:${campus}:${formVersion}`} className="publishingFields">
+          {kind === "listing" && <SourceImport />}
           {kind === "company" ? (
             <label>
               Nama perusahaan

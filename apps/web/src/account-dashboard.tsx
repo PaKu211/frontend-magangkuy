@@ -1,6 +1,7 @@
 import { nextMidnight } from "@mk/contracts/dashboard";
 import { stages } from "@mk/contracts/tracker";
 import { useEffect, useState } from "react";
+import { catalogLink } from "./listing-route";
 import { PersonalClientError, readAccountDashboard } from "./personal-client";
 
 export default function AccountDashboard({
@@ -56,7 +57,7 @@ export default function AccountDashboard({
       </p>
       {data.empty && (
         <p>
-          <a href="/jelajah">Jelajahi lowongan</a> atau{" "}
+          <a href={catalogLink()}>Jelajahi lowongan</a> atau{" "}
           <a href="#catat-akun">catat lamaran eksternal</a>.
         </p>
       )}

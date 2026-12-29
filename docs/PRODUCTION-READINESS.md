@@ -1,5 +1,11 @@
 # Kesiapan layanan kampus
 
+## Setelah M18.3 dan M18.4 · Persiapan rilis
+
+Kode lokal menambahkan pengembalian ke detail, pemeriksaan tenggat, pemulihan simpanan dan [kurasi Keenable](../README.md#kurasi-lowongan-dengan-keenable). Tidak ada perubahan kontrak HTTP Magangkuy, migrasi atau aktivasi layanan. Keenable tetap opsional dan terpisah dari jalur mahasiswa. Untuk menonaktifkannya, matikan `KEENABLE_ENABLED` dan cabut kunci operator. Untuk membatalkan perubahan web, bangun ulang versi sebelumnya dengan konfigurasi lingkungan yang sama.
+
+Sebelum trafik produksi, tetapkan domain katalog dan akun, origin tujuan, instance Clerk production, basis data institusi beserta peran terbatas dan kebijakan retensi. `tools/release_accounts.py` mengunci instance pengembangan. Jangan gunakan skrip itu untuk produksi. Jalankan [A–B–A](ROADMAP.md#skenario-penerimaan-m18), MFA positif dan negatif, pemulihan data, uji penerimaan serta verifikasi privasi telemetri. Perlu persetujuan institusi. Catat versi aktif dan versi pemulihan sebelum perubahan trafik.
+
 ## Status per lingkungan · 28 Desember 2026
 
 **Hanya data sintetis. Pilot dan produksi belum disetujui.** Gunakan tabel ini untuk keputusan rilis. Bagian bertanggal di bawah mencatat hasil pada waktu pengujian, bukan pemantauan langsung.
@@ -14,7 +20,7 @@
 
 Rilis staging [M18.1](https://github.com/PaKu211/frontend-magangkuy/commit/fd61daa655e8937a3318b701f4b252a425b1458b) pada 28 Desember: versi Worker `905ec12d-ddb8-47f2-af4d-bfee615de2fa` menerima 100% trafik saat diperiksa. Versi sebelumnya `2ffc3506-22e7-4de8-82d6-b687023b2c46` (`9858fd9`). Untuk pemulihan yang disetujui, cocokkan versi aktif dahulu, pulihkan versi sebelumnya hanya pada staging, lalu ulangi pemeriksaan katalog dan alur demo. Tidak ada migrasi untuk rilis ini.
 
-M18.2 lokal, 28 Desember 2026: `tests/workspace-account.e2e.ts` 10/10 lulus dengan API/session sintetis pada 320 dan 768 px; `npm test` 88 lulus/1 dilewati. Jalur `/masuk` hanya membawa UUID lowongan publik dan membuang parameter lain. Bukti ini bukan login Clerk, pemulihan sesi nyata, atau kesiapan akun/produksi. Aplikasi Clerk yang diperiksa hanya memiliki instance development dengan email-code dan verifikasi email wajib; tidak ada instance production. Perubahan M18.2 telah dipush di `8d6afe4`; dokumentasi handoff di `761fbe6`. PR #24 tetap OPEN, checks skipping, belum deploy. Belum ada pengaturan Clerk, akun, Worker atau data cloud yang diubah. M18.2 ada di branch/PR, bukan rilis staging.
+M18.2 lokal, 28 Desember 2026: `tests/workspace-account.e2e.ts` 10/10 lulus dengan API/session sintetis pada 320 dan 768 px; `npm test` 88 lulus/1 dilewati. Jalur `/masuk` hanya membawa UUID lowongan publik dan membuang parameter lain. Bukti ini bukan login Clerk, pemulihan sesi nyata, atau kesiapan akun/produksi. Aplikasi Clerk yang diperiksa hanya memiliki instance development dengan email-code dan verifikasi email wajib; tidak ada instance production. Perubahan M18.2 telah dipush di `8d6afe4`; dokumentasi handoff di `761fbe6`. Saat pengujian, checks PR #24 dilewati. Belum ada pengaturan Clerk, akun, Worker atau data cloud yang diubah. Pembaruan Git lokal: PR #24 sudah digabung di `0c51665`. Rilis M18.2 belum terverifikasi.
 
 **Status 25 Desember 2026: pengembangan menuju produksi; belum layak menerima data mahasiswa nyata.** Halaman yang berhasil dimuat dan tes lokal yang lulus belum membuktikan seluruh layanan produksi.
 

@@ -136,3 +136,34 @@ test("saving a company keeps the selected campus and publication kind", async ({
   }
   expect(writes).toBe(2);
 });
+
+test("Keenable sources require explicit selection and review", async ({ page }) => {
+  await page.addInitScript(() => {
+    window.magangkuySession = async () => "synthetic";
+  });
+  await page.route("**/api/v1/me/publishing", (route) => route.fulfill({ json: context }));
+  const writes: string[] = [];
+  page.on("request", (r) => {
+    if (r.method() === "POST") writes.push(r.url());
+  });
+  await page.goto("/publikasi");
+  await page.getByRole("combobox", { name: "Jenis", exact: true }).selectOption("listing");
+  await page.getByText("Impor kandidat Keenable (opsional)").press("Enter");
+  const upload = async (sourceUrl: string) =>
+    page.getByLabel("Berkas JSON kandidat").setInputFiles({
+      name: "sources.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify([{ title: "Analis", sourceUrl }])),
+    });
+  await upload("javascript:alert(1)");
+  await expect(page.getByText(/Berkas tidak valid/)).toBeVisible();
+  await upload("https://example.org/jobs");
+  const choose = page.getByRole("button", { name: "Pilih Analis" });
+  await choose.press("Enter");
+  await expect(page.getByLabel("Judul", { exact: true })).toHaveValue("Analis");
+  await expect(page.getByLabel("Tautan pendaftaran mitra")).toHaveValue("https://example.org/jobs");
+  await choose.press("Enter");
+  await expect(page.getByText(/Kosongkan judul/)).toBeVisible();
+  expect(writes).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});

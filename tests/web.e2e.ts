@@ -39,11 +39,15 @@ test("combine filters, sort, return to exact results and undo removal", async ({
   await page.getByLabel("Urutkan").selectOption("pay");
   await expect(page.getByRole("article").first()).toContainText("Mobile Developer");
   const url = page.url();
-  await page.getByRole("link", { name: "Frontend Developer" }).click();
+  const link = page.getByRole("link", { name: "Frontend Developer" });
+  await link.focus();
+  const y = await page.evaluate(() => window.scrollY);
+  await link.press("Enter");
   await expect(dialog).toContainText("Persyaratan");
   await dialog.getByRole("button", { name: "Simpan Frontend Developer" }).click();
   await page.keyboard.press("Escape");
   await expect(page).toHaveURL(url);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(y);
   await page.reload();
   await expect(page.getByRole("article")).toHaveCount(5);
   await page.getByRole("button", { name: "Tersimpan (1)" }).click();
@@ -126,6 +130,7 @@ test("persistent catalogue filters by skill and keeps deadlines, amounts and lin
       period: "month",
     },
   };
+  await page.clock.install({ time: new Date("2030-02-02T08:29:00Z") });
   await page.route("**/api/v1/listings?*", (route) =>
     route.fulfill({ json: { items: [job], persistent: true, nextCursor: null } }),
   );
@@ -140,17 +145,23 @@ test("persistent catalogue filters by skill and keeps deadlines, amounts and lin
   const dialog = page.getByRole("dialog");
   await expect(dialog).toContainText("Rp2.000.000 – Rp3.000.000 / bulan");
   await expect(dialog).toContainText(/15[.:]30/);
-  await expect(dialog.getByRole("link")).toHaveAttribute("href", job.live.url);
+  await expect(dialog.getByRole("link", { name: /Buka pendaftaran/ })).toHaveAttribute(
+    "href",
+    job.live.url,
+  );
   await page.evaluate(() => document.fonts.ready);
   expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
   await page.screenshot({ path: info.outputPath("live.png") });
+  await page.clock.fastForward(60000);
+  await expect(dialog.getByText("Pendaftaran sudah ditutup.")).toBeVisible();
+  await expect(dialog.getByRole("link", { name: /Buka pendaftaran/ })).toHaveCount(0);
   await page.keyboard.press("Escape");
   await expect(dialog).toHaveCount(0);
   job.live.expired = true;
   await page.getByText("Perbarui katalog").click();
   await expect(page.getByText("Ditutup", { exact: true })).toBeVisible();
   await page.getByRole("link", { name: "Data Engineer" }).click();
-  await expect(dialog.getByRole("link")).toHaveCount(0);
+  await expect(dialog.getByRole("link", { name: /Buka pendaftaran/ })).toHaveCount(0);
 });
 
 test("live pages load on request and retry without losing the first result", async ({

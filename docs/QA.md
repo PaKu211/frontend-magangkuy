@@ -1,5 +1,11 @@
 # Matriks penerimaan dan verifikasi
 
+## M18.3 dan M18.4 · Regresi perjalanan mahasiswa
+
+- F01/F04 · T01/T04. Jalankan `pnpm test:account` pada Chromium 320 dan 768 px. Alias Clerk hanya ada di build sementara `tools/test-account.mjs`. Uji tautan pembatalan ke detail katalog, navigasi dua arah masuk/daftar, kedua tujuan setelah autentikasi, UUID rusak, parameter asing dan penutupan internal. Di `tests/web.e2e.ts`, jam browser melewati tenggat saat detail eksternal masih terbuka. Pastikan tautan pendaftaran hilang.
+- F05/F06 · T05/T06. `tests/workspace-account.e2e.ts` menyimulasikan 503, klik ganda pada percobaan ulang, muat ulang dan gangguan jaringan saat melepas. Pastikan jumlah 0 → 1 → 1 → 0, satu permintaan simpan sukses, riwayat bertahan dan tidak ada lamaran otomatis. `tests/web.e2e.ts` memeriksa URL filter dan posisi gulir setelah Escape.
+- F14/F18 · Kurasi opsional. `node --test tests/keenable.test.mjs` menguji batas biaya, konfigurasi, URL dan kegagalan penyedia. `tests/publishing.e2e.ts` memeriksa berkas tidak aman, pilihan dengan Enter, larangan menimpa isian serta ketiadaan POST saat impor. Uji lokal tidak membuktikan izin MFA nyata atau saldo kredit.
+
 ## M18.1 · Batas penyimpanan di detail
 
 Di `/jelajah`, buka Frontend Developer dengan Enter. Periksa deskripsi tombol Simpan dan Catat lamaran dengan pembaca layar. Tekan Spasi pada Simpan: tombol berubah menjadi terpilih, tetapi belum ada lamaran. Tekan Enter pada Catat lamaran: tahap Persiapan tetap terlihat setelah memuat ulang tab. Uji otomatis `tests/tracker.e2e.ts` memeriksa deskripsi aksesibel dan navigasi keyboard, bukan suara pembaca layar atau sesi akun nyata.

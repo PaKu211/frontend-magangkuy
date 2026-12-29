@@ -10,14 +10,16 @@ import {
 } from "@clerk/react";
 import { Info } from "lucide-react";
 import { type ReactNode, useEffect, useLayoutEffect, useState } from "react";
-import { listingRoute } from "./listing-route";
+import { catalogLink, listingId, listingRoute } from "./listing-route";
 import { AuthShell } from "./login-page";
 import { bridgeSession } from "./session-bridge";
 import "./workspace.css";
 
 const accountMode = import.meta.env.MODE === "account";
 const registration = accountMode && location.pathname === "/daftar";
-const selected = new URLSearchParams(location.search).get("lowongan");
+const selected = listingId(new URLSearchParams(location.search).get("lowongan"));
+const login = listingRoute("/masuk", selected);
+const signup = listingRoute("/daftar", selected);
 const destination = accountMode
   ? ["/portal", "/publikasi", "/pengumuman"].includes(location.pathname) ||
     location.pathname.startsWith("/akun/")
@@ -47,8 +49,8 @@ function SessionBridge({ children }: { children: ReactNode }) {
     return (
       <div key={user.id}>
         <div className="demoBanner">
-          <a href="/ruang-kerja">Ruang pribadi</a> · <a href="/portal">Portal organisasi</a> · Akun
-          uji, gunakan data fiktif. <UserButton />
+          <a href={listingRoute("/ruang-kerja", selected)}>Ruang pribadi</a> ·{" "}
+          <a href="/portal">Portal organisasi</a> · Akun uji, gunakan data fiktif. <UserButton />
         </div>
         {user.emailAddresses.some((email) => email.verification.status === "verified") ? (
           children
@@ -118,7 +120,7 @@ function AccountAccess() {
     document.title = registration ? "Daftar · Magangkuy" : "Masuk · Magangkuy";
   }, []);
   return (
-    <AuthShell eyebrow="RUANG UJI · ITTS">
+    <AuthShell eyebrow="RUANG UJI · ITTS" back={accountMode ? catalogLink(selected) : "/jelajah"}>
       {!isLoaded ? (
         <p className="authLoading" role="status">
           Memuat layanan akun…
@@ -133,7 +135,7 @@ function AccountAccess() {
             <SessionStatus key={user.id} />
           ) : (
             <>
-              <a href="/ruang-kerja">Buka ruang kerja</a>
+              <a href={listingRoute("/ruang-kerja", selected)}>Buka ruang kerja</a>
               <a href="/portal">Buka portal sesuai peran</a>
             </>
           )}
@@ -147,10 +149,7 @@ function AccountAccess() {
             <SignIn routing="hash" fallbackRedirectUrl={destination} />
           )}
           {accountMode && (
-            <a
-              className="workspaceGuide"
-              href={`${registration ? "/masuk" : "/daftar"}${new URL(destination, location.origin).search}`}
-            >
+            <a className="workspaceGuide" href={registration ? login : signup}>
               {registration ? "Sudah punya akun? Masuk" : "Belum punya akun? Daftar"}
             </a>
           )}
@@ -173,12 +172,16 @@ export default function Auth({ children }: { children: ReactNode }) {
     <ClerkProvider
       localization={localization}
       publishableKey={import.meta.env.VITE_CLERK_PUBLISHABLE_KEY}
-      signInUrl="/masuk"
+      signInUrl={accountMode ? login : "/masuk"}
       afterSignOutUrl="/masuk"
       signInFallbackRedirectUrl={destination}
       signUpFallbackRedirectUrl={destination}
       {...(accountMode
-        ? { signInForceRedirectUrl: destination, signUpForceRedirectUrl: destination }
+        ? {
+            signUpUrl: signup,
+            signInForceRedirectUrl: destination,
+            signUpForceRedirectUrl: destination,
+          }
         : {})}
       appearance={{
         variables: {
