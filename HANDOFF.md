@@ -1,5 +1,13 @@
 # Serah terima Magangkuy · M18.3, M18.4 dan kurasi Keenable
 
+## F01-P · Aktivasi Clerk dan Google
+
+Branch GitHub `feat/service-readiness` sudah memuat setup `d53c959`. Ikuti [urutan aktivasi](docs/PUBLIC-OPERATIONS.md#pemeriksaan-tanpa-login). Pemeriksaan sebelum aktivasi menerima Worker tanpa kunci, tetapi tetap memeriksa Google dan konfigurasi penyedia. Pemeriksaan lengkap wajib lulus sebelum tes browser produksi berjalan.
+
+Pada pemeriksaan ini, zona Cloudflare memiliki wildcard dan belum memiliki CNAME frontend Clerk. Frontend API dan JWKS mengembalikan 521, rute masuk publik 404. Google langsung nonaktif. Tunggu nilai record resmi dari Clerk Production dan selesaikan koneksi Google dengan klien OAuth milik proyek. Jangan menyalin kunci development ke Worker utama. DNS, Worker, dan data pengguna tidak diubah.
+
+Uji Node 14/14 lulus. Chromium di uji.magangkuy.xyz memuat Clerk dan mencapai Google tanpa masuk. Ada pesan CSP untuk analitik Cloudflare saat pengujian. Login, callback dan akses D1 di produksi belum teruji. Untuk membatalkan perubahan alat uji, kembalikan commit pemeriksaan Clerk.
+
 ## Setup layanan publik dan pemulihan akun
 
 Basis branch lokal `feat/service-readiness` adalah `origin/work` di `131c351`, termasuk 11 commit setelah merge PR #24. Commit `303fc76` membawa perbaikan pemulihan dari `35a5c37` dengan tetap memakai helper login dan daftar dari work. Ikuti [panduan setup](docs/SETUP.md). Rilis Worker publik tidak diubah.

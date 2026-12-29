@@ -64,7 +64,17 @@ Untuk menonaktifkan jalur ini, lepaskan binding publishable key. Siapkan akses a
 
 ### Pemeriksaan tanpa login
 
-Jalankan `pnpm check:clerk` dari root dengan Node.js 24. Pemeriksaan baca saja meliputi CNAME, Frontend API, Google, email, JWKS, konfigurasi publik Worker dan halaman masuk. Sebelum memasang publishable key, dua pemeriksaan aplikasi terakhir memang belum lulus. Cocokkan target DNS dengan Dashboard dan periksa hasil verifikasi domain Clerk. Pemeriksaan otomatis tidak membuktikan validitas Client Secret atau keberhasilan persetujuan Google.
+Dari root repositori gunakan Node.js 24. Jalankan sesuai urutan berikut.
+
+| Kapan | Perintah | Syarat lulus |
+| --- | --- | --- |
+| Sebelum memasang kunci publik di Worker | `pnpm check:clerk:before` | CNAME ada, Frontend API dan JWKS merespons, Google dapat dipilih untuk masuk, verifikasi email serta sandi aktif dan Google langsung nonaktif. Binding Clerk boleh kosong. Jika terpasang, kunci harus cocok dengan domain produksi. |
+| Setelah memasang kunci | `pnpm check:clerk` | Pemeriksaan awal, kunci live untuk domain yang benar dan halaman masuk HTML dengan HTTP 200. |
+| Sebelum mencoba akun | `pnpm check:google` | Setelah pemeriksaan lengkap lulus, Chromium membuka katalog publik dan mengikuti tombol masuk sampai pengalihan HTTPS ke Google. Peramban ditutup sebelum mengisi identitas. |
+
+Pasang Chromium untuk pengujian dengan `pnpm exec playwright install chromium` bila diperlukan. Untuk menguji lingkungan development secara terpisah, jalankan `node tests/pilot-browser.mjs`. Perintah ini menggunakan `uji.magangkuy.xyz` dan juga menguji simulator email. Pengujian browser memulai alur OAuth tanpa menyelesaikannya.
+
+Jika Frontend API dan JWKS mengembalikan 521, periksa CNAME khusus di Cloudflare dan status sertifikat di Clerk. Wildcard pada zona bisa membuat nama domain terjawab meskipun record Clerk belum ada. Bandingkan setiap target dengan **Domains** di Clerk. Jika Google menampilkan `redirect_uri_mismatch`, salin ulang **Authorized Redirect URI** dari koneksi Google di instance Production ke klien Web di Google Auth Platform. Jangan gunakan URL halaman masuk sebagai pengganti callback. Simpan Client Secret langsung di Clerk.
 
 Setelah semua hasil OK, uji di jendela privat melalui Masuk → Clerk → Google. Pastikan halaman kembali ke domain utama, identitas yang ditampilkan benar dan tombol Lanjutkan membuka data D1. Simpan satu posisi lalu masuk dari browser kedua. Periksa simpanan dan pembatalan OAuth. Untuk pemilik data lama uji jalur Hubungkan Clerk sebelum mencoba login Google mandiri.
 

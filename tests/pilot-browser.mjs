@@ -1,9 +1,10 @@
 import { chromium, expect } from "@playwright/test";
 
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
-const origin = "https://uji.magangkuy.xyz";
+const production = process.argv.includes("--production");
+const origin = production ? "https://magangkuy.xyz" : "https://uji.magangkuy.xyz";
 try {
-  for (const width of [320, 1024]) {
+  for (const width of production ? [] : [320, 1024]) {
     const page = await browser.newPage({ viewport: { width, height: 880 } });
     await page.goto(`${origin}/surat`);
     await page.getByRole("heading", { name: "Email lamaran" }).waitFor();
@@ -29,16 +30,23 @@ try {
   });
   await p.goto(`${origin}/jelajah`);
   await p.locator(".accountTrigger").click();
-  await p.waitForURL(`${origin}/masuk-clerk**`);
+  if (production) {
+    const link = p.getByRole("link", { name: "Masuk atau daftar dengan Clerk" });
+    await expect(link).toHaveAttribute("href", "/masuk-clerk");
+    await link.press("Enter");
+  }
+  await p.waitForURL((url) => url.origin === origin && url.pathname === "/masuk-clerk");
   await p.locator('input[name="identifier"]').waitFor();
   const google = p.getByRole("button", { name: /Google/i }).first();
   await expect(google).toBeVisible();
-  if (process.env.PILOT_SCREENSHOTS === "1")
+  if (!production && process.env.PILOT_SCREENSHOTS === "1")
     await p.screenshot({ path: "docs/screens/pilot-login.png", fullPage: true });
   console.log("PASS Clerk rendering");
   await google.click();
-  await p.waitForURL((u) => u.hostname === "accounts.google.com", { waitUntil: "commit" });
-  expect(new URL(p.url()).pathname).not.toMatch(/error/i);
+  await p.waitForURL((u) => u.origin === "https://accounts.google.com", { waitUntil: "commit" });
+  const destination = new URL(p.url());
+  expect(destination.pathname).not.toMatch(/error/i);
+  expect(destination.searchParams.has("error")).toBe(false);
   console.log("PASS Google redirect");
 } finally {
   await browser.close();
