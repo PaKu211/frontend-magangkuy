@@ -96,6 +96,14 @@ const fixture = {
   };
   try {
     const a = await test(320);
+    await expect(a.locator(".heroMedia img")).toBeVisible();
+    const search = a.getByRole("searchbox");
+    await search.fill("Intern");
+    await a.locator(".quick button").nth(1).press("Enter");
+    await a.locator(".quick button").first().press("Enter");
+    expect(new URL(a.url()).searchParams.has("mode")).toBe(false);
+    await expect(search).toHaveValue("Intern");
+    await search.clear();
     await click(a, "Masuk");
     await a.locator("dialog summary").press("Enter");
     await click(a, "Buat akun dengan passkey");

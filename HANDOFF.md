@@ -1,6 +1,6 @@
 # Serah terima Magangkuy · M18.3, M18.4 dan kurasi Keenable
 
-**Rilis publik aktif** di [magangkuy.xyz](https://magangkuy.xyz/jelajah). Versi, pemulihan dan domain lama ada di [status produksi](docs/PRODUCTION-READINESS.md). Login utama memakai nama pengguna atau email dan sandi. Passkey masih didukung. Baca [konfigurasi Google](README.md#konfigurasi-google) sebelum mengaktifkan provider. Data akademik tetap terpisah. Keenable mode publik.
+**Rilis publik aktif** di [magangkuy.xyz](https://magangkuy.xyz/jelajah). Versi, pemulihan dan domain lama ada di [status produksi](docs/PRODUCTION-READINESS.md). Katalog memakai foto mahasiswa dan kartu lowongan biru tanpa tengara kota. Login utama memakai nama pengguna atau email dan sandi. Passkey masih didukung. Baca [konfigurasi Google](README.md#konfigurasi-google) sebelum mengaktifkan provider. Data akademik tetap terpisah. Keenable mode publik.
 
 Uji F01-P mencakup alur sandi dan passkey, isolasi dan login antarhost. Gunakan akun sintetis. Verifikasi email, pemulihan sandi dan login Google nyata belum tersedia.
 
