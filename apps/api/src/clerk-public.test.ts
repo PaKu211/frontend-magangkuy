@@ -20,34 +20,7 @@ it("exchanges a fresh Clerk proof once, keeps a linked workspace, and isolates o
       .filter((name) => name.endsWith(".sql"))
       .sort())
       db.exec(readFileSync(dir + "/" + name, "utf8"));
-    const storage = {
-      prepare(sql: string) {
-        const stmt = db.prepare(sql);
-        let values: (string | number | null)[] = [];
-        return {
-          bind(...args: typeof values) {
-            values = args;
-            return this;
-          },
-          async first<T>() {
-            return (stmt.get(...values) ?? null) as T | null;
-          },
-          async run() {
-            return { meta: { changes: Number(stmt.run(...values).changes) } };
-          },
-        };
-      },
-      async batch(ops: Array<{ run(): Promise<unknown> }>) {
-        db.exec("BEGIN");
-        try {
-          for (const op of ops) await op.run();
-          db.exec("COMMIT");
-        } catch (e) {
-          db.exec("ROLLBACK");
-          throw e;
-        }
-      },
-    };
+    const storage = sqliteStorage(db);
     const key = "pk_live_" + btoa("clerk.magangkuy.xyz$");
     const send = (route: string, body?: object, cookie = "", live = true) =>
       accounts(
@@ -109,6 +82,109 @@ it("exchanges a fresh Clerk proof once, keeps a linked workspace, and isolates o
     ).toBe(409);
     expect((await send("delete", { id }, cookie(linked))).status).toBe(200);
     expect(db.prepare("SELECT count(*) AS n FROM clerk_users").get()?.n).toBe(1);
+  } finally {
+    vi.unstubAllGlobals();
+    db.close();
+  }
+});
+
+function sqliteStorage(db: DatabaseSync) {
+  return {
+    prepare(sql: string) {
+      const stmt = db.prepare(sql);
+      let values: (string | number | null)[] = [];
+      return {
+        bind(...args: typeof values) {
+          values = args;
+          return this;
+        },
+        async first<T>() {
+          return (stmt.get(...values) ?? null) as T | null;
+        },
+        async run() {
+          return { meta: { changes: Number(stmt.run(...values).changes) } };
+        },
+      };
+    },
+    async batch(ops: Array<{ run(): Promise<unknown> }>) {
+      db.exec("BEGIN");
+      try {
+        for (const op of ops) await op.run();
+        db.exec("COMMIT");
+      } catch (e) {
+        db.exec("ROLLBACK");
+        throw e;
+      }
+    },
+  };
+}
+it("reserves a unique alias, verifies the registered Gmail, pauses and revokes on deletion", async () => {
+  const db = new DatabaseSync(":memory:");
+  try {
+    const dir = "packages/db/personal-d1";
+    for (const name of readdirSync(dir)
+      .filter((n) => n.endsWith(".sql"))
+      .sort())
+      db.exec(readFileSync(dir + "/" + name, "utf8"));
+    const origin = "https://magangkuy.xyz";
+    const env = {
+      PERSONAL_DB: sqliteStorage(db),
+      ACCOUNT_LIMIT: { limit: async () => ({ success: true }) },
+      ROUTING_ACCOUNT_ID: "a",
+      ROUTING_ZONE_ID: "z",
+      ROUTING_API_TOKEN: "test-only",
+    };
+    const invoke = (path: string, body: object, cookie = "") =>
+      accounts(
+        new Request(origin + "/api/v1/account/" + path, {
+          method: "POST",
+          headers: {
+            Origin: origin,
+            cookie,
+            "Content-Type": "application/json",
+            "X-Magangkuy-Action": "account",
+          },
+          body: JSON.stringify(body),
+        }),
+        env,
+      );
+    const email = "synthetic@gmail.com";
+    const response = await invoke("password", {
+      action: "signup",
+      username: "student7",
+      email,
+      password: crypto.randomUUID(),
+    });
+    const cookie = response.headers.get("set-cookie")?.split(";")[0] ?? "";
+    const id = db.prepare("SELECT id FROM owners").get()?.id;
+    const alias = (action: string) =>
+      invoke("alias", { action, id, gmail: "ignored@gmail.com" }, cookie);
+    const read = async () =>
+      (await (await alias("status")).json()) as { active: boolean; address: string };
+    const reserved = await read();
+    expect(reserved.active).toBe(false);
+    expect((await alias("activate")).status).toBe(403);
+    db.exec("INSERT INTO verified_email SELECT id,unixepoch() FROM owners");
+    const api = vi.fn(async (url: string, opts: RequestInit) => {
+      const dest = url.includes("/addresses");
+      const result = dest
+        ? [{ email, verified: "2026-12-29" }]
+        : opts.method === "POST"
+          ? JSON.parse(String(opts.body))
+          : [];
+      return Response.json({ success: true, result });
+    });
+    vi.stubGlobal("fetch", api);
+    expect((await alias("activate")).status).toBe(200);
+    expect((await read()).active).toBe(true);
+    expect(db.prepare("SELECT gmail FROM student_alias").get()?.gmail).toBe(email);
+    expect((await alias("activate")).status).toBe(200);
+    expect(api).toHaveBeenCalledTimes(3);
+    expect((await alias("pause")).status).toBe(200);
+    expect((await read()).active).toBe(false);
+    expect((await read()).address).toBe(reserved.address);
+    expect((await invoke("delete", { id }, cookie)).status).toBe(200);
+    expect(db.prepare("SELECT count(*) AS n FROM student_alias").get()?.n).toBe(0);
   } finally {
     vi.unstubAllGlobals();
     db.close();

@@ -255,3 +255,7 @@ Migrasi [0002_signin.sql](../packages/db/personal-d1/0002_signin.sql) sudah dite
 ## D1 pengujian Clerk
 
 Binding PILOT_DB memakai database magangkuy-clerk-pilot tersendiri dengan migrasi 0001–0005. Tidak ada penyalinan akun dari produksi. Hanya aplikasi uji yang dapat mengakses binding ini. Simulasi surat tidak menyimpan data ke D1.
+
+## Migrasi 0006 · Penerusan
+
+[0006_routing.sql](../packages/db/personal-d1/0006_routing.sql) mengisi alias untuk pemilik lama dan membuatnya lewat trigger bagi pemilik baru. Kunci lokal unik acak 64 bit. Alamat Gmail dan status konfirmasi dipisahkan dari aktivasi. Tantangan berisi digest kode, Gmail, waktu dan jumlah percobaan. Tantangan kedaluwarsa tidak berlaku dan diganti saat meminta ulang. Penghapusan pemilik membersihkan kedua tabel secara cascade. Aturan Cloudflare yatim perlu dibersihkan oleh admin. Jangan menghapus tabel saat rollback Worker.

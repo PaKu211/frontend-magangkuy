@@ -44,7 +44,7 @@ export function sendDigest(env: MailBindings, to: string, entries: number, saved
   );
 }
 
-async function send(env: MailBindings, to: string, subject: string, text: string) {
+export async function send(env: MailBindings, to: string, subject: string, text: string) {
   const from = env.EMAIL_FROM;
   if (!from) throw Error("Sender unavailable");
   const mail = { from, to, subject, text };

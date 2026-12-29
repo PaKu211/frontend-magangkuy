@@ -1,0 +1,15 @@
+{
+  "name": "magangkuy-student-mail",
+  "main": "apps/api/src/student-mail.ts",
+  "compatibility_date": "2026-01-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "d1_databases": [
+    {
+      "binding": "PERSONAL_DB",
+      "database_name": "magangkuy-personal",
+      "database_id": "112e98e7-aadb-4e19-bd99-9a14a967ab66",
+      "migrations_dir": "packages/db/personal-d1"
+    }
+  ]
+}

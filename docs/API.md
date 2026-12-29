@@ -342,3 +342,9 @@ Pada Worker akun, akses organisasi mensyaratkan email terverifikasi, klaim peran
 ## Worker uji Clerk
 
 Hanya origin HTTPS uji.magangkuy.xyz. Rute akun dibatasi pada state, options, clerk, save, logout dan delete dari kontrak publik. Opsi mengembalikan kunci publik development. Issuer harus berasal dari label tunggal di clerk.accounts.dev yang ditetapkan konfigurasi. Login lokal, email, AI dan akses ke data produksi ditutup. GET /surat hanya menampilkan simulasi tanpa API surat.
+
+## Email magang F01-P
+
+POST `/api/v1/account/alias` memakai sesi, id pemilik dan header akun. Action `status` memberi address dan flag active, confirmed, registered, eligible, pending, automatic, checked tanpa alamat pribadi. `request` dengan gmail dan `confirm` dengan code delapan angka hanya untuk akun terverifikasi yang email utamanya bukan Gmail. `activate` memakai tujuan Gmail terverifikasi yang ditentukan server. `pause` menonaktifkan penerusan. Hasil permintaan aktivasi adalah admin, cloudflare atau active. 401 untuk sesi/pemilik salah, 403 untuk bukti tidak sah, 422 untuk input salah, 429 untuk jeda, 503 untuk gangguan penyedia. Tidak tersedia pada Worker uji.
+
+Kegagalan Cloudflare menghasilkan kode terbatas berupa jenis operasi, HTTP status dan kode numerik penyedia. Isi respons mentah tidak dikirim ke pengguna. Lihat [diagnosis izin](STUDENT-EMAIL.md#diagnosis-izin).

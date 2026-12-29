@@ -226,3 +226,110 @@ it("isolates the development issuer and excludes local credentials on the pilot"
   );
   expect(await options.json()).toEqual({ clerk: key, google: false });
 });
+
+it("forwards only exact active student aliases, never an arbitrary or suspended destination", async () => {
+  const { default: mail } = await import("../apps/api/src/student-mail");
+  const forward = vi.fn(async () => {}),
+    setReject = vi.fn();
+  let destination: string | null = null;
+  const db = {
+    prepare(sql: string) {
+      return {
+        bind(...args: unknown[]) {
+          return this;
+        },
+        async first<T>() {
+          expect(sql).toContain("active=1");
+          return (destination ? { gmail: destination } : null) as T | null;
+        },
+        async run() {
+          return { meta: { changes: 1 } };
+        },
+      };
+    },
+    batch: async () => [],
+  };
+  const email = (to: string) => mail.email({ forward, setReject, to }, { PERSONAL_DB: db });
+  const local = "mk-0123456789abcdef",
+    valid = local + "@mhs.magangkuy.xyz";
+  await email(valid);
+  destination = "private@example.invalid";
+  await email(valid);
+  destination = "synthetic@gmail.com";
+  for (const to of [
+    local + "@magangkuy.xyz",
+    local + "@auth.magangkuy.xyz",
+    local + "+extra@mhs.magangkuy.xyz",
+    "admin@mhs.magangkuy.xyz",
+    valid + ".example",
+  ])
+    await email(to);
+  expect(setReject).toHaveBeenCalledTimes(7);
+  expect(forward).not.toHaveBeenCalled();
+  await email(valid.toUpperCase());
+  expect(forward).toHaveBeenCalledWith(destination);
+  expect(forward).toHaveBeenCalledTimes(1);
+});
+it("requires Cloudflare verification and creates only a literal rule for the allocated alias", async () => {
+  const { provision } = await import("../apps/api/src/routing");
+  const local = "mk-0123456789abcdef",
+    email = "synthetic@gmail.com";
+  const settings = {
+    ROUTING_ACCOUNT_ID: "account",
+    ROUTING_ZONE_ID: "zone",
+    ROUTING_API_TOKEN: "test-only",
+  };
+  let recipients: object[] = [],
+    rules: object[] = [];
+  const api = vi.fn(async (url: string, init: RequestInit) => {
+    const create = init.method === "POST";
+    const body = create ? JSON.parse(String(init.body)) : null;
+    expect(init.redirect).toBe("manual");
+    if (url.includes("/addresses")) {
+      if (create) recipients = [body];
+      return Response.json({ success: true, result: create ? body : recipients });
+    }
+    if (create) {
+      expect(body.matchers).toEqual([
+        { field: "to", type: "literal", value: local + "@mhs.magangkuy.xyz" },
+      ]);
+      expect(body.actions).toEqual([{ type: "worker", value: ["magangkuy-student-mail"] }]);
+      rules = [body];
+    }
+    return Response.json({ success: true, result: create ? body : rules });
+  });
+  vi.stubGlobal("fetch", api);
+  expect(await provision({}, local, email)).toBe("admin");
+  await expect(provision(settings, "*", email)).rejects.toThrow();
+  expect(api).not.toHaveBeenCalled();
+  expect(await provision(settings, local, email)).toBe("cloudflare");
+  expect(await provision(settings, local, email)).toBe("cloudflare");
+  expect(rules).toHaveLength(0);
+  recipients = [{ email, verified: "2026-01-01" }];
+  expect(await provision(settings, local, email)).toBe("active");
+  expect(await provision(settings, local, email)).toBe("active");
+  expect(
+    api.mock.calls.filter(([url, init]) => url.includes("/rules") && init.method === "POST"),
+  ).toHaveLength(1);
+  rules = [{ ...rules[0], enabled: false }];
+  await expect(provision(settings, local, email)).rejects.toThrow();
+});
+
+it("fails closed on missing destination permission and does not expose provider text", async () => {
+  const api = vi.fn(async () =>
+    Response.json(
+      { success: false, errors: [{ code: 10000, message: "private context" }] },
+      { status: 403 },
+    ),
+  );
+  vi.stubGlobal("fetch", api);
+  const { provision } = await import("../apps/api/src/routing");
+  await expect(
+    provision(
+      { ROUTING_ACCOUNT_ID: "account", ROUTING_ZONE_ID: "zone", ROUTING_API_TOKEN: "test-only" },
+      "mk-0123456789abcdef",
+      "synthetic@gmail.com",
+    ),
+  ).rejects.toThrow(/^DESTINATION_READ_403_10000$/);
+  expect(api).toHaveBeenCalledTimes(1);
+});

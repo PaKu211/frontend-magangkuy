@@ -53,7 +53,11 @@ Pilih **Masuk → Lupa kata sandi?**, lalu masukkan email terverifikasi. Tautan 
 
 Resend mengirim email akun lokal dari `akun@auth.magangkuy.xyz`. Worker menggunakan Cloudflare Email Sending bila secret Resend tidak dipasang. Cloudflare hanya menerima tujuan yang sudah disetujui pada konfigurasi saat ini. Kegagalan Resend tidak memicu pengiriman ganda.
 
-[Rancangan email lamaran mahasiswa](docs/STUDENT-EMAIL.md) membahas alamat pribadi untuk korespondensi dengan perekrut. Fitur ini belum aktif.
+### Email magang
+
+Setiap akun pribadi mendapatkan alamat unik di `@mhs.magangkuy.xyz`. Buka **Akun → Email magang**, verifikasi email akun dan konfirmasi Gmail tujuan. Tunggu status **Aktif** sebelum mencantumkannya di CV. Cloudflare Email Routing meneruskan pesan masuk ke Gmail. Balasan lewat Gmail dapat memperlihatkan alamat pribadi. Bila token otomatis belum tersedia atau izinnya ditolak, admin perlu menyelesaikan aktivasi.
+
+[Panduan mahasiswa dan pengelola](docs/STUDENT-EMAIL.md) · [Tampilan ponsel](docs/screens/alias-320.png)
 
 ### Lingkungan uji gratis
 

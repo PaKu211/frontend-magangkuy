@@ -621,3 +621,41 @@
   text-decoration: underline;
   font-weight: bold;
 }
+.publicSite .studentAlias {
+  margin: 14px 0;
+  padding: 14px;
+  border: 1px solid #c4d9ee;
+  background: #f2f8ff;
+  border-radius: 14px;
+  color: #0b345d;
+  text-align: left;
+  overflow-wrap: anywhere;
+  width: 100%;
+}
+.studentAlias h4 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+.studentAlias strong {
+  font-size: 0.9rem;
+  user-select: all;
+}
+.studentAlias label,
+.studentAlias small {
+  display: block;
+  line-height: 1.5;
+}
+.studentAlias input {
+  font: inherit;
+  width: 100%;
+  border: 1px solid #7691ab;
+  background: #fff;
+  padding: 10px;
+  border-radius: 8px;
+  display: block;
+}
+.publicSite .studentAlias button {
+  margin: 6px 0;
+  min-height: 44px;
+  width: 100%;
+}

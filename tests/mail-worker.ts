@@ -10,10 +10,15 @@ export default {
     if (url.pathname === "/test-inbox")
       return Response.json(inbox.get(url.searchParams.get("email") ?? "") ?? []);
     return worker.fetch(request, {
-      ...env,
+      PERSONAL_DB: env.PERSONAL_DB!,
+      ACCOUNT_LIMIT: env.ACCOUNT_LIMIT!,
+      EMAIL_FROM: "test@example.invalid",
+      ASSETS: env.ASSETS,
+      AI_LIMIT: env.AI_LIMIT,
       EMAIL: {
         async send({ text, to }) {
-          if (!to.endsWith("@example.invalid")) throw Error("Synthetic accounts only");
+          if (!to.endsWith("@example.invalid") && to !== "synthetic@gmail.com")
+            throw Error("Synthetic accounts only");
           inbox.set(to, [...(inbox.get(to) ?? []), text]);
         },
       },

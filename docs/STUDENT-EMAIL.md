@@ -1,40 +1,55 @@
-# Email lamaran mahasiswa
+# Penerusan email mahasiswa
 
-**[Coba simulasi gratis](https://uji.magangkuy.xyz/surat)** · [Ponsel](screens/pilot-mail-320.png) · [Desktop](screens/pilot-mail-1024.png)
+[Magangkuy](https://magangkuy.xyz/jelajah) · [Tampilan di ponsel](screens/alias-320.png) · [Worker penerima](../apps/api/src/student-mail.ts) · [Konfigurasi](../wrangler.mail.jsonc)
 
-Aktifkan simulasi penerusan, tekan **Terima contoh undangan**, lalu pilih salah satu balasan. Beralih antara tampilan aplikasi dan webmail untuk melihat percakapan yang sama. Seluruh interaksi memakai data fiktif di memori tab, tanpa login email atau pengiriman. Memuat ulang menghapus percakapan.
+## Cara memakai
 
-**Pilihan tanpa biaya.** Untuk penerusan nyata, prioritaskan [Cloudflare Email Routing](https://developers.cloudflare.com/email-service/platform/pricing/) ke alamat tujuan yang telah diverifikasi. [Batas layanan](https://developers.cloudflare.com/email-service/platform/limits/) saat ditinjau mencakup 200 aturan per domain. Penerusan tidak menyediakan kotak masuk mandiri. Balasan dari Gmail biasa dapat memperlihatkan alamat pribadi. Pengiriman Cloudflare Workers Free terbatas ke tujuan terverifikasi sehingga belum cocok untuk membalas perekrut umum.
+1. Masuk dan pilih **Akun → Email magang**. Setiap akun pribadi memiliki satu alamat acak, misalnya `mk-0123456789abcdef@mhs.magangkuy.xyz`. Alamat tidak memuat nama pribadi. Akun lama juga mendapat alamat. Pendaftaran di situs tidak membuktikan status mahasiswa suatu kampus.
+2. Verifikasi email akun Magangkuy. Jika email itu Gmail, pilih **Aktifkan penerusan**. Untuk email akun lain, masukkan Gmail pribadi dan konfirmasi kode delapan angka. Kode berlaku 10 menit dengan maksimal lima percobaan. Minta kode lagi setelah lima menit. Gmail yang sudah dikonfirmasi tidak bisa diubah lewat aplikasi.
+3. Jika Cloudflare mengirim tautan verifikasi, konfirmasikan di Gmail lalu pilih **Cek status penerusan**. Ketika menu menampilkan **Menunggu admin**, admin perlu menambahkan tujuan dan rute. Jangan cantumkan alamat dalam lamaran sampai status **Aktif**.
+4. Salin alamat aktif ke formulir perekrut. Periksa Gmail termasuk folder spam. **Jeda penerusan** menolak pesan baru, tanpa menyimpan salinan untuk dikirim nanti. Membalas dari Gmail dapat memperlihatkan alamat pribadi.
 
-[Zoho Mail Free](https://www.zoho.com/mail/zohomail-pricing.html) mencakup maksimal lima akun pada satu domain di pusat data tertentu. [Penerusan otomatis](https://www.zoho.com/mail/help/email-forwarding.html) tidak tersedia untuk pengguna gratis baru. Jangan membuat dua set MX berbeda untuk mencoba menggabungkan layanan. Perlu keputusan penyedia dan akun pengujian yang disetujui sebelum mengaktifkan alamat nyata.
+## Arsitektur dan biaya
 
-**Tahap layanan nyata.** Belum ada alamat mahasiswa yang diterbitkan. Pengiriman verifikasi dan pemulihan akun dari `auth.magangkuy.xyz` tetap terpisah. Alamat lamaran dapat dipakai di formulir perekrut tanpa mengubah email pribadi untuk pemulihan akun.
+Cloudflare mengelola MX dan SPF hanya untuk `mhs.magangkuy.xyz`. Pengiriman akun di `auth.magangkuy.xyz` tetap terpisah. [Email Routing](https://developers.cloudflare.com/email-service/platform/pricing/) menerima pesan tanpa biaya pada paket Free. Pemrosesan tetap tunduk pada kuota Workers dan D1. Resend dipakai untuk kode verifikasi Gmail tambahan dan email akun sesuai kuota pengirim.
 
-## Pengalaman mahasiswa
+Setiap alamat aktif menggunakan satu aturan **literal** yang mengarah ke Worker `magangkuy-student-mail`. Jangan mengaktifkan catch-all zona. [Batas per domain](https://developers.cloudflare.com/email-service/platform/limits/) saat diperiksa adalah 200 aturan. Periksa sisa kapasitas sebelum menerima angkatan baru. Tidak ada pembelian lisensi, kotak masuk mandiri, penyimpanan isi pesan atau kemampuan membalas dari alias.
 
-1. Setelah masuk dan memverifikasi alamat pribadi, mahasiswa membuka **Akun → Email lamaran**. Jika khusus mahasiswa, validasi status mahasiswa secara terpisah. Login Google saja tidak membuktikan afiliasi kampus.
-2. Mahasiswa melihat alamat yang tersedia, misalnya `naya.putri@mhs.magangkuy.xyz`, aturan penggunaan, dan masa akses. Pembuatan memerlukan persetujuan karena ada pesan pribadi yang akan diproses penyedia.
-3. Mahasiswa menyalin alamat ke CV atau formulir lamaran. Di **Kotak masuk**, ia dapat menerima kode konfirmasi, undangan wawancara dan pesan perekrut. Notifikasi ke email pribadi cukup berbunyi “Ada pesan baru” dengan tautan masuk.
-4. Balasan dikirim dari alamat lamaran yang sama dalam percakapan terkait. Untuk tahap pertama, batasi pada balasan ke perekrut. Pengiriman lamaran baru melalui email memerlukan pengendalian spam dan persetujuan terpisah.
+Worker memeriksa penerima lengkap, status aktif dan Gmail terkonfirmasi di D1. Ia hanya meneruskan ke tujuan tersebut melalui `message.forward`. Cloudflare juga mensyaratkan tujuan terverifikasi. Hanya waktu sukses terakhir yang dicatat, tanpa isi pesan atau alamat pengirim. Pesan yang salah alamat ditolak. Tidak ada trafik ke Keenable.
 
-## Pilihan layanan
+## Aktivasi otomatis
 
-| Pilihan | Bisa menerima | Cara membalas | Pertimbangan |
-| --- | --- | --- | --- |
-| [Cloudflare Email Routing](https://developers.cloudflare.com/email-service/get-started/route-emails/) | Diteruskan ke alamat yang sudah diverifikasi | Dari email pribadi jika pengiriman alias belum dikonfigurasi | Cocok untuk penerusan saja. Verifikasi alamat tujuan dan batasi perubahan tujuan. |
-| [Resend Inboxes](https://resend.com/docs/dashboard/inboxes/introduction) | Percakapan di penyedia melalui API | Melalui aplikasi dari alamat yang sama | Kandidat untuk uji terbatas. Pastikan kuota, biaya, retensi dan izin penggunaan untuk pengguna akhir. |
-| Layanan kotak masuk terkelola seperti Google Workspace atau Zoho Mail | Kotak masuk mandiri | Webmail atau klien yang didukung | Pilih jika perlu login email terpisah. Tinjau lisensi per pengguna dan kebutuhan administrasi. |
+1. Gunakan akun Cloudflare dan zona sesuai [konfigurasi publik](../wrangler.public.jsonc). Terapkan [migrasi 0006](../packages/db/personal-d1/0006_routing.sql). Periksa DNS subdomain dan rilis Worker penerima dengan `pnpm exec wrangler deploy -c wrangler.mail.jsonc`. Rilis aplikasi mengikuti [panduan operasi](PUBLIC-OPERATIONS.md).
+2. Buat token khusus dengan **Account → Email Routing Addresses → Edit** hanya untuk akun yang digunakan dan **Zone → Email Routing Rules → Edit** hanya untuk zona `magangkuy.xyz`. Sertakan izin baca daftar alamat dan aturan bila terpisah. Cocokkan seluruh ID di Account Resources dengan `ROUTING_ACCOUNT_ID` pada konfigurasi Worker dan ID akun pemilik zona. Nama akun saja bisa membingungkan jika ada beberapa akun. Tidak perlu akses edit DNS, D1 atau akun global.
+3. Pasang sebagai **Secret** di `magangkuy-public` melalui `pnpm exec wrangler secret put ROUTING_API_TOKEN -c wrangler.public.jsonc`. Jangan gunakan variabel frontend. Periksa daftar binding tanpa mencetak nilai token. Token ini tidak diperlukan Worker penerima.
+4. Saat pengguna meminta aktivasi, server memeriksa tujuan di Cloudflare. Jika belum ada, server meminta email verifikasi tujuan. Pemeriksaan berikutnya oleh pengguna menambahkan aturan hanya setelah Cloudflare mengonfirmasi tujuan. Batasi pemeriksaan ke sekali setiap 30 detik. Aturan yang sudah ada harus aktif dan mengarah tepat ke Worker penerima. Konflik tidak ditimpa. Periksa izin, kuota dan konflik jika status gagal.
+5. Untuk uji akhir, gunakan Gmail milik penguji yang disetujui dan kirim dari alamat berbeda. Pastikan Cloudflare menerima pesan, D1 mencatat `last_forward`, Gmail menerima pesan, dan jeda penerusan berfungsi. Server tidak dapat memastikan folder penempatan Gmail.
 
-## Rencana uji terbatas
+### Diagnosis izin
 
-- Pakai satu penyedia penerima untuk `mhs.magangkuy.xyz`. Pasang record MX dan autentikasi SPF, DKIM serta DMARC sesuai instruksi penyedia. Uji penerimaan sebelum mengumumkan alamat. Jangan mengganti MX domain induk, DNS Clerk, atau record Resend akun.
-- Pisahkan izin layanan kotak masuk dari kunci pengiriman transaksional. Gunakan proyek terisolasi bila kunci penyedia memberi akses luas. Konfirmasi paket mendukung domain tambahan dan jumlah kotak masuk yang dibutuhkan sebelum pengadaan.
-- Simpan pemetaan D1 antara ID pemilik internal, alamat kanonis unik, ID kotak masuk unik dan status. Reservasi alamat secara atomik sebelum memanggil penyedia. Tangani pengulangan tanpa membuat dua kotak masuk. Blokir nama sistem seperti admin, postmaster, support, abuse dan nama yang menyerupai institusi.
-- Pada setiap operasi, ambil pemilik dari sesi server. Pastikan percakapan dan lampiran berada di kotak masuk milik pengguna tersebut. Server menetapkan From, penerima balasan dan thread. Jangan memercayai ID yang diberikan browser. Terapkan batas pengiriman dan mekanisme pelaporan.
-- Validasi tanda tangan webhook, waktu dan ID peristiwa sebelum memproses notifikasi. Hindari penyalinan isi pesan ke D1. Jangan masukkan isi pesan, OTP atau lampiran ke log, analitik atau Keenable. Tampilkan teks aman tanpa gambar pelacak. Tahan lampiran sampai pemeriksaan keamanan selesai.
-- Tentukan retensi, akses setelah lulus, ekspor dan pemberitahuan sebelum penutupan. Ingatkan pengguna untuk mengubah alamat pemulihan di portal perekrut. Jangan pernah mengalihkan alamat lama ke mahasiswa lain karena pesan pemulihan masih dapat masuk.
-- Uji dua akun sintetis, nama bentrok, akses silang, pesan masuk, balasan dalam thread, penolakan pengiriman sembarang, webhook berulang, lampiran dan penutupan. Saat membatalkan uji, hentikan pembuatan baru dahulu dan lindungi akses pengguna yang sudah terdaftar.
+Jika POST alias mengembalikan 503, lihat kode pada respons jaringan. `DESTINATION_READ_403_10000` berarti Cloudflare menolak pembacaan daftar tujuan. Periksa status token, izin **Email Routing Addresses** di tingkat akun, cakupan akun, masa berlaku dan pembatasan IP. Untuk `RULE_READ` atau `RULE_WRITE`, periksa **Email Routing Rules** di tingkat zona. Jika token diganti, perbarui secret Worker dan deploy. Jika hanya mengedit izin, cocokkan waktu penggunaan terakhir token di dasbor dengan waktu uji. Akses sukses melalui konektor admin tidak membuktikan Worker memiliki akses yang sama. Jangan mencatat header Authorization. Status otomatis di API hanya menandakan konfigurasi tersedia. Selalu uji aktivasi hingga status aktif.
 
-## Estimasi sebelum mengaktifkan
+## Aktivasi oleh admin tanpa token atau saat izin gagal
 
-Hitung jumlah kotak masuk aktif, pesan diterima dan dikirim per bulan, penyimpanan lampiran serta biaya domain tambahan. Tinjau syarat penyedia untuk korespondensi pengguna akhir dan persetujuan privasi. Kredit Keenable hanya untuk layanan Keenable. Tidak ada pembelian akun email dalam usulan ini.
+Di D1 Console untuk `magangkuy-personal`, operator berwenang dapat meninjau antrean. Jangan mengekspor daftar atau menyalin alamat pribadi ke log.
+
+```sql
+SELECT local, gmail, last_check
+FROM student_alias
+WHERE active = 0 AND confirmed IS NOT NULL AND last_check > 0;
+```
+
+Tambahkan Gmail yang tercatat di **Email Routing → Destination addresses**. Setelah pemilik mengonfirmasi dan status menjadi Verified, buat **Custom address** lengkap memakai nilai local dan domain mhs.magangkuy.xyz. Pilih **Send to a Worker → magangkuy-student-mail**. Pastikan alamat literal, aktif, dan tidak mengarah langsung ke Gmail. Cek kembali entri sebelum menjalankan pembaruan terikat berikut. Ganti penanda dengan nilai local yang diperiksa dan waktu permintaan yang sama.
+
+```sql
+UPDATE student_alias SET active=1
+WHERE local='GANTI_LOCAL' AND last_check=GANTI_WAKTU
+  AND last_check>0 AND confirmed IS NOT NULL AND active=0
+RETURNING local;
+```
+
+Hasil harus tepat satu baris. Untuk akun yang dihapus, D1 langsung menghapus pemetaan. Bersihkan aturan literal yatim setelah mencocokkan alamat dengan D1, tanpa menghapus tujuan Gmail yang mungkin dipakai rute lain. Jangan menggunakan ulang alamat. Untuk rollback, hentikan aktivasi baru, pertahankan D1 dan Worker penerima selama masih ada rute aktif. Lepas hanya aturan per alamat yang terdampak.
+
+## Simulasi terpisah
+
+[Simulasi kotak masuk](https://uji.magangkuy.xyz/surat) memakai data fiktif. Webmail dan balasan di sana tidak mengirim email. [Zoho Mail Free](https://www.zoho.com/mail/zohomail-pricing.html) dibatasi lima pengguna di pusat data tertentu dan tidak mendukung [penerusan otomatis](https://www.zoho.com/mail/help/email-forwarding.html) bagi pengguna gratis baru.

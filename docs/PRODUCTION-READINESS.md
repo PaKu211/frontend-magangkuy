@@ -2,11 +2,13 @@
 
 ## Katalog publik · 29 Desember 2026
 
-[Magangkuy](https://magangkuy.xyz/jelajah) memakai `magangkuy-public` versi `f1ff132f-f077-4e81-9c86-f953bd3af616` pada seluruh trafik. Domain lama dan utama memakai D1 yang sama dengan cookie terpisah. Pertahankan domain lama untuk migrasi passkey. Katalog, asisten Keenable, sandi, verifikasi, pemulihan dan ringkasan melalui Resend sudah diuji. Uji email memakai simulator Resend. Pengiriman ke berbagai penyedia kotak masuk belum diukur.
+[Magangkuy](https://magangkuy.xyz/jelajah) memakai `magangkuy-public` versi `a45ca85f-a4c9-4b62-b4aa-3a71857cd09a` pada seluruh trafik. Domain lama dan utama memakai D1 yang sama dengan cookie terpisah. Pertahankan domain lama untuk migrasi passkey. Katalog, asisten Keenable, sandi, verifikasi, pemulihan dan ringkasan melalui Resend sudah diuji. Uji email memakai simulator Resend. Pengiriman ke berbagai penyedia kotak masuk belum diukur.
+
+Penerusan mahasiswa memakai [aturan literal per alamat](STUDENT-EMAIL.md). Subdomain dan Worker penerima aktif. Secret tersedia. Pembacaan alamat tujuan melalui token ditolak 403 kode 10000 saat pengujian. Gunakan aktivasi oleh admin hingga izin akun terkonfirmasi.
 
 Clerk produksi belum aktif. Google dan email muncul dalam uji development terisolasi. Akses `clerk.magangkuy.xyz/v1/environment` mengembalikan 521. Domain utama menolak route Clerk saat tidak ada kunci live yang cocok. Ikuti [aktivasi](PUBLIC-OPERATIONS.md#clerk-dan-google) sebelum mengumumkan Google.
 
-Untuk regresi rilis terakhir, pulihkan versi `f88b0f37-546c-4dcb-893a-d51a2527ab4a` dan pertahankan D1 sampai 0005. Uji health, katalog, login dan email. Tinjau binding sebelum rollback. Jangan pulihkan versi dengan API key di vars atau diagnostik sementara.
+Untuk regresi rilis terakhir, pulihkan versi `f1ff132f-f077-4e81-9c86-f953bd3af616` dan pertahankan D1 sampai 0006. Uji health, katalog, login dan email. Tinjau binding sebelum rollback. Jangan pulihkan versi dengan API key di vars atau diagnostik sementara.
 
 ## Riwayat M18.3 dan M18.4 · Persiapan akun akademik
 

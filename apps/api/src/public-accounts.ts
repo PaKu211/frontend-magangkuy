@@ -8,17 +8,19 @@ import {
   verifyRegistrationResponse,
 } from "@simplewebauthn/server";
 import { parseBackupJson } from "../../web/src/backup";
-import { deliver, type MailBindings, sendDigest } from "./account-email";
+import { deliver, type MailBindings, send, sendDigest } from "./account-email";
 import { issuer as liveIssuer, publicClerk } from "./clerk-public";
+import { aliasInfo, automated, provision, type RoutingEnv, RoutingError } from "./routing";
 import { authenticate } from "./session";
 import { derive, googleSubject, normalize, same, validNames } from "./signin";
+import { domain, gmail } from "./student-mail";
 
 interface Statement {
   bind(...args: (number | string | null)[]): Statement;
   first<T>(): Promise<T | null>;
   run(): Promise<{ meta: { changes: number } }>;
 }
-export interface PersonalBindings extends MailBindings {
+export interface PersonalBindings extends MailBindings, RoutingEnv {
   GOOGLE_CLIENT_ID?: string;
   CLERK_PUBLISHABLE_KEY?: string;
   PERSONAL_DB?: { prepare(sql: string): Statement; batch(queries: Statement[]): Promise<unknown> };
@@ -156,6 +158,7 @@ export async function accounts(
       "password",
       "email",
       "digest",
+      "alias",
       "clerk",
       "options",
       "google",
@@ -572,6 +575,110 @@ export async function accounts(
     ...scope,
   ).first<{ owner: string; issued: number }>();
   if (!active || input.id !== active.owner) return deny(401);
+  if (route === "alias") {
+    const owner = active.owner;
+    const info = await aliasInfo(env, owner, now);
+    if (!info) return deny(404);
+    const address = info.local + "@" + domain;
+    const registration = gmail(info.login);
+    const action = input.action;
+    if (action === "status")
+      return reply({
+        address,
+        active: !!info.active,
+        confirmed: !!info.confirmed,
+        registered: !!registration,
+        eligible: !!info.login,
+        pending: !!info.pending,
+        automatic: automated(env),
+        checked: !!info.last_check,
+      });
+    if (!info.login) return deny(403);
+    if (action === "pause") {
+      await query(
+        "UPDATE student_alias SET active=0,last_check=0 WHERE owner=? AND active=1",
+        owner,
+      ).run();
+      return reply({ ok: true });
+    }
+    if (info.active) return reply({ status: "active" });
+    if (!info.confirmed && !registration) {
+      if (action === "request") {
+        const target = gmail(input.gmail);
+        if (!target) return deny(422);
+        const code = String(crypto.getRandomValues(new Uint32Array(1))[0]! % 100000000).padStart(
+          8,
+          "0",
+        );
+        const hash = await digest(owner + "-" + code);
+        const saved = await query(
+          `INSERT INTO alias_challenge VALUES(?,?,?,?,0)
+        ON CONFLICT(owner) DO UPDATE SET gmail=excluded.gmail,digest=excluded.digest,issued=excluded.issued,tries=0 WHERE alias_challenge.issued<=? RETURNING owner`,
+          owner,
+          target,
+          hash,
+          now,
+          now - 300,
+        ).first();
+        if (!saved) return deny(429);
+        await send(
+          env,
+          target,
+          "Konfirmasi Gmail untuk Magangkuy",
+          `Kode aktivasi email mahasiswa: ${code}. Berlaku 10 menit. Masukkan hanya di menu Akun Magangkuy milikmu. Jangan bagikan kode ini. Abaikan jika kamu tidak meminta penerusan.`,
+        );
+        return reply({ status: "code" });
+      }
+      if (action !== "confirm" || typeof input.code !== "string" || !/^\d{8}$/.test(input.code))
+        return deny(422);
+      const hash = await digest(owner + "-" + input.code);
+      const valid = await query(
+        "UPDATE alias_challenge SET tries=tries+1 WHERE owner=? AND issued>? AND tries<5 RETURNING digest",
+        owner,
+        now - 600,
+      ).first<{ digest: string }>();
+      if (!valid || !same(hash, valid.digest)) return deny(403);
+      const confirmed = await query(
+        `UPDATE student_alias SET gmail=(SELECT gmail FROM alias_challenge WHERE owner=? AND digest=?),confirmed=? WHERE owner=? AND confirmed IS NULL AND EXISTS(SELECT 1 FROM alias_challenge WHERE owner=? AND digest=?) RETURNING owner`,
+        owner,
+        hash,
+        now,
+        owner,
+        owner,
+        hash,
+      ).first();
+      if (!confirmed) return deny(409);
+      await query("DELETE FROM alias_challenge WHERE owner=?", owner).run();
+    } else if (action !== "activate") return deny(400);
+    const reserved = await query(
+      `UPDATE student_alias SET gmail=coalesce(gmail,?),confirmed=coalesce(confirmed,?),last_check=? WHERE owner=? AND active=0 AND last_check<=? RETURNING gmail`,
+      registration,
+      now,
+      now,
+      owner,
+      now - 30,
+    ).first<{ gmail: string }>();
+    if (!reserved) return deny(429);
+    let status: Awaited<ReturnType<typeof provision>>;
+    try {
+      status = await provision(env, info.local, reserved.gmail);
+    } catch (err) {
+      return reply(
+        { error: 503, code: err instanceof RoutingError ? err.message : "ROUTING_UNAVAILABLE" },
+        503,
+      );
+    }
+    if (status === "active") {
+      const ok = await query(
+        "UPDATE student_alias SET active=1 WHERE owner=? AND gmail=? AND last_check=? RETURNING owner",
+        owner,
+        reserved.gmail,
+        now,
+      ).first();
+      if (!ok) return deny(409);
+    }
+    return reply({ status });
+  }
   if (route === "digest") {
     const info = await query(
       `SELECT email,json_array_length(payload,'$.entries') AS entries,json_array_length(payload,'$.saved') AS saved

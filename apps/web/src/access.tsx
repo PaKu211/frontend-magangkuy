@@ -26,6 +26,7 @@ import {
   username,
 } from "./cloud-store";
 import { Modal } from "./panels";
+import { StudentAlias } from "./student-alias";
 
 const messages = {
   guest: "Pilihan tamu hanya disimpan di tab ini.",
@@ -495,6 +496,7 @@ export function Access() {
                   Simpanan, lamaran, catatan dan jadwal pengingat dapat dibuka di perangkat lain.
                   Gunakan cara masuk yang sama pada perangkat baru.
                 </p>
+                {!pilot && <StudentAlias id={id} />}
                 {username() &&
                   (emailVerified() ? (
                     <>

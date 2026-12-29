@@ -81,4 +81,11 @@ require(len(pilot['d1_databases']) == 1 and pilot['d1_databases'][0]['binding'] 
         and pilot['d1_databases'][0]['database_id'] != public['d1_databases'][0]['database_id']
         and not {'send_email', 'services', 'hyperdrive', 'r2_buckets', 'vars'}.intersection(pilot),
         'Keep pilot storage and permissions isolated')
+mail = json.loads((root / 'wrangler.mail.jsonc').read_text(), object_pairs_hook=unique_keys)
+require(mail['name'] == 'magangkuy-student-mail' and mail['main'] == 'apps/api/src/student-mail.ts'
+        and not mail['workers_dev'] and not mail['preview_urls']
+        and mail['d1_databases'] == public['d1_databases']
+        and not {'routes', 'vars', 'send_email', 'services', 'hyperdrive', 'r2_buckets'}.intersection(mail),
+        'Mail Worker must not expose HTTP routes or configure catch-all')
+require('ROUTING_API_TOKEN' not in public['vars'], 'Routing token must be a secret')
 print('OK: Worker targets, pilot and demo isolation, sensitive filenames')

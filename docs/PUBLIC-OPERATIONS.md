@@ -75,3 +75,7 @@ Setelah semua hasil OK, uji di jendela privat melalui Masuk → Clerk → Google
 [Worker uji](../wrangler.pilot.jsonc) melayani hanya `uji.magangkuy.xyz/*`. Gunakan `pnpm build:pilot` dan `pnpm exec wrangler deploy --dry-run -c wrangler.pilot.jsonc`. Untuk lingkungan uji yang disetujui, jalankan migrasi `PILOT_DB` dengan konfigurasi yang sama. Sediakan `CLERK_TEST_KEY` berupa publishable key instance development melalui binding secret. Gunakan `pnpm exec wrangler deploy -c wrangler.pilot.jsonc` dan jalankan `node tests/pilot-browser.mjs`. Jangan mengalihkan domain utama ke Worker ini. Tidak ada secret Resend, Keenable atau binding D1 utama.
 
 Uji akun dengan data fiktif. Clerk membuat identitas development jika pengguna melanjutkan OAuth. Setelah konfirmasi, Worker memverifikasi token dan menukar sesi untuk data D1 pengujian. Penghapusan akun D1 tidak menghapus identitas Clerk. Untuk menghentikan pilot, lepas hanya rute uji. Pertahankan data sampai retensi disepakati.
+
+## Penerusan Gmail
+
+Ikuti [aktivasi, pemeriksaan izin dan rollback surat mahasiswa](STUDENT-EMAIL.md). Worker surat menggunakan D1 yang sama, tanpa kunci Resend, akses HTTP atau aturan catch-all.

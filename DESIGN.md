@@ -122,3 +122,7 @@ Satu panel menempatkan nama sponsor di dekat judul. Tombol tugas menggunakan ari
 ## Simulasi surat mahasiswa
 
 Pita lingkungan uji membedakan katalog pengujian dari produksi. Simulasi memakai dua tampilan satu percakapan fiktif. Pesan tidak dapat dikirim ke luar. [Ponsel](docs/screens/pilot-mail-320.png) · [Desktop](docs/screens/pilot-mail-1024.png).
+
+## Email magang
+
+[Panel akun](docs/screens/alias-320.png) memisahkan alamat yang sudah dialokasikan dari alamat aktif. Pengguna dapat menyalin atau menjeda setelah aktif. Kode Gmail dapat diketik dengan papan ketik angka. Status perubahan diumumkan melalui role status.

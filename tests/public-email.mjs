@@ -55,6 +55,9 @@ try {
   await a.getByText("Kirim tautan").waitFor();
   const user = await state(a);
   expect(user.emailVerified).toBe(false);
+  const alias = { id: user.id, action: "request", gmail: "synthetic@gmail.com" };
+  expect(await post(a, "alias", alias)).toBe(403);
+  expect(await post(b, "alias", alias)).toBe(401);
   expect(await post(a, "digest", { id: user.id })).toBe(403);
   expect(await post(b, "digest", { id: user.id })).toBe(401);
   const forgot = { action: "forgot", email };
@@ -95,6 +98,31 @@ try {
   expect(await post(b, "digest", { id: user.id, email: "untrusted@example.invalid" })).toBe(200);
   expect((await inbox())[2]).toContain("Lowongan tersimpan: 0");
   expect(await post(b, "digest", { id: user.id })).toBe(429);
+  expect(await post(b, "alias", { ...alias, gmail: "test@other.example" })).toBe(422);
+  expect(await post(b, "alias", alias)).toBe(200);
+  expect(await post(b, "alias", alias)).toBe(429);
+  const letters = await (
+    await b.request.get(origin + "/test-inbox?email=synthetic@gmail.com")
+  ).json();
+  const code = letters.at(-1).match(/[0-9]{8}/)[0];
+  expect(
+    await post(b, "alias", {
+      id: user.id,
+      action: "confirm",
+      code: code === "00000000" ? "11111111" : "00000000",
+    }),
+  ).toBe(403);
+  expect(await post(b, "alias", { id: user.id, action: "confirm", code })).toBe(200);
+  expect(await post(b, "alias", { id: user.id, action: "confirm", code })).toBe(400);
+  await b.setViewportSize({ width: 320, height: 900 });
+  await b.goto(origin + "/jelajah");
+  await b.locator(".accountTrigger").press("Enter");
+  const panel = b.locator(".studentAlias");
+  await panel.getByText(/Menunggu admin/).waitFor();
+  expect(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  if (process.env.ALIAS_SCREENSHOTS === "1")
+    await panel.screenshot({ path: "docs/screens/alias-320.png", animations: "disabled" });
+  console.log("PASS alias ownership, Gmail OTP, cooldown, replay");
   console.log("PASS signup, verification, recovery, replay rejection, session revocation");
 } finally {
   for (const p of [a, b]) {
