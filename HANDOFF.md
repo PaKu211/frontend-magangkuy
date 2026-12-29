@@ -1,6 +1,12 @@
 # Serah terima Magangkuy · M18.3, M18.4 dan kurasi Keenable
 
-## F01-P · Aktivasi Clerk dan Google
+## F01-P · Clerk Production aktif
+
+Worker publik versi `eeea5abe-0463-4fa6-8749-087fce599c08` menerima 100% trafik setelah penambahan binding CLERK_PUBLISHABLE_KEY. Versi sebelum perubahan adalah `a45ca85f-a4c9-4b62-b4aa-3a71857cd09a`. Tidak ada perubahan DNS atau migrasi data. Periksa akun yang hanya memakai Clerk sebelum mengembalikan versi lama.
+
+CNAME DNS only, Frontend API, JWKS, opsi login dan halaman masuk lulus. Chromium memuat formulir produksi dan mencapai Google. Google mengembalikan 400 invalid_request karena client_id tidak ada. Lengkapi [koneksi Google](docs/PUBLIC-OPERATIONS.md#clerk-dan-google) lalu jalankan `pnpm check:google` dan uji dengan akun yang disetujui. Browser juga melaporkan pemblokiran CSP untuk CDN Clerk Protect serta analitik. Periksa kompatibilitasnya saat uji masuk dan daftar lengkap.
+
+## Riwayat sebelum aktivasi Clerk dan Google
 
 Branch GitHub `feat/service-readiness` sudah memuat setup `d53c959`. Ikuti [urutan aktivasi](docs/PUBLIC-OPERATIONS.md#pemeriksaan-tanpa-login). Pemeriksaan sebelum aktivasi menerima Worker tanpa kunci, tetapi tetap memeriksa Google dan konfigurasi penyedia. Pemeriksaan lengkap wajib lulus sebelum tes browser produksi berjalan.
 

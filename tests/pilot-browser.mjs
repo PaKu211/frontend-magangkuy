@@ -42,11 +42,33 @@ try {
   if (!production && process.env.PILOT_SCREENSHOTS === "1")
     await p.screenshot({ path: "docs/screens/pilot-login.png", fullPage: true });
   console.log("PASS Clerk rendering");
+  let missingGoogleClient = false;
+  p.on("request", (request) => {
+    const url = new URL(request.url());
+    if (url.origin !== "https://accounts.google.com") return;
+    const callback = url.searchParams.get("redirect_uri");
+    if (callback === "https://clerk.magangkuy.xyz/v1/oauth_callback") {
+      missingGoogleClient = !url.searchParams.get("client_id")?.trim();
+      console.log("Callback Clerk Production", callback);
+    }
+  });
   await google.click();
   await p.waitForURL((u) => u.origin === "https://accounts.google.com", { waitUntil: "commit" });
   const destination = new URL(p.url());
-  expect(destination.pathname).not.toMatch(/error/i);
-  expect(destination.searchParams.has("error")).toBe(false);
+  if (/error/i.test(destination.pathname) || destination.searchParams.has("error")) {
+    const body = await p
+      .locator("body")
+      .innerText({ timeout: 10000 })
+      .catch(() => "");
+    if (missingGoogleClient || /missing required parameter:\s*client_id/i.test(body))
+      throw Error(
+        "Google OAuth: client_id kosong. Lengkapi kredensial Google di Clerk Production → SSO connections.",
+      );
+    const reason = body.match(
+      /redirect_uri_mismatch|invalid_client|deleted_client|access_denied|invalid_request|disallowed_useragent|org_internal|unauthorized_client|app_not_configured_for_user/i,
+    );
+    throw Error(`Google OAuth: ${reason?.[0] ?? "periksa konfigurasi di Google Auth Platform"}`);
+  }
   console.log("PASS Google redirect");
 } finally {
   await browser.close();

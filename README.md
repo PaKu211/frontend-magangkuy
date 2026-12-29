@@ -71,7 +71,7 @@ Gunakan akun uji dan data fiktif. Login memakai layanan Clerk Development dan Go
 
 ### Konfigurasi Google
 
-Login Google melalui Clerk masih menunggu instance produksi. Formulir development telah diuji secara terpisah. Saat aktif, pengguna lama perlu masuk seperti biasa dan memilih **Hubungkan Clerk** dalam lima menit agar data tetap terhubung. Kesamaan email tidak menggabungkan dua akun. Clerk menangani autentikasi identitas barunya. Magangkuy mengelola sesi aplikasi dan data pribadi di D1. [Langkah aktivasi dan uji](docs/PUBLIC-OPERATIONS.md#clerk-dan-google).
+[Clerk Production](https://magangkuy.xyz/masuk-clerk) sudah aktif. Google masih menunggu konfigurasi klien OAuth. Pengguna lama perlu masuk seperti biasa dan memilih **Hubungkan Clerk** dalam lima menit agar data tetap terhubung. Kesamaan email tidak menggabungkan dua akun. Clerk menangani autentikasi identitas barunya. Magangkuy mengelola sesi aplikasi dan data pribadi di D1. [Langkah aktivasi dan uji](docs/PUBLIC-OPERATIONS.md#clerk-dan-google).
 
 ## Rilis publik Cloudflare
 

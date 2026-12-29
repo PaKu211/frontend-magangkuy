@@ -6,6 +6,31 @@ const site = "https://magangkuy.xyz";
 const host = "clerk.magangkuy.xyz";
 const frontend = `https://${host}`;
 
+// Some managed resolvers do not implement CNAME queries. Preserve actual DNS failures.
+async function frontendAlias(cname, request) {
+  const target = "frontend-api.clerk.services";
+  const normalize = (name) => name?.toLowerCase().replace(/\.$/, "");
+  try {
+    return (await cname(host)).some((name) => normalize(name) === target);
+  } catch (error) {
+    if (error.code !== "ENOTIMP") throw error;
+    const response = await request(`https://cloudflare-dns.com/dns-query?name=${host}&type=CNAME`, {
+      headers: { Accept: "application/dns-json" },
+      redirect: "error",
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!response.ok) return false;
+    const data = await response.json();
+    return (
+      data.Status === 0 &&
+      Array.isArray(data.Answer) &&
+      data.Answer.some(
+        (row) => row.type === 5 && normalize(row.name) === host && normalize(row.data) === target,
+      )
+    );
+  }
+}
+
 export async function inspect(
   request = fetch,
   cname = resolveCname,
@@ -35,8 +60,7 @@ export async function inspect(
     }
   }
   try {
-    const targets = await cname(host);
-    check("CNAME frontend Clerk", targets.length > 0);
+    check("CNAME frontend Clerk", await frontendAlias(cname, request));
   } catch {
     check("CNAME frontend Clerk", false, "Periksa DNS only dan record dari Clerk");
   }
@@ -45,7 +69,7 @@ export async function inspect(
     const settings = environment.user_settings;
     const google = settings?.social?.oauth_google;
     check(
-      "Google untuk login",
+      "Opsi Google di Clerk",
       google?.enabled === true && google.authenticatable === true && !google.not_selectable,
     );
     const attrs = settings?.attributes;
@@ -97,7 +121,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       console.log(
         "Lengkapi DNS dari Clerk Production di Cloudflare (DNS only), lalu verifikasi domain dan sertifikat di Clerk.",
       );
-    else if (first.label === "Google untuk login")
+    else if (first.label === "Opsi Google di Clerk")
       console.log(
         "Aktifkan Google untuk masuk dan daftar di Clerk. Cocokkan callback Google dengan Authorized Redirect URI dari Clerk.",
       );
@@ -106,5 +130,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     console.log(
       "Pemeriksaan awal lulus. Periksa kredensial Google di Clerk, lalu lanjutkan aktivasi dan jalankan pnpm check:clerk.",
     );
-  else console.log("Lanjutkan uji Google nyata di browser hingga data akun terbuka.");
+  else
+    console.log(
+      "Konfigurasi publik lulus. Jalankan pnpm check:google untuk memeriksa permintaan OAuth.",
+    );
 }

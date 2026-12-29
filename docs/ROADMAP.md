@@ -2,7 +2,7 @@
 
 ## Katalog publik aktif
 
-[Produksi publik](PRODUCTION-READINESS.md) sudah terpisah dari lingkungan akun. Gunakan `pnpm build:public` dan `wrangler.public.jsonc`. Domain magangkuy.xyz sudah melayani katalog. Prioritas berikutnya adalah menuntaskan Clerk Production, penerusan email dan rotasi kunci Keenable sesuai [panduan setup](SETUP.md). Lanjutkan [pengujian rilis](QA.md) setiap kali sumber atau integrasi AI berubah.
+[Produksi publik](PRODUCTION-READINESS.md) sudah terpisah dari lingkungan akun. Gunakan `pnpm build:public` dan `wrangler.public.jsonc`. Domain magangkuy.xyz sudah melayani katalog. Prioritas berikutnya adalah menuntaskan koneksi Google OAuth di Clerk Production, penerusan email dan rotasi kunci Keenable sesuai [panduan setup](SETUP.md). Lanjutkan [pengujian rilis](QA.md) setiap kali sumber atau integrasi AI berubah.
 
 ## M18 · Perjalanan mahasiswa (berjalan)
 

@@ -2,9 +2,9 @@
 
 ## Keputusan rilis
 
-Katalog publik dan akun pribadi tersedia di magangkuy.xyz. [Monitor Sentry](https://luthfi-ar.sentry.io/monitors/2996174/) memantau HTTP health setiap lima menit. Clerk Production, login Google dan penerusan email otomatis masih memerlukan verifikasi. Portal akademik tetap untuk pengujian dengan data sintetis. Lihat [cara memeriksa setiap layanan](SETUP.md).
+Katalog publik dan akun pribadi tersedia di magangkuy.xyz. [Monitor Sentry](https://luthfi-ar.sentry.io/monitors/2996174/) memantau HTTP health setiap lima menit. [Clerk Production](https://magangkuy.xyz/masuk-clerk) sudah aktif di Worker publik versi `eeea5abe-0463-4fa6-8749-087fce599c08` dengan 100% trafik. Formulir masuk tampil. Google menolak permintaan OAuth karena `client_id` kosong. Login penuh, pemulihan data D1 dan penerusan email otomatis masih perlu diverifikasi. Portal akademik tetap untuk pengujian dengan data sintetis. Lihat [cara memeriksa setiap layanan](SETUP.md).
 
-## Katalog publik · 29 Desember 2026
+## Riwayat sebelum aktivasi Clerk · 29 Desember 2026
 
 [Magangkuy](https://magangkuy.xyz/jelajah) memakai `magangkuy-public` versi `a45ca85f-a4c9-4b62-b4aa-3a71857cd09a` pada seluruh trafik. Domain lama dan utama memakai D1 yang sama dengan cookie terpisah. Pertahankan domain lama untuk migrasi passkey. Katalog, asisten Keenable, sandi, verifikasi, pemulihan dan ringkasan melalui Resend sudah diuji. Uji email memakai simulator Resend. Pengiriman ke berbagai penyedia kotak masuk belum diukur.
 

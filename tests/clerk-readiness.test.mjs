@@ -34,7 +34,7 @@ async function run(
         });
       throw Error("unexpected route");
     },
-    async () => ["frontend.example"],
+    async () => ["frontend-api.clerk.services."],
     { beforeActivation },
   );
 }
@@ -67,4 +67,30 @@ test("preflight allows an unbound Worker but still checks Google and rejects a d
     await run(live, true, false, false, true),
   ])
     assert.ok(result.some((row) => !row.ok));
+});
+
+test("uses HTTPS for unsupported CNAME queries only and checks the exact alias", async () => {
+  const unsupported = async () => {
+    throw Object.assign(Error(), { code: "ENOTIMP" });
+  };
+  let lookups = 0;
+  const row = { type: 5, name: "clerk.magangkuy.xyz.", data: "frontend-api.clerk.services." };
+  const request = async (url) => {
+    if (!url.startsWith("https://cloudflare-dns.com/")) throw Error("offline");
+    lookups++;
+    return Response.json({ Status: 0, Answer: [row] });
+  };
+  assert.equal((await inspect(request, unsupported))[0].ok, true);
+  row.name = "another.example";
+  assert.equal((await inspect(request, unsupported))[0].ok, false);
+  assert.equal((await inspect(request, async () => ["another.example"]))[0].ok, false);
+  assert.equal(
+    (
+      await inspect(request, async () => {
+        throw Object.assign(Error(), { code: "ENOTFOUND" });
+      })
+    )[0].ok,
+    false,
+  );
+  assert.equal(lookups, 2);
 });
