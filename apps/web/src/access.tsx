@@ -2,22 +2,25 @@ import {
   ArrowRight,
   CloudCheck,
   Copy,
-  Fingerprint,
+  Eye,
+  EyeOff,
   KeyRound,
   RefreshCw,
   UserRound,
 } from "lucide-react";
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import {
   ApiError,
   call,
   dirty,
   exportCopy,
+  googleFailed,
   identity,
   listen,
   retrySync,
   switchSession,
   syncState,
+  username,
 } from "./cloud-store";
 import { Modal } from "./panels";
 
@@ -33,11 +36,171 @@ const messages = {
   conflict:
     "Data di perangkat lain lebih baru. Unduh salinan perubahan lokal sebelum memuat ulang.",
 };
+function PasswordForm({ attach = false, disabled }: { attach?: boolean; disabled: boolean }) {
+  const [signup, setSignup] = useState(attach);
+  const [pending, setPending] = useState(false);
+  const [message, setMessage] = useState("");
+  const [visible, setVisible] = useState(false);
+  const [google, setGoogle] = useState(false);
+  useEffect(() => {
+    if (!attach)
+      void call("options", {})
+        .then((r) => setGoogle(r.google))
+        .catch(() => {});
+  }, [attach]);
+  return (
+    <form
+      className="passwordForm"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        if (pending || disabled || dirty()) return;
+        const fields = Object.fromEntries(new FormData(e.currentTarget));
+        setPending(true);
+        setMessage("");
+        try {
+          await call("password", {
+            ...fields,
+            action: attach ? "attach" : signup ? "signup" : "login",
+            id: identity(),
+          });
+          switchSession();
+        } catch (err) {
+          setPending(false);
+          const status = err instanceof ApiError ? err.status : 0;
+          setMessage(
+            status === 409
+              ? "Email atau nama pengguna sudah dipakai. Coba masuk atau pilih yang lain."
+              : status === 429
+                ? "Terlalu banyak percobaan. Tunggu satu menit."
+                : status === 422
+                  ? "Periksa email, nama pengguna dan panjang kata sandi."
+                  : status === 403
+                    ? attach
+                      ? "Masuk ulang dulu, lalu tambahkan kata sandi dalam lima menit."
+                      : "Email, nama pengguna atau kata sandi salah."
+                    : "Koneksi terganggu. Silakan coba lagi.",
+          );
+        }
+      }}
+    >
+      {!attach && (
+        <>
+          <h3>{signup ? "Buat akun" : "Selamat datang kembali"}</h3>
+          <p>
+            {signup
+              ? "Simpan pilihan dan catatanmu di satu tempat."
+              : "Masuk untuk membuka simpanan dan lamaranmu."}
+          </p>
+        </>
+      )}
+      {google && (
+        <>
+          <button
+            type="button"
+            disabled={disabled || pending}
+            onClick={async () => {
+              setPending(true);
+              try {
+                const result = await call("google", { action: "start" });
+                location.assign(result.url);
+              } catch {
+                setMessage("Google belum tersedia. Coba lagi nanti.");
+                setPending(false);
+              }
+            }}
+          >
+            <strong>G</strong> Lanjutkan dengan Google
+          </button>
+          <span className="or">atau</span>
+        </>
+      )}
+      {signup ? (
+        <>
+          <label>
+            Nama pengguna
+            <input
+              autoComplete="username"
+              name="username"
+              required
+              minLength={3}
+              maxLength={30}
+              pattern="[A-Za-z0-9][A-Za-z0-9_.\-]{2,29}"
+              title="3–30 karakter, diawali huruf atau angka. Boleh memakai titik, garis bawah dan tanda hubung."
+            />
+          </label>
+          <label>
+            Email
+            <input autoComplete="email" type="email" name="email" required maxLength={254} />
+          </label>
+        </>
+      ) : (
+        <label>
+          Email atau nama pengguna
+          <input
+            autoComplete="username"
+            name="login"
+            required
+            maxLength={254}
+            autoCapitalize="none"
+            spellCheck={false}
+          />
+        </label>
+      )}
+      <label>
+        Kata sandi
+        <span className="pwBox">
+          <input
+            name="password"
+            type={visible ? "text" : "password"}
+            autoComplete={signup ? "new-password" : "current-password"}
+            minLength={12}
+            maxLength={128}
+            required
+          />
+          <button
+            type="button"
+            aria-label={visible ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
+            onClick={() => setVisible(!visible)}
+          >
+            {visible ? <EyeOff /> : <Eye />}
+          </button>
+        </span>
+      </label>
+      {signup && (
+        <small>
+          Gunakan 12–128 karakter. Simpan kata sandimu di pengelola sandi. Pemulihan via email belum
+          tersedia.
+        </small>
+      )}
+      {message && <p role="alert">{message}</p>}
+      <button className="primary" disabled={disabled || pending} type="submit">
+        {pending ? "Sebentar…" : attach ? "Simpan cara masuk" : signup ? "Daftar" : "Masuk"}
+      </button>
+      {!attach && (
+        <button
+          type="button"
+          className="toggleMode"
+          disabled={pending || disabled}
+          onClick={() => {
+            setSignup(!signup);
+            setMessage("");
+            setVisible(false);
+          }}
+        >
+          {signup ? "Sudah punya akun? Masuk" : "Belum punya akun? Daftar"}
+        </button>
+      )}
+    </form>
+  );
+}
+
 export function Access() {
   const state = useSyncExternalStore(listen, syncState);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(googleFailed());
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(
+    googleFailed() ? "Login Google gagal atau dibatalkan. Silakan coba lagi." : "",
+  );
   const [code, setCode] = useState("");
   const [link, showLink] = useState(false);
   const [deleting, confirmDelete] = useState(false);
@@ -141,12 +304,18 @@ export function Access() {
             {id ? (
               <>
                 <CloudCheck aria-hidden="true" />
-                <h3>Magangkuy {id.slice(0, 8)}</h3>
+                <h3>{username() ?? "Magangkuy " + id.slice(0, 8)}</h3>
                 <p role="status">{messages[state]}</p>
                 <p>
                   Simpanan, lamaran, catatan dan jadwal pengingat dapat dibuka di perangkat lain.
-                  Masuk dengan passkey yang sama atau hubungkan perangkat baru.
+                  Gunakan cara masuk yang sama pada perangkat baru.
                 </p>
+                {!username() && (
+                  <details>
+                    <summary>Tambahkan email dan kata sandi</summary>
+                    <PasswordForm attach disabled={busy || dirty()} />
+                  </details>
+                )}
                 <button
                   type="button"
                   className="primary"
@@ -211,69 +380,62 @@ export function Access() {
               </>
             ) : (
               <>
-                <Fingerprint aria-hidden="true" />
-                <h3>Lanjutkan di perangkat mana pun</h3>
-                <p>
-                  Masuk untuk menyimpan lowongan, lamaran, catatan dan pengingat di akunmu. Gunakan
-                  sidik jari, wajah atau PIN perangkat. Data biometrik tetap di perangkatmu.
-                </p>
-                {!link ? (
-                  <>
-                    <button
-                      type="button"
-                      className="primary"
-                      disabled={busy}
-                      onClick={() => run("login")}
-                    >
-                      <KeyRound />
-                      Masuk dengan passkey
-                    </button>
-                    <button type="button" disabled={busy} onClick={() => run("register")}>
-                      Buat akun dengan passkey <ArrowRight />
-                    </button>
-                    <button
-                      type="button"
-                      disabled={busy}
-                      onClick={() => {
-                        showLink(true);
-                        setError("");
-                      }}
-                    >
-                      Gunakan kode perangkat
-                    </button>
-                    <p>
-                      Pilihan tamu tetap terpisah. Simpan passkey di pengelola yang tersinkron atau
-                      hubungkan perangkat kedua. Tanpa keduanya, akun tidak bisa dipulihkan.
-                    </p>
-                  </>
-                ) : (
-                  <>
-                    <label>
-                      Kode sekali pakai
-                      <input
-                        value={code}
-                        onChange={(e) => setCode(e.target.value)}
-                        autoComplete="off"
-                        maxLength={48}
-                      />
-                    </label>
-                    <p>
-                      Buat kode di menu Akun pada perangkat yang sudah masuk, lalu buat passkey di
-                      sini.
-                    </p>
-                    <button
-                      type="button"
-                      className="primary"
-                      disabled={busy || !code.trim()}
-                      onClick={() => run("link")}
-                    >
-                      Buat passkey perangkat ini
-                    </button>
-                    <button type="button" disabled={busy} onClick={() => showLink(false)}>
-                      Kembali
-                    </button>
-                  </>
-                )}
+                {!link && <PasswordForm disabled={busy} />}
+                <details open={link || undefined}>
+                  <summary>Cara masuk lainnya</summary>
+                  {!link ? (
+                    <>
+                      <button type="button" disabled={busy} onClick={() => run("login")}>
+                        <KeyRound />
+                        Masuk dengan passkey
+                      </button>
+                      <button type="button" disabled={busy} onClick={() => run("register")}>
+                        Buat akun dengan passkey <ArrowRight />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => {
+                          showLink(true);
+                          setError("");
+                        }}
+                      >
+                        Gunakan kode perangkat
+                      </button>
+                      <p>
+                        Pilihan tamu tetap terpisah. Simpan passkey di pengelola yang tersinkron
+                        atau hubungkan perangkat kedua. Tanpa keduanya, akun tidak bisa dipulihkan.
+                      </p>
+                    </>
+                  ) : (
+                    <>
+                      <label>
+                        Kode sekali pakai
+                        <input
+                          value={code}
+                          onChange={(e) => setCode(e.target.value)}
+                          autoComplete="off"
+                          maxLength={48}
+                        />
+                      </label>
+                      <p>
+                        Buat kode di menu Akun pada perangkat yang sudah masuk, lalu buat passkey di
+                        sini.
+                      </p>
+                      <button
+                        type="button"
+                        className="primary"
+                        disabled={busy || !code.trim()}
+                        onClick={() => run("link")}
+                      >
+                        Buat passkey perangkat ini
+                      </button>
+                      <button type="button" disabled={busy} onClick={() => showLink(false)}>
+                        Kembali
+                      </button>
+                    </>
+                  )}
+                </details>
               </>
             )}
             {busy && (

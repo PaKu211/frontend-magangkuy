@@ -137,3 +137,7 @@ Katalog akademik tidak boleh menerima akses SQL personal. Alih-alih menambah bin
 ## ADR-13 · Akun pribadi publik · 29 Desember 2026
 
 Katalog memerlukan sinkronisasi tanpa memberikan hak institusi. Kami memilih WebAuthn lewat SimpleWebAuthn dan D1 khusus pada Worker publik. Clerk dan PostgreSQL akademik tetap terisolasi. Browser tidak memegang token JavaScript atau kredensial database. Tamu tetap memakai sessionStorage. Verifikasi pengguna wajib. Komprominya adalah ketergantungan pada passkey, kebutuhan penautan ulang antarhost dan konflik untuk penulisan bersamaan. Tidak ada pemulihan email. Pemulihan operasional memakai versi katalog sebelumnya dengan D1 dipertahankan.
+
+## ADR-14 · Akses akun lintas domain · 29 Desember 2026
+
+Passkey terikat hostname. Agar pengguna bisa masuk di perangkat lain dengan nama pengguna atau email, Worker mendukung kredensial tambahan yang merujuk ke owners yang sama. Sandi disimpan sebagai hasil PBKDF2-SHA256 dengan salt acak per akun dan 100.000 iterasi sesuai batas WebCrypto Workers. Evaluasi ulang biaya dan kekuatan derivasi bila berpindah runtime. Email belum membuktikan identitas. Google hanya dipercaya melalui ID token terverifikasi, sub menjadi identitas terpisah. Jangan menautkan otomatis berdasarkan email. Rollback mengikuti status produksi.

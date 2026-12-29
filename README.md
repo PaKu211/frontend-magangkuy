@@ -1,6 +1,6 @@
 # Magangkuy · Cari dan pantau magang
 
-**[Buka Magangkuy](https://magangkuy.luthfiagr.xyz/jelajah)** · [Lamaran saya](https://magangkuy.luthfiagr.xyz/lamaran) · [Simpanan](https://magangkuy.luthfiagr.xyz/tersimpan)
+**[Buka Magangkuy](https://magangkuy.xyz/jelajah)** · [Lamaran saya](https://magangkuy.xyz/lamaran) · [Simpanan](https://magangkuy.xyz/tersimpan)
 
 Cari magang di Indonesia berdasarkan posisi, perusahaan atau kota. Bandingkan hingga tiga posisi, simpan pilihan dan catat lamaran. Gunakan **Ringkas lowongan** untuk membaca tugas dan kualifikasi dalam bahasa Indonesia dengan bantuan **Keenable AI**. Selalu periksa halaman sumber sebelum mendaftar.
 
@@ -10,12 +10,21 @@ Cari magang di Indonesia berdasarkan posisi, perusahaan atau kota. Bandingkan hi
 
 ## Akun pribadi
 
-1. Pilih **Masuk → Buat akun dengan passkey**. Gunakan PIN, wajah atau sidik jari perangkat. Untuk autentikasi, Magangkuy menyimpan kunci publik dan informasi verifikasi. Data biometrik tetap di perangkat.
-2. Simpan lowongan, lamaran, catatan dan pengingat. Periksa status di **Akun** sebelum menutup halaman. Data tamu tetap terpisah. Catatan pribadi dan sampul yang ditambahkan setelah masuk tersimpan di Cloudflare D1. Hindari memasukkan data sensitif. Pengingat diperiksa saat aplikasi dibuka.
-3. Pada perangkat kedua, pilih **Masuk dengan passkey** jika pengelola passkey tersinkron. Jika belum, buka **Akun → Hubungkan perangkat** dalam lima menit setelah masuk di perangkat lama. Pilih **Masuk → Gunakan kode perangkat** di perangkat baru dan daftarkan passkey baru. Kode memberi akses penuh, berlaku sekali selama lima menit. Jangan membagikannya.
-4. Jika perubahan bertabrakan, unduh salinan lokal sebelum memuat ulang. Ekspor akun mencakup simpanan, lamaran dan pengingat. Impor pada menu Lamaran hanya memulihkan lamaran.
+1. Pilih **Masuk → Belum punya akun? Daftar**. Masukkan nama pengguna, email dan kata sandi 12–128 karakter. Simpan kata sandi di pengelola sandi. Email merupakan pengenal masuk dan belum diverifikasi. Pemulihan melalui email belum tersedia.
+2. Pada perangkat lain gunakan nama pengguna atau email beserta kata sandi yang sama. Simpanan, lamaran, sampul, catatan dan pengingat tersimpan di D1. Pilihan tamu terpisah. Hindari mencatat informasi sensitif. Pengingat diperiksa saat aplikasi dibuka.
+3. Jika sebelumnya memakai passkey di [alamat lama](https://magangkuy.luthfiagr.xyz/jelajah), pilih **Masuk → Cara masuk lainnya → Masuk dengan passkey** di alamat tersebut. Dalam lima menit buka **Akun → Tambahkan email dan kata sandi**. Gunakan kredensial itu untuk masuk di domain baru. Membuat akun baru menghasilkan ruang kosong. Alternatifnya, gunakan Hubungkan perangkat dengan kode sekali pakai yang berlaku lima menit. Jangan membagikan kode.
+4. Periksa status di menu Akun. Saat terjadi konflik, unduh salinan sebelum memuat ulang. Ekspor mencakup simpanan, lamaran dan pengingat. Impor pada menu Lamaran hanya memulihkan lamaran. Sesi berlaku tujuh hari. Keluar mencabut sesi saat ini. Hapus akun memerlukan login baru dalam lima menit dan mencabut seluruh akses.
 
-Sesi berlaku tujuh hari. Keluar mengakhiri sesi pada browser ini. **Hapus akun** memerlukan login baru dalam lima menit dan menghapus data aktif beserta seluruh akses. Tanpa passkey atau sesi yang masih bisa menautkan perangkat, akun tidak dapat dipulihkan melalui email. Simpan passkey tersinkron atau hubungkan perangkat kedua sejak awal.
+### Konfigurasi Google
+
+Integrasi OpenID Connect tersedia di kode. Tombol Google hanya tampil bila `GOOGLE_CLIENT_ID` sudah diatur pada Worker publik. Di [Google Auth Platform](https://console.cloud.google.com/auth/clients) pilih proyek, isi Branding dan Audience, lalu buat klien **Web application**. Daftarkan kedua alamat lengkap sesuai tabel.
+
+| Authorized JavaScript origins | Authorized redirect URIs |
+|---|---|
+| `https://magangkuy.xyz` | `https://magangkuy.xyz/jelajah` |
+| `https://magangkuy.luthfiagr.xyz` | `https://magangkuy.luthfiagr.xyz/jelajah` |
+
+Gunakan `pnpm exec wrangler secret put GOOGLE_CLIENT_ID -c wrangler.public.jsonc` untuk menyimpan Client ID di luar kode. Alur ini tidak memerlukan Client Secret. Uji dengan akun penguji pada kedua domain sebelum memublikasikan aplikasi di Google. Login Google membuat identitas tersendiri berdasarkan sub Google. Email yang sama tidak menggabungkan akun secara otomatis.
 
 ## Ringkasan AI dan biaya
 
@@ -27,7 +36,7 @@ Saat tombol ditekan, Worker mencari UUID di katalog dan mengirim satu URL resmi 
 
 Gunakan Node.js 24 dan dependensi terkunci. `pnpm build:public` menghasilkan `apps/web/dist-public`. Validasi dengan `pnpm exec wrangler deploy --dry-run --config wrangler.public.jsonc`. Untuk rilis yang disetujui, jalankan perintah yang sama tanpa `--dry-run`. Periksa kesehatan, jumlah hasil, ringkasan, login, pemulihan catatan dan isolasi akun. Ikuti [uji lokal passkey](docs/QA.md#passkey-publik) dan [migrasi D1](docs/DATABASE.md#d1-pribadi). Lihat [status rilis dan pemindahan domain](docs/PRODUCTION-READINESS.md).
 
-[Masuk pada ponsel](docs/screens/public-login-320.png) · [Katalog desktop](docs/screens/public-catalog-1440.png) · [Ringkasan Keenable pada ponsel](docs/screens/public-summary-320.png)
+[Katalog ponsel](docs/screens/public-catalog-320.png) · [Masuk pada ponsel](docs/screens/public-login-320.png) · [Katalog desktop](docs/screens/public-catalog-1440.png) · [Ringkasan Keenable pada ponsel](docs/screens/public-summary-320.png)
 
 ## Edisi akademik dan akun pengujian terpisah
 

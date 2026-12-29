@@ -6,7 +6,7 @@ Berlaku untuk aplikasi web berbahasa Indonesia. Setiap baris wajib saat modul te
 
 | ID | Pemicu dan prasyarat | Hasil yang dapat diperiksa | Kegagalan dan batas |
 |---|---|---|---|
-| F01-P | Pengguna katalog publik memilih Masuk | Passkey memulihkan simpanan, lamaran, catatan dan pengingat pribadi. Perangkat baru dapat ditautkan dengan kode sekali pakai | Tamu terpisah, data pengguna lain dan penimpaan revisi lama ditolak. Tanpa hak akademik |
+| F01-P | Pengguna katalog publik memilih Masuk | Nama pengguna atau email dengan kata sandi maupun passkey memulihkan simpanan, lamaran, catatan dan pengingat pribadi. Perangkat baru dapat ditautkan dengan kode sekali pakai | Tamu terpisah, data pengguna lain dan penimpaan revisi lama ditolak. Tanpa hak akademik |
 | F01 | Pengunjung menekan Simpan, sesi Clerk valid setelah login | Satu identitas internal per issuer dan sub, kembali ke jalur lokal asal, satu bookmark | Batal login mempertahankan detail, tujuan lintas origin ditolak |
 | F02 | Mahasiswa membuka Profil | Dapat mengubah nama tampilan, prodi opsional, zona IANA dan preferensi | Perubahan peran, status verifikasi dan pemilik dari formulir ditolak |
 | F03 | Pengunjung mencari posisi atau perusahaan | Cari tanpa membedakan kapital, filter lokasi, mode, durasi, kompensasi dan mitra. AND antarjenis, OR dalam jenis. Urutan terbaru lalu ID | Hasil kosong menawarkan reset. Listing privat dan draf tidak muncul |

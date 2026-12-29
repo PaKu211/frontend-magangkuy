@@ -12,7 +12,10 @@ Katalog terbuka tanpa sesi. Akun pribadi opsional. Rute akademik dan simulasi me
 
 Awalan `/api/v1/account/`. Semua permintaan memakai `X-Magangkuy-Action: account`, tanpa query, respons privat tanpa cache. POST memerlukan Origin yang sama dan `application/json` maksimal 32 KiB kecuali save. Cookie host-only Secure HttpOnly SameSite=Lax.
 
-- GET `state` mengembalikan `{id:null}` untuk tamu atau `{id,revision,data:{saved,entries,reminders}}` untuk pemilik sesi.
+- GET `state` mengembalikan `{id:null}` untuk tamu atau `{id,username,revision,data:{saved,entries,reminders}}` untuk pemilik sesi. username dapat bernilai null.
+- POST `password` menerima `{action:"login",login,password}` atau `{action:"signup",username,email,password}`. Nama pengguna dan email dinormalisasi ke huruf kecil. Panjang sandi 12–128. Aksi attach memerlukan data signup beserta id dan sesi pemilik maksimal lima menit. Konflik kredensial menghasilkan 409. Berhasil masuk merotasi sesi.
+- POST `options` menerima objek kosong dan mengembalikan flag google. POST `google` menerima `{action:"start"}` untuk URL Google atau `{state,credential}` untuk ID token. Tantangan sekali pakai berlaku 10 menit. Worker memeriksa issuer, audience, tanda tangan, waktu, nonce dan email_verified. Tanpa Client ID, akses Google menghasilkan 503.
+
 - POST `start` menerima `{action}` berupa register, login atau link dengan code. Opsi WebAuthn dan cookie tantangan berlaku 180 detik. POST `finish` dengan `{response}` memverifikasi tantangan sekali pakai, asal, RP dan verifikasi pengguna, lalu menerbitkan sesi tujuh hari.
 - POST `save` menerima `{id,revision,saved,entries,reminders}` hingga 1.500.000 byte, 500 simpanan, 200 lamaran dan 500 pengingat. Respons berisi revision baru. Sesi menentukan pemilik. Konflik tidak menimpa versi baru.
 - POST `pair` dengan `{id}` memberi `{code}` selama lima menit. Kode sebelumnya diganti dan kode dikonsumsi saat link dimulai. POST `delete` dengan `{id}` menghapus akun. Keduanya memerlukan sesi berumur maksimal lima menit. POST `logout` dengan objek JSON mencabut sesi aktif.

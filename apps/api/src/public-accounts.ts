@@ -8,6 +8,7 @@ import {
   verifyRegistrationResponse,
 } from "@simplewebauthn/server";
 import { parseBackupJson } from "../../web/src/backup";
+import { derive, googleSubject, normalize, same, validNames } from "./signin";
 
 interface Statement {
   bind(...args: (number | string | null)[]): Statement;
@@ -15,6 +16,7 @@ interface Statement {
   run(): Promise<{ meta: { changes: number } }>;
 }
 export interface PersonalBindings {
+  GOOGLE_CLIENT_ID?: string;
   PERSONAL_DB?: { prepare(sql: string): Statement; batch(queries: Statement[]): Promise<unknown> };
   ACCOUNT_LIMIT?: { limit(input: { key: string }): Promise<{ success: boolean }> };
 }
@@ -119,16 +121,34 @@ export async function accounts(req: Request, env: PersonalBindings) {
   const scope = [sid, host, now];
   if (read) {
     const user = await query(
-      `SELECT id,revision,payload FROM owners WHERE id=(${bySession})`,
+      `SELECT id,revision,payload,(SELECT username FROM passwords WHERE owner=owners.id) AS username FROM owners WHERE id=(${bySession})`,
       ...scope,
-    ).first<{ id: string; revision: number; payload: string }>();
+    ).first<{ id: string; revision: number; username: string | null; payload: string }>();
     return reply(
       user
-        ? { id: user.id, revision: user.revision, data: JSON.parse(user.payload) }
+        ? {
+            id: user.id,
+            username: user.username,
+            revision: user.revision,
+            data: JSON.parse(user.payload),
+          }
         : { id: null },
     );
   }
-  if (!["start", "finish", "save", "logout", "pair", "delete"].includes(route)) return deny(404);
+  if (
+    ![
+      "password",
+      "options",
+      "google",
+      "start",
+      "finish",
+      "save",
+      "logout",
+      "pair",
+      "delete",
+    ].includes(route)
+  )
+    return deny(404);
   const bucket = route === "save" ? "save" : "access";
   if (
     !(
@@ -161,6 +181,125 @@ export async function accounts(req: Request, env: PersonalBindings) {
     if (!input || Array.isArray(input) || typeof input !== "object") return deny(400);
   } catch {
     return deny(400);
+  }
+  const enter = async (owner: string, ops: Statement[] = []) => {
+    const fresh = token();
+    await db.batch([
+      ...ops,
+      query("DELETE FROM sessions WHERE digest=?", sid),
+      query(
+        "INSERT INTO sessions VALUES(?,?,?,?,?)",
+        await digest(fresh),
+        owner,
+        host,
+        now,
+        now + ttl,
+      ),
+    ]);
+    return reply({ ok: true }, 200, cookie(sessionCookie, fresh, ttl));
+  };
+  if (route === "options") return reply({ google: !!env.GOOGLE_CLIENT_ID });
+  if (route === "google") {
+    const client = env.GOOGLE_CLIENT_ID;
+    if (!client) return deny(503);
+    if (input.action === "start") {
+      const flow = token(),
+        nonce = token();
+      await db.batch([
+        query("DELETE FROM challenges WHERE expires<=?", now),
+        query(
+          "INSERT INTO challenges VALUES(?,?,?,?,?,?)",
+          await digest(flow),
+          nonce,
+          host,
+          "google",
+          null,
+          now + 600,
+        ),
+      ]);
+      const args = new URLSearchParams({
+        client_id: client,
+        redirect_uri: url.origin + "/jelajah",
+        response_type: "id_token",
+        scope: "openid email",
+        nonce,
+        state: nonce,
+        prompt: "select_account",
+      });
+      return reply(
+        { url: "https://accounts.google.com/o/oauth2/v2/auth?" + args },
+        200,
+        cookie(flowCookie, flow, 600),
+      );
+    }
+    const flow = await query(
+      "DELETE FROM challenges WHERE digest=? AND host=? AND expires>? AND action='google' RETURNING challenge",
+      await digest(get(flowCookie)),
+      host,
+      now,
+    ).first<{ challenge: string }>();
+    if (!flow || flow.challenge !== input.state || typeof input.credential !== "string")
+      return deny(403);
+    const sub = await googleSubject(input.credential, client, flow.challenge).catch(() => null);
+    if (!sub) return deny(403);
+    const found = await query("SELECT owner FROM google_users WHERE subject=?", sub).first<{
+      owner: string;
+    }>();
+    if (found) return enter(found.owner);
+    const owner = crypto.randomUUID();
+    return enter(owner, [
+      query("INSERT INTO owners(id,created) VALUES(?,?)", owner, now),
+      query("INSERT INTO google_users VALUES(?,?)", sub, owner),
+    ]);
+  }
+  if (route === "password") {
+    const { action, password } = input;
+    if (typeof password !== "string" || password.length < 12 || password.length > 128)
+      return deny(422);
+    if (action === "login") {
+      const login = normalize(input.login);
+      if (!login || login.length > 254) return deny(422);
+      const user = await query(
+        "SELECT owner,salt,verifier FROM passwords WHERE username=? OR email=?",
+        login,
+        login,
+      ).first<{ owner: string; salt: string; verifier: string }>();
+      const hash = await derive(password, user?.salt ?? token());
+      if (!user || !same(hash, user.verifier)) return deny(403);
+      return enter(user.owner);
+    }
+    if (action !== "signup" && action !== "attach") return deny(400);
+    const email = normalize(input.email),
+      username = normalize(input.username);
+    if (!validNames(username, email)) return deny(422);
+    let owner: string = crypto.randomUUID();
+    const ops: Statement[] = [];
+    if (action === "attach") {
+      const active = await query(
+        "SELECT owner FROM sessions WHERE digest=? AND host=? AND expires>? AND issued>=?",
+        ...scope,
+        now - 300,
+      ).first<{ owner: string }>();
+      if (!active || active.owner !== input.id) return deny(403);
+      owner = active.owner;
+    } else ops.push(query("INSERT INTO owners(id,created) VALUES(?,?)", owner, now));
+    const salt = token();
+    ops.push(
+      query(
+        "INSERT INTO passwords VALUES(?,?,?,?,?)",
+        owner,
+        username,
+        email,
+        salt,
+        await derive(password, salt),
+      ),
+    );
+    try {
+      return await enter(owner, ops);
+    } catch (e) {
+      if (String(e).includes("UNIQUE")) return deny(409);
+      throw e;
+    }
   }
   if (route === "logout") {
     await query("DELETE FROM sessions WHERE digest=? AND host=?", sid, host).run();
@@ -211,7 +350,7 @@ export async function accounts(req: Request, env: PersonalBindings) {
   }
   if (route === "finish") {
     const flow = await query(
-      "DELETE FROM challenges WHERE digest=? AND host=? AND expires>? RETURNING action,subject,challenge",
+      "DELETE FROM challenges WHERE digest=? AND host=? AND expires>? AND action IN ('register','login','link') RETURNING action,subject,challenge",
       await digest(get(flowCookie)),
       host,
       now,
@@ -273,20 +412,7 @@ export async function accounts(req: Request, env: PersonalBindings) {
         ),
       );
     }
-    const fresh = token();
-    ops.push(
-      query("DELETE FROM sessions WHERE digest=?", sid),
-      query(
-        "INSERT INTO sessions VALUES(?,?,?,?,?)",
-        await digest(fresh),
-        owner,
-        host,
-        now,
-        now + ttl,
-      ),
-    );
-    await db.batch(ops);
-    return reply({ ok: true }, 200, cookie(sessionCookie, fresh, ttl));
+    return enter(owner, ops);
   }
   const active = await query(
     "SELECT owner,issued FROM sessions WHERE digest=? AND host=? AND expires>?",

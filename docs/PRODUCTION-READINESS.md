@@ -2,11 +2,9 @@
 
 ## Katalog publik · 29 Desember 2026
 
-[Magangkuy](https://magangkuy.luthfiagr.xyz) aktif pada Worker terpisah `magangkuy-public`. Versi akun pribadi `8b8bad97-6495-4b74-8ad7-a29ec71810b8` menerima 100% trafik saat diperiksa. Versi sebelumnya `fc1b8387-1e6a-47f6-83ea-573b0367d475` menyediakan katalog tanpa login. Pertahankan D1 saat rollback. Untuk pemulihan, periksa versi aktif dan kembalikan versi sebelumnya hanya pada Worker ini. Periksa kembali health, listings, UI dan ringkasan. Jangan kembali ke versi pertama yang gagal mengambil feed.
+[Magangkuy](https://magangkuy.xyz/jelajah) dilayani Worker `magangkuy-public` versi `bfe5c812-1824-4263-b8c8-c911896f965f`. Route `magangkuy.xyz/*` berjalan di atas record A terproksi yang semula mengembalikan 521. Domain lama tetap tersedia agar passkey lama dapat menambahkan kata sandi. Kedua domain menggunakan D1 yang sama dan cookie terpisah. Google menunggu Client ID. Belum ada verifikasi kepemilikan email atau pemulihan sandi lewat email.
 
-Zona baru masih pending saat diperiksa. NS di registri sudah sesuai. Record A pada apex perlu ditinjau. Passkey terikat hostname. Sediakan dua domain pada Worker dan D1 yang sama selama transisi. Pengguna masuk ulang di alamat lama, membuat kode perangkat dan menautkan passkey di domain baru. Uji kedua arah dengan akun sintetis sebelum mengumumkan perpindahan. Pertahankan akses alamat lama bagi pengguna yang belum pindah.
-
-Pindah ke `magangkuy.xyz` setelah zona aktif dan penggunaan domain dikonfirmasi. Periksa konflik DNS, tambahkan custom domain kedua di `wrangler.public.jsonc` sambil mempertahankan domain lama, validasi TLS, katalog, POST same-origin dan tautan detail. Umumkan ekspor catatan dahulu karena penyimpanan tab tidak berpindah origin. Sesudah transisi, ubah tautan publik, lalu alihkan domain lama bila disetujui. Tidak ada perubahan pada zona baru dalam rilis ini.
+Jika rilis bermasalah, pulihkan versi `8b8bad97-6495-4b74-8ad7-a29ec71810b8` dan pertahankan D1. Versi tersebut hanya mendukung passkey. Akun dengan kata sandi saja tidak bisa masuk selama rollback. Periksa health, katalog, data lama dan kedua hostname. Menghapus route akan mengembalikan trafik ke origin sebelumnya yang saat diperiksa tidak sehat.
 
 ## Setelah M18.3 dan M18.4 · Persiapan rilis akun
 

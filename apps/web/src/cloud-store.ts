@@ -4,7 +4,12 @@ const names = {
   "mk:reminders:v1": "reminders",
 } as const;
 type Key = keyof typeof names;
-type Snapshot = { id: string; revision: number; data: Record<(typeof names)[Key], unknown[]> };
+type Snapshot = {
+  id: string;
+  username?: string;
+  revision: number;
+  data: Record<(typeof names)[Key], unknown[]>;
+};
 let account: Snapshot | null = null;
 let status:
   | "guest"
@@ -31,6 +36,9 @@ export function listen(fn: () => void) {
     listeners.delete(fn);
   };
 }
+let failedGoogle = false;
+export const googleFailed = () => failedGoogle;
+export const username = () => account?.username;
 export const identity = () => account?.id;
 export const dirty = () => generation !== confirmed;
 export class ApiError extends Error {
@@ -115,6 +123,16 @@ export function retrySync() {
   else location.reload();
 }
 export async function initialize() {
+  const result = new URLSearchParams(location.hash.slice(1));
+  if (location.pathname === "/jelajah" && (result.has("id_token") || result.has("error"))) {
+    history.replaceState(null, "", location.pathname);
+    try {
+      if (!result.has("id_token")) throw Error();
+      await call("google", { state: result.get("state"), credential: result.get("id_token") });
+    } catch {
+      failedGoogle = true;
+    }
+  }
   try {
     const state = await call("state");
     if (state.id) {

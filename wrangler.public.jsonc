@@ -5,6 +5,7 @@
   "workers_dev": false,
   "preview_urls": false,
   "routes": [
+    { "pattern": "magangkuy.xyz/*", "zone_name": "magangkuy.xyz" },
     {
       "pattern": "magangkuy.luthfiagr.xyz",
       "custom_domain": true

@@ -97,6 +97,7 @@ const fixture = {
   try {
     const a = await test(320);
     await click(a, "Masuk");
+    await a.locator("dialog summary").press("Enter");
     await click(a, "Buat akun dengan passkey");
     await button(a, "Akun").waitFor();
     await a.locator(".jobCard .save").first().press("Enter");
@@ -111,6 +112,7 @@ const fixture = {
     await a.keyboard.press("Escape");
     const b = await test(768);
     await click(b, "Masuk");
+    await b.locator("dialog summary").press("Enter");
     await click(b, "Gunakan kode perangkat");
     await b.getByLabel("Kode sekali pakai").fill(code);
     await click(b, "Buat passkey perangkat ini");
@@ -125,11 +127,13 @@ const fixture = {
     await button(b, "Masuk").waitFor();
     expect((await state(b)).id).toBe(null);
     await click(b, "Masuk");
+    await b.locator("dialog summary").press("Enter");
     await click(b, "Masuk dengan passkey");
     await button(b, "Akun").waitFor();
     expect((await state(b)).id).toBe(s.id);
     const other = await test(1440);
     await click(other, "Masuk");
+    await other.locator("dialog summary").press("Enter");
     await click(other, "Buat akun dengan passkey");
     await button(other, "Akun").waitFor();
     expect((await state(other)).data.saved).toEqual([]);
@@ -178,6 +182,24 @@ const fixture = {
     expect(await write(a, trial)).toBe(409);
     expect((await state(a)).data.entries[0].notes[0].body).toBe("Uji");
     expect((await state(a)).data.reminders).toHaveLength(1);
+    const username = "link" + crypto.randomUUID().slice(0, 8);
+    const password = crypto.randomUUID();
+    await click(a, "Akun");
+    await a.locator("dialog summary").press("Enter");
+    await a.locator("[name=username]").fill(username);
+    await a.locator("[name=email]").fill(username + "@example.invalid");
+    await a.locator("[name=password]").fill(password);
+    await Promise.all([a.waitForEvent("load"), click(a, "Simpan cara masuk")]);
+    await button(a, "Akun").waitFor();
+    expect((await state(a)).username).toBe(username);
+    const d = await test(390);
+    await click(d, "Masuk");
+    await d.locator("[name=login]").fill(username);
+    await d.locator("[name=password]").fill(password);
+    await d.locator(".passwordForm [type=submit]").click();
+    await button(d, "Akun").waitFor();
+    expect((await state(d)).id).toBe(s.id);
+    expect((await state(d)).data.entries[0].notes[0].body).toBe("Uji");
     console.log("PASS");
   } finally {
     for (const p of contexts) await erase(p);

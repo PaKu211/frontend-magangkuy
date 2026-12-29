@@ -22,7 +22,7 @@ await writeFile(
   (await readFile(index, "utf8"))
     .replaceAll(
       "Jelajahi lowongan magang, kelola lamaran, dokumen, pengingat, serta simulasi ruang mitra dan kampus dalam satu aplikasi.",
-      "Cari dan bandingkan lowongan magang di Indonesia. Catat perkembangan lamaran di berbagai perangkat dengan passkey.",
+      "Cari dan bandingkan lowongan magang di Indonesia. Catat perkembangan lamaran di berbagai perangkat dengan akun Magangkuy.",
     )
     .replace('<meta name="robots" content="noindex">', ""),
 );

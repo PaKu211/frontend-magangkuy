@@ -286,3 +286,9 @@ Dua akun sintetis Clerk development tanpa hak khusus masuk melalui Chromium dala
 Jalankan `pnpm build:public`, lalu `pnpm exec wrangler d1 migrations apply PERSONAL_DB --local -c wrangler.public.jsonc` dan `pnpm exec wrangler dev --local --infer-origin-from-routes=false -c wrangler.public.jsonc --port 8790`. Gunakan localhost agar RP sesuai. Pada terminal kedua jalankan `node tests/public-passkeys.mjs` dengan Chromium Playwright atau CHROMIUM_PATH. Hanya feed diganti fixture. Gunakan database lokal terisolasi.
 
 Chromium dengan autentikator virtual pada 320, 768 dan 1440 px menguji navigasi keyboard, daftar, simpan, lamaran, tautan perangkat, keluar dan masuk ulang. Uji juga kode bekas, payload salah, isolasi pemilik, catatan, pengingat, konflik dan penghapusan. Di produksi, uji akun sintetis mencakup daftar, simpanan, lamaran, penautan, masuk ulang, isolasi, konflik dan penghapusan. Verifikasi perangkat fisik iOS dan Android serta migrasi lintas domain masih diperlukan.
+
+### Login dengan sandi
+
+Pada server lokal yang sama jalankan `node tests/public-password.mjs` untuk pendaftaran, penolakan kredensial duplikat, sandi salah, penautan tanpa sesi, masuk email maupun nama pengguna, dan pencabutan sesi saat akun dihapus. Dengan Client ID sintetis, periksa URL Google, penolakan token tidak valid dan replay. Uji login Google dengan akun sungguhan memerlukan konfigurasi klien.
+
+Untuk menguji pengalihan dan penolakan token tanpa akun Google, jalankan `pnpm exec wrangler dev --local --infer-origin-from-routes=false -c wrangler.public.jsonc --port 8794 --var GOOGLE_CLIENT_ID:fixture.apps.googleusercontent.com`, lalu `node tests/public-google.mjs`. Uji lokal passkey juga menambahkan sandi pada akun lama dan memeriksa catatan setelah masuk di perangkat baru.
