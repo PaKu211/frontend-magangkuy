@@ -5,8 +5,17 @@
 Cari magang di Indonesia berdasarkan posisi, perusahaan atau kota. Bandingkan hingga tiga posisi, simpan pilihan dan catat lamaran. Gunakan **Ringkas lowongan** untuk membaca tugas dan kualifikasi dalam bahasa Indonesia dengan bantuan **Keenable AI**. Selalu periksa halaman sumber sebelum mendaftar.
 
 - Katalog publik mengambil hingga 100 entri pertama per perusahaan dari [Grab](https://api.smartrecruiters.com/v1/companies/Grab/postings?country=id&limit=100), [Bosch Group](https://api.smartrecruiters.com/v1/companies/BoschGroup/postings?country=id&limit=100) dan [Carousell Group](https://api.smartrecruiters.com/v1/companies/CarousellGroup/postings?country=id&limit=100) melalui SmartRecruiters. Hanya entri magang Indonesia yang lolos validasi ditampilkan. Perusahaan ini merupakan sumber eksternal. Ketersediaan dapat berubah.
-- Catatan lamaran, simpanan dan pengingat publik tersimpan di tab browser. Ekspor sebelum menutup tab. Fitur ini tidak mengirim lamaran atau membuka akun kampus. Pendaftaran dilanjutkan di situs perekrut.
+- Tamu menyimpan data selama tab terbuka. Masuk untuk menyimpan data lintas perangkat. Fitur ini tidak mengirim lamaran atau membuka akun kampus. Pendaftaran dilanjutkan di situs perekrut.
 - Worker publik terpisah dari akun uji dan staging. Tidak ada login simulasi, data akademik contoh, unggahan CV server atau akses basis data mahasiswa di domain publik.
+
+## Akun pribadi
+
+1. Pilih **Masuk → Buat akun dengan passkey**. Gunakan PIN, wajah atau sidik jari perangkat. Untuk autentikasi, Magangkuy menyimpan kunci publik dan informasi verifikasi. Data biometrik tetap di perangkat.
+2. Simpan lowongan, lamaran, catatan dan pengingat. Periksa status di **Akun** sebelum menutup halaman. Data tamu tetap terpisah. Catatan pribadi dan sampul yang ditambahkan setelah masuk tersimpan di Cloudflare D1. Hindari memasukkan data sensitif. Pengingat diperiksa saat aplikasi dibuka.
+3. Pada perangkat kedua, pilih **Masuk dengan passkey** jika pengelola passkey tersinkron. Jika belum, buka **Akun → Hubungkan perangkat** dalam lima menit setelah masuk di perangkat lama. Pilih **Masuk → Gunakan kode perangkat** di perangkat baru dan daftarkan passkey baru. Kode memberi akses penuh, berlaku sekali selama lima menit. Jangan membagikannya.
+4. Jika perubahan bertabrakan, unduh salinan lokal sebelum memuat ulang. Ekspor akun mencakup simpanan, lamaran dan pengingat. Impor pada menu Lamaran hanya memulihkan lamaran.
+
+Sesi berlaku tujuh hari. Keluar mengakhiri sesi pada browser ini. **Hapus akun** memerlukan login baru dalam lima menit dan menghapus data aktif beserta seluruh akses. Tanpa passkey atau sesi yang masih bisa menautkan perangkat, akun tidak dapat dipulihkan melalui email. Simpan passkey tersinkron atau hubungkan perangkat kedua sejak awal.
 
 ## Ringkasan AI dan biaya
 
@@ -16,9 +25,9 @@ Saat tombol ditekan, Worker mencari UUID di katalog dan mengirim satu URL resmi 
 
 ## Rilis publik Cloudflare
 
-Gunakan Node.js 24 dan dependensi terkunci. `pnpm build:public` menghasilkan `apps/web/dist-public`. Validasi dengan `pnpm exec wrangler deploy --dry-run --config wrangler.public.jsonc`. Untuk rilis yang disetujui, jalankan perintah yang sama tanpa `--dry-run`. Periksa kesehatan, jumlah hasil, ringkasan, pemulihan catatan dan penolakan rute akun. Lihat [status rilis dan pemindahan domain](docs/PRODUCTION-READINESS.md).
+Gunakan Node.js 24 dan dependensi terkunci. `pnpm build:public` menghasilkan `apps/web/dist-public`. Validasi dengan `pnpm exec wrangler deploy --dry-run --config wrangler.public.jsonc`. Untuk rilis yang disetujui, jalankan perintah yang sama tanpa `--dry-run`. Periksa kesehatan, jumlah hasil, ringkasan, login, pemulihan catatan dan isolasi akun. Ikuti [uji lokal passkey](docs/QA.md#passkey-publik) dan [migrasi D1](docs/DATABASE.md#d1-pribadi). Lihat [status rilis dan pemindahan domain](docs/PRODUCTION-READINESS.md).
 
-[Katalog desktop](docs/screens/public-catalog-1440.png) · [Ringkasan Keenable pada ponsel](docs/screens/public-summary-320.png)
+[Masuk pada ponsel](docs/screens/public-login-320.png) · [Katalog desktop](docs/screens/public-catalog-1440.png) · [Ringkasan Keenable pada ponsel](docs/screens/public-summary-320.png)
 
 ## Edisi akademik dan akun pengujian terpisah
 

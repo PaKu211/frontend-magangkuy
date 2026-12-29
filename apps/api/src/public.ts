@@ -1,4 +1,5 @@
 import type { Job } from "@mk/contracts/catalog";
+import { accounts, type PersonalBindings } from "./public-accounts";
 
 const boards = ["Grab", "BoschGroup", "CarousellGroup"];
 interface Assets {
@@ -116,7 +117,7 @@ async function listingResponse(origin: string) {
   });
 }
 
-interface Bindings {
+interface Bindings extends PersonalBindings {
   ASSETS: Assets;
   AI_LIMIT: { limit(input: { key: string }): Promise<{ success: boolean }> };
   KEENABLE_MODE?: string;
@@ -198,6 +199,10 @@ async function summary(request: Request, env: Bindings, id: string) {
 export default {
   async fetch(request: Request, env: Bindings) {
     const url = new URL(request.url);
+    if (url.pathname.startsWith("/api/v1/account/"))
+      return accounts(request, env).catch(() =>
+        Response.json({ error: 503 }, { status: 503, headers: { "Cache-Control": "no-store" } }),
+      );
     const match = /^\/api\/v1\/listings\/([a-f0-9-]{36})\/summary$/.exec(url.pathname);
     if (match?.[1]) return summary(request, env, match[1]);
     if (!["GET", "HEAD"].includes(request.method)) return new Response(null, { status: 405 });

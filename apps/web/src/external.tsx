@@ -24,6 +24,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { useRef, useState } from "react";
+import { identity } from "./cloud-store";
 import { JobCover } from "./job-cover";
 import { safeCoverSrc, validateCoverFile, validateCoverInput } from "./job-media";
 import { date, Modal } from "./panels";
@@ -327,7 +328,7 @@ export function ExternalForm({
             ) : (
               <small>
                 Kosongkan untuk memakai sampul default otomatis. File lokal PNG/JPG/WEBP maks 400 KB
-                hanya disimpan di tab ini.
+                {identity() ? "disimpan di akunmu." : "hanya disimpan di tab ini."}
               </small>
             )}
           </div>
@@ -369,7 +370,11 @@ export function ExternalForm({
           <p>
             <LockKeyhole />
             {import.meta.env.MODE !== "public" && "Gunakan data contoh. "}
-            {temporary() ? "Data hilang saat dimuat ulang." : "Data hanya tersimpan di tab ini."}{" "}
+            {temporary()
+              ? "Data hilang saat dimuat ulang."
+              : identity()
+                ? "Catatan disimpan di akun pribadi."
+                : "Data hanya tersimpan di tab ini."}{" "}
             Tidak ada lamaran yang dikirim atau dipublikasikan.
           </p>
           {failure && <p role="alert">{failure}</p>}

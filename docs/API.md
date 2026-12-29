@@ -2,11 +2,21 @@
 
 ## Worker publik Magangkuy
 
-Kontrak khusus domain publik tanpa sesi. Rute akun dan simulasi mengembalikan 404. Operasi tulis lain ditolak. Kontrak akun dan staging di bawah berlaku pada lingkungan masing-masing.
+Katalog terbuka tanpa sesi. Akun pribadi opsional. Rute akademik dan simulasi mengembalikan 404. Operasi tulis lain ditolak. Kontrak akun dan staging di bawah berlaku pada lingkungan masing-masing.
 
 - `GET /api/v1/health` mengembalikan `{"status":"ok"}`. Periksa katalog terpisah untuk memastikan data tersedia.
 - `GET /api/v1/listings` mengembalikan `{persistent:true,items:Job[],nextCursor:null}`. Filter dan pengurutan di browser. Cache sumber 15 menit, cadangan metadata yang sudah divalidasi hingga enam jam per perusahaan jika sumber gagal. Sumber sukses yang kosong menggantikan cadangan lama. Jika semua sumber gagal dan cadangan kosong, respons 503. Tidak ada fallback sintetis.
 - `POST /api/v1/listings/{uuid}/summary` menerima permintaan tanpa body atau query, Origin yang sama dan header `X-Magangkuy-Action: summary`. Respons 200 berupa `{summary:string}`. Cache ringkasan publik hingga enam jam. Pada cache miss, pembatas Cloudflare berlaku per IP dan gabungan per lokasi edge, masing-masing 10 per menit. Tidak ada retry otomatis. Status 403 untuk permintaan tidak sesuai, 404 untuk posisi tidak ditemukan, 429 untuk pembatas lokal dan 503 untuk penyedia gagal, mode nonaktif atau keluaran tidak valid.
+
+### Akun pribadi publik
+
+Awalan `/api/v1/account/`. Semua permintaan memakai `X-Magangkuy-Action: account`, tanpa query, respons privat tanpa cache. POST memerlukan Origin yang sama dan `application/json` maksimal 32 KiB kecuali save. Cookie host-only Secure HttpOnly SameSite=Lax.
+
+- GET `state` mengembalikan `{id:null}` untuk tamu atau `{id,revision,data:{saved,entries,reminders}}` untuk pemilik sesi.
+- POST `start` menerima `{action}` berupa register, login atau link dengan code. Opsi WebAuthn dan cookie tantangan berlaku 180 detik. POST `finish` dengan `{response}` memverifikasi tantangan sekali pakai, asal, RP dan verifikasi pengguna, lalu menerbitkan sesi tujuh hari.
+- POST `save` menerima `{id,revision,saved,entries,reminders}` hingga 1.500.000 byte, 500 simpanan, 200 lamaran dan 500 pengingat. Respons berisi revision baru. Sesi menentukan pemilik. Konflik tidak menimpa versi baru.
+- POST `pair` dengan `{id}` memberi `{code}` selama lima menit. Kode sebelumnya diganti dan kode dikonsumsi saat link dimulai. POST `delete` dengan `{id}` menghapus akun. Keduanya memerlukan sesi berumur maksimal lima menit. POST `logout` dengan objek JSON mencabut sesi aktif.
+- Kegagalan mencakup 400 format, 401 sesi atau pemilik, 403 verifikasi, 409 konflik, 413 ukuran, 422 isi, 429 batas 30 POST per IP per menit per lokasi edge (save terpisah) dan 503 layanan.
 
 ## Lingkungan staging dan akun
 

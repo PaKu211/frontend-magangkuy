@@ -235,3 +235,9 @@ Sebelum rollback, hentikan penulisan, cadangkan dan tinjau draf, keputusan, penu
 ## M15.1 · Supabase demo, 25 Desember 2026
 
 Migrasi 015–019 sudah diterapkan pada proyek sintetis lewat MCP. Versi berurutan: 20261225031202, 20261225031203, 20261225031220, 20261225031221, 20261225031222. Jangan ulangi migrasi. Jika pencatatan versi bertabrakan, periksa riwayat dan keberadaan fungsi sebelum mencoba lagi. Untuk proyek demo dengan role portal, jalankan `tools/audit-database.sql` secara baca saja. `migration_015_019_violations` harus kosong: sepuluh signature tersedia dengan SECURITY DEFINER dan search_path tetap, tanpa izin eksekusi anon/authenticated; login portal boleh menjalankan sembilan fungsi selain fungsi trigger. Ini bukan pengganti uji sesi. Rencana rollback per migrasi di atas tetap berlaku; tidak ada rollback remote yang dijalankan.
+
+## D1 pribadi
+
+Migrasi awal [0001_personal.sql](../packages/db/personal-d1/0001_personal.sql) membuat skema kosong. Periksa target dan status migrasi sebelum menjalankan `pnpm exec wrangler d1 migrations apply PERSONAL_DB --remote -c wrangler.public.jsonc`. Migrasi awal produksi sudah tercatat di d1_migrations. Data akademik dan tamu tidak berubah.
+
+D1 tidak menyediakan RLS PostgreSQL. Batasi akses operator. Hanya Worker mengakses binding. Pernyataan SQL berparameter membatasi pembacaan dan perubahan berdasarkan digest sesi, host, masa berlaku dan pemilik. Update memeriksa revisi secara atomik. Penghapusan pemilik mencabut sesi, passkey dan kode lewat cascade. Tantangan, kode dan sesi kedaluwarsa dibersihkan saat autentikasi berikutnya. Data akun bertahan sampai dihapus. Riwayat pemulihan D1 mengikuti retensi paket Cloudflare. Untuk rollback, pulihkan Worker sebelumnya dan pertahankan tabel. Uji pemulihan salinan terpisah sebelum perubahan skema berikutnya.

@@ -133,3 +133,7 @@ Proksi bertanggung jawab memverifikasi TLS ke PostgreSQL. Miniflare memakai `ssl
 ## ADR-12 · Pemisahan origin akun terverifikasi · 25 Desember 2026
 
 Katalog akademik tidak boleh menerima akses SQL personal. Alih-alih menambah binding di demo atau membatasi domain kampus, Worker `magangkuy-accounts` menjalankan frontend mode `account` dan API sendiri. Sesi ditandatangani Clerk development, dengan `azp` khusus origin akun dan verifikasi email. Hanya ID lowongan yang dibawa lewat tautan; sesi, catatan dan data tab tidak disalin. Konsekuensi: pengguna yang masuk pada demo mungkin perlu masuk kembali di origin akun. Akun dibangun terpisah lewat Wrangler lalu dikemas sesuai Cloudflare Build Output v1 untuk `cf deploy --prebuilt`; tidak ada penambahan dependensi. Pembalikan: nonaktifkan subdomain akun dan kembalikan tautan demo; jangan hapus data.
+
+## ADR-13 · Akun pribadi publik · 29 Desember 2026
+
+Katalog memerlukan sinkronisasi tanpa memberikan hak institusi. Kami memilih WebAuthn lewat SimpleWebAuthn dan D1 khusus pada Worker publik. Clerk dan PostgreSQL akademik tetap terisolasi. Browser tidak memegang token JavaScript atau kredensial database. Tamu tetap memakai sessionStorage. Verifikasi pengguna wajib. Komprominya adalah ketergantungan pada passkey, kebutuhan penautan ulang antarhost dan konflik untuk penulisan bersamaan. Tidak ada pemulihan email. Pemulihan operasional memakai versi katalog sebelumnya dengan D1 dipertahankan.

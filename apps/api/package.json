@@ -5,6 +5,7 @@
   "exports": "./src/index.ts",
   "dependencies": {
     "@mk/contracts": "*",
+    "@simplewebauthn/server": "14.2.1",
     "hono": "^4.11.0",
     "jose": "^6.3.1",
     "postgres": "^3.4.11"

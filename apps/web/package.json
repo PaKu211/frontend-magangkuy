@@ -8,6 +8,7 @@
     "@fontsource-variable/plus-jakarta-sans": "^5.2.0",
     "@mk/contracts": "*",
     "@mk/ui": "*",
+    "@simplewebauthn/browser": "14.2.0",
     "lucide-react": "^1.0.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"

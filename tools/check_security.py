@@ -65,5 +65,10 @@ require(not public['workers_dev'] and not public['preview_urls'], 'Public domain
 require(public['vars'].get('KEENABLE_MODE') in ('public', 'off', 'keyed')
         and 'KEENABLE_API_KEY' not in public['vars'], 'Keep the provider key in Worker secrets')
 require(public['ratelimits'][0]['name'] == 'AI_LIMIT', 'Missing AI rate limiter')
-require(not {'hyperdrive', 'd1_databases', 'r2_buckets', 'services'}.intersection(public),
-        'Public catalog must not access private data')
+require(not {'hyperdrive', 'r2_buckets', 'services'}.intersection(public),
+        'Public Worker cannot access institutional bindings')
+require(public['ratelimits'][1] == {'name': 'ACCOUNT_LIMIT', 'namespace_id': '141707',
+        'simple': {'limit': 30, 'period': 60}}, 'Missing personal account rate limit')
+require(public['d1_databases'] == [{'binding': 'PERSONAL_DB', 'database_name': 'magangkuy-personal',
+        'database_id': '112e98e7-aadb-4e19-bd99-9a14a967ab66',
+        'migrations_dir': 'packages/db/personal-d1'}], 'Only the dedicated personal DB is allowed')

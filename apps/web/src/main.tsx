@@ -1,7 +1,10 @@
+import { Access } from "./access";
+import "./public.css";
 import { monitor } from "@mk/contracts/monitor";
 import { allowed } from "@mk/contracts/reminders";
 import { current, stages } from "@mk/contracts/tracker";
 import { Bell, BellPlus, BriefcaseBusiness, Files, House, UserRound } from "lucide-react";
+import { getItem, identity, initialize, setItem } from "./cloud-store";
 import { listingId } from "./listing-route";
 import { useReminders } from "./reminder-store";
 import { readEntries, track } from "./tab-store";
@@ -74,7 +77,7 @@ const storeKey = "mk:example:saved:v1";
 const loadingSlots = Array.from({ length: 12 }, (_, index) => `catalog-skeleton-${index}`);
 function bookmarks(): string[] {
   try {
-    const raw: unknown = JSON.parse(sessionStorage.getItem(storeKey) ?? "[]");
+    const raw: unknown = JSON.parse(getItem(storeKey) ?? "[]");
     return Array.isArray(raw)
       ? [...new Set(raw.filter((s): s is string => typeof s === "string"))]
       : [];
@@ -309,7 +312,7 @@ function App() {
     const next = toggle(saved, id);
     setSaved(next);
     try {
-      sessionStorage.setItem(storeKey, JSON.stringify(next));
+      setItem(storeKey, JSON.stringify(next));
       notify(
         saved.includes(id)
           ? {
@@ -318,7 +321,11 @@ function App() {
                 : "Lowongan dilepas",
               undo: id,
             }
-          : { message: "Lowongan tersimpan di tab ini" },
+          : {
+              message: identity()
+                ? "Lowongan ditambahkan ke simpanan"
+                : "Lowongan tersimpan di tab ini",
+            },
       );
     } catch {
       notify({ message: "Penyimpanan tab tidak tersedia. Pilihan hanya bertahan di halaman ini." });
@@ -411,6 +418,7 @@ function App() {
             )}
           </nav>
           <div className="topActions">
+            {publicSite && <Access />}
             {!publicSite && (
               <a
                 href={
@@ -500,14 +508,26 @@ function App() {
           <section className={collection ? "hero heroSaved" : "hero heroShowcase"}>
             <div className="heroCopy">
               <span className="catalogEyebrow">
-                {collection ? "PILIHAN MAGANGMU" : "TEMUKAN LANGKAH BERIKUTNYA"}
+                {collection
+                  ? "PILIHAN MAGANGMU"
+                  : publicSite
+                    ? "MAGANG DI INDONESIA"
+                    : "TEMUKAN LANGKAH BERIKUTNYA"}
               </span>
-              <h1>{collection ? "Lowongan tersimpan" : "Cari tempat magangmu"}</h1>
+              <h1>
+                {collection
+                  ? "Lowongan tersimpan"
+                  : publicSite
+                    ? "Temukan magang yang tepat"
+                    : "Cari tempat magangmu"}
+              </h1>
               <p>
                 {collection
-                  ? "Pilihanmu tersimpan selama tab ini terbuka. Tandai atau siapkan lamaran kapan saja."
+                  ? identity()
+                    ? "Buka kembali pilihanmu di perangkat mana pun dengan passkey yang sama."
+                    : "Pilihanmu tersimpan selama tab ini terbuka. Tandai atau siapkan lamaran kapan saja."
                   : publicSite
-                    ? "Cari posisi di Indonesia, bandingkan pilihan, lalu daftar langsung melalui situs perusahaan."
+                    ? "Bandingkan posisi, baca ringkasan AI dari Keenable, dan pantau lamaranmu."
                     : "Bandingkan uang saku, sistem kerja, dan tenggat pendaftaran dalam satu katalog terstruktur."}
               </p>
               <div className="search">
@@ -516,9 +536,7 @@ function App() {
                   maxLength={160}
                   type="search"
                   aria-label="Cari lowongan"
-                  placeholder={
-                    publicSite ? "Posisi, perusahaan, atau kota" : "Posisi, keahlian, atau kota"
-                  }
+                  placeholder={publicSite ? "Posisi atau kota" : "Posisi, keahlian, atau kota"}
                   value={q}
                   onChange={(e) => change("q", e.target.value)}
                 />
@@ -575,7 +593,8 @@ function App() {
                 </button>
               </>
             )}
-            {!collection &&
+            {!publicSite &&
+              !collection &&
               quickFields.map((field) => (
                 <button
                   key={field}
@@ -591,7 +610,8 @@ function App() {
               .filter(
                 (f) =>
                   f.k !== "mode" &&
-                  (collection ||
+                  (publicSite ||
+                    collection ||
                     (f.k !== "field" &&
                       !(f.k === "payType" && f.v === "paid") &&
                       !(f.k === "deadline" && f.v === "soon"))),
@@ -690,15 +710,27 @@ function App() {
                   const entry = entries.get(j.id);
                   return (
                     <article key={j.id} className="jobCard">
-                      <JobCover
-                        src={j.coverImage}
-                        field={j.field}
-                        company={j.company}
-                        size="card"
-                      />
+                      {!publicSite && (
+                        <JobCover
+                          src={j.coverImage}
+                          field={j.field}
+                          company={j.company}
+                          size="card"
+                        />
+                      )}
                       <div className="cardBody">
                         <div className="identity">
-                          <Logo j={j} />
+                          {publicSite ? (
+                            <span className="orgMark" aria-hidden="true">
+                              {j.company
+                                .split(" ")
+                                .map((w) => w[0])
+                                .join("")
+                                .slice(0, 2)}
+                            </span>
+                          ) : (
+                            <Logo j={j} />
+                          )}
                           <div>
                             <h3>
                               <a
@@ -730,22 +762,33 @@ function App() {
                           <span className="metaSep" aria-hidden="true">
                             ·
                           </span>
-                          <span>
-                            <Clock3 aria-hidden="true" />
-                            {j.durationWeeks ? `${j.durationWeeks} minggu` : "Durasi terbuka"}
-                          </span>
-                          <span className="metaSep" aria-hidden="true">
-                            ·
-                          </span>
+                          {(!publicSite || j.durationWeeks) && (
+                            <>
+                              {" "}
+                              <span>
+                                <Clock3 aria-hidden="true" />
+                                {j.durationWeeks ? `${j.durationWeeks} minggu` : "Durasi terbuka"}
+                              </span>
+                              <span className="metaSep" aria-hidden="true">
+                                ·
+                              </span>
+                            </>
+                          )}{" "}
                           <span className="metaMode">{j.mode}</span>
                         </div>
-                        <div className="pay amount">
-                          <Wallet aria-hidden="true" />
-                          {money(j)}
-                        </div>
+                        {(!publicSite || j.live?.payType !== "unknown") && (
+                          <div className="pay amount">
+                            <Wallet aria-hidden="true" />
+                            {money(j)}
+                          </div>
+                        )}
                         <div className="tags">{j.skills.join(" · ")}</div>
                         <div className="bottom">
-                          <Due j={j} />
+                          {publicSite && !j.deadline ? (
+                            <span className="posted">Terbit {date(j.published)}</span>
+                          ) : (
+                            <Due j={j} />
+                          )}
                           <button
                             type="button"
                             aria-pressed={picked}
@@ -828,7 +871,8 @@ function App() {
             </>
           )}
           <footer>
-            Magangkuy · Pilihan tersimpan di tab ini saja.
+            Magangkuy ·{" "}
+            {identity() ? "Penyimpanan akun pribadi" : "Pilihan tersimpan di tab ini saja."}
             {!publicSite && (
               <div className="roleLinks">
                 <a href="/panduan">Panduan mahasiswa</a>
@@ -925,12 +969,19 @@ function App() {
                 )}
               <div className="tabActionsNote">
                 <p id="tab-bookmark">
-                  <strong>Simpan</strong> menandai lowongan di tab ini.{" "}
+                  <strong>Simpan</strong> menandai lowongan{" "}
+                  {identity() ? "di akunmu." : "di tab ini."}{" "}
                   {publicSite
-                    ? "Ekspor catatan lamaran sebelum menutup tab."
+                    ? identity()
+                      ? ""
+                      : "Ekspor catatan lamaran sebelum menutup tab."
                     : "Simpanan tidak masuk ke akun."}
                 </p>
-                <p id="tab-tracker">Catatan lamaran di tab ini tidak dikirim ke perusahaan.</p>
+                <p id="tab-tracker">
+                  {identity()
+                    ? "Catatan pribadi tidak dikirim ke perusahaan."
+                    : "Catatan lamaran di tab ini tidak dikirim ke perusahaan."}
+                </p>
               </div>
               {saveError && <p role="alert">{saveError}</p>}
               <div className="actions">
@@ -1011,66 +1062,73 @@ if (import.meta.env.MODE === "demo" && !["/relay", "/relay/"].includes(location.
   banner.append(presentation);
   document.body.prepend(banner);
 }
-const root = document.getElementById("root");
-if (root) {
-  const application = publicSite ? (
-    <App />
-  ) : import.meta.env.MODE === "account" &&
-    !["/portal", "/publikasi", "/pengumuman"].includes(location.pathname) &&
-    !/^\/akun\/(?:mitra(?:\/[a-f0-9-]{36})?|kampus\/[a-f0-9-]{36})$/.test(location.pathname) ? (
-    <App />
-  ) : location.pathname === "/masuk" && !import.meta.env.VITE_CLERK_PUBLISHABLE_KEY ? (
-    <Suspense
-      fallback={
-        <p className="wrap" role="status">
-          Memuat halaman masuk…
-        </p>
-      }
-    >
-      <LoginPage />
-    </Suspense>
-  ) : ["/relay", "/relay/"].includes(location.pathname) ? (
-    <Suspense fallback={<p role="status">Memuat Relay…</p>}>
-      <Relay />
-    </Suspense>
-  ) : location.pathname === "/portal" ? (
-    <Suspense fallback={<p role="status">Memuat portal akun…</p>}>
-      <RolePortal />
-    </Suspense>
-  ) : ["/publikasi", "/pengumuman"].includes(location.pathname) ? (
-    <Suspense fallback={<p role="status">Memuat publikasi…</p>}>
-      {location.pathname === "/publikasi" ? <Publishing /> : <Announcements />}
-    </Suspense>
-  ) : location.pathname.startsWith("/akun/") ? (
-    <Suspense fallback={<p role="status">Memuat ruang akun…</p>}>
-      <Account />
-    </Suspense>
-  ) : ["/kampus", "/mitra", "/simulasi-internal"].includes(location.pathname) ? (
-    <Suspense fallback={<p role="status">Memuat ruang simulasi…</p>}>
-      {location.pathname === "/kampus" ? (
-        <Campus />
-      ) : (
-        <Partner student={location.pathname === "/simulasi-internal"} />
-      )}
-    </Suspense>
-  ) : (
-    <App />
-  );
-  createRoot(root).render(
-    !publicSite &&
-      import.meta.env.VITE_CLERK_PUBLISHABLE_KEY &&
-      (import.meta.env.MODE !== "demo" || location.pathname === "/masuk") ? (
+async function mount() {
+  if (publicSite) {
+    document.body.classList.add("publicSite");
+    await initialize();
+  }
+  const root = document.getElementById("root");
+  if (root) {
+    const application = publicSite ? (
+      <App />
+    ) : import.meta.env.MODE === "account" &&
+      !["/portal", "/publikasi", "/pengumuman"].includes(location.pathname) &&
+      !/^\/akun\/(?:mitra(?:\/[a-f0-9-]{36})?|kampus\/[a-f0-9-]{36})$/.test(location.pathname) ? (
+      <App />
+    ) : location.pathname === "/masuk" && !import.meta.env.VITE_CLERK_PUBLISHABLE_KEY ? (
       <Suspense
         fallback={
           <p className="wrap" role="status">
-            Memuat Magangkuy…
+            Memuat halaman masuk…
           </p>
         }
       >
-        <Auth>{application}</Auth>
+        <LoginPage />
+      </Suspense>
+    ) : ["/relay", "/relay/"].includes(location.pathname) ? (
+      <Suspense fallback={<p role="status">Memuat Relay…</p>}>
+        <Relay />
+      </Suspense>
+    ) : location.pathname === "/portal" ? (
+      <Suspense fallback={<p role="status">Memuat portal akun…</p>}>
+        <RolePortal />
+      </Suspense>
+    ) : ["/publikasi", "/pengumuman"].includes(location.pathname) ? (
+      <Suspense fallback={<p role="status">Memuat publikasi…</p>}>
+        {location.pathname === "/publikasi" ? <Publishing /> : <Announcements />}
+      </Suspense>
+    ) : location.pathname.startsWith("/akun/") ? (
+      <Suspense fallback={<p role="status">Memuat ruang akun…</p>}>
+        <Account />
+      </Suspense>
+    ) : ["/kampus", "/mitra", "/simulasi-internal"].includes(location.pathname) ? (
+      <Suspense fallback={<p role="status">Memuat ruang simulasi…</p>}>
+        {location.pathname === "/kampus" ? (
+          <Campus />
+        ) : (
+          <Partner student={location.pathname === "/simulasi-internal"} />
+        )}
       </Suspense>
     ) : (
-      application
-    ),
-  );
+      <App />
+    );
+    createRoot(root).render(
+      !publicSite &&
+        import.meta.env.VITE_CLERK_PUBLISHABLE_KEY &&
+        (import.meta.env.MODE !== "demo" || location.pathname === "/masuk") ? (
+        <Suspense
+          fallback={
+            <p className="wrap" role="status">
+              Memuat Magangkuy…
+            </p>
+          }
+        >
+          <Auth>{application}</Auth>
+        </Suspense>
+      ) : (
+        application
+      ),
+    );
+  }
 }
+void mount();

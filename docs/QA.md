@@ -280,3 +280,9 @@ Dua akun sintetis Clerk development tanpa hak khusus masuk melalui Chromium dala
 ## M17.4 · F14/F16–18
 
 `pnpm test:postgres` menguji JWT terverifikasi pada bundle Worker untuk draf, penugasan, penerbitan dan tinjauan. Uji 403 dengan role salah, MFA berumur 10 menit dan tidak ada membership; token sah dalam lingkupnya memberi 200. Suite native menguji alur draf tanpa fitur pengajuan internal dan pencabutan penugasan. Chromium 320/1440 menguji navigasi keyboard, MFA kedaluwarsa dan pengosongan hasil saat sesi berganti. Pada Worker uji, sesi Clerk biasa mendapat 200 untuk akses miliknya dan pengumuman, 403 untuk lima daftar organisasi, tanpa formulir istimewa. Uji positif dengan akun institusi resmi belum dilakukan.
+
+## Passkey publik
+
+Jalankan `pnpm build:public`, lalu `pnpm exec wrangler d1 migrations apply PERSONAL_DB --local -c wrangler.public.jsonc` dan `pnpm exec wrangler dev --local --infer-origin-from-routes=false -c wrangler.public.jsonc --port 8790`. Gunakan localhost agar RP sesuai. Pada terminal kedua jalankan `node tests/public-passkeys.mjs` dengan Chromium Playwright atau CHROMIUM_PATH. Hanya feed diganti fixture. Gunakan database lokal terisolasi.
+
+Chromium dengan autentikator virtual pada 320, 768 dan 1440 px menguji navigasi keyboard, daftar, simpan, lamaran, tautan perangkat, keluar dan masuk ulang. Uji juga kode bekas, payload salah, isolasi pemilik, catatan, pengingat, konflik dan penghapusan. Di produksi, uji akun sintetis mencakup daftar, simpanan, lamaran, penautan, masuk ulang, isolasi, konflik dan penghapusan. Verifikasi perangkat fisik iOS dan Android serta migrasi lintas domain masih diperlukan.

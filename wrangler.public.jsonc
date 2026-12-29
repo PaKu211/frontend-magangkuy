@@ -4,10 +4,44 @@
   "compatibility_date": "2026-01-01",
   "workers_dev": false,
   "preview_urls": false,
-  "routes": [{ "pattern": "magangkuy.luthfiagr.xyz", "custom_domain": true }],
-  "vars": { "KEENABLE_MODE": "public" },
-  "ratelimits": [
-    { "name": "AI_LIMIT", "namespace_id": "141706", "simple": { "limit": 10, "period": 60 } }
+  "routes": [
+    {
+      "pattern": "magangkuy.luthfiagr.xyz",
+      "custom_domain": true
+    }
   ],
-  "assets": { "directory": "apps/web/dist-public", "binding": "ASSETS", "run_worker_first": true }
+  "vars": {
+    "KEENABLE_MODE": "public"
+  },
+  "ratelimits": [
+    {
+      "name": "AI_LIMIT",
+      "namespace_id": "141706",
+      "simple": {
+        "limit": 10,
+        "period": 60
+      }
+    },
+    {
+      "name": "ACCOUNT_LIMIT",
+      "namespace_id": "141707",
+      "simple": {
+        "limit": 30,
+        "period": 60
+      }
+    }
+  ],
+  "assets": {
+    "directory": "apps/web/dist-public",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "d1_databases": [
+    {
+      "binding": "PERSONAL_DB",
+      "database_name": "magangkuy-personal",
+      "database_id": "112e98e7-aadb-4e19-bd99-9a14a967ab66",
+      "migrations_dir": "packages/db/personal-d1"
+    }
+  ]
 }

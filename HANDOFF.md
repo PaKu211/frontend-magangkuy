@@ -1,6 +1,8 @@
 # Serah terima Magangkuy · M18.3, M18.4 dan kurasi Keenable
 
-**Rilis publik aktif** di [magangkuy.luthfiagr.xyz](https://magangkuy.luthfiagr.xyz). Worker `magangkuy-public` memakai build publik terpisah, tiga feed SmartRecruiters dan ringkasan Keenable mode publik. Tidak ada data simulasi, login atau penyimpanan akun di domain ini. Lihat [versi, rollback dan rencana perpindahan domain](docs/PRODUCTION-READINESS.md). Belum ada perubahan DNS untuk magangkuy.xyz. Jangan arahkan domain publik ke Worker uji.
+**Rilis publik aktif** di [magangkuy.luthfiagr.xyz](https://magangkuy.luthfiagr.xyz). Worker `magangkuy-public` memakai build publik terpisah, tiga feed SmartRecruiters dan ringkasan Keenable mode publik. Akun pribadi memakai WebAuthn dan D1 terpisah (ADR-13). Uji produksi lintas perangkat virtual, isolasi dan konflik lulus. Akun sintetis dihapus. Data tamu dan akun uji tidak diimpor. Lihat [versi, rollback dan rencana perpindahan domain](docs/PRODUCTION-READINESS.md). Belum ada perubahan DNS untuk magangkuy.xyz. Jangan arahkan domain publik ke Worker uji.
+
+Verifikasi akun publik F01-P mencakup build umum dan publik, audit dependensi, 4 tes Keenable, 93 tes Vitest (1 dilewati), 6 tes akun, 22 tes katalog dan lamaran eksternal Chromium serta [uji passkey](docs/QA.md#passkey-publik). Lint lulus dengan peringatan. Zona magangkuy.xyz pending dengan record A pada apex. Pertahankan domain lama untuk penautan akun.
 
 Basis `work` dan `origin/main` lokal di `0c51665` (merge PR #24). [Roadmap](docs/ROADMAP.md) dan [kesiapan produksi](docs/PRODUCTION-READINESS.md) memisahkan pekerjaan lokal dari verifikasi layanan.
 

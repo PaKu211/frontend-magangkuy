@@ -34,6 +34,7 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { Attachments } from "./attachments";
 import { groupKanban, mergeEntries, parseBackupJson, serializeBackup } from "./backup";
+import { identity } from "./cloud-store";
 import { ExternalForm, Source } from "./external";
 import { date, Logo, Modal } from "./panels";
 import { changeEntry, readEntries, temporary, writeEntries } from "./tab-store";
@@ -446,7 +447,9 @@ export function Tracker({
       <p className="privacy">
         {temporary()
           ? "Penyimpanan tab tidak tersedia. Data hilang saat halaman dimuat ulang."
-          : "Data hanya di tab ini. Ekspor sebelum menutupnya."}{" "}
+          : identity()
+            ? "Catatan tersimpan di akun pribadi dan bisa dibuka di perangkat lain."
+            : "Data hanya di tab ini. Ekspor sebelum menutupnya."}{" "}
         {import.meta.env.MODE !== "public" && "Gunakan data contoh."}
       </p>
       {message && (
@@ -721,9 +724,7 @@ export function Tracker({
                 ) : (
                   <section className="empty">
                     <p>
-                      {id
-                        ? "Lamaran tidak ditemukan di tab ini."
-                        : "Pilih lamaran untuk melihat riwayat."}
+                      {id ? "Lamaran tidak ditemukan." : "Pilih lamaran untuk melihat riwayat."}
                     </p>
                     {id && (
                       <button type="button" onClick={list}>
@@ -739,7 +740,7 @@ export function Tracker({
       )}
       {!!rows.length && (
         <button className="clearTab" type="button" onClick={() => open({ kind: "clear" })}>
-          Hapus semua data lamaran di tab ini
+          Hapus semua data lamaran {identity() ? "di akun ini" : "di tab ini"}
         </button>
       )}
       {editor && (
@@ -789,8 +790,8 @@ export function Tracker({
                 <section className="backupImport">
                   <h3>Impor cadangan JSON</h3>
                   <p>
-                    Pulihkan berkas JSON hasil ekspor Magangkuy ke tab ini. Data diverifikasi dulu
-                    sebelum disimpan.
+                    Pulihkan berkas JSON hasil ekspor Magangkuy ke daftar ini. Data diverifikasi
+                    dulu sebelum disimpan.
                   </p>
                   <input
                     ref={importRef}
@@ -817,7 +818,7 @@ export function Tracker({
                       </strong>
                       <p>
                         Pilih “Gabungkan” untuk menjaga data saat ini, atau “Ganti semua” untuk
-                        menimpa isi tab ini.
+                        menimpa data lama.
                       </p>
                       <div className="confirm">
                         <button type="button" onClick={() => applyBackup("replace")}>
@@ -838,7 +839,8 @@ export function Tracker({
             ) : editor.kind === "clear" ? (
               <>
                 <p>
-                  Semua {rows.length} lamaran, pengingat terkait, riwayat dan catatan di tab ini
+                  Semua {rows.length} lamaran, pengingat terkait, riwayat dan catatan{" "}
+                  {identity() ? "di akun ini" : "di tab ini"}
                   akan dihapus. Tindakan ini tidak dapat dibatalkan.
                 </p>
                 <div className="confirm">
@@ -939,8 +941,8 @@ export function Tracker({
                           : stage && !transitions[stage].length
                             ? "Semua pengingat terjadwal untuk lamaran ini akan berhenti. "
                             : ""}
-                        Perubahan hanya dicatat di tab ini. Tidak ada pengiriman atau penarikan
-                        lamaran ke perusahaan.
+                        Perubahan hanya dicatat {identity() ? "di akun ini." : "di tab ini."} Tidak
+                        ada pengiriman atau penarikan lamaran ke perusahaan.
                       </p>
                       <div className="confirm">
                         {cancel}

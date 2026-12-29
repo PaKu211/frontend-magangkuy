@@ -1,13 +1,14 @@
 import type { Job } from "@mk/contracts/catalog";
 import { kinds, type Reminder, reconcile, targets } from "@mk/contracts/reminders";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { getItem, setItem } from "./cloud-store";
 import { readEntries } from "./tab-store";
 
 const key = "mk:reminders:v1";
 const failed =
   "Pengingat belum tersimpan. Periksa ruang penyimpanan tab. Aplikasi akan mencoba lagi.";
 function read(): Reminder[] {
-  const data: Reminder[] = JSON.parse(sessionStorage.getItem(key) ?? "[]");
+  const data: Reminder[] = JSON.parse(getItem(key) ?? "[]");
   if (
     !Array.isArray(data) ||
     data.some(
@@ -43,8 +44,7 @@ export function useReminders(jobs: Job[], saved: string[], ready: boolean) {
       const latest = reconcile(original, list, saved, ready, Date.now());
       const next = change ? change(latest) : latest;
       try {
-        if (JSON.stringify(original) !== JSON.stringify(next))
-          sessionStorage.setItem(key, JSON.stringify(next));
+        if (JSON.stringify(original) !== JSON.stringify(next)) setItem(key, JSON.stringify(next));
         setItems((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
         setError("");
         return true;

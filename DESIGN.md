@@ -106,3 +106,7 @@ Profil di `/ruang-kerja` menempatkan formulir di kiri dan status layanan di kana
 Halaman `/masuk` menggunakan susunan dua kolom di desktop dan satu kolom pada ponsel, palet token ITTS yang sama, serta teks terjemahan Clerk yang eksplisit agar judul tidak kembali ke bahasa Inggris. Jangan menyamarkan footer/atribusi penyedia autentikasi. Jangan menampilkan janji penyimpanan personal selama flag dan koneksi backend masih tertutup.
 
 Figma disarankan memiliki halaman Foundations, Components, Student, Partner, Campus, Prototype dan Archive. Samakan nama variabel dengan token, definisikan properti state, size dan tone. Uji 320, 390, 768, 1024, 1440 px, nama perusahaan panjang, zoom 200%, keyboard, pembaca layar dan reduced motion. Target rasio kontras teks normal 4,5:1 dan indikator fungsional 3:1. Simpan bukti tangkapan layar sintetis dalam PR untuk perubahan UI. Periksa [WCAG 2.2](https://www.w3.org/TR/WCAG22/).
+
+## Katalog dan akun pribadi
+
+Gunakan bidang biru tua dengan judul putih, aksen hijau kebiruan dan foto kampus pada desktop. Di layar sempit prioritaskan pencarian, tiga mode kerja dan daftar. Kartu memakai inisial perusahaan beserta nama lengkap dan menampilkan tanggal terbit bila tenggat tidak tersedia. Dialog masuk menjelaskan verifikasi perangkat, pemisahan tamu dan risiko kehilangan akses. Pertahankan fokus keyboard, status dalam teks, opsi ekspor saat konflik dan preferensi pengurangan gerak. [Desktop](docs/screens/public-catalog-1440.png) · [Ponsel](docs/screens/public-login-320.png)

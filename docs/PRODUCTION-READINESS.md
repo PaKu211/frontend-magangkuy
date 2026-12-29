@@ -2,7 +2,9 @@
 
 ## Katalog publik · 29 Desember 2026
 
-[Magangkuy](https://magangkuy.luthfiagr.xyz) aktif pada Worker terpisah `magangkuy-public`. Versi `fc1b8387-1e6a-47f6-83ea-573b0367d475` menerima 100% trafik saat diperiksa. Versi sebelumnya yang berhasil memuat katalog adalah `6f52ecf0-8a47-45f7-94a0-1d250d2d53d9`. Untuk pemulihan, periksa versi aktif dan kembalikan versi sebelumnya hanya pada Worker ini. Periksa kembali health, listings, UI dan ringkasan. Jangan kembali ke versi pertama yang gagal mengambil feed.
+[Magangkuy](https://magangkuy.luthfiagr.xyz) aktif pada Worker terpisah `magangkuy-public`. Versi akun pribadi `8b8bad97-6495-4b74-8ad7-a29ec71810b8` menerima 100% trafik saat diperiksa. Versi sebelumnya `fc1b8387-1e6a-47f6-83ea-573b0367d475` menyediakan katalog tanpa login. Pertahankan D1 saat rollback. Untuk pemulihan, periksa versi aktif dan kembalikan versi sebelumnya hanya pada Worker ini. Periksa kembali health, listings, UI dan ringkasan. Jangan kembali ke versi pertama yang gagal mengambil feed.
+
+Zona baru masih pending saat diperiksa. NS di registri sudah sesuai. Record A pada apex perlu ditinjau. Passkey terikat hostname. Sediakan dua domain pada Worker dan D1 yang sama selama transisi. Pengguna masuk ulang di alamat lama, membuat kode perangkat dan menautkan passkey di domain baru. Uji kedua arah dengan akun sintetis sebelum mengumumkan perpindahan. Pertahankan akses alamat lama bagi pengguna yang belum pindah.
 
 Pindah ke `magangkuy.xyz` setelah zona aktif dan penggunaan domain dikonfirmasi. Periksa konflik DNS, tambahkan custom domain kedua di `wrangler.public.jsonc` sambil mempertahankan domain lama, validasi TLS, katalog, POST same-origin dan tautan detail. Umumkan ekspor catatan dahulu karena penyimpanan tab tidak berpindah origin. Sesudah transisi, ubah tautan publik, lalu alihkan domain lama bila disetujui. Tidak ada perubahan pada zona baru dalam rilis ini.
 

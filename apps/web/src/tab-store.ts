@@ -1,6 +1,7 @@
 import type { Job } from "@mk/contracts/catalog";
 import { pin } from "@mk/contracts/documents";
 import { type Action, createEntry, type Entry, revise, stages } from "@mk/contracts/tracker";
+import { getItem, setItem } from "./cloud-store";
 import { readDocs } from "./doc-store";
 
 const key = "mk:applications:v1";
@@ -9,7 +10,7 @@ let volatile = false;
 export function readEntries(): Entry[] {
   if (volatile) return memory;
   try {
-    const data: Entry[] = JSON.parse(sessionStorage.getItem(key) ?? "[]");
+    const data: Entry[] = JSON.parse(getItem(key) ?? "[]");
     if (
       !Array.isArray(data) ||
       data.some(
@@ -32,7 +33,7 @@ export function temporary() {
 export function writeEntries(rows: Entry[]) {
   if (!volatile) {
     try {
-      sessionStorage.setItem(key, JSON.stringify(rows));
+      setItem(key, JSON.stringify(rows));
     } catch {
       throw Error("Penyimpanan tab penuh. Ekspor data sebelum melanjutkan.");
     }
