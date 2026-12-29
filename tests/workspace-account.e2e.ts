@@ -459,3 +459,82 @@ test("pengingat akun: jadwal WIB, ubah, batalkan dan tandai dibaca", async ({ pa
   await press("Batalkan pengingat");
   await expect(box.getByText(/Tes · Penulis/)).toHaveCount(0);
 });
+
+test("pilihan bertahan saat katalog gagal, simpanan pulih hanya di akun asal", async ({ page }) => {
+  const id = "abcdefab-0000-4000-8000-000000000011";
+  const job = { id, title: "Analis", company: "Demo", skills: [] };
+  const accounts = {
+    A: "00000000-0000-4000-8000-000000000001",
+    B: "00000000-0000-4000-8000-000000000002",
+  };
+  let offline = true;
+  const writes: string[] = [];
+  await page.addInitScript(() => {
+    window.magangkuySession = async () => null;
+  });
+  await page.route("**/api/v1/listings?*", (route) => {
+    if (offline) return route.fulfill({ status: 503, json: {} });
+    const refs = new URL(route.request().url()).searchParams.getAll("ref");
+    return route.fulfill({
+      json: { persistent: true, items: refs.includes(id) ? [job] : [], nextCursor: null },
+    });
+  });
+  await page.route("**/api/v1/me", (route) => {
+    const name = route.request().headers().authorization === "Bearer A" ? "A" : "B";
+    return route.fulfill({
+      json: {
+        data: { id: accounts[name], displayName: name, timezone: "UTC", memberships: [] },
+        version: 1,
+      },
+    });
+  });
+  await page.route("**/api/v1/documents", (route) => route.fulfill({ status: 503, json: {} }));
+  await page.route("**/api/v1/applications?*", (route) =>
+    route.fulfill({ json: { items: [], nextCursor: null } }),
+  );
+  await page.route("**/api/v1/me/bookmarks?*", (route) =>
+    route.fulfill({
+      json: {
+        items: writes.includes(route.request().headers().authorization ?? "") ? [job] : [],
+        nextCursor: null,
+      },
+    }),
+  );
+  await page.route(`**/api/v1/me/bookmarks/${id}`, (route) => {
+    expect(route.request().method()).toBe("PUT");
+    writes.push(route.request().headers().authorization ?? "");
+    return route.fulfill({ status: 204 });
+  });
+  async function resume(name: "A" | "B") {
+    await page.evaluate((account) => {
+      window.magangkuySession = async () => account;
+      window.dispatchEvent(new Event("magangkuy:session-changed"));
+    }, name);
+    await page.getByRole("button", { name: "Periksa sesi kembali" }).press("Enter");
+    await expect(page.getByLabel("Nama tampilan")).toHaveValue(name);
+  }
+  await page.goto(`/ruang-kerja?lowongan=${id.toUpperCase()}&catatan=contoh#privat`);
+  await expect(page.getByRole("link", { name: "Masuk ke akun" })).toHaveAttribute(
+    "href",
+    `/masuk?lowongan=${id}`,
+  );
+  await resume("A");
+  const retry = page.getByRole("button", { name: "Muat ulang lowongan" });
+  await expect(retry).toBeVisible();
+  offline = false;
+  await retry.press("Enter");
+  const save = page.getByRole("button", { name: "Simpan Analis ke akun" });
+  const saved = page.getByRole("link", { name: "Analis · Demo" });
+  await save.press("Enter");
+  await expect(saved).toBeVisible();
+  await resume("B");
+  await expect(save).toBeVisible();
+  await expect(saved).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole("link", { name: "Masuk ke akun" })).toBeVisible();
+  await resume("A");
+  await expect(saved).toHaveAttribute("href", `/lowongan/${id}`);
+  await expect(save).toHaveCount(0);
+  expect(writes).toEqual(["Bearer A"]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});

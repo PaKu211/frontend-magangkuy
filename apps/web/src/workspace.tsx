@@ -19,10 +19,19 @@ const PrivacyActions = lazy(() => import("./privacy-actions"));
 
 type WorkspaceData = Awaited<ReturnType<typeof readWorkspace>>;
 
-type Props = { enabled?: boolean; selected?: Job | undefined };
+type Props = {
+  enabled?: boolean;
+  selected: Job | undefined;
+  requestedId: string | undefined;
+  catalogStatus: "loading" | "error" | "ready";
+  retryCatalog: () => void;
+};
 
 export default function Workspace({
   selected,
+  requestedId,
+  catalogStatus,
+  retryCatalog,
   enabled = import.meta.env.VITE_PERSONAL_WORKSPACE_ENABLED === "true",
 }: Props) {
   const [data, setData] = useState<WorkspaceData | null>(null);
@@ -133,11 +142,11 @@ export default function Workspace({
             <h2>Sesi akun tidak tersedia</h2>
             <p>
               Sesi berakhir atau akun berubah. Data pribadi telah ditutup.
-              {selected
+              {requestedId
                 ? " Masuk kembali untuk melanjutkan dari lowongan ini."
                 : " Masuk kembali untuk membuka ruang kerja."}
             </p>
-            <a href={listingRoute("/masuk", selected?.id)}>Masuk ke akun</a>
+            <a href={listingRoute("/masuk", requestedId)}>Masuk ke akun</a>
             <button type="button" onClick={() => refresh((value) => value + 1)}>
               Periksa sesi kembali
             </button>
@@ -203,6 +212,22 @@ export default function Workspace({
           )}
           <aside className="workspaceSummary" aria-label="Ringkasan akun">
             <h2>Perjalanan di akunmu</h2>
+            {requestedId && !selected && (
+              <div role="status">
+                {catalogStatus === "error" ? (
+                  <>
+                    <p>Lowongan pilihanmu gagal dimuat.</p>
+                    <button type="button" onClick={retryCatalog}>
+                      Muat ulang lowongan
+                    </button>
+                  </>
+                ) : catalogStatus === "loading" ? (
+                  <p>Memuat lowongan pilihanmu…</p>
+                ) : (
+                  <p>Lowongan pilihanmu tidak tersedia di katalog.</p>
+                )}
+              </div>
+            )}
             {active.current && (
               <AccountJourney
                 data={data}

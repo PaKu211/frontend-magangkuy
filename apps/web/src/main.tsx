@@ -135,11 +135,12 @@ function App() {
     (["/", "/jelajah"].includes(url.pathname) || url.pathname.startsWith("/lowongan/"))
       ? url.search
       : "";
+  const requestedId = listingId(url.searchParams.get("lowongan"))?.toLowerCase();
   const initialDetail = useRef(
     location.pathname.startsWith("/lowongan/")
       ? location.pathname.slice(10)
-      : location.pathname === "/ruang-kerja"
-        ? (listingId(url.searchParams.get("lowongan"))?.toLowerCase() ?? "")
+      : location.pathname === "/ruang-kerja" || import.meta.env.MODE === "account"
+        ? (requestedId ?? "")
         : "",
   );
   const pinned = useRef<string[]>([]);
@@ -255,8 +256,6 @@ function App() {
   const remote = live && !collection && !!page?.facets;
   const results = remote ? page.items : filterJobs(base, p);
   const detailId = url.pathname.startsWith("/lowongan/") ? url.pathname.slice(10) : null;
-  const selectedId = listingId(p.get("lowongan"))?.toLowerCase();
-  const selected = live && selectedId ? jobs.find((job) => job.id === selectedId) : undefined;
   const detail = jobs.find((j) => j.id === detailId);
   const entries = new Map(readEntries().map((row) => [row.id, row]));
   const section = guide
@@ -333,10 +332,19 @@ function App() {
   }
   const compare = (id: string) =>
     setCompared((prev) => (prev.includes(id) || prev.length < 3 ? toggle(prev, id) : prev));
+  const workspaceProps = {
+    requestedId,
+    selected:
+      live && status === "ready" && requestedId
+        ? jobs.find((job) => job.id.toLowerCase() === requestedId)
+        : undefined,
+    catalogStatus: status,
+    retryCatalog: () => retry((n) => n + 1),
+  };
   if (import.meta.env.MODE === "account")
     return (
       <Suspense fallback={<p role="status">Memuat ruang kerja…</p>}>
-        <Workspace selected={selected} />
+        <Workspace {...workspaceProps} />
       </Suspense>
     );
   return (
@@ -472,7 +480,7 @@ function App() {
             </p>
           }
         >
-          <Workspace selected={selected} />
+          <Workspace {...workspaceProps} />
         </Suspense>
       ) : docs ? (
         <Suspense fallback={<p className="wrap">Memuat dokumen…</p>}>

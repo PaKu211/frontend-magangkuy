@@ -21,6 +21,16 @@ Lanjutan prioritas adalah uji A–B–A dengan Clerk development yang disetujui,
 
 ## Riwayat 28 Desember 2026 sebelum merge
 
+## M18.3 · F04–F05 · Pemulihan lowongan setelah sesi berakhir
+
+PR #24 sudah masuk main di `0c51665`. Catatan OPEN di bawah adalah riwayat sebelum merge. Branch lokal `feat/m18-bookmark-recovery` memisahkan UUID dari URL dan data lowongan di katalog. Saat katalog gagal, tautan masuk tetap membawa UUID valid saja. Pengguna dapat memuat ulang katalog tanpa menutup formulir profil. Tombol simpan tetap memerlukan lowongan dari katalog persisten. [Langkah uji](docs/QA.md#m183--pemulihan-pilihan-dan-simpanan).
+
+Uji lokal dengan data sintetis di Chromium 320, 768 dan 1440 px mencakup 18 kasus. Sebanyak 16 lulus pada putaran pertama. Dua tes profil melewati batas waktu saat pemuatan dan lulus saat dijalankan ulang dengan satu worker. Ketiga kasus pemulihan baru langsung lulus. Tes unit dan integrasi mencatat 88 lulus dan satu dilewati. Lint selesai dengan 26 peringatan dan tujuh info. Build dengan flag ruang kerja aktif dan build default lulus.
+
+Belum ada perubahan API, migrasi, konfigurasi cloud atau deploy. Verifikasi berikutnya memerlukan dua akun uji Clerk yang disetujui untuk menguji callback dan pemulihan bookmark dengan layanan asli. Untuk rollback, kembalikan commit M18.3.
+
+## Riwayat M18.2
+
 Mulai dari [status per lingkungan](docs/PRODUCTION-READINESS.md). M18.1 (F04–F06) sudah di staging. M18.2: jalur masuk ulang mempertahankan hanya ID UUID lowongan dan membuang parameter/fragmen lain. Perubahan di `apps/web/src/listing-route.ts`, `auth.tsx`, `workspace.tsx`; uji sintetis: 10/10 kasus ruang akun pada 320/768 px, 88 unit/integrasi lulus dan 1 dilewati. Build flag aktif dan build default lulus; lint keluar 0 dengan 26 warning/7 info. Review independen tidak menemukan blocker. Commit `8d6afe4` sudah dipush ke `feat/open-agentic-web`; pembaruan dokumentasi `761fbe6` juga sudah dipush dan remote terakhir terverifikasi pada SHA tersebut. PR #24 masih OPEN; checks `skipping`. M18.2 belum ada di staging. Belum ada login Clerk nyata atau deploy Worker akun. Selanjutnya: verifikasi login hanya pada lingkungan dan akun uji yang disetujui; tidak ada konfigurasi Clerk atau cloud yang diubah.
 
 V4.4 · F03/F04: [bandingkan dua posisi](docs/RELAY-HANDOFF.md#bandingkan-dua-posisi). Sematan hanya di halaman aktif. Uji lokal terpisah dari bukti staging V4.3 berikut.

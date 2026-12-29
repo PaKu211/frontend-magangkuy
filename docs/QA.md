@@ -167,6 +167,12 @@ Uji pnpm test mencakup lebih dari 1.000 hasil, penanda usang, aktivasi ulang kem
 
 Uji staging terpisah harus mencakup Worker ke database melalui role terbatas, autentikasi, tiket privat dan pemindai asli, pemulihan, aksesibilitas perangkat fisik, 10.000 posisi dengan 50 klien selama 15 menit dan kuota layanan. Uji lokal tidak memenuhi syarat pilot tersebut.
 
+## M18.3 · Pemulihan pilihan dan simpanan
+
+F04–F05, T01/T05. Bangun dengan `VITE_PERSONAL_WORKSPACE_ENABLED=true pnpm build`. Jalankan `MK_WORKSPACE_E2E=1 pnpm test:e2e tests/workspace-account.e2e.ts --project=320 --project=768 --project=1440` lalu kembalikan build default dengan `pnpm build`.
+
+Kasus “pilihan bertahan” memulai sesi tanpa akun ketika katalog gagal. Tautan masuk harus mempertahankan hanya UUID. Setelah sesi sintetis A aktif, tekan Enter pada **Muat ulang lowongan**. Lowongan di luar halaman pertama harus ditemukan lewat parameter `ref`. Simpan sekali, ganti ke B, lalu muat ulang dan kembali ke A. Hanya A melihat simpanannya dan hanya ada satu PUT. Respons API dan sesi disimulasikan sehingga callback Clerk dan isolasi database tetap perlu diuji terpisah.
+
 ## M18.2 · Pertahankan lowongan setelah sesi berakhir
 
 Implementasi membangun ulang tautan masuk hanya dari UUID lowongan yang valid: `/ruang-kerja?lowongan=<uuid>` → `/masuk?lowongan=<uuid>` → fallback Clerk kembali ke `/ruang-kerja?lowongan=<uuid>`. Parameter lain dan fragmen sengaja tidak diteruskan. Uji mengirim URL dengan catatan/fragmen sintetis, memicu pergantian sesi, lalu mengaktifkan tautan dengan Enter dan memastikan hanya UUID publik yang bertahan.
