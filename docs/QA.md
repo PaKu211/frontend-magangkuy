@@ -305,3 +305,9 @@ Untuk menguji pengalihan dan penolakan token tanpa akun Google, jalankan `pnpm e
 Gunakan build publik dan migrasi D1 lokal, lalu jalankan `pnpm exec wrangler dev tests/mail-worker.ts --local --infer-origin-from-routes=false -c wrangler.public.jsonc --port 8796` dan `node tests/public-email.mjs`. Worker pengujian hanya menangkap pesan lokal untuk example.invalid. Jangan merilisnya. Periksa bahwa tautan dari pesan dipakai sekali, fragmen dihapus, tujuan salah dan sandi lama ditolak, serta sesi lama berakhir. Tes provider menggunakan kunci lokal dan respons Resend simulasi.
 
 Di produksi, Chromium dengan dua konteks dan simulator Resend menguji daftar, email belum terverifikasi, salah tujuan, salah sandi, verifikasi, replay, reset, pencabutan sesi, login ulang dan penghapusan akun sintetis. Ringkasan manual menghasilkan 200 lalu 429. Ketiga pesan tercatat delivered pada simulator. Katalog diganti data kosong di uji akun agar tidak bergantung pada perekrut. Katalog dan AI diuji terpisah memakai sumber langsung.
+
+## Login uji dan simulasi surat
+
+Jalankan `CHROMIUM_PATH=/usr/bin/chromium node tests/pilot-browser.mjs`. Uji Chromium memeriksa alur surat pada 320 dan 1024 px termasuk navigasi keyboard, tampilan [Clerk](screens/pilot-login.png) pada 390 px dan pengalihan ke Google. Pengujian berhenti sebelum kredensial dimasukkan. Uji penuh perlu persetujuan pemilik akun uji di Google, konfirmasi Lanjutkan, kemudian sinkronisasi simpanan pada perangkat kedua. Periksa bahwa akun tersebut tidak masuk di domain utama.
+
+Dua pengujian tepat setelah rilis mengalami timeout saat menunggu panel surat. Uji ulang setelah aset tersedia lulus pada kedua ukuran. Penyebab timeout belum terkonfirmasi. Kebijakan konten tetap memblokir beacon analitik Cloudflare.

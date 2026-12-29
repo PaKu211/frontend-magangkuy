@@ -609,3 +609,15 @@
     grid-column: 1 / -1;
   }
 }
+.pilotBar {
+  background: #082f53;
+  color: #fff;
+  font-size: 14px;
+  padding: 10px 12px;
+  text-align: center;
+}
+.pilotBar a {
+  color: white;
+  text-decoration: underline;
+  font-weight: bold;
+}

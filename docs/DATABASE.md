@@ -251,3 +251,7 @@ Migrasi [0002_signin.sql](../packages/db/personal-d1/0002_signin.sql) sudah dite
 ### Identitas Clerk dan ringkasan
 
 [0004](../packages/db/personal-d1/0004_clerk.sql) memetakan pasangan issuer dan subject ke satu pemilik unik. Pertukaran menulis digest token, tautan dan sesi dalam batch atomik. Token mentah tidak disimpan. Digest berumur 600 detik dibersihkan saat pertukaran berikutnya. [0005](../packages/db/personal-d1/0005_digest.sql) menyimpan waktu reservasi pengiriman terakhir per email terverifikasi melalui ID pemilik. UPSERT bersyarat mencegah dua permintaan bersamaan. Kedua migrasi bersifat tambahan dan telah diterapkan ke D1 publik. Penautan dan reservasi mengikuti penghapusan pemilik lewat cascade. Rollback dilakukan di Worker dengan mempertahankan tabel dan pemetaan.
+
+## D1 pengujian Clerk
+
+Binding PILOT_DB memakai database magangkuy-clerk-pilot tersendiri dengan migrasi 0001–0005. Tidak ada penyalinan akun dari produksi. Hanya aplikasi uji yang dapat mengakses binding ini. Simulasi surat tidak menyimpan data ke D1.

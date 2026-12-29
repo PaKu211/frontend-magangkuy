@@ -42,9 +42,11 @@ function Exchange() {
     return (
       <>
         <p>
-          {id
-            ? "Masuk dengan akun yang ingin kamu hubungkan."
-            : "Sudah punya data Magangkuy? Masuk dengan cara lama lalu pilih Hubungkan Clerk agar datamu tetap tersedia."}
+          {import.meta.env.VITE_CLERK_PILOT === "yes"
+            ? "Gunakan akun uji. Login diproses Clerk Development. Data di sini terpisah dari akun utama."
+            : id
+              ? "Masuk dengan akun yang ingin kamu hubungkan."
+              : "Sudah punya data Magangkuy? Masuk dengan cara lama lalu pilih Hubungkan Clerk agar datamu tetap tersedia."}
         </p>
         <SignIn routing="hash" withSignUp />
       </>

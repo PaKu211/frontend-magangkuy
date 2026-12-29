@@ -1099,6 +1099,21 @@ async function mount() {
   }
   const root = document.getElementById("root");
   if (root) {
+    if (publicSite && import.meta.env.VITE_CLERK_PILOT === "yes") {
+      const bar = document.createElement("div");
+      bar.className = "pilotBar";
+      bar.append("Uji coba · Gunakan data fiktif. ");
+      const anchor = document.createElement("a");
+      anchor.href = location.pathname === "/surat" ? "/jelajah" : "/surat";
+      anchor.textContent = location.pathname === "/surat" ? "Katalog" : "Simulasi email";
+      bar.append(anchor);
+      document.body.prepend(bar);
+      if (location.pathname === "/surat") {
+        const { default: Inbox } = await import("./pilot-inbox");
+        createRoot(root).render(<Inbox />);
+        return;
+      }
+    }
     if (publicSite && location.pathname === "/masuk-clerk") {
       const { default: ClerkAccess } = await import("./clerk-public");
       createRoot(root).render(<ClerkAccess />);

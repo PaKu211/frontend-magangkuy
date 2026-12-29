@@ -118,3 +118,7 @@ Formulir Lupa kata sandi meminta email saja dan menampilkan konfirmasi yang sama
 ## Asisten magang di detail posisi
 
 Satu panel menempatkan nama sponsor di dekat judul. Tombol tugas menggunakan aria-pressed dan dapat dipilih dengan keyboard. Memilih tugas tidak memanggil penyedia sampai tombol tindakan ditekan. Pada ponsel, dua kolom memisahkan pilihan dari hasil. Teks panjang membungkus. Tautan perekrut tetap tersedia saat layanan gagal. Lihat [ponsel](docs/screens/keenable-320.png) dan [desktop](docs/screens/keenable-1440.png).
+
+## Simulasi surat mahasiswa
+
+Pita lingkungan uji membedakan katalog pengujian dari produksi. Simulasi memakai dua tampilan satu percakapan fiktif. Pesan tidak dapat dikirim ke luar. [Ponsel](docs/screens/pilot-mail-320.png) · [Desktop](docs/screens/pilot-mail-1024.png).

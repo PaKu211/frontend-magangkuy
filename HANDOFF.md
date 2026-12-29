@@ -1,6 +1,6 @@
 # Serah terima Magangkuy · M18.3, M18.4 dan kurasi Keenable
 
-Tambahan F01-P. Gunakan `pnpm check:clerk` dan [langkah Google](docs/PUBLIC-OPERATIONS.md#clerk-dan-google). CNAME Clerk belum ada, wildcard aktif. Alamat mahasiswa masih berupa [usulan](docs/STUDENT-EMAIL.md).
+Tambahan F01-P. Gunakan `pnpm check:clerk` dan [langkah Google](docs/PUBLIC-OPERATIONS.md#clerk-dan-google). CNAME Clerk belum ada, wildcard aktif. [Pilot Clerk](https://uji.magangkuy.xyz/masuk-clerk) dan [simulasi email](docs/STUDENT-EMAIL.md) aktif di Worker uji dengan PILOT_DB terpisah. Google mencapai halaman masuk. Uji persetujuan dan sinkronisasi dengan akun Google masih diperlukan. Tidak ada perubahan MX atau lisensi.
 
 **Rilis publik aktif** di [magangkuy.xyz](https://magangkuy.xyz/jelajah). Baca [panduan operasi](docs/PUBLIC-OPERATIONS.md), [versi dan rollback](docs/PRODUCTION-READINESS.md) serta [QA](docs/QA.md). Aplikasi publik memakai D1 sampai migrasi 0005, Wrangler 4.177.0 dan Keenable auto dengan secret organisasi. Dukungan sponsor dijelaskan di [README](README.md#asisten-magang). Jaga pemisahan dari staging dan PostgreSQL akademik.
 

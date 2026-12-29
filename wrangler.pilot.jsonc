@@ -1,0 +1,20 @@
+{
+  "name": "magangkuy-clerk-pilot",
+  "main": "apps/api/src/clerk-pilot.ts",
+  "compatibility_date": "2026-01-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "uji.magangkuy.xyz/*", "zone_name": "magangkuy.xyz" }],
+  "assets": { "directory": "apps/web/dist-pilot", "binding": "ASSETS", "run_worker_first": true },
+  "ratelimits": [
+    { "name": "ACCOUNT_LIMIT", "namespace_id": "141709", "simple": { "limit": 30, "period": 60 } }
+  ],
+  "d1_databases": [
+    {
+      "binding": "PILOT_DB",
+      "database_name": "magangkuy-clerk-pilot",
+      "database_id": "fab9b87f-73b7-4d32-9b57-385349c61dba",
+      "migrations_dir": "packages/db/personal-d1"
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+.pilotMail {
+  max-width: 680px;
+  padding: 28px 18px 60px;
+  margin: auto;
+  line-height: 1.6;
+  color: #12375b;
+  overflow-wrap: anywhere;
+}
+.pilotMail h1 {
+  font-size: clamp(28px, 5vw, 42px);
+  margin: 26px 0 6px;
+}
+.pilotMail a {
+  color: #0756aa;
+  text-decoration: underline;
+}
+.pilotMail section {
+  background: white;
+  border: 1px solid #cbdbea;
+  border-radius: 16px;
+  padding: clamp(16px, 4vw, 32px);
+  margin: 14px 0 26px;
+}
+.pilotMail h2,
+.pilotMail h3 {
+  margin: 0 0 6px;
+}
+.pilotMail label {
+  display: block;
+  margin: 18px 0;
+}
+.pilotMail input {
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+}
+.pilotMail article {
+  border-top: 1px solid #cbdbea;
+  padding-top: 14px;
+}
+.pilotMail select {
+  max-width: 100%;
+  font: inherit;
+  padding: 8px;
+}
+.pilotMail button {
+  min-height: 44px;
+  border-radius: 10px;
+  padding: 10px 14px;
+}
+.pilotSwitch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 24px;
+}
+.pilotSwitch button[aria-pressed="true"] {
+  background: #074980;
+  color: white;
+}
+.pilotMail [role="status"] {
+  background: #e4f6f4;
+  padding: 14px;
+  border-radius: 10px;
+}
+.pilotAddress {
+  font-size: 0.875rem;
+}

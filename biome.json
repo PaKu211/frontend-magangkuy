@@ -4,6 +4,7 @@
       "**",
       "!!**/dist",
       "!!apps/web/dist-public",
+      "!!apps/web/dist-pilot",
       "!!apps/web/public/relay-runtime",
       "!!**/test-results",
       "!!**/node_modules",

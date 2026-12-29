@@ -9,7 +9,7 @@ import {
 } from "@simplewebauthn/server";
 import { parseBackupJson } from "../../web/src/backup";
 import { deliver, type MailBindings, sendDigest } from "./account-email";
-import { issuer, publicClerk } from "./clerk-public";
+import { issuer as liveIssuer, publicClerk } from "./clerk-public";
 import { authenticate } from "./session";
 import { derive, googleSubject, normalize, same, validNames } from "./signin";
 
@@ -99,6 +99,7 @@ export async function accounts(
   req: Request,
   env: PersonalBindings,
   ctx?: { waitUntil(task: Promise<unknown>): void },
+  pilot?: { issuer: string; key: string },
 ) {
   const db = env.PERSONAL_DB;
   if (!db || !env.ACCOUNT_LIMIT) return deny(503);
@@ -309,7 +310,9 @@ export async function accounts(
     ).first();
     return updated ? reply({ ok: true }) : deny(403);
   }
-  const clerk = publicClerk(env.CLERK_PUBLISHABLE_KEY, url.origin);
+  if (pilot && url.origin !== "https://uji.magangkuy.xyz") return deny(403);
+  const issuer = pilot?.issuer ?? liveIssuer;
+  const clerk = pilot?.key ?? publicClerk(env.CLERK_PUBLISHABLE_KEY, url.origin);
   if (route === "options") return reply({ google: !!env.GOOGLE_CLIENT_ID, clerk });
   if (route === "clerk") {
     if (!clerk || typeof input.token !== "string") return deny(403);

@@ -1,6 +1,14 @@
 # Email lamaran mahasiswa
 
-**Usulan produk.** Belum ada alamat mahasiswa yang diterbitkan. Pengiriman verifikasi dan pemulihan akun dari `auth.magangkuy.xyz` tetap terpisah. Alamat lamaran dapat dipakai di formulir perekrut tanpa mengubah email pribadi untuk pemulihan akun.
+**[Coba simulasi gratis](https://uji.magangkuy.xyz/surat)** · [Ponsel](screens/pilot-mail-320.png) · [Desktop](screens/pilot-mail-1024.png)
+
+Aktifkan simulasi penerusan, tekan **Terima contoh undangan**, lalu pilih salah satu balasan. Beralih antara tampilan aplikasi dan webmail untuk melihat percakapan yang sama. Seluruh interaksi memakai data fiktif di memori tab, tanpa login email atau pengiriman. Memuat ulang menghapus percakapan.
+
+**Pilihan tanpa biaya.** Untuk penerusan nyata, prioritaskan [Cloudflare Email Routing](https://developers.cloudflare.com/email-service/platform/pricing/) ke alamat tujuan yang telah diverifikasi. [Batas layanan](https://developers.cloudflare.com/email-service/platform/limits/) saat ditinjau mencakup 200 aturan per domain. Penerusan tidak menyediakan kotak masuk mandiri. Balasan dari Gmail biasa dapat memperlihatkan alamat pribadi. Pengiriman Cloudflare Workers Free terbatas ke tujuan terverifikasi sehingga belum cocok untuk membalas perekrut umum.
+
+[Zoho Mail Free](https://www.zoho.com/mail/zohomail-pricing.html) mencakup maksimal lima akun pada satu domain di pusat data tertentu. [Penerusan otomatis](https://www.zoho.com/mail/help/email-forwarding.html) tidak tersedia untuk pengguna gratis baru. Jangan membuat dua set MX berbeda untuk mencoba menggabungkan layanan. Perlu keputusan penyedia dan akun pengujian yang disetujui sebelum mengaktifkan alamat nyata.
+
+**Tahap layanan nyata.** Belum ada alamat mahasiswa yang diterbitkan. Pengiriman verifikasi dan pemulihan akun dari `auth.magangkuy.xyz` tetap terpisah. Alamat lamaran dapat dipakai di formulir perekrut tanpa mengubah email pribadi untuk pemulihan akun.
 
 ## Pengalaman mahasiswa
 

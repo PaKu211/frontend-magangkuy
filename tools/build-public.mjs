@@ -1,18 +1,21 @@
 import { copyFile, readFile, writeFile } from "node:fs/promises";
 import { build } from "vite";
 
-const output = "apps/web/dist-public";
+const pilot = process.argv.includes("--clerk-pilot");
+const directory = pilot ? "dist-pilot" : "dist-public";
+const output = "apps/web/" + directory;
 await build({
   root: "apps/web",
   mode: "public",
   envFile: false,
   publicDir: false,
   define: {
+    "import.meta.env.VITE_CLERK_PILOT": JSON.stringify(pilot ? "yes" : "no"),
     "import.meta.env.VITE_CLERK_PUBLISHABLE_KEY": '""',
     "import.meta.env.VITE_PERSONAL_WORKSPACE_ENABLED": "false",
     "import.meta.env.VITE_INTERNAL_DEMO_ENABLED": "false",
   },
-  build: { outDir: "dist-public", emptyOutDir: true },
+  build: { outDir: directory, emptyOutDir: true },
 });
 for (const name of ["mark.svg", "hero-campus.jpg", "journey.svg"])
   await copyFile(`apps/web/public/${name}`, `${output}/${name}`);

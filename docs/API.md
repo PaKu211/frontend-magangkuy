@@ -338,3 +338,7 @@ Pada `https://magangkuy-accounts.mlar.workers.dev`, semua endpoint personal meme
 ## M17.4 · Otorisasi portal
 
 Pada Worker akun, akses organisasi mensyaratkan email terverifikasi, klaim peran yang cocok, keanggotaan aktif dan MFA kurang dari 10 menit. Tanpa sesi: 401. Peran salah, MFA hilang/kedaluwarsa atau tanpa keanggotaan: 403 untuk daftar organisasi. Daftar kandidat memerlukan penugasan aktif khusus lowongan (404 bila di luar cakupan perekrut). `GET /me/access` tetap tersedia untuk memeriksa lingkup pengguna sendiri dan memulai verifikasi ulang. Tidak ada peningkatan peran lewat API. Endpoint `GET /announcements` hanya memuat pengumuman terbit.
+
+## Worker uji Clerk
+
+Hanya origin HTTPS uji.magangkuy.xyz. Rute akun dibatasi pada state, options, clerk, save, logout dan delete dari kontrak publik. Opsi mengembalikan kunci publik development. Issuer harus berasal dari label tunggal di clerk.accounts.dev yang ditetapkan konfigurasi. Login lokal, email, AI dan akses ke data produksi ditutup. GET /surat hanya menampilkan simulasi tanpa API surat.

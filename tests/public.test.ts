@@ -181,3 +181,48 @@ it("only mounts Clerk for the matching live instance and primary origin", async 
     "https://clerk.magangkuy.xyz",
   );
 });
+
+it("isolates the development issuer and excludes local credentials on the pilot", async () => {
+  const { default: pilot, pilotOrigin, pilotIssuer } = await import("../apps/api/src/clerk-pilot");
+  const key = "pk_test_" + btoa("synthetic.clerk.accounts.dev$");
+  expect(pilotIssuer(key)).toBe("https://synthetic.clerk.accounts.dev");
+  for (const invalid of [
+    "pk_test_" + btoa("other.example$"),
+    "pk_test_" + btoa("a.clerk.accounts.dev.evil.example$"),
+    key.replace("_test_", "_live_"),
+  ])
+    expect(pilotIssuer(invalid)).toBeNull();
+  const bindings = {
+    ASSETS: env.ASSETS,
+    CLERK_TEST_KEY: key,
+    ACCOUNT_LIMIT: env.AI_LIMIT,
+    PILOT_DB: {
+      prepare() {
+        throw Error("unexpected DB access");
+      },
+      batch: async () => [],
+    },
+  };
+  const get = (path: string, host = pilotOrigin) => pilot.fetch(new Request(host + path), bindings);
+  expect((await get("/masuk-clerk", "https://magangkuy.xyz")).status).toBe(404);
+  for (const path of ["email", "password", "digest", "google", "start", "pair"])
+    expect((await get("/api/v1/account/" + path)).status).toBe(404);
+  const response = await get("/masuk-clerk");
+  expect(response.headers.get("Content-Security-Policy")).toContain(
+    "https://synthetic.clerk.accounts.dev",
+  );
+  expect(response.headers.get("X-Robots-Tag")).toContain("noindex");
+  const options = await pilot.fetch(
+    new Request(pilotOrigin + "/api/v1/account/options", {
+      method: "POST",
+      headers: {
+        Origin: pilotOrigin,
+        "X-Magangkuy-Action": "account",
+        "Content-Type": "application/json",
+      },
+      body: "{}",
+    }),
+    bindings,
+  );
+  expect(await options.json()).toEqual({ clerk: key, google: false });
+});

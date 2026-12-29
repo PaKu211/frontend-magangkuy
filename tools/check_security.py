@@ -54,7 +54,6 @@ for path in tracked:
     require(not (name.startswith((b'.env', b'.dev.vars')) or name.endswith((b'.pem', b'.key', b'.p12', b'.pfx'))
                  or name in (b'credentials.json', b'auth.json', b'mcp-auth.json')),
             'Sensitive file tracked; remove from index and review exposure')
-print('OK: Worker targets, demo isolation, sensitive filenames')
 
 public = json.loads((root / 'wrangler.public.jsonc').read_text(), object_pairs_hook=unique_keys)
 require(public['name'] == 'magangkuy-public' and public['main'] == 'apps/api/src/public.ts',
@@ -72,3 +71,14 @@ require(public['ratelimits'][1] == {'name': 'ACCOUNT_LIMIT', 'namespace_id': '14
 require(public['d1_databases'] == [{'binding': 'PERSONAL_DB', 'database_name': 'magangkuy-personal',
         'database_id': '112e98e7-aadb-4e19-bd99-9a14a967ab66',
         'migrations_dir': 'packages/db/personal-d1'}], 'Only the dedicated personal DB is allowed')
+
+pilot = json.loads((root / 'wrangler.pilot.jsonc').read_text(), object_pairs_hook=unique_keys)
+require(pilot['name'] == 'magangkuy-clerk-pilot' and pilot['main'] == 'apps/api/src/clerk-pilot.ts'
+        and pilot['routes'] == [{'pattern': 'uji.magangkuy.xyz/*', 'zone_name': 'magangkuy.xyz'}]
+        and not pilot['workers_dev'] and not pilot['preview_urls']
+        and pilot['assets']['directory'] == 'apps/web/dist-pilot', 'Check pilot isolation')
+require(len(pilot['d1_databases']) == 1 and pilot['d1_databases'][0]['binding'] == 'PILOT_DB'
+        and pilot['d1_databases'][0]['database_id'] != public['d1_databases'][0]['database_id']
+        and not {'send_email', 'services', 'hyperdrive', 'r2_buckets', 'vars'}.intersection(pilot),
+        'Keep pilot storage and permissions isolated')
+print('OK: Worker targets, pilot and demo isolation, sensitive filenames')

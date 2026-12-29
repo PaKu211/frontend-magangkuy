@@ -55,6 +55,12 @@ Resend mengirim email akun lokal dari `akun@auth.magangkuy.xyz`. Worker mengguna
 
 [Rancangan email lamaran mahasiswa](docs/STUDENT-EMAIL.md) membahas alamat pribadi untuk korespondensi dengan perekrut. Fitur ini belum aktif.
 
+### Lingkungan uji gratis
+
+[Masuk dengan Clerk Development](https://uji.magangkuy.xyz/masuk-clerk) · [Coba kotak masuk](https://uji.magangkuy.xyz/surat) · [Panduan pengelola](docs/PUBLIC-OPERATIONS.md#uji-terpisah)
+
+Gunakan akun uji dan data fiktif. Login memakai layanan Clerk Development dan Google yang sesungguhnya. Data D1 terpisah dari produksi. Email mahasiswa hanya simulasi. Tidak ada pesan yang dikirim.
+
 ### Konfigurasi Google
 
 Login Google melalui Clerk masih menunggu instance produksi. Formulir development telah diuji secara terpisah. Saat aktif, pengguna lama perlu masuk seperti biasa dan memilih **Hubungkan Clerk** dalam lima menit agar data tetap terhubung. Kesamaan email tidak menggabungkan dua akun. Clerk menangani autentikasi identitas barunya. Magangkuy mengelola sesi aplikasi dan data pribadi di D1. [Langkah aktivasi dan uji](docs/PUBLIC-OPERATIONS.md#clerk-dan-google).

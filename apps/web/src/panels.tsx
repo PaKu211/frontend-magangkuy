@@ -250,7 +250,9 @@ export function Details({ j }: { j: Job }) {
           <p>{j.benefits}</p>
         </>
       )}
-      {import.meta.env.MODE === "public" && !expired && <PublicSummary key={j.id} id={j.id} />}
+      {import.meta.env.MODE === "public" &&
+        import.meta.env.VITE_CLERK_PILOT !== "yes" &&
+        !expired && <PublicSummary key={j.id} id={j.id} />}
       <h4>Sumber dan pendaftaran</h4>
       {j.live ? (
         <div className="liveSource">

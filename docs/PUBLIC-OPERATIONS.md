@@ -69,3 +69,9 @@ Jalankan `pnpm check:clerk` dari root dengan Node.js 24. Pemeriksaan baca saja m
 Setelah semua hasil OK, uji di jendela privat melalui Masuk → Clerk → Google. Pastikan halaman kembali ke domain utama, identitas yang ditampilkan benar dan tombol Lanjutkan membuka data D1. Simpan satu posisi lalu masuk dari browser kedua. Periksa simpanan dan pembatalan OAuth. Untuk pemilik data lama uji jalur Hubungkan Clerk sebelum mencoba login Google mandiri.
 
 [Dokumentasi rilis Clerk](https://clerk.com/docs/guides/development/deployment/production) · [Google OAuth melalui Clerk](https://clerk.com/docs/guides/configure/auth-strategies/social-connections/google) · [Rencana email mahasiswa](STUDENT-EMAIL.md)
+
+## Uji terpisah
+
+[Worker uji](../wrangler.pilot.jsonc) melayani hanya `uji.magangkuy.xyz/*`. Gunakan `pnpm build:pilot` dan `pnpm exec wrangler deploy --dry-run -c wrangler.pilot.jsonc`. Untuk lingkungan uji yang disetujui, jalankan migrasi `PILOT_DB` dengan konfigurasi yang sama. Sediakan `CLERK_TEST_KEY` berupa publishable key instance development melalui binding secret. Gunakan `pnpm exec wrangler deploy -c wrangler.pilot.jsonc` dan jalankan `node tests/pilot-browser.mjs`. Jangan mengalihkan domain utama ke Worker ini. Tidak ada secret Resend, Keenable atau binding D1 utama.
+
+Uji akun dengan data fiktif. Clerk membuat identitas development jika pengguna melanjutkan OAuth. Setelah konfirmasi, Worker memverifikasi token dan menukar sesi untuk data D1 pengujian. Penghapusan akun D1 tidak menghapus identitas Clerk. Untuk menghentikan pilot, lepas hanya rute uji. Pertahankan data sampai retensi disepakati.

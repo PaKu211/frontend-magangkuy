@@ -352,6 +352,7 @@ function PasswordForm({ attach = false, disabled }: { attach?: boolean; disabled
 }
 
 export function Access() {
+  const pilot = import.meta.env.VITE_CLERK_PILOT === "yes";
   const state = useSyncExternalStore(listen, syncState);
   const [mail, setMail] = useState<MailAction | undefined>(
     () =>
@@ -438,7 +439,7 @@ export function Access() {
         className="accountTrigger"
         type="button"
         aria-haspopup="dialog"
-        onClick={() => setOpen(true)}
+        onClick={() => (pilot && !id ? location.assign("/masuk-clerk") : setOpen(true))}
       >
         {id ? <CloudCheck size={18} /> : <UserRound size={18} />} {id ? "Akun" : "Masuk"}
       </button>
@@ -533,25 +534,27 @@ export function Access() {
                       Verifikasi email
                     </button>
                   ))}
-                {canLink && !dirty() && (
+                {!pilot && canLink && !dirty() && (
                   <a className="clerkAction" href="/masuk-clerk">
                     Hubungkan Clerk
                   </a>
                 )}
-                {!username() && (
+                {!pilot && !username() && (
                   <details>
                     <summary>Tambahkan email dan kata sandi</summary>
                     <PasswordForm attach disabled={busy || dirty()} />
                   </details>
                 )}
-                <button
-                  type="button"
-                  className="primary"
-                  disabled={busy || dirty()}
-                  onClick={() => run("pair")}
-                >
-                  Hubungkan perangkat
-                </button>
+                {!pilot && (
+                  <button
+                    type="button"
+                    className="primary"
+                    disabled={busy || dirty()}
+                    onClick={() => run("pair")}
+                  >
+                    Hubungkan perangkat
+                  </button>
+                )}
                 {code && (
                   <>
                     <p>
