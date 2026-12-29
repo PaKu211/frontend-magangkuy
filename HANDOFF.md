@@ -1,8 +1,10 @@
 # Serah terima Magangkuy · M18.3, M18.4 dan kurasi Keenable
 
-**Rilis publik aktif** di [magangkuy.xyz](https://magangkuy.xyz/jelajah). Versi, pemulihan dan domain lama ada di [status produksi](docs/PRODUCTION-READINESS.md). Katalog memakai foto mahasiswa dan kartu lowongan biru tanpa tengara kota. Login utama memakai nama pengguna atau email dan sandi. Passkey masih didukung. Baca [konfigurasi Google](README.md#konfigurasi-google) sebelum mengaktifkan provider. Data akademik tetap terpisah. Keenable mode publik.
+**Rilis publik aktif** di [magangkuy.xyz](https://magangkuy.xyz/jelajah). Baca [panduan operasi](docs/PUBLIC-OPERATIONS.md), [versi dan rollback](docs/PRODUCTION-READINESS.md) serta [QA](docs/QA.md). Aplikasi publik memakai D1 sampai migrasi 0005, Wrangler 4.177.0 dan Keenable auto dengan secret organisasi. Dukungan sponsor dijelaskan di [README](README.md#asisten-magang). Jaga pemisahan dari staging dan PostgreSQL akademik.
 
-Uji F01-P mencakup alur sandi dan passkey, isolasi dan login antarhost. Gunakan akun sintetis. Verifikasi dan reset sandi tersedia dengan pengiriman terbatas pada tujuan Cloudflare yang disetujui. Dua email contoh berstatus delivered. Pengujian produksi menggunakan tautan sintetis dengan akun uji yang telah dihapus. Resend dan Google belum memiliki konfigurasi provider di Worker.
+F01-P memakai nama pengguna atau email dengan sandi serta opsi passkey. Uji Resend produksi dengan simulator berhasil untuk verifikasi, reset, dan ringkasan atas permintaan. Kunci pengiriman pertama dicabut setelah rotasi. Kunci Keenable yang sebelumnya berada di vars telah dipindahkan ke secret. Jadwalkan rotasi kunci tersebut di organisasi penyedia.
+
+**Pekerjaan terbuka** berupa instance Clerk production dan Google OAuth. Pengujian form development dan pertukaran token sintetis sudah dilakukan terpisah. Endpoint frontend Clerk produksi masih 521 saat diperiksa. Jangan mengaktifkan kunci uji pada domain publik. Selama konfigurasi belum siap, pengguna tetap dapat memakai akses lama.
 
 Basis `work` dan `origin/main` lokal di `0c51665` (merge PR #24). [Roadmap](docs/ROADMAP.md) dan [kesiapan produksi](docs/PRODUCTION-READINESS.md) memisahkan pekerjaan lokal dari verifikasi layanan.
 

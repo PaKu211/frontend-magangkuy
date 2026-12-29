@@ -145,3 +145,9 @@ Passkey terikat hostname. Agar pengguna bisa masuk di perangkat lain dengan nama
 ## ADR-15 · Email transaksional untuk akun pribadi
 
 Worker menggunakan binding Cloudflare atau Resend bila secret Resend dikonfigurasi. Pilihan ini menjaga kunci di server dan menghindari biaya pengiriman ganda. Cloudflare membatasi tujuan pada paket saat ini. Tautan memakai fragmen URL agar token tidak masuk permintaan halaman. Hanya tindakan eksplisit via POST yang mengubah akun. Verifikasi memerlukan sandi saat ini. Pemulihan hanya untuk alamat terverifikasi dan tidak mengungkap keberadaan akun melalui respons. Rollback layanan mengikuti panduan produksi.
+
+## ADR-16 · Identitas eksternal dan layanan sponsor · 29 Desember 2026
+
+Pengguna lama perlu mempertahankan ruang D1 ketika masuk melalui Clerk. Menggabungkan email otomatis dapat memberikan akses ke ruang yang salah. Pilihan yang diambil adalah penautan eksplisit dengan dua bukti baru dan pertukaran token sekali pakai. Autentikasi Clerk dan umur sesi aplikasi terpisah. Konsekuensinya, penutupan sesi Clerk tidak mencabut cookie aplikasi secara otomatis. Untuk kembali ke akses lama, siapkan kredensial alternatif lalu lepaskan konfigurasi Clerk. Pertahankan pemetaan pemilik.
+
+Keenable Fetch dan Search dipanggil Worker agar rahasia dan instruksi tidak berada di browser. Alternatif mengirim profil lengkap menambah risiko privasi. Aplikasi hanya membandingkan kata keterampilan di perangkat sehingga tidak memahami semua sinonim. Cache dan pembatasan laju mengurangi panggilan tetapi tidak menjamin batas biaya global. Gunakan mode off untuk mematikan asisten. Resend memakai kunci khusus domain dan Cloudflare dapat dipilih kembali tanpa pengiriman otomatis kedua. Lihat [operasi](PUBLIC-OPERATIONS.md).

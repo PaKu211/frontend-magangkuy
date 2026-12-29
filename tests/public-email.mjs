@@ -55,6 +55,8 @@ try {
   await a.getByText("Kirim tautan").waitFor();
   const user = await state(a);
   expect(user.emailVerified).toBe(false);
+  expect(await post(a, "digest", { id: user.id })).toBe(403);
+  expect(await post(b, "digest", { id: user.id })).toBe(401);
   const forgot = { action: "forgot", email };
   expect(await post(b, "email", forgot)).toBe(202);
   expect(await inbox()).toHaveLength(0);
@@ -90,6 +92,9 @@ try {
     await post(b, "password", { action: "login", login: username, password: replacement }),
   ).toBe(200);
   expect((await state(b)).id).toBe(user.id);
+  expect(await post(b, "digest", { id: user.id, email: "untrusted@example.invalid" })).toBe(200);
+  expect((await inbox())[2]).toContain("Lowongan tersimpan: 0");
+  expect(await post(b, "digest", { id: user.id })).toBe(429);
   console.log("PASS signup, verification, recovery, replay rejection, session revocation");
 } finally {
   for (const p of [a, b]) {

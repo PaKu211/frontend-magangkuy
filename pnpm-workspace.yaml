@@ -1,4 +1,6 @@
 packages:
   - apps/*
   - packages/*
+allowBuilds:
+  workerd: false
 linkWorkspacePackages: true

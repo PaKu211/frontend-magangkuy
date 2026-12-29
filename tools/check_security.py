@@ -62,7 +62,7 @@ require(public['name'] == 'magangkuy-public' and public['main'] == 'apps/api/src
 require(public['assets'] == {'directory': 'apps/web/dist-public', 'binding': 'ASSETS',
                               'run_worker_first': True}, 'Public build must be isolated')
 require(not public['workers_dev'] and not public['preview_urls'], 'Public domain only')
-require(public['vars'].get('KEENABLE_MODE') in ('public', 'off', 'keyed')
+require(public['vars'].get('KEENABLE_MODE') in ('public', 'off', 'keyed', 'auto')
         and 'KEENABLE_API_KEY' not in public['vars'], 'Keep the provider key in Worker secrets')
 require(public['ratelimits'][0]['name'] == 'AI_LIMIT', 'Missing AI rate limiter')
 require(not {'hyperdrive', 'r2_buckets', 'services'}.intersection(public),

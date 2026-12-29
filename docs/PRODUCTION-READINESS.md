@@ -2,11 +2,13 @@
 
 ## Katalog publik · 29 Desember 2026
 
-[Magangkuy](https://magangkuy.xyz/jelajah) dilayani Worker `magangkuy-public` versi `694f2b86-dbc8-49d7-8968-2ca1f0cc7e5a`. Route `magangkuy.xyz/*` berjalan di atas record A terproksi yang semula mengembalikan 521. Domain lama tetap tersedia agar passkey lama dapat menambahkan kata sandi. Kedua domain menggunakan D1 yang sama dan cookie terpisah. Google menunggu Client ID. Verifikasi dan reset sandi dirilis dengan Cloudflare Email Sending dalam mode verified_only. Uji email publik perlu pengirim umum. Resend belum diberi kunci.
+[Magangkuy](https://magangkuy.xyz/jelajah) memakai `magangkuy-public` versi `f1ff132f-f077-4e81-9c86-f953bd3af616` pada seluruh trafik. Domain lama dan utama memakai D1 yang sama dengan cookie terpisah. Pertahankan domain lama untuk migrasi passkey. Katalog, asisten Keenable, sandi, verifikasi, pemulihan dan ringkasan melalui Resend sudah diuji. Uji email memakai simulator Resend. Pengiriman ke berbagai penyedia kotak masuk belum diukur.
 
-Jika rilis bermasalah, pulihkan versi `ab6829ef-64bf-42c0-a560-24b57042efb6` dan pertahankan D1. Versi tersebut mendukung login sandi dan passkey tanpa formulir verifikasi dan reset. Periksa health, katalog, data lama dan kedua hostname. Menghapus route akan mengembalikan trafik ke origin sebelumnya yang saat diperiksa tidak sehat.
+Clerk produksi belum aktif. Google dan email muncul dalam uji development terisolasi. Akses `clerk.magangkuy.xyz/v1/environment` mengembalikan 521. Domain utama menolak route Clerk saat tidak ada kunci live yang cocok. Ikuti [aktivasi](PUBLIC-OPERATIONS.md#clerk-dan-google) sebelum mengumumkan Google.
 
-## Setelah M18.3 dan M18.4 · Persiapan rilis akun
+Untuk regresi rilis terakhir, pulihkan versi `f88b0f37-546c-4dcb-893a-d51a2527ab4a` dan pertahankan D1 sampai 0005. Uji health, katalog, login dan email. Tinjau binding sebelum rollback. Jangan pulihkan versi dengan API key di vars atau diagnostik sementara.
+
+## Riwayat M18.3 dan M18.4 · Persiapan akun akademik
 
 Kode lokal menambahkan pengembalian ke detail, pemeriksaan tenggat, pemulihan simpanan dan [kurasi Keenable](../README.md#kurasi-lowongan-dengan-keenable). Kontrak akun dan basis data tidak berubah. Kurasi operator terpisah dari ringkasan publik. Untuk menonaktifkannya, matikan `KEENABLE_ENABLED` dan cabut kunci operator. Untuk membatalkan perubahan web, bangun ulang versi sebelumnya dengan konfigurasi lingkungan yang sama.
 

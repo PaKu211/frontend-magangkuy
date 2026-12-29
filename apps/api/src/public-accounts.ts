@@ -8,7 +8,9 @@ import {
   verifyRegistrationResponse,
 } from "@simplewebauthn/server";
 import { parseBackupJson } from "../../web/src/backup";
-import { deliver, type MailBindings } from "./account-email";
+import { deliver, type MailBindings, sendDigest } from "./account-email";
+import { issuer, publicClerk } from "./clerk-public";
+import { authenticate } from "./session";
 import { derive, googleSubject, normalize, same, validNames } from "./signin";
 
 interface Statement {
@@ -18,6 +20,7 @@ interface Statement {
 }
 export interface PersonalBindings extends MailBindings {
   GOOGLE_CLIENT_ID?: string;
+  CLERK_PUBLISHABLE_KEY?: string;
   PERSONAL_DB?: { prepare(sql: string): Statement; batch(queries: Statement[]): Promise<unknown> };
   ACCOUNT_LIMIT?: { limit(input: { key: string }): Promise<{ success: boolean }> };
 }
@@ -151,6 +154,8 @@ export async function accounts(
     ![
       "password",
       "email",
+      "digest",
+      "clerk",
       "options",
       "google",
       "start",
@@ -162,7 +167,7 @@ export async function accounts(
     ].includes(route)
   )
     return deny(404);
-  const bucket = route === "save" ? "save" : "access";
+  const bucket = route === "save" || route === "options" ? route : "access";
   if (
     !(
       await env.ACCOUNT_LIMIT.limit({
@@ -304,7 +309,45 @@ export async function accounts(
     ).first();
     return updated ? reply({ ok: true }) : deny(403);
   }
-  if (route === "options") return reply({ google: !!env.GOOGLE_CLIENT_ID });
+  const clerk = publicClerk(env.CLERK_PUBLISHABLE_KEY, url.origin);
+  if (route === "options") return reply({ google: !!env.GOOGLE_CLIENT_ID, clerk });
+  if (route === "clerk") {
+    if (!clerk || typeof input.token !== "string") return deny(403);
+    const proof = await authenticate(input.token, issuer, url.origin).catch(() => null);
+    if (!proof?.reverified) return deny(403);
+    const found = await query(
+      "SELECT owner FROM clerk_users WHERE issuer=? AND subject=?",
+      issuer,
+      proof.subject,
+    ).first<{ owner: string }>();
+    let owner: string = crypto.randomUUID();
+    const ops = [
+      query("DELETE FROM clerk_exchanges WHERE expires<=?", now),
+      query("INSERT INTO clerk_exchanges VALUES(?,?)", await digest(input.token), now + 600),
+    ];
+    if (input.action === "link") {
+      const local = await query(
+        "SELECT owner FROM sessions WHERE digest=? AND host=? AND expires>? AND issued>=?",
+        ...scope,
+        now - 300,
+      ).first<{ owner: string }>();
+      if (!local || input.id !== local.owner) return deny(403);
+      if (found && found.owner !== local.owner) return deny(409);
+      owner = local.owner;
+    } else if (input.action === "login") {
+      if (get(sessionCookie) && (await query(bySession, ...scope).first())) return deny(409);
+      if (found) owner = found.owner;
+      else ops.push(query("INSERT INTO owners(id,created) VALUES(?,?)", owner, now));
+    } else return deny(400);
+    if (!found)
+      ops.push(query("INSERT INTO clerk_users VALUES(?,?,?)", issuer, proof.subject, owner));
+    try {
+      return await enter(owner, ops);
+    } catch (e) {
+      if (String(e).includes("UNIQUE")) return deny(409);
+      throw e;
+    }
+  }
   if (route === "google") {
     const client = env.GOOGLE_CLIENT_ID;
     if (!client) return deny(503);
@@ -374,6 +417,7 @@ export async function accounts(
       if (!user || !same(hash, user.verifier)) return deny(403);
       return enter(user.owner, [], user.verifier);
     }
+    if (clerk && action === "signup") return deny(403);
     if (action !== "signup" && action !== "attach") return deny(400);
     const email = normalize(input.email),
       username = normalize(input.username);
@@ -525,6 +569,25 @@ export async function accounts(
     ...scope,
   ).first<{ owner: string; issued: number }>();
   if (!active || input.id !== active.owner) return deny(401);
+  if (route === "digest") {
+    const info = await query(
+      `SELECT email,json_array_length(payload,'$.entries') AS entries,json_array_length(payload,'$.saved') AS saved
+       FROM passwords JOIN verified_email USING(owner) JOIN owners ON owners.id=passwords.owner
+       WHERE passwords.owner=? AND passwords.owner=(${bySession})`,
+      active.owner,
+      ...scope,
+    ).first<{ email: string; entries: number; saved: number }>();
+    if (!info) return deny(403);
+    const reserved = await query(
+      "INSERT INTO digest_delivery VALUES(?,?) ON CONFLICT(owner) DO UPDATE SET issued=excluded.issued WHERE digest_delivery.issued<=? RETURNING owner",
+      active.owner,
+      now,
+      now - 3600,
+    ).first();
+    if (!reserved) return deny(429);
+    await sendDigest(env, info.email, info.entries, info.saved);
+    return reply({ ok: true });
+  }
   if (route === "save") {
     if (!Number.isSafeInteger(input.revision) || typeof input.revision !== "number")
       return deny(400);

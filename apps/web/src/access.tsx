@@ -98,7 +98,7 @@ function EmailForm({ action, back }: { action: MailAction; back: () => void }) {
                 ? "Tautan kedaluwarsa, sudah digunakan, atau kata sandi salah."
                 : status === 422
                   ? "Periksa format email atau panjang kata sandi."
-                  : "Pengiriman gagal. Selama uji terbatas, hanya alamat yang disetujui penyedia email yang dapat menerima tautan.",
+                  : "Email belum terkirim. Periksa alamat email dan coba lagi nanti.",
           );
         } finally {
           setPending(false);
@@ -175,11 +175,16 @@ function PasswordForm({ attach = false, disabled }: { attach?: boolean; disabled
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState("");
   const [visible, setVisible] = useState(false);
+  const [clerk, setClerk] = useState(false);
   const [google, setGoogle] = useState(false);
   useEffect(() => {
     if (!attach)
       void call("options", {})
-        .then((r) => setGoogle(r.google))
+        .then((r) => {
+          setGoogle(r.google && !r.clerk);
+          if (r.clerk) setSignup(false);
+          setClerk(!!r.clerk);
+        })
         .catch(() => {});
   }, [attach]);
   if (forgot) return <EmailForm action="forgot" back={() => setForgot(false)} />;
@@ -229,6 +234,11 @@ function PasswordForm({ attach = false, disabled }: { attach?: boolean; disabled
               : "Masuk untuk membuka simpanan dan lamaranmu."}
           </p>
         </>
+      )}
+      {clerk && (
+        <a className="clerkAction" href="/masuk-clerk">
+          Masuk atau daftar dengan Clerk
+        </a>
       )}
       {google && (
         <>
@@ -323,7 +333,7 @@ function PasswordForm({ attach = false, disabled }: { attach?: boolean; disabled
           Lupa kata sandi?
         </button>
       )}
-      {!attach && (
+      {!attach && !clerk && (
         <button
           type="button"
           className="toggleMode"
@@ -362,6 +372,14 @@ export function Access() {
   const [deleting, confirmDelete] = useState(false);
   const [copied, setCopied] = useState(false);
   const id = identity();
+  const [digest, setDigest] = useState("");
+  const [canLink, setCanLink] = useState(false);
+  useEffect(() => {
+    if (open && id)
+      void call("options", {})
+        .then((r) => setCanLink(!!r.clerk))
+        .catch(() => {});
+  }, [open, id]);
   const warning = !["guest", "ready", "saving"].includes(state);
   async function run(action: "login" | "register" | "logout" | "pair" | "link" | "delete") {
     if (busy || dirty()) return;
@@ -478,7 +496,34 @@ export function Access() {
                 </p>
                 {username() &&
                   (emailVerified() ? (
-                    <p>Email terverifikasi</p>
+                    <>
+                      <p>Email terverifikasi</p>
+                      <button
+                        type="button"
+                        disabled={busy || dirty()}
+                        onClick={async () => {
+                          setBusy(true);
+                          setDigest("");
+                          try {
+                            await call("digest", { id });
+                            setDigest("Ringkasan dikirim ke email terverifikasi.");
+                          } catch (e) {
+                            setDigest(
+                              e instanceof ApiError && e.status === 429
+                                ? "Tunggu satu jam sebelum meminta ringkasan lagi."
+                                : "Ringkasan belum terkirim. Coba lagi nanti.",
+                            );
+                          } finally {
+                            setBusy(false);
+                          }
+                        }}
+                      >
+                        Kirim ringkasan lamaran ke email saya
+                      </button>
+                      <small role="status">
+                        {digest || "Hanya jumlah simpanan dan lamaran, tanpa isi catatan."}
+                      </small>
+                    </>
                   ) : (
                     <button
                       type="button"
@@ -488,6 +533,11 @@ export function Access() {
                       Verifikasi email
                     </button>
                   ))}
+                {canLink && !dirty() && (
+                  <a className="clerkAction" href="/masuk-clerk">
+                    Hubungkan Clerk
+                  </a>
+                )}
                 {!username() && (
                   <details>
                     <summary>Tambahkan email dan kata sandi</summary>

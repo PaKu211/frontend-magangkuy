@@ -1,0 +1,62 @@
+# Mengelola Magangkuy publik
+
+[README](../README.md) · [Status produksi](PRODUCTION-READINESS.md) · [Kontrak HTTP](API.md) · [Pengujian](QA.md) · [Migrasi](DATABASE.md#d1-pribadi)
+
+Worker `magangkuy-public` menjalankan [kode publik](../apps/api/src/public.ts) dan menyajikan hasil `pnpm build:public`. Gunakan [wrangler.public.jsonc](../wrangler.public.jsonc) untuk semua perintah Wrangler di bawah. Konfigurasi bawaan repositori menunjuk layanan lain.
+
+| Pengaturan | Lokasi | Dampak |
+| --- | --- | --- |
+| `KEENABLE_MODE` | vars di Git | `auto`, `keyed`, `public` atau `off` |
+| `KEENABLE_API_KEY` | Worker secret | Akses kuota organisasi Keenable |
+| `EMAIL_FROM` dan `EMAIL` | Konfigurasi Worker | Alamat pengirim dan binding Cloudflare |
+| `RESEND_API_KEY` | Worker secret | Kunci pengiriman khusus domain |
+| `CLERK_PUBLISHABLE_KEY` | Binding Worker melalui secret put | Nilai publik yang dapat dikirim ke browser. Hanya instance live yang cocok diterima. |
+| `PERSONAL_DB` | Binding D1 | Data pribadi, identitas dan sesi. Tidak terhubung ke PostgreSQL akademik. |
+
+Jangan memasukkan API key ke vars, kode, tangkapan layar, log atau variabel Vite. Simpan rahasia melalui dashboard dengan tipe **Secret** atau masukkan saat Wrangler meminta input. Jangan mencetak nilai untuk memeriksa pemasangan.
+
+## Rilis dan pemulihan
+
+1. Jalankan `pnpm install --frozen-lockfile` di Node 24. Periksa `pnpm exec wrangler --version`. Lockfile mengunci Wrangler 4.177.0. Tinjau perubahan konfigurasi yang disarankan dashboard sebelum menyelaraskan Git. Jangan salin nilai rahasia ke berkas konfigurasi.
+2. Jalankan `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm build:public`, `python3 tools/check_docs.py` dan `python3 tools/check_security.py`. Uji akun di D1 lokal sesuai [QA](QA.md#passkey-publik).
+3. Pastikan akun Cloudflare dan target D1 benar. Periksa versi stabil sebelumnya dan ketersediaan pemulihan D1. Tinjau selisih binding serta migrasi sebelum rilis.
+
+```bash
+pnpm exec wrangler whoami
+pnpm exec wrangler secret list -c wrangler.public.jsonc
+pnpm exec wrangler d1 migrations list PERSONAL_DB --remote -c wrangler.public.jsonc
+pnpm exec wrangler deploy --dry-run -c wrangler.public.jsonc
+```
+
+4. Pada rilis yang disetujui, terapkan migrasi tambahan lebih dulu dengan `pnpm exec wrangler d1 migrations apply PERSONAL_DB --remote -c wrangler.public.jsonc`, lalu `pnpm exec wrangler deploy -c wrangler.public.jsonc`. Jangan unggah `tests/mail-worker.ts`. Periksa daftar secret lagi.
+5. Uji `/api/v1/health`, katalog, menu Akun, tugas AI, masuk lintas browser, email sintetis dan penolakan sesi lama. Periksa kedua domain. Catat versi Worker, migrasi terakhir dan hasil di [status produksi](PRODUCTION-READINESS.md).
+6. Jika ada regresi, pulihkan versi stabil lewat **Workers → magangkuy-public → Deployments**. Pertahankan tabel dan rute. Pastikan versi tujuan memakai kredensial yang masih berlaku. Jika ragu, rilis ulang kode stabil dengan binding saat ini. Uji akun lama sebelum membuka fitur kembali.
+
+## Keenable dan biaya
+
+Di [dasbor Keenable](https://app.keenable.ai/console/billing), cek organisasi, kuota tersisa, saldo prabayar dan akhir dukungan. Atur pembatasan belanja sesuai kesepakatan sponsor. Worker tidak menghitung saldo atau memperpanjang kredit. Kurasi CLI dapat berbagi kuota. Batas CLI tidak membatasi trafik Worker.
+
+Untuk rotasi, buat kunci baru di organisasi yang tepat dan jalankan `pnpm exec wrangler secret put KEENABLE_API_KEY -c wrangler.public.jsonc`. Uji satu posisi yang belum di-cache lalu periksa penggunaan di penyedia sebelum mencabut kunci lama. Jika suatu kunci pernah disimpan sebagai teks biasa, rotasi karena riwayat konfigurasi sebelumnya mungkin tetap ada.
+
+- `auto` memilih endpoint berkunci saat secret terpasang. Tanpa secret, endpoint publik digunakan.
+- `keyed` tanpa secret mengembalikan 503. Kegagalan layanan atau respons yang ditolak juga menghasilkan 503. Periksa status penyedia, masa berlaku dan halaman sumber tanpa merekam konten pribadi.
+- Saat kuota hendak habis, ubah mode ke `public` atau `off`, lalu rilis ulang. Mode publik memakai endpoint tanpa kunci. Mode mati menolak permintaan baru termasuk pembacaan cache lewat Worker.
+- 429 menandai pembatasan laju lokal. Tunggu satu menit. Cache edge dapat digunakan lintas mode aktif hingga enam jam. Uji cache miss untuk memeriksa kunci baru.
+
+## Resend dan email akun
+
+[Domain Resend](https://resend.com/domains) harus menunjukkan `auth.magangkuy.xyz` terverifikasi. Pertahankan SPF, DKIM, MX dan record verifikasi yang diterbitkan penyedia. Jangan mengganti record Cloudflare yang terpisah. Pelacakan buka dan klik dinonaktifkan. Gunakan kunci **Sending access** khusus domain tersebut.
+
+Pasang melalui `pnpm exec wrangler secret put RESEND_API_KEY -c wrangler.public.jsonc`. Gunakan alamat simulasi Resend berlabel unik untuk uji, periksa status di log dan hapus akun sintetis sesudahnya. Jangan salin tautan pemulihan ke laporan. Respons 202 dari lupa sandi selalu sama untuk email berformat valid. Respons ini tidak membuktikan pengiriman.
+
+Pada 503, periksa domain, izin kunci, kuota dan status API. Worker memakai `redirect: "manual"` dan batas waktu tujuh detik. Kegagalan tidak memicu percobaan kedua lewat Cloudflare. Tanpa secret Resend, binding Cloudflare saat ini hanya menerima tujuan terverifikasi. Sebelum rotasi, siapkan kunci pengganti dan cabut kunci lama sesudah uji pengiriman. Ringkasan lamaran memerlukan email lokal terverifikasi. Batas satu permintaan per jam tetap berlaku bila penyedia gagal.
+
+## Clerk dan Google
+
+1. Buat instance **Production** untuk `magangkuy.xyz` di [Clerk Dashboard](https://dashboard.clerk.com/). Gunakan record DNS yang diterbitkan Clerk. Uji TLS, `https://clerk.magangkuy.xyz/v1/environment` dan `https://clerk.magangkuy.xyz/.well-known/jwks.json`. Respons 521 berarti frontend belum siap.
+2. Aktifkan email, kata sandi, verifikasi, pemulihan dan Google. Pada Google Auth Platform buat OAuth client web, gunakan origin dan redirect URI persis dari Clerk untuk instance itu. Simpan client secret di Clerk. Alur callback langsung lama milik Magangkuy berbeda. Jangan aktifkan kedua jalur Google sekaligus.
+3. Pastikan token sesi Clerk memuat `azp` origin utama, `sid` dan `fva`. Jalankan `pnpm exec wrangler secret put CLERK_PUBLISHABLE_KEY -c wrangler.public.jsonc` dengan publishable key live. Worker hanya menerima domain frontend tersebut dan origin utama. Jangan memasang kunci test di produksi. Kunci privat Clerk tidak diperlukan untuk verifikasi JWKS.
+4. Uji pendaftaran, Google, pembatalan, verifikasi dan lupa sandi di Clerk. Untuk akun lama, masuk dahulu lalu pilih **Hubungkan Clerk** dalam lima menit. Konfirmasikan identitas yang tampil. Uji perangkat kedua serta penolakan penautan lintas akun. Pelanggan lama tetap dapat masuk dengan sandi lokal. Pendaftaran sandi lokal di domain utama ditutup saat Clerk aktif.
+5. Setelah pertukaran, aplikasi mengakhiri sesi Clerk dan memakai cookie D1 tujuh hari. Pencabutan di Clerk saja tidak langsung mencabut cookie D1. Menghapus ruang data Magangkuy tidak menghapus identitas eksternal. Email autentikasi Clerk dikendalikan Clerk. Resend melayani akun lokal dan ringkasan pengguna yang memenuhi syarat.
+
+Untuk menonaktifkan jalur ini, lepaskan binding publishable key. Siapkan akses alternatif bagi pengguna yang hanya memiliki Clerk terlebih dahulu. Pertahankan pemetaan pemilik di D1. Jangan pernah memetakan pemilik berdasarkan kesamaan email.

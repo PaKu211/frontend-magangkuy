@@ -1,54 +1,78 @@
-# Magangkuy · Cari dan pantau magang
+# Magangkuy
 
-**[Buka Magangkuy](https://magangkuy.xyz/jelajah)** · [Lamaran saya](https://magangkuy.xyz/lamaran) · [Simpanan](https://magangkuy.xyz/tersimpan)
+**Cari tempat magang, pahami persyaratannya, lalu pantau lamaranmu.**
 
-Cari magang di Indonesia berdasarkan posisi, perusahaan atau kota. Bandingkan hingga tiga posisi, simpan pilihan dan catat lamaran. Gunakan **Ringkas lowongan** untuk membaca tugas dan kualifikasi dalam bahasa Indonesia dengan bantuan **Keenable AI**. Selalu periksa halaman sumber sebelum mendaftar.
+[**Jelajahi lowongan**](https://magangkuy.xyz/jelajah) · [Simpanan](https://magangkuy.xyz/tersimpan) · [Lamaran saya](https://magangkuy.xyz/lamaran) · [Panduan pengelola](docs/PUBLIC-OPERATIONS.md)
 
-- Katalog publik mengambil hingga 100 entri pertama per perusahaan dari [Grab](https://api.smartrecruiters.com/v1/companies/Grab/postings?country=id&limit=100), [Bosch Group](https://api.smartrecruiters.com/v1/companies/BoschGroup/postings?country=id&limit=100) dan [Carousell Group](https://api.smartrecruiters.com/v1/companies/CarousellGroup/postings?country=id&limit=100) melalui SmartRecruiters. Hanya entri magang Indonesia yang lolos validasi ditampilkan. Perusahaan ini merupakan sumber eksternal. Ketersediaan dapat berubah.
-- Tamu menyimpan data selama tab terbuka. Masuk untuk menyimpan data lintas perangkat. Fitur ini tidak mengirim lamaran atau membuka akun kampus. Pendaftaran dilanjutkan di situs perekrut.
-- Worker publik terpisah dari akun uji dan staging. Tidak ada login simulasi, data akademik contoh, unggahan CV server atau akses basis data mahasiswa di domain publik.
+![Katalog magang Indonesia di Magangkuy](docs/screens/public-catalog-1440.png)
+
+Pilih bidang, perusahaan, atau kota. Bandingkan hingga tiga posisi, baca sumber perekrut, lalu catat tahap seleksi dan jadwal tindak lanjut. Kamu bisa mencoba katalog sebagai tamu. Masuk untuk membuka kembali catatanmu di perangkat lain.
+
+[Asisten magang](#asisten-magang) · [Akun pribadi](#akun-pribadi) · [Menjalankan aplikasi publik](#rilis-publik-cloudflare) · [Edisi akademik](#edisi-akademik-dan-akun-pengujian-terpisah) · [Roadmap](docs/ROADMAP.md)
+
+## Asisten magang
+
+**Didukung oleh [Keenable](https://keenable.ai/), sponsor teknologi pencarian dan AI Magangkuy.** Dukungan yang dilaporkan tim bernilai **US$400**, setara dengan **100.000 kredit per bulan**. Saldo, tarif, masa berlaku, dan penggunaan aktual mengikuti [dasbor organisasi](https://app.keenable.ai/console/billing). Nilai sponsor dan tanggal berakhir tidak ditanam di aplikasi.
+
+Buka detail lowongan, pilih tugas di **Asisten magang**, lalu tekan tombol tindakan. Misalnya, pilih **Kecocokan** dan masukkan “Excel, SQL” untuk melihat keterampilan yang disebut perekrut. Setelah itu, pilih **Wawancara** untuk berlatih menjelaskan pengalaman yang relevan.
+
+| Pilihan | Yang kamu dapatkan | Cara kerja |
+| --- | --- | --- |
+| Ringkasan | Tugas dan syarat utama | Keenable Fetch membaca halaman perekrut. |
+| Kecocokan | Daftar keterampilan yang bisa dicocokkan | Fetch mengekstrak syarat. Browser membandingkan kata yang kamu masukkan. |
+| Perusahaan | Produk dan bidang usaha | Fetch membaca situs perusahaan yang dipilih server. |
+| Lamaran | Daftar persiapan dan contoh poin CV | Fetch mengolah deskripsi posisi. Isi contoh dengan pengalaman nyata. |
+| Wawancara | Tiga pertanyaan latihan dan panduan menjawab | Fetch menggunakan persyaratan posisi sebagai konteks. |
+| Cek sumber | Tenggat, prosedur, biaya dan kontak yang disebut | Fetch menandai informasi yang tidak disebutkan. Tetap periksa identitas perekrut. |
+| Posisi serupa | Hingga lima tautan magang | Keenable Search mencari berdasarkan bidang. Worker menyaring domain dan tautan ganda. |
+
+[Contoh di ponsel](docs/screens/keenable-320.png) · [Contoh di tablet](docs/screens/keenable-768.png) · [Contoh di desktop](docs/screens/keenable-1440.png)
+
+**Privasi dan akurasi.** Worker memilih sumber berdasarkan ID lowongan dan memakai instruksi tetap. CV, email, catatan pribadi, kata kunci pencarian pengguna, serta keterampilan yang kamu ketik tidak diteruskan ke Keenable. Hasil AI bisa keliru. Pencocokan kata tidak memprediksi peluang diterima. Pendaftaran dilakukan di situs perekrut.
+
+### Ringkasan AI dan biaya
+
+[Antarmuka](apps/web/src/public-summary.tsx) memanggil [Worker](apps/api/src/public.ts) hanya ketika diminta. Hasil dapat digunakan kembali selama enam jam per tugas dan posisi. Saat cache kosong, berlaku pembatasan 10 permintaan per menit per IP dan 10 secara gabungan per lokasi edge. Katalog dan pencatatan manual tetap dapat digunakan saat AI gagal.
+
+Produksi memakai `KEENABLE_MODE=auto` dengan secret `KEENABLE_API_KEY`. Tanpa kunci, mode ini memilih endpoint publik. Mode `keyed` mensyaratkan kunci, `public` hanya memakai akses publik dan `off` mematikan permintaan AI. Kegagalan permintaan berkunci tidak memicu pengiriman ulang otomatis. Batas laju tidak menjamin batas tagihan bulanan. [Pengaturan biaya dan rotasi](docs/PUBLIC-OPERATIONS.md) · [Kurasi terpisah untuk operator](#kurasi-lowongan-dengan-keenable).
 
 ## Akun pribadi
 
-1. Pilih **Masuk → Belum punya akun? Daftar**. Masukkan nama pengguna, email dan kata sandi 12–128 karakter. Simpan kata sandi di pengelola sandi. Pilih **Kirim tautan** setelah pendaftaran atau **Akun → Verifikasi email**. Konfirmasikan dengan kata sandi saat ini. Kamu tetap bisa masuk tanpa verifikasi, tetapi hanya email terverifikasi yang dapat memulihkan kata sandi.
-2. Pada perangkat lain gunakan nama pengguna atau email beserta kata sandi yang sama. Simpanan, lamaran, sampul, catatan dan pengingat tersimpan di D1. Pilihan tamu terpisah. Hindari mencatat informasi sensitif. Pengingat diperiksa saat aplikasi dibuka.
-3. Jika sebelumnya memakai passkey di [alamat lama](https://magangkuy.luthfiagr.xyz/jelajah), pilih **Masuk → Cara masuk lainnya → Masuk dengan passkey** di alamat tersebut. Dalam lima menit buka **Akun → Tambahkan email dan kata sandi**. Gunakan kredensial itu untuk masuk di domain baru. Membuat akun baru menghasilkan ruang kosong. Alternatifnya, gunakan Hubungkan perangkat dengan kode sekali pakai yang berlaku lima menit. Jangan membagikan kode.
-4. Periksa status di menu Akun. Saat terjadi konflik, unduh salinan sebelum memuat ulang. Ekspor mencakup simpanan, lamaran dan pengingat. Impor pada menu Lamaran hanya memulihkan lamaran. Sesi berlaku tujuh hari. Keluar mencabut sesi saat ini. Hapus akun memerlukan login baru dalam lima menit dan mencabut seluruh akses.
+1. Pilih **Masuk → Belum punya akun? Daftar**. Gunakan nama pengguna, email dan sandi sepanjang 12–128 karakter. Pilih **Kirim tautan**, lalu buka email dan konfirmasi dengan sandi saat ini.
+2. Masuk di perangkat lain menggunakan email atau nama pengguna yang sama. Simpanan, lamaran, catatan dan pengingat tersimpan di D1. Data tamu hanya berlaku dalam tab dan terpisah dari akun.
+3. Pilih **Akun → Kirim ringkasan lamaran ke email saya** untuk menerima jumlah simpanan dan lamaran termasuk arsip. Fitur ini memerlukan email terverifikasi. Pengiriman hanya atas permintaan, maksimal sekali per jam.
+4. Untuk memindahkan akun passkey dari [domain lama](https://magangkuy.luthfiagr.xyz/jelajah), masuk dengan passkey di sana dan pilih **Akun → Tambahkan email dan kata sandi** dalam lima menit. Pakai kredensial itu di domain baru.
+
+Sesi berlaku tujuh hari. Saat terjadi konflik, ekspor salinan sebelum memuat ulang. Ekspor memuat simpanan, lamaran dan pengingat. Impor di menu Lamaran hanya memulihkan lamaran. Menghapus akun memerlukan login baru dalam lima menit.
 
 ### Pemulihan kata sandi
 
-Di **Masuk → Lupa kata sandi?**, masukkan email terverifikasi. Buka email di perangkat pribadi dan pilih sandi baru sepanjang 12–128 karakter. Semua sesi lama berakhir. Masuk kembali memakai sandi baru. Abaikan email yang tidak kamu minta. Tautan berlaku sekali selama 15 menit. Tunggu 90 detik sebelum meminta ulang.
-
-**Pengiriman masih terbatas.** Cloudflare hanya mengizinkan tujuan yang disetujui pada akun pengirim. Verifikasi tujuan Cloudflare berbeda dari status verifikasi akun Magangkuy. Alamat publik lain belum dapat menerima tautan sampai pengirim umum diaktifkan. [Tampilan pemulihan](docs/screens/public-reset-320.png)
+Pilih **Masuk → Lupa kata sandi?**, lalu masukkan email terverifikasi. Tautan verifikasi dan reset berlaku sekali selama 15 menit. Tunggu 90 detik sebelum meminta ulang. Setelah reset, seluruh sesi Magangkuy berakhir. Abaikan tautan yang tidak kamu minta. [Lihat tampilan pemulihan](docs/screens/public-reset-320.png).
 
 ### Pilihan pengirim
 
-- Cloudflare Email Sending aktif untuk `auth.magangkuy.xyz`. Binding `EMAIL` hanya mengizinkan pengirim `akun@auth.magangkuy.xyz`. Cek `recipient_mode` sebelum mengumumkan akses umum.
-- Untuk Resend, tambahkan `auth.magangkuy.xyz` di [Resend Domains](https://resend.com/domains). Gunakan record DNS yang diberikan Resend, tanpa menimpa record Cloudflare. Sesudah domain terverifikasi, buat kunci khusus pengiriman untuk domain itu dan simpan melalui `pnpm exec wrangler secret put RESEND_API_KEY -c wrangler.public.jsonc`. Periksa kuota paket gratis dan uji kirim ke alamat yang diizinkan.
-- Worker mendahulukan Resend ketika secret tersedia. Kegagalan tidak memicu pengiriman ganda. Untuk kembali ke Cloudflare, hapus binding secret Resend. Jangan menaruh secret di Git atau variabel Vite.
+Resend mengirim email akun lokal dari `akun@auth.magangkuy.xyz`. Worker menggunakan Cloudflare Email Sending bila secret Resend tidak dipasang. Cloudflare hanya menerima tujuan yang sudah disetujui pada konfigurasi saat ini. Kegagalan Resend tidak memicu pengiriman ganda.
 
 ### Konfigurasi Google
 
-Integrasi OpenID Connect tersedia di kode. Tombol Google hanya tampil bila `GOOGLE_CLIENT_ID` sudah diatur pada Worker publik. Di [Google Auth Platform](https://console.cloud.google.com/auth/clients) pilih proyek, isi Branding dan Audience, lalu buat klien **Web application**. Daftarkan kedua alamat lengkap sesuai tabel.
-
-| Authorized JavaScript origins | Authorized redirect URIs |
-|---|---|
-| `https://magangkuy.xyz` | `https://magangkuy.xyz/jelajah` |
-| `https://magangkuy.luthfiagr.xyz` | `https://magangkuy.luthfiagr.xyz/jelajah` |
-
-Gunakan `pnpm exec wrangler secret put GOOGLE_CLIENT_ID -c wrangler.public.jsonc` untuk menyimpan Client ID di luar kode. Alur ini tidak memerlukan Client Secret. Uji dengan akun penguji pada kedua domain sebelum memublikasikan aplikasi di Google. Login Google membuat identitas tersendiri berdasarkan sub Google. Email yang sama tidak menggabungkan akun secara otomatis.
-
-## Ringkasan AI dan biaya
-
-Saat tombol ditekan, Worker mencari UUID di katalog dan mengirim satu URL resmi beserta instruksi tetap ke [Keenable Fetch](https://docs.keenable.ai/api-reference/fetch-post). Pengguna tidak dapat menentukan URL atau instruksi. Riwayat, catatan, CV dan teks pencarian tidak ikut dikirim. Hasil ditampilkan sebagai teks dan diberi label AI. Periksa sumber bila ringkasan kurang lengkap. Jika layanan gagal, pengguna tetap dapat mendaftar melalui tautan asli.
-
-`KEENABLE_MODE=public` memakai endpoint publik tanpa kunci. Kuota organisasi tidak terpakai. Untuk memakai kuota organisasi, simpan `KEENABLE_API_KEY` dengan `pnpm exec wrangler secret put KEENABLE_API_KEY --config wrangler.public.jsonc` dari terminal terautentikasi, lalu ubah mode menjadi `keyed` dan rilis ulang. Mode `off` menghentikan permintaan AI. Ketiadaan kunci dalam mode `keyed` menutup akses AI. Jangan menaruh rahasia di variabel `VITE_` atau Git. [Kontrak, batas dan kegagalan](docs/API.md) · [Kuota dan kurasi](#kurasi-lowongan-dengan-keenable).
+Login Google melalui Clerk masih menunggu instance produksi. Formulir development telah diuji secara terpisah. Saat aktif, pengguna lama perlu masuk seperti biasa dan memilih **Hubungkan Clerk** dalam lima menit agar data tetap terhubung. Kesamaan email tidak menggabungkan dua akun. Clerk menangani autentikasi identitas barunya. Magangkuy mengelola sesi aplikasi dan data pribadi di D1. [Langkah aktivasi dan uji](docs/PUBLIC-OPERATIONS.md#clerk-dan-google).
 
 ## Rilis publik Cloudflare
 
-Gunakan Node.js 24 dan dependensi terkunci. `pnpm build:public` menghasilkan `apps/web/dist-public`. Validasi dengan `pnpm exec wrangler deploy --dry-run --config wrangler.public.jsonc`. Untuk rilis yang disetujui, jalankan perintah yang sama tanpa `--dry-run`. Periksa kesehatan, jumlah hasil, ringkasan, login, pemulihan catatan dan isolasi akun. Ikuti [uji lokal passkey](docs/QA.md#passkey-publik) dan [migrasi D1](docs/DATABASE.md#d1-pribadi). Lihat [status rilis dan pemindahan domain](docs/PRODUCTION-READINESS.md).
+Gunakan Node.js 24 dan pnpm. Dari root repositori, jalankan perintah berikut untuk menyiapkan salinan lokal.
 
-[Katalog ponsel](docs/screens/public-catalog-320.png) · [Masuk pada ponsel](docs/screens/public-login-320.png) · [Katalog desktop](docs/screens/public-catalog-1440.png) · [Ringkasan Keenable pada ponsel](docs/screens/public-summary-320.png)
+```bash
+pnpm install --frozen-lockfile
+pnpm build:public
+pnpm exec wrangler d1 migrations apply PERSONAL_DB --local -c wrangler.public.jsonc
+pnpm exec wrangler dev --local --infer-origin-from-routes=false -c wrangler.public.jsonc --port 8790
+```
+
+Buka `http://localhost:8790/jelajah`. Katalog membaca hingga 100 entri pertama per perusahaan melalui SmartRecruiters untuk Grab, Bosch Group dan Carousell Group. Hanya magang Indonesia yang lolos validasi yang tampil. Ketersediaan berubah mengikuti perekrut.
+
+Worker publik terpisah dari data akademik dan akun uji. [Operasi dan rollback](docs/PUBLIC-OPERATIONS.md) · [Kontrak API](docs/API.md) · [Migrasi D1](docs/DATABASE.md#d1-pribadi) · [Pengujian](docs/QA.md) · [Status rilis](docs/PRODUCTION-READINESS.md)
+
+---
 
 ## Edisi akademik dan akun pengujian terpisah
 
@@ -77,7 +101,7 @@ Magangkuy membantu mahasiswa menemukan peluang, menyiapkan berkas dan mengikuti 
 
 ## Kurasi lowongan dengan Keenable
 
-[Keenable](https://keenable.ai/) mendukung pencarian sumber lowongan publik. [Kuota standar organisasi](https://docs.keenable.ai/credits) diperbarui setiap bulan sebesar **100.000 permintaan**, senilai **US$400** pada tarif standar. Kuota dipakai bersama oleh seluruh tim. Setelah habis, layanan dapat menggunakan saldo prabayar. Periksa penggunaan aktual di [dasbor Keenable](https://app.keenable.ai/console/billing). Magangkuy tidak menetapkan batas bulanan atau tanggal akhir secara bawaan.
+Kurasi operator memakai kuota organisasi bersama [Asisten magang](#asisten-magang). Periksa [penggunaan aktual](https://app.keenable.ai/console/billing) sebelum menjalankan pencarian massal. Setelah kuota habis, layanan dapat memakai saldo prabayar.
 
 Operator menjalankan pencarian secara manual di mesin tepercaya dengan Node.js 24. Admin dapat meninjau hasil di **/publikasi → Lowongan magang → Impor kandidat Keenable**. Hanya judul dan tautan HTTPS yang dapat disalin ke kolom kosong. Periksa domain, izin mitra, isi dan tenggat sebelum menerbitkan. Impor tidak membuat publikasi, bookmark atau lamaran. Katalog dan pengisian manual tetap berfungsi tanpa Keenable.
 

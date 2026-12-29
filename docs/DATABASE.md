@@ -247,3 +247,7 @@ Migrasi [0002_signin.sql](../packages/db/personal-d1/0002_signin.sql) sudah dite
 ### Pemulihan akun pribadi
 
 [Migrasi 0003](../packages/db/personal-d1/0003_email.sql) menambahkan verified_email dan email_links. Akun lama tetap dapat masuk, dengan status awal belum terverifikasi. Tautan hanya tersimpan sebagai digest dengan tujuan dan batas waktu. Perubahan sandi memicu penghapusan sesi, penautan yang belum selesai dan tautan email dalam transaksi yang sama. Verifikasi menghapus tautan terkait. Tidak ada akses langsung browser ke D1. Untuk rollback gunakan Worker sebelumnya dan pertahankan tabel agar status verifikasi tidak hilang.
+
+### Identitas Clerk dan ringkasan
+
+[0004](../packages/db/personal-d1/0004_clerk.sql) memetakan pasangan issuer dan subject ke satu pemilik unik. Pertukaran menulis digest token, tautan dan sesi dalam batch atomik. Token mentah tidak disimpan. Digest berumur 600 detik dibersihkan saat pertukaran berikutnya. [0005](../packages/db/personal-d1/0005_digest.sql) menyimpan waktu reservasi pengiriman terakhir per email terverifikasi melalui ID pemilik. UPSERT bersyarat mencegah dua permintaan bersamaan. Kedua migrasi bersifat tambahan dan telah diterapkan ke D1 publik. Penautan dan reservasi mengikuti penghapusan pemilik lewat cascade. Rollback dilakukan di Worker dengan mempertahankan tabel dan pemetaan.

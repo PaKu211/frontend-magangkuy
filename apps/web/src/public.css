@@ -503,3 +503,109 @@
     transform: none;
   }
 }
+.clerkLogin {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  padding: 32px 12px;
+}
+.clerkLogin > p {
+  max-width: 42ch;
+}
+.publicSite .clerkAction {
+  display: block;
+  background: var(--mk-pressed);
+  color: white;
+  padding: 14px;
+  text-align: center;
+  font-weight: 700;
+  border-radius: 10px;
+}
+.publicSite .careerAI {
+  color: var(--mk-ink);
+  background: #f1f8fb;
+  border: 1px solid var(--line);
+  margin-block: 18px;
+  padding: 16px;
+}
+.careerAI .aiChoices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 4px 0 12px;
+}
+.careerAI .aiChoices button {
+  font-size: 0.815rem;
+  border: 1px solid var(--line);
+  background: white;
+  padding: 0 10px;
+  min-height: 40px;
+}
+.careerAI .aiChoices button[aria-pressed="true"] {
+  color: white;
+  background: var(--green);
+}
+.careerAI .primary,
+.careerAI small,
+.careerAI .aiAnswer,
+.careerAI .matchBox {
+  margin-top: 12px;
+}
+.careerAI .aiAnswer {
+  white-space: pre-wrap;
+  line-height: 1.65;
+}
+.careerAI small {
+  display: block;
+  color: var(--muted);
+}
+.careerAI .matchBox input {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--mk-control);
+  border-radius: 8px;
+  padding: 12px;
+  background: white;
+  margin-top: 6px;
+  font-size: 1rem;
+}
+.careerAI .matchBox li {
+  margin-block: 6px;
+}
+.careerAI .aiJobLink[href] {
+  display: flex;
+  border-bottom: 1px solid var(--line);
+  padding: 8px 0;
+}
+.publicSite footer a {
+  color: var(--green);
+  font-weight: 700;
+}
+.careerAI .aiHeading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  column-gap: 12px;
+}
+.careerAI .aiHeading a[href] {
+  font-size: 0.8125rem;
+  color: var(--green);
+}
+.careerAI .aiHeading strong {
+  font-size: 1.0625rem;
+}
+.careerAI .aiAnswer {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 480px) {
+  .careerAI .aiChoices {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .careerAI .aiChoices button:last-child {
+    grid-column: 1 / -1;
+  }
+}

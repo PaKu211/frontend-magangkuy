@@ -11,8 +11,6 @@ export async function deliver(
   purpose: "verify" | "reset",
   token: string,
 ) {
-  const from = env.EMAIL_FROM;
-  if (!from) throw Error("Sender unavailable");
   const verify = purpose === "verify";
   const subject = verify ? "Verifikasi email Magangkuy" : "Atur ulang kata sandi Magangkuy";
   const text = [
@@ -26,16 +24,40 @@ export async function deliver(
     "",
     "Tautan pribadi ini berlaku sekali selama 15 menit. Jangan bagikan kepada siapa pun. Jika kamu tidak memintanya, abaikan email ini.",
   ].join("\n");
+  return send(env, to, subject, text);
+}
+
+export function sendDigest(env: MailBindings, to: string, entries: number, saved: number) {
+  return send(
+    env,
+    to,
+    "Ringkasan lamaran Magangkuy",
+    [
+      "Berikut ringkasan yang kamu minta dari menu Akun.",
+      "",
+      "Lowongan tersimpan: " + saved,
+      "Catatan lamaran (termasuk arsip): " + entries,
+      "",
+      "Periksa status lamaran dan jadwal tindak lanjut di https://magangkuy.xyz/lamaran",
+      "Email ini hanya dikirim atas permintaan. Jika kamu tidak memintanya, periksa keamanan akunmu.",
+    ].join("\n"),
+  );
+}
+
+async function send(env: MailBindings, to: string, subject: string, text: string) {
+  const from = env.EMAIL_FROM;
+  if (!from) throw Error("Sender unavailable");
   const mail = { from, to, subject, text };
   if (env.RESEND_API_KEY) {
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: {
         Authorization: `Bearer ${env.RESEND_API_KEY}`,
+        "User-Agent": "Magangkuy/1.0 (https://magangkuy.xyz)",
         "Content-Type": "application/json",
       },
       body: JSON.stringify(mail),
-      redirect: "error",
+      redirect: "manual",
       signal: AbortSignal.timeout(7000),
     });
     if (!response.ok) throw Error("Delivery unavailable");

@@ -894,6 +894,13 @@ function App() {
             </div>
           )}
           <footer>
+            {publicSite && (
+              <p>
+                <a href="https://keenable.ai/" target="_blank" rel="noreferrer">
+                  Powered by Keenable
+                </a>
+              </p>
+            )}
             Magangkuy ·{" "}
             {identity() ? "Penyimpanan akun pribadi" : "Pilihan tersimpan di tab ini saja."}
             {!publicSite && (
@@ -1092,6 +1099,11 @@ async function mount() {
   }
   const root = document.getElementById("root");
   if (root) {
+    if (publicSite && location.pathname === "/masuk-clerk") {
+      const { default: ClerkAccess } = await import("./clerk-public");
+      createRoot(root).render(<ClerkAccess />);
+      return;
+    }
     const application = publicSite ? (
       <App />
     ) : import.meta.env.MODE === "account" &&

@@ -43,7 +43,7 @@ async function submit(p, fields) {
 }
 try {
   const a = await page(320);
-  await a.locator(".toggleMode").click();
+  await a.getByRole("button", { name: "Belum punya akun? Daftar" }).click();
   await submit(a, { username, email, password });
   const owner = await state(a);
   expect(owner.username).toBe(username);
@@ -62,9 +62,15 @@ try {
   expect((await state(b)).id).toBeNull();
   await submit(b, { login: email.toUpperCase(), password });
   expect((await state(b)).id).toBe(owner.id);
+  const saved = [crypto.randomUUID()];
+  expect(
+    await post(b, "save", { id: owner.id, revision: owner.revision, ...owner.data, saved }),
+  ).toBe(200);
+  expect((await state(a)).data.saved).toEqual(saved);
   const c = await page(768);
   await submit(c, { login: username, password });
   expect((await state(c)).id).toBe(owner.id);
+  expect((await state(c)).data.saved).toEqual(saved);
   expect(await post(a, "delete", { id: owner.id })).toBe(200);
   expect((await state(b)).id).toBeNull();
   console.log("PASS");

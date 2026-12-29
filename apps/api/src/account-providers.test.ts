@@ -51,6 +51,7 @@ it("selects Resend only when configured and avoids duplicate sends on failure", 
     "https://api.resend.com/emails",
     expect.objectContaining({
       body: expect.stringContaining("#reset=other"),
+      redirect: "manual",
       headers: expect.objectContaining({ Authorization: "Bearer test-only" }),
     }),
   );

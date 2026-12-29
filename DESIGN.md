@@ -114,3 +114,7 @@ Katalog publik memakai foto mahasiswa, biru tua dan aksen toska. Pada ponsel, ju
 ### Bantuan masuk
 
 Formulir Lupa kata sandi meminta email saja dan menampilkan konfirmasi yang sama untuk setiap alamat valid. Formulir reset meminta sandi baru dua kali. Menu Akun menunjukkan status verifikasi dan tindakan untuk meminta tautan. Pertahankan fokus keyboard dan gunakan pesan status yang dapat dibaca pembaca layar.
+
+## Asisten magang di detail posisi
+
+Satu panel menempatkan nama sponsor di dekat judul. Tombol tugas menggunakan aria-pressed dan dapat dipilih dengan keyboard. Memilih tugas tidak memanggil penyedia sampai tombol tindakan ditekan. Pada ponsel, dua kolom memisahkan pilihan dari hasil. Teks panjang membungkus. Tautan perekrut tetap tersedia saat layanan gagal. Lihat [ponsel](docs/screens/keenable-320.png) dan [desktop](docs/screens/keenable-1440.png).
