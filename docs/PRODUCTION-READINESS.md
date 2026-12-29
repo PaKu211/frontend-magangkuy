@@ -2,9 +2,9 @@
 
 ## Katalog publik · 29 Desember 2026
 
-[Magangkuy](https://magangkuy.xyz/jelajah) dilayani Worker `magangkuy-public` versi `ab6829ef-64bf-42c0-a560-24b57042efb6`. Route `magangkuy.xyz/*` berjalan di atas record A terproksi yang semula mengembalikan 521. Domain lama tetap tersedia agar passkey lama dapat menambahkan kata sandi. Kedua domain menggunakan D1 yang sama dan cookie terpisah. Google menunggu Client ID. Belum ada verifikasi kepemilikan email atau pemulihan sandi lewat email.
+[Magangkuy](https://magangkuy.xyz/jelajah) dilayani Worker `magangkuy-public` versi `694f2b86-dbc8-49d7-8968-2ca1f0cc7e5a`. Route `magangkuy.xyz/*` berjalan di atas record A terproksi yang semula mengembalikan 521. Domain lama tetap tersedia agar passkey lama dapat menambahkan kata sandi. Kedua domain menggunakan D1 yang sama dan cookie terpisah. Google menunggu Client ID. Verifikasi dan reset sandi dirilis dengan Cloudflare Email Sending dalam mode verified_only. Uji email publik perlu pengirim umum. Resend belum diberi kunci.
 
-Jika rilis bermasalah, pulihkan versi `bfe5c812-1824-4263-b8c8-c911896f965f` dan pertahankan D1. Versi tersebut mendukung login sandi dan passkey dengan tampilan katalog sebelumnya. Periksa health, katalog, data lama dan kedua hostname. Menghapus route akan mengembalikan trafik ke origin sebelumnya yang saat diperiksa tidak sehat.
+Jika rilis bermasalah, pulihkan versi `ab6829ef-64bf-42c0-a560-24b57042efb6` dan pertahankan D1. Versi tersebut mendukung login sandi dan passkey tanpa formulir verifikasi dan reset. Periksa health, katalog, data lama dan kedua hostname. Menghapus route akan mengembalikan trafik ke origin sebelumnya yang saat diperiksa tidak sehat.
 
 ## Setelah M18.3 dan M18.4 · Persiapan rilis akun
 

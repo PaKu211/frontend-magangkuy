@@ -110,3 +110,7 @@ Figma disarankan memiliki halaman Foundations, Components, Student, Partner, Cam
 ## Katalog dan akun pribadi
 
 Katalog publik memakai foto mahasiswa, biru tua dan aksen toska. Pada ponsel, judul dan pencarian tetap berada di atas foto dengan latar gelap. Kartu menempatkan nama perusahaan sejajar tombol simpan, judul di baris terpisah, dan aksi perbandingan di bawah. Filter sistem kerja dapat diatur ulang tanpa menghapus pencarian. Masuk dengan email atau nama pengguna dan kata sandi. Passkey tersedia di Cara masuk lainnya. [Desktop](docs/screens/public-catalog-1440.png) · [Ponsel](docs/screens/public-catalog-320.png)
+
+### Bantuan masuk
+
+Formulir Lupa kata sandi meminta email saja dan menampilkan konfirmasi yang sama untuk setiap alamat valid. Formulir reset meminta sandi baru dua kali. Menu Akun menunjukkan status verifikasi dan tindakan untuk meminta tautan. Pertahankan fokus keyboard dan gunakan pesan status yang dapat dibaca pembaca layar.

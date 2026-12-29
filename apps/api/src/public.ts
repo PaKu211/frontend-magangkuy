@@ -197,10 +197,10 @@ async function summary(request: Request, env: Bindings, id: string) {
 }
 
 export default {
-  async fetch(request: Request, env: Bindings) {
+  async fetch(request: Request, env: Bindings, ctx?: { waitUntil(task: Promise<unknown>): void }) {
     const url = new URL(request.url);
     if (url.pathname.startsWith("/api/v1/account/"))
-      return accounts(request, env).catch(() =>
+      return accounts(request, env, ctx).catch(() =>
         Response.json({ error: 503 }, { status: 503, headers: { "Cache-Control": "no-store" } }),
       );
     const match = /^\/api\/v1\/listings\/([a-f0-9-]{36})\/summary$/.exec(url.pathname);

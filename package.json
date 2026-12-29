@@ -10,7 +10,7 @@
     "test:relay": "node --test tests/peers.test.mjs && vitest run tests/relay-staging.test.ts && playwright test relay.e2e.ts peers.e2e.ts",
     "lint": "biome check .",
     "typecheck": "tsc --noEmit",
-    "test": "node --test tests/keenable.test.mjs && vitest run tests/public.test.ts tests/scanner.test.ts tests/personal-client.test.ts tests/readiness.test.ts tests/bridge.test.ts tests/personal.test.ts tests/quality.test.ts tests/core.test.ts tests/partner.test.ts tests/campus.test.ts tests/import-benchmark.test.ts tests/publishing.test.ts apps/api/src/session.test.ts packages/db/publishing.test.ts packages/db/catalog.test.ts packages/db/domain.test.ts packages/db/isolation.test.ts packages/db/restore.test.ts",
+    "test": "node --test tests/keenable.test.mjs && vitest run apps/api/src/account-providers.test.ts tests/public.test.ts tests/scanner.test.ts tests/personal-client.test.ts tests/readiness.test.ts tests/bridge.test.ts tests/personal.test.ts tests/quality.test.ts tests/core.test.ts tests/partner.test.ts tests/campus.test.ts tests/import-benchmark.test.ts tests/publishing.test.ts apps/api/src/session.test.ts packages/db/publishing.test.ts packages/db/catalog.test.ts packages/db/domain.test.ts packages/db/isolation.test.ts packages/db/restore.test.ts",
     "benchmark:import": "vitest run tests/import-benchmark.test.ts --silent=false --reporter=verbose",
     "dev:clerk": "bash packages/db/test-postgres.sh --clerk-local",
     "test:postgres": "bash packages/db/test-postgres.sh",

@@ -200,6 +200,7 @@ const fixture = {
     await Promise.all([a.waitForEvent("load"), click(a, "Simpan cara masuk")]);
     await button(a, "Akun").waitFor();
     expect((await state(a)).username).toBe(username);
+    await a.keyboard.press("Escape");
     const d = await test(390);
     await click(d, "Masuk");
     await d.locator("[name=login]").fill(username);

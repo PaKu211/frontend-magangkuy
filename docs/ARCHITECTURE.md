@@ -141,3 +141,7 @@ Katalog memerlukan sinkronisasi tanpa memberikan hak institusi. Kami memilih Web
 ## ADR-14 · Akses akun lintas domain · 29 Desember 2026
 
 Passkey terikat hostname. Agar pengguna bisa masuk di perangkat lain dengan nama pengguna atau email, Worker mendukung kredensial tambahan yang merujuk ke owners yang sama. Sandi disimpan sebagai hasil PBKDF2-SHA256 dengan salt acak per akun dan 100.000 iterasi sesuai batas WebCrypto Workers. Evaluasi ulang biaya dan kekuatan derivasi bila berpindah runtime. Email belum membuktikan identitas. Google hanya dipercaya melalui ID token terverifikasi, sub menjadi identitas terpisah. Jangan menautkan otomatis berdasarkan email. Rollback mengikuti status produksi.
+
+## ADR-15 · Email transaksional untuk akun pribadi
+
+Worker menggunakan binding Cloudflare atau Resend bila secret Resend dikonfigurasi. Pilihan ini menjaga kunci di server dan menghindari biaya pengiriman ganda. Cloudflare membatasi tujuan pada paket saat ini. Tautan memakai fragmen URL agar token tidak masuk permintaan halaman. Hanya tindakan eksplisit via POST yang mengubah akun. Verifikasi memerlukan sandi saat ini. Pemulihan hanya untuk alamat terverifikasi dan tidak mengungkap keberadaan akun melalui respons. Rollback layanan mengikuti panduan produksi.

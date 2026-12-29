@@ -12,7 +12,10 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import {
   ApiError,
   call,
+  clearEmailLink,
   dirty,
+  emailLink,
+  emailVerified,
   exportCopy,
   googleFailed,
   identity,
@@ -36,7 +39,138 @@ const messages = {
   conflict:
     "Data di perangkat lain lebih baru. Unduh salinan perubahan lokal sebelum memuat ulang.",
 };
+type MailAction = "verify" | "reset" | "forgot" | "request";
+function EmailForm({ action, back }: { action: MailAction; back: () => void }) {
+  const [pending, setPending] = useState(false);
+  const [done, setDone] = useState(false);
+  const [message, setMessage] = useState("");
+  const title = {
+    verify: "Konfirmasi email",
+    reset: "Buat kata sandi baru",
+    forgot: "Lupa kata sandi?",
+    request: "Verifikasi email",
+  }[action];
+  const description = {
+    verify:
+      "Masukkan kata sandi akun yang meminta verifikasi. Abaikan tautan jika kamu tidak memintanya.",
+    reset: "Gunakan 12–128 karakter. Setelah berhasil, semua perangkat harus masuk kembali.",
+    forgot: "Masukkan alamat email yang sudah kamu verifikasi di menu Akun.",
+    request: "Verifikasi alamat yang kamu daftarkan agar kamu bisa mengatur ulang kata sandi.",
+  }[action];
+  const success = {
+    verify: "Email berhasil diverifikasi. Kamu sekarang bisa memulihkan kata sandi.",
+    reset: "Kata sandi berhasil diubah. Silakan masuk kembali.",
+    forgot:
+      "Jika alamat sudah terverifikasi, periksa kotak masuk dan spam. Tautan berlaku 15 menit.",
+    request:
+      "Periksa email pendaftaran dan folder spam. Tautan berlaku 15 menit. Tunggu 90 detik sebelum meminta tautan baru.",
+  }[action];
+  const confirm = action === "verify" || action === "reset";
+  return (
+    <form
+      className="passwordForm"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        if (pending || dirty()) return;
+        const data = new FormData(e.currentTarget);
+        if (action === "reset" && data.get("password") !== data.get("confirm")) {
+          setMessage("Kedua kata sandi belum sama.");
+          return;
+        }
+        setPending(true);
+        setMessage("");
+        try {
+          await call("email", {
+            action,
+            id: identity(),
+            token: confirm ? emailLink()?.token : undefined,
+            email: data.get("email"),
+            password: data.get("password"),
+          });
+          if (confirm) clearEmailLink();
+          setDone(true);
+        } catch (err) {
+          const status = err instanceof ApiError ? err.status : 0;
+          setMessage(
+            status === 429
+              ? "Terlalu banyak permintaan. Coba lagi sebentar."
+              : status === 403
+                ? "Tautan kedaluwarsa, sudah digunakan, atau kata sandi salah."
+                : status === 422
+                  ? "Periksa format email atau panjang kata sandi."
+                  : "Pengiriman gagal. Selama uji terbatas, hanya alamat yang disetujui penyedia email yang dapat menerima tautan.",
+          );
+        } finally {
+          setPending(false);
+        }
+      }}
+    >
+      <h3>{title}</h3>
+      {done ? (
+        <p role="status">{success}</p>
+      ) : (
+        <>
+          <p>{description}</p>
+          {action === "forgot" && (
+            <label>
+              Email
+              <input name="email" type="email" maxLength={254} autoComplete="email" required />
+            </label>
+          )}
+          {confirm && (
+            <label>
+              {action === "reset" ? "Kata sandi baru" : "Kata sandi saat ini"}
+              <input
+                name="password"
+                type="password"
+                minLength={12}
+                maxLength={128}
+                autoComplete={action === "reset" ? "new-password" : "current-password"}
+                required
+              />
+            </label>
+          )}
+          {action === "reset" && (
+            <label>
+              Ulangi kata sandi baru
+              <input
+                name="confirm"
+                type="password"
+                minLength={12}
+                maxLength={128}
+                autoComplete="new-password"
+                required
+              />
+            </label>
+          )}
+          {message && <p role="alert">{message}</p>}
+          <button type="submit" disabled={pending || dirty()} className="primary">
+            {pending
+              ? "Memproses…"
+              : confirm
+                ? action === "reset"
+                  ? "Ubah kata sandi"
+                  : "Konfirmasi email"
+                : "Kirim tautan"}
+          </button>
+        </>
+      )}
+      <button
+        type="button"
+        disabled={pending}
+        onClick={() => {
+          if (done && confirm) location.reload();
+          else back();
+        }}
+      >
+        {done && confirm ? "Selesai" : "Kembali"}
+      </button>
+    </form>
+  );
+}
+
 function PasswordForm({ attach = false, disabled }: { attach?: boolean; disabled: boolean }) {
+  const [forgot, setForgot] = useState(false);
   const [signup, setSignup] = useState(attach);
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState("");
@@ -48,6 +182,7 @@ function PasswordForm({ attach = false, disabled }: { attach?: boolean; disabled
         .then((r) => setGoogle(r.google))
         .catch(() => {});
   }, [attach]);
+  if (forgot) return <EmailForm action="forgot" back={() => setForgot(false)} />;
   return (
     <form
       className="passwordForm"
@@ -63,6 +198,8 @@ function PasswordForm({ attach = false, disabled }: { attach?: boolean; disabled
             action: attach ? "attach" : signup ? "signup" : "login",
             id: identity(),
           });
+          if (signup)
+            history.replaceState(null, "", location.pathname + location.search + "#verify-email");
           switchSession();
         } catch (err) {
           setPending(false);
@@ -168,14 +305,24 @@ function PasswordForm({ attach = false, disabled }: { attach?: boolean; disabled
       </label>
       {signup && (
         <small>
-          Gunakan 12–128 karakter. Simpan kata sandimu di pengelola sandi. Pemulihan via email belum
-          tersedia.
+          Gunakan 12–128 karakter. Verifikasi email di menu Akun untuk mengaktifkan pemulihan kata
+          sandi.
         </small>
       )}
       {message && <p role="alert">{message}</p>}
       <button className="primary" disabled={disabled || pending} type="submit">
         {pending ? "Sebentar…" : attach ? "Simpan cara masuk" : signup ? "Daftar" : "Masuk"}
       </button>
+      {!signup && (
+        <button
+          className="toggleMode"
+          type="button"
+          disabled={pending || disabled}
+          onClick={() => setForgot(true)}
+        >
+          Lupa kata sandi?
+        </button>
+      )}
       {!attach && (
         <button
           type="button"
@@ -196,7 +343,16 @@ function PasswordForm({ attach = false, disabled }: { attach?: boolean; disabled
 
 export function Access() {
   const state = useSyncExternalStore(listen, syncState);
-  const [open, setOpen] = useState(googleFailed());
+  const [mail, setMail] = useState<MailAction | undefined>(
+    () =>
+      emailLink()?.action ??
+      (username() && !emailVerified() && location.hash === "#verify-email" ? "request" : undefined),
+  );
+  useEffect(() => {
+    if (location.hash === "#verify-email")
+      history.replaceState(null, "", location.pathname + location.search);
+  }, []);
+  const [open, setOpen] = useState(googleFailed() || !!mail);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(
     googleFailed() ? "Login Google gagal atau dibatalkan. Silakan coba lagi." : "",
@@ -292,6 +448,8 @@ export function Access() {
           close={() => {
             if (!busy) {
               setOpen(false);
+              setMail(undefined);
+              clearEmailLink();
               setError("");
               setCode("");
               showLink(false);
@@ -301,7 +459,15 @@ export function Access() {
           }}
         >
           <div className="panelbody accessPanel">
-            {id ? (
+            {mail ? (
+              <EmailForm
+                action={mail}
+                back={() => {
+                  setMail(undefined);
+                  clearEmailLink();
+                }}
+              />
+            ) : id ? (
               <>
                 <CloudCheck aria-hidden="true" />
                 <h3>{username() ?? "Magangkuy " + id.slice(0, 8)}</h3>
@@ -310,6 +476,18 @@ export function Access() {
                   Simpanan, lamaran, catatan dan jadwal pengingat dapat dibuka di perangkat lain.
                   Gunakan cara masuk yang sama pada perangkat baru.
                 </p>
+                {username() &&
+                  (emailVerified() ? (
+                    <p>Email terverifikasi</p>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={busy || dirty()}
+                      onClick={() => setMail("request")}
+                    >
+                      Verifikasi email
+                    </button>
+                  ))}
                 {!username() && (
                   <details>
                     <summary>Tambahkan email dan kata sandi</summary>

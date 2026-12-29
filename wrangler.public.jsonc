@@ -11,7 +11,9 @@
       "custom_domain": true
     }
   ],
+  "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["akun@auth.magangkuy.xyz"] }],
   "vars": {
+    "EMAIL_FROM": "akun@auth.magangkuy.xyz",
     "KEENABLE_MODE": "public"
   },
   "ratelimits": [

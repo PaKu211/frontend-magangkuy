@@ -2,7 +2,7 @@
 
 **Rilis publik aktif** di [magangkuy.xyz](https://magangkuy.xyz/jelajah). Versi, pemulihan dan domain lama ada di [status produksi](docs/PRODUCTION-READINESS.md). Katalog memakai foto mahasiswa dan kartu lowongan biru tanpa tengara kota. Login utama memakai nama pengguna atau email dan sandi. Passkey masih didukung. Baca [konfigurasi Google](README.md#konfigurasi-google) sebelum mengaktifkan provider. Data akademik tetap terpisah. Keenable mode publik.
 
-Uji F01-P mencakup alur sandi dan passkey, isolasi dan login antarhost. Gunakan akun sintetis. Verifikasi email, pemulihan sandi dan login Google nyata belum tersedia.
+Uji F01-P mencakup alur sandi dan passkey, isolasi dan login antarhost. Gunakan akun sintetis. Verifikasi dan reset sandi tersedia dengan pengiriman terbatas pada tujuan Cloudflare yang disetujui. Dua email contoh berstatus delivered. Pengujian produksi menggunakan tautan sintetis dengan akun uji yang telah dihapus. Resend dan Google belum memiliki konfigurasi provider di Worker.
 
 Basis `work` dan `origin/main` lokal di `0c51665` (merge PR #24). [Roadmap](docs/ROADMAP.md) dan [kesiapan produksi](docs/PRODUCTION-READINESS.md) memisahkan pekerjaan lokal dari verifikasi layanan.
 

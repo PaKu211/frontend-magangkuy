@@ -292,3 +292,9 @@ Chromium dengan autentikator virtual pada 320, 768 dan 1440 px menguji navigasi 
 Pada server lokal yang sama jalankan `node tests/public-password.mjs` untuk pendaftaran, penolakan kredensial duplikat, sandi salah, penautan tanpa sesi, masuk email maupun nama pengguna, dan pencabutan sesi saat akun dihapus. Dengan Client ID sintetis, periksa URL Google, penolakan token tidak valid dan replay. Uji login Google dengan akun sungguhan memerlukan konfigurasi klien.
 
 Untuk menguji pengalihan dan penolakan token tanpa akun Google, jalankan `pnpm exec wrangler dev --local --infer-origin-from-routes=false -c wrangler.public.jsonc --port 8794 --var GOOGLE_CLIENT_ID:fixture.apps.googleusercontent.com`, lalu `node tests/public-google.mjs`. Uji lokal passkey juga menambahkan sandi pada akun lama dan memeriksa catatan setelah masuk di perangkat baru.
+
+### Verifikasi dan pemulihan F01-P
+
+Gunakan build publik dan migrasi D1 lokal, lalu jalankan `pnpm exec wrangler dev tests/mail-worker.ts --local --infer-origin-from-routes=false -c wrangler.public.jsonc --port 8796` dan `node tests/public-email.mjs`. Worker pengujian hanya menangkap pesan lokal untuk example.invalid. Jangan merilisnya. Periksa bahwa tautan dari pesan dipakai sekali, fragmen dihapus, tujuan salah dan sandi lama ditolak, serta sesi lama berakhir. Tes provider menggunakan kunci lokal dan respons Resend simulasi.
+
+Di produksi, dua pesan contoh tanpa tautan aktif tercatat delivered. Alur antarmuka diuji terpisah menggunakan digest tautan sintetis milik akun uji baru dengan alamat example.invalid. Pendaftaran, verifikasi, pemulihan, penolakan replay dan pencabutan sesi lulus. Penghapusan akun dikonfirmasi melalui D1. Pengiriman tautan nyata sampai diklik dari kotak masuk pengguna umum, OAuth interaktif dan Resend nyata masih perlu diuji setelah provider tersedia.

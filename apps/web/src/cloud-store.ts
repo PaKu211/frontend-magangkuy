@@ -7,6 +7,7 @@ type Key = keyof typeof names;
 type Snapshot = {
   id: string;
   username?: string;
+  emailVerified?: boolean;
   revision: number;
   data: Record<(typeof names)[Key], unknown[]>;
 };
@@ -36,6 +37,12 @@ export function listen(fn: () => void) {
     listeners.delete(fn);
   };
 }
+let mailLink: { action: "verify" | "reset"; token: string } | undefined;
+export const emailLink = () => mailLink;
+export const clearEmailLink = () => {
+  mailLink = undefined;
+};
+export const emailVerified = () => account?.emailVerified;
 let failedGoogle = false;
 export const googleFailed = () => failedGoogle;
 export const username = () => account?.username;
@@ -124,7 +131,11 @@ export function retrySync() {
 }
 export async function initialize() {
   const result = new URLSearchParams(location.hash.slice(1));
-  if (location.pathname === "/jelajah" && (result.has("id_token") || result.has("error"))) {
+  if (location.pathname === "/jelajah" && (result.has("verify") || result.has("reset"))) {
+    history.replaceState(null, "", location.pathname);
+    const action = result.has("verify") ? "verify" : "reset";
+    mailLink = { action, token: result.get(action) ?? "" };
+  } else if (location.pathname === "/jelajah" && (result.has("id_token") || result.has("error"))) {
     history.replaceState(null, "", location.pathname);
     try {
       if (!result.has("id_token")) throw Error();

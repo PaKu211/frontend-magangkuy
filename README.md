@@ -10,10 +10,22 @@ Cari magang di Indonesia berdasarkan posisi, perusahaan atau kota. Bandingkan hi
 
 ## Akun pribadi
 
-1. Pilih **Masuk → Belum punya akun? Daftar**. Masukkan nama pengguna, email dan kata sandi 12–128 karakter. Simpan kata sandi di pengelola sandi. Email merupakan pengenal masuk dan belum diverifikasi. Pemulihan melalui email belum tersedia.
+1. Pilih **Masuk → Belum punya akun? Daftar**. Masukkan nama pengguna, email dan kata sandi 12–128 karakter. Simpan kata sandi di pengelola sandi. Pilih **Kirim tautan** setelah pendaftaran atau **Akun → Verifikasi email**. Konfirmasikan dengan kata sandi saat ini. Kamu tetap bisa masuk tanpa verifikasi, tetapi hanya email terverifikasi yang dapat memulihkan kata sandi.
 2. Pada perangkat lain gunakan nama pengguna atau email beserta kata sandi yang sama. Simpanan, lamaran, sampul, catatan dan pengingat tersimpan di D1. Pilihan tamu terpisah. Hindari mencatat informasi sensitif. Pengingat diperiksa saat aplikasi dibuka.
 3. Jika sebelumnya memakai passkey di [alamat lama](https://magangkuy.luthfiagr.xyz/jelajah), pilih **Masuk → Cara masuk lainnya → Masuk dengan passkey** di alamat tersebut. Dalam lima menit buka **Akun → Tambahkan email dan kata sandi**. Gunakan kredensial itu untuk masuk di domain baru. Membuat akun baru menghasilkan ruang kosong. Alternatifnya, gunakan Hubungkan perangkat dengan kode sekali pakai yang berlaku lima menit. Jangan membagikan kode.
 4. Periksa status di menu Akun. Saat terjadi konflik, unduh salinan sebelum memuat ulang. Ekspor mencakup simpanan, lamaran dan pengingat. Impor pada menu Lamaran hanya memulihkan lamaran. Sesi berlaku tujuh hari. Keluar mencabut sesi saat ini. Hapus akun memerlukan login baru dalam lima menit dan mencabut seluruh akses.
+
+### Pemulihan kata sandi
+
+Di **Masuk → Lupa kata sandi?**, masukkan email terverifikasi. Buka email di perangkat pribadi dan pilih sandi baru sepanjang 12–128 karakter. Semua sesi lama berakhir. Masuk kembali memakai sandi baru. Abaikan email yang tidak kamu minta. Tautan berlaku sekali selama 15 menit. Tunggu 90 detik sebelum meminta ulang.
+
+**Pengiriman masih terbatas.** Cloudflare hanya mengizinkan tujuan yang disetujui pada akun pengirim. Verifikasi tujuan Cloudflare berbeda dari status verifikasi akun Magangkuy. Alamat publik lain belum dapat menerima tautan sampai pengirim umum diaktifkan. [Tampilan pemulihan](docs/screens/public-reset-320.png)
+
+### Pilihan pengirim
+
+- Cloudflare Email Sending aktif untuk `auth.magangkuy.xyz`. Binding `EMAIL` hanya mengizinkan pengirim `akun@auth.magangkuy.xyz`. Cek `recipient_mode` sebelum mengumumkan akses umum.
+- Untuk Resend, tambahkan `auth.magangkuy.xyz` di [Resend Domains](https://resend.com/domains). Gunakan record DNS yang diberikan Resend, tanpa menimpa record Cloudflare. Sesudah domain terverifikasi, buat kunci khusus pengiriman untuk domain itu dan simpan melalui `pnpm exec wrangler secret put RESEND_API_KEY -c wrangler.public.jsonc`. Periksa kuota paket gratis dan uji kirim ke alamat yang diizinkan.
+- Worker mendahulukan Resend ketika secret tersedia. Kegagalan tidak memicu pengiriman ganda. Untuk kembali ke Cloudflare, hapus binding secret Resend. Jangan menaruh secret di Git atau variabel Vite.
 
 ### Konfigurasi Google
 

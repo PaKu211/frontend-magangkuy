@@ -8,6 +8,7 @@ import {
   verifyRegistrationResponse,
 } from "@simplewebauthn/server";
 import { parseBackupJson } from "../../web/src/backup";
+import { deliver, type MailBindings } from "./account-email";
 import { derive, googleSubject, normalize, same, validNames } from "./signin";
 
 interface Statement {
@@ -15,7 +16,7 @@ interface Statement {
   first<T>(): Promise<T | null>;
   run(): Promise<{ meta: { changes: number } }>;
 }
-export interface PersonalBindings {
+export interface PersonalBindings extends MailBindings {
   GOOGLE_CLIENT_ID?: string;
   PERSONAL_DB?: { prepare(sql: string): Statement; batch(queries: Statement[]): Promise<unknown> };
   ACCOUNT_LIMIT?: { limit(input: { key: string }): Promise<{ success: boolean }> };
@@ -91,7 +92,11 @@ function workspace(data: Record<string, unknown>) {
   });
 }
 
-export async function accounts(req: Request, env: PersonalBindings) {
+export async function accounts(
+  req: Request,
+  env: PersonalBindings,
+  ctx?: { waitUntil(task: Promise<unknown>): void },
+) {
   const db = env.PERSONAL_DB;
   if (!db || !env.ACCOUNT_LIMIT) return deny(503);
   const url = new URL(req.url),
@@ -121,14 +126,21 @@ export async function accounts(req: Request, env: PersonalBindings) {
   const scope = [sid, host, now];
   if (read) {
     const user = await query(
-      `SELECT id,revision,payload,(SELECT username FROM passwords WHERE owner=owners.id) AS username FROM owners WHERE id=(${bySession})`,
+      `SELECT id,revision,payload,EXISTS(SELECT 1 FROM verified_email WHERE owner=owners.id) AS verified,(SELECT username FROM passwords WHERE owner=owners.id) AS username FROM owners WHERE id=(${bySession})`,
       ...scope,
-    ).first<{ id: string; revision: number; username: string | null; payload: string }>();
+    ).first<{
+      id: string;
+      revision: number;
+      username: string | null;
+      verified: number;
+      payload: string;
+    }>();
     return reply(
       user
         ? {
             id: user.id,
             username: user.username,
+            emailVerified: !!user.verified,
             revision: user.revision,
             data: JSON.parse(user.payload),
           }
@@ -138,6 +150,7 @@ export async function accounts(req: Request, env: PersonalBindings) {
   if (
     ![
       "password",
+      "email",
       "options",
       "google",
       "start",
@@ -182,22 +195,115 @@ export async function accounts(req: Request, env: PersonalBindings) {
   } catch {
     return deny(400);
   }
-  const enter = async (owner: string, ops: Statement[] = []) => {
+  const enter = async (owner: string, ops: Statement[] = [], verifier?: string) => {
     const fresh = token();
     await db.batch([
       ...ops,
       query("DELETE FROM sessions WHERE digest=?", sid),
       query(
-        "INSERT INTO sessions VALUES(?,?,?,?,?)",
+        "INSERT INTO sessions SELECT ?,?,?,?,? WHERE ? IS NULL OR EXISTS (SELECT 1 FROM passwords WHERE owner=? AND verifier=?)",
         await digest(fresh),
         owner,
         host,
         now,
         now + ttl,
+        verifier ?? null,
+        owner,
+        verifier ?? null,
       ),
     ]);
     return reply({ ok: true }, 200, cookie(sessionCookie, fresh, ttl));
   };
+  if (route === "email") {
+    const { action, password } = input;
+    if (action === "request" || action === "forgot") {
+      const purpose = action === "request" ? "verify" : "reset";
+      const email = normalize(input.email);
+      if (purpose === "reset" && !validNames("user", email)) return deny(422);
+      async function issue() {
+        const user =
+          purpose === "verify"
+            ? await query(
+                `SELECT owner,email FROM passwords WHERE owner=(${bySession}) AND owner=? AND NOT EXISTS (SELECT 1 FROM verified_email WHERE owner=passwords.owner)`,
+                ...scope,
+                typeof input.id === "string" ? input.id : "",
+              ).first<{ owner: string; email: string }>()
+            : await query(
+                "SELECT owner,email FROM passwords JOIN verified_email USING(owner) WHERE email=?",
+                email,
+              ).first<{ owner: string; email: string }>();
+        if (!user) return false;
+        const raw = token(),
+          hash = await digest(raw);
+        const saved = await query(
+          "INSERT INTO email_links VALUES(?,?,?,?,?) ON CONFLICT(owner,purpose) DO UPDATE SET digest=excluded.digest,issued=excluded.issued,expires=excluded.expires WHERE email_links.issued<=? RETURNING owner",
+          user.owner,
+          purpose,
+          hash,
+          now,
+          now + 900,
+          now - 90,
+        ).first();
+        if (!saved) return true;
+        try {
+          await deliver(env, user.email, purpose, raw);
+          return true;
+        } catch {
+          await query("DELETE FROM email_links WHERE digest=?", hash).run();
+          return false;
+        }
+      }
+      if (purpose === "verify") {
+        if (!get(sessionCookie)) return deny(401);
+        return (await issue()) ? reply({ ok: true }) : deny(503);
+      }
+      // Same response and scheduling for absent, unverified and eligible addresses.
+      const task = issue().catch(() => false);
+      if (ctx) ctx.waitUntil(task);
+      else await task;
+      return reply({ ok: true }, 202);
+    }
+    if (action !== "verify" && action !== "reset") return deny(400);
+    if (
+      typeof input.token !== "string" ||
+      !/^[a-f0-9]{48}$/.test(input.token) ||
+      typeof password !== "string" ||
+      password.length < 12 ||
+      password.length > 128
+    )
+      return deny(422);
+    const hash = await digest(input.token);
+    const valid = "SELECT owner FROM email_links WHERE digest=? AND purpose=? AND expires>?";
+    const row = await query(
+      `SELECT owner,salt,verifier FROM passwords WHERE owner=(${valid})`,
+      hash,
+      action,
+      now,
+    ).first<{ owner: string; salt: string; verifier: string }>();
+    if (!row) return deny(403);
+    if (action === "verify") {
+      if (!same(await derive(password, row.salt), row.verifier)) return deny(403);
+      const verified = await query(
+        `INSERT INTO verified_email SELECT owner,? FROM passwords WHERE owner=(${valid}) AND verifier=? RETURNING owner`,
+        now,
+        hash,
+        action,
+        now,
+        row.verifier,
+      ).first();
+      return verified ? reply({ ok: true }) : deny(403);
+    }
+    const salt = token();
+    const updated = await query(
+      `UPDATE passwords SET salt=?,verifier=? WHERE owner=(${valid}) AND owner IN (SELECT owner FROM verified_email) RETURNING owner`,
+      salt,
+      await derive(password, salt),
+      hash,
+      action,
+      now,
+    ).first();
+    return updated ? reply({ ok: true }) : deny(403);
+  }
   if (route === "options") return reply({ google: !!env.GOOGLE_CLIENT_ID });
   if (route === "google") {
     const client = env.GOOGLE_CLIENT_ID;
@@ -266,7 +372,7 @@ export async function accounts(req: Request, env: PersonalBindings) {
       ).first<{ owner: string; salt: string; verifier: string }>();
       const hash = await derive(password, user?.salt ?? token());
       if (!user || !same(hash, user.verifier)) return deny(403);
-      return enter(user.owner);
+      return enter(user.owner, [], user.verifier);
     }
     if (action !== "signup" && action !== "attach") return deny(400);
     const email = normalize(input.email),
