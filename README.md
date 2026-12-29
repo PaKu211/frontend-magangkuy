@@ -44,13 +44,15 @@ Buka detail lowongan, pilih tugas di **Asisten magang**, lalu tekan tombol tinda
 
 [Contoh di ponsel](docs/screens/keenable-320.png) · [Contoh di tablet](docs/screens/keenable-768.png) · [Contoh di desktop](docs/screens/keenable-1440.png)
 
-**Privasi dan akurasi.** Worker memilih sumber berdasarkan ID lowongan dan memakai instruksi tetap. CV, email, catatan pribadi, kata kunci pencarian pengguna, serta keterampilan yang kamu ketik tidak diteruskan ke Keenable. Hasil AI bisa keliru. Pencocokan kata tidak memprediksi peluang diterima. Pendaftaran dilakukan di situs perekrut.
+**Privasi dan akurasi.** Worker memilih sumber berdasarkan ID lowongan dan memakai instruksi tetap. CV, email, catatan pribadi, kata kunci pencarian pengguna, serta keterampilan yang kamu ketik tidak diteruskan ke penyedia AI. Hasil AI bisa keliru. Pencocokan kata tidak memprediksi peluang diterima. Pendaftaran dilakukan di situs perekrut.
 
 ### Ringkasan AI dan biaya
 
-[Antarmuka](apps/web/src/public-summary.tsx) memanggil [Worker](apps/api/src/public.ts) hanya ketika diminta. Hasil dapat digunakan kembali selama enam jam per tugas dan posisi. Saat cache kosong, berlaku pembatasan 10 permintaan per menit per IP dan 10 secara gabungan per lokasi edge. Katalog dan pencatatan manual tetap dapat digunakan saat AI gagal.
+**[Ganti penyedia AI](docs/AI-PROVIDERS.md)** lewat konfigurasi Worker. Tabel di atas menjelaskan mode bawaan Keenable. Enam fitur teks juga mendukung Chat Completions langsung atau lewat LiteLLM. Pencarian posisi serupa tetap memakai Keenable. Gunakan `AI_PROVIDER=off` untuk menonaktifkan seluruh asisten.
 
-Produksi memakai `KEENABLE_MODE=auto` dengan secret `KEENABLE_API_KEY`. Tanpa kunci, mode ini memilih endpoint publik. Mode `keyed` mensyaratkan kunci, `public` hanya memakai akses publik dan `off` mematikan permintaan AI. Kegagalan permintaan berkunci tidak memicu pengiriman ulang otomatis. Batas laju tidak menjamin batas tagihan bulanan. [Pengaturan biaya dan rotasi](docs/PUBLIC-OPERATIONS.md) · [Kurasi terpisah untuk operator](#kurasi-lowongan-dengan-keenable).
+[Antarmuka](apps/web/src/public-summary.tsx) memanggil [Worker](apps/api/src/public.ts) hanya ketika diminta. Hasil dapat digunakan kembali selama enam jam per tugas dan posisi. Pada mode Keenable saat cache kosong, berlaku pembatasan 10 permintaan per menit per IP dan 10 secara gabungan per lokasi edge. Katalog dan pencatatan manual tetap dapat digunakan saat AI gagal.
+
+Produksi memakai `KEENABLE_MODE=auto` dengan secret `KEENABLE_API_KEY`. Tanpa kunci, mode ini memilih endpoint publik. Mode `keyed` mensyaratkan kunci, `public` hanya memakai akses publik dan `off` mematikan permintaan Keenable. Kegagalan permintaan berkunci tidak memicu pengiriman ulang otomatis. Batas laju tidak menjamin batas tagihan bulanan. [Pengaturan biaya dan rotasi](docs/PUBLIC-OPERATIONS.md) · [Kurasi terpisah untuk operator](#kurasi-lowongan-dengan-keenable).
 
 ## Akun pribadi
 

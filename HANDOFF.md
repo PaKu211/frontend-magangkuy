@@ -1,4 +1,12 @@
-# Serah terima Magangkuy · M18.3, M18.4 dan kurasi Keenable
+# Serah terima Magangkuy · Asisten magang
+
+## N07 · Pilihan penyedia AI
+
+[Petunjuk konfigurasi dan rollback](docs/AI-PROVIDERS.md) mencakup enam tugas teks lewat Keenable atau Chat Completions. Pencarian tetap memakai Keenable. Jalankan `pnpm check:ai` untuk konfigurasi lokal dan `pnpm test:ai` untuk [uji integrasi](docs/QA.md#n07--adapter-ai). Worker membutuhkan redirect manual pada tanggal kompatibilitas ini. Jangan mengikuti pengalihan endpoint.
+
+20 pemeriksaan AI lulus dengan layanan simulasi, termasuk Miniflare dan D1. Chromium menguji panel di tiga lebar. Pembacaan sumber publik Grab, Bosch dan Carousell berhasil tanpa meneruskannya ke penyedia model. Belum ada uji harga, latensi atau kualitas model nyata. Bawaan tetap Keenable. Tidak ada perubahan layanan produksi, secret atau migrasi jarak jauh. Terapkan 0007 di lingkungan target sebelum mengaktifkan mode chat. Pertahankan tabel penghitung saat rollback.
+
+Lint tanpa error, typecheck, build, check:public, pemeriksaan dokumen dan keamanan lulus. Pengujian paralel sempat mengalami timeout. Saat dijalankan terpisah, pnpm test lulus 17 tes Node dan 114 Vitest dengan satu dilewati. Chromium lulus 253 kasus awal dan empat kasus yang diulang satu per satu, 40 dilewati.
 
 ## F10 · Notifikasi dan kalender
 

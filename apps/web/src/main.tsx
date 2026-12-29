@@ -535,7 +535,7 @@ function App() {
                     ? "Buka pilihanmu di perangkat lain dengan akun yang sama."
                     : "Pilihanmu tersimpan selama tab ini terbuka. Tandai atau siapkan lamaran kapan saja."
                   : publicSite
-                    ? "Bandingkan posisi, baca ringkasan Keenable AI, dan pantau lamaranmu."
+                    ? "Bandingkan posisi, baca ringkasan AI, dan pantau lamaranmu."
                     : "Bandingkan uang saku, sistem kerja, dan tenggat pendaftaran dalam satu katalog terstruktur."}
               </p>
               <div className="search">

@@ -259,3 +259,9 @@ Binding PILOT_DB memakai database magangkuy-clerk-pilot tersendiri dengan migras
 ## Migrasi 0006 · Penerusan
 
 [0006_routing.sql](../packages/db/personal-d1/0006_routing.sql) mengisi alias untuk pemilik lama dan membuatnya lewat trigger bagi pemilik baru. Kunci lokal unik acak 64 bit. Alamat Gmail dan status konfirmasi dipisahkan dari aktivasi. Tantangan berisi digest kode, Gmail, waktu dan jumlah percobaan. Tantangan kedaluwarsa tidak berlaku dan diganti saat meminta ulang. Penghapusan pemilik membersihkan kedua tabel secara cascade. Aturan Cloudflare yatim perlu dibersihkan oleh admin. Jangan menghapus tabel saat rollback Worker.
+
+## Migrasi 0007 · Kuota AI
+
+[0007_ai_daily.sql](../packages/db/personal-d1/0007_ai_daily.sql) menambah tabel agregat `ai_daily_usage(day,calls)` pada PERSONAL_DB. Setiap tanggal UTC memiliki satu baris. INSERT dengan ON CONFLICT bersyarat mencadangkan satu panggilan secara atomik. Tabel tidak menyimpan akun, IP, isi sumber atau jawaban. Hanya Worker yang mengakses D1 melalui binding. Tidak ada perubahan RLS PostgreSQL.
+
+Untuk rilis yang disetujui, verifikasi target dan cadangan lalu jalankan `pnpm exec wrangler d1 migrations apply PERSONAL_DB --remote -c wrangler.public.jsonc`. [Uji SQLite](../tests/listing-ai.test.ts) memeriksa baris akun lama setelah migrasi. Rollback aplikasi cukup dengan mematikan mode chat. Biarkan tabel agar hitungan tidak hilang jika mode diaktifkan kembali.

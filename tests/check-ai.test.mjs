@@ -1,0 +1,21 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { checkAi } from "../tools/check-ai.mjs";
+
+test("offline AI check reports missing settings without printing keys or endpoint", () => {
+  const env = {
+    AI_PROVIDER: "openai-compatible",
+    AI_BASE_URL: "https://private.example/v1",
+    AI_MODEL: "example",
+    AI_API_KEY: "synthetic-key",
+    KEENABLE_MODE: "off",
+  };
+  assert.equal(checkAi(env).ok, false);
+  assert.match(checkAi(env).message, /AI_DAILY_LIMIT/);
+  const valid = { ...env, AI_DAILY_LIMIT: "5" };
+  assert.equal(checkAi(valid).ok, true);
+  assert.doesNotMatch(checkAi(valid).message, /synthetic-key|private.example/);
+  assert.equal(checkAi({ ...valid, AI_API_KEY: "<kunci>" }).ok, false);
+  assert.equal(checkAi({ ...valid, KEENABLE_MODE: "keyed" }).ok, false);
+  assert.equal(checkAi({ AI_PROVIDER: "off" }).ok, true);
+});

@@ -34,6 +34,8 @@ pnpm exec wrangler deploy --dry-run -c wrangler.public.jsonc
 
 ## Keenable dan biaya
 
+Untuk model lain, lihat [pengaturan AI, batas harian dan prosedur rotasi](AI-PROVIDERS.md).
+
 Di [dasbor Keenable](https://app.keenable.ai/console/billing), cek organisasi, kuota tersisa, saldo prabayar dan akhir dukungan. Atur pembatasan belanja sesuai kesepakatan sponsor. Worker tidak menghitung saldo atau memperpanjang kredit. Kurasi CLI dapat berbagi kuota. Batas CLI tidak membatasi trafik Worker.
 
 Untuk rotasi, buat kunci baru di organisasi yang tepat dan jalankan `pnpm exec wrangler secret put KEENABLE_API_KEY -c wrangler.public.jsonc`. Uji satu posisi yang belum di-cache lalu periksa penggunaan di penyedia sebelum mencabut kunci lama. Jika suatu kunci pernah disimpan sebagai teks biasa, rotasi karena riwayat konfigurasi sebelumnya mungkin tetap ada.

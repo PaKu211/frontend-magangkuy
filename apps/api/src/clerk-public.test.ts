@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { exportJWK, generateKeyPair, SignJWT } from "jose";
 import { expect, it, vi } from "vitest";
+import { sqliteStorage } from "../../../tests/d1-fixture";
 import { issuer } from "./clerk-public";
 import { accounts } from "./public-accounts";
 
@@ -88,36 +89,6 @@ it("exchanges a fresh Clerk proof once, keeps a linked workspace, and isolates o
   }
 });
 
-function sqliteStorage(db: DatabaseSync) {
-  return {
-    prepare(sql: string) {
-      const stmt = db.prepare(sql);
-      let values: (string | number | null)[] = [];
-      return {
-        bind(...args: typeof values) {
-          values = args;
-          return this;
-        },
-        async first<T>() {
-          return (stmt.get(...values) ?? null) as T | null;
-        },
-        async run() {
-          return { meta: { changes: Number(stmt.run(...values).changes) } };
-        },
-      };
-    },
-    async batch(ops: Array<{ run(): Promise<unknown> }>) {
-      db.exec("BEGIN");
-      try {
-        for (const op of ops) await op.run();
-        db.exec("COMMIT");
-      } catch (e) {
-        db.exec("ROLLBACK");
-        throw e;
-      }
-    },
-  };
-}
 it("reserves a unique alias, verifies the registered Gmail, pauses and revokes on deletion", async () => {
   const db = new DatabaseSync(":memory:");
   try {

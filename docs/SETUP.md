@@ -15,7 +15,7 @@ pnpm dev:public
 Buka katalog lokal di `http://localhost:8790/jelajah`. Gunakan akun fiktif. Simpan posisi, muat ulang dan pastikan posisi tetap terlihat. Klik simpan tidak mengirim lamaran. Tekan Ctrl+C untuk berhenti.
 
 - `setup:public` membangun frontend, menyimulasikan pengemasan Worker dan menerapkan migrasi ke **D1 lokal**. Bila diminta konfirmasi, pastikan target bertuliskan local. Jalankan lagi setelah perubahan kode atau migrasi.
-- `dev:public` menjalankan Worker dari hasil build terakhir. Katalog memerlukan akses internet ke sumber perekrut. Untuk mematikan asisten lokal gunakan `KEENABLE_MODE=off` di `.dev.vars` pada root. Jangan salin rahasia produksi.
+- `dev:public` menjalankan Worker dari hasil build terakhir. Katalog memerlukan akses internet ke sumber perekrut. Untuk mematikan asisten lokal gunakan `AI_PROVIDER=off` di `.dev.vars` pada root. Jangan salin rahasia produksi.
 - Jika Worker lokal menerima HTTP 503 saat mengambil lowongan, hentikan server lalu jalankan `pnpm dev:snapshot`. Node mengambil katalog publik sekali setiap kali server dimulai, lalu menyimpan salinan di `.wrangler/catalog-local.json` yang diabaikan Git. Alamat dan D1 lokal tetap sama. Hanya daftar lowongan yang memakai salinan. AI mati pada mode ini. Periksa kembali sumber perekrut sebelum memakai informasi yang bisa berubah.
 - `pnpm dev` membuka edisi akademik di port 3000. Data demo berada di tab. Untuk uji dengan PostgreSQL lihat [panduan database](DATABASE-GUIDE.md).
 
@@ -39,7 +39,7 @@ Kedua perintah menghubungi layanan online. Pemeriksaan membaca opsi login tanpa 
 
 | Layanan | Yang diperiksa | Batas pemeriksaan |
 | --- | --- | --- |
-| Cloudflare | Worker `magangkuy-public`, D1 `magangkuy-personal` dan migrasi 0001–0006 | Cocokkan dengan [konfigurasi](../wrangler.public.jsonc). Uji simpan dan buka ulang pada dua perangkat. |
+| Cloudflare | Worker `magangkuy-public`, D1 `magangkuy-personal` dan migrasi 0001–0006 serta 0007 untuk chat kompatibel | Cocokkan dengan [konfigurasi](../wrangler.public.jsonc). Uji simpan dan buka ulang pada dua perangkat. |
 | Sentry | [Monitor API publik](https://luthfi-ar.sentry.io/monitors/2996174/) setiap 5 menit, ambang 3 kegagalan dan 2 keberhasilan | Monitor hanya menguji HTTP health. Cek katalog, login dan galat aplikasi terpisah. Pengiriman kejadian staging memakai konfigurasi sendiri. |
 | Keenable | Buka satu posisi dan pilih Ringkasan. Cocokkan isi dengan sumber dan periksa kuota di konsol penyedia. | Respons dapat berasal dari cache enam jam. Mode auto menggunakan kunci organisasi bila tersedia. Lihat [batas biaya dan rotasi](PUBLIC-OPERATIONS.md#keenable-dan-biaya). |
 | Supabase | Proyek `magangkuy-demo`, skema `mk`, akun uji lewat Hyperdrive | Hanya data sintetis. Sebelum pilot institusi perlu lingkungan terpisah, MFA, uji isolasi pengguna, pemulihan cadangan dan persetujuan kampus. |
@@ -61,12 +61,6 @@ Kedua perintah menghubungi layanan online. Pemeriksaan membaca opsi login tanpa 
 
 Sebelum membuat PR jalankan `pnpm lint`, `pnpm test`, `pnpm build`, `pnpm check:public`, `python3 tools/check_docs.py` dan `python3 tools/check_security.py`. Catat hasil serta batas pengujian di [HANDOFF](../HANDOFF.md). Untuk rilis, simpan versi Worker stabil dan periksa pemulihan D1 sesuai [panduan operasi](PUBLIC-OPERATIONS.md). Perintah di panduan ini tidak memublikasikan Worker.
 
-## 5. Jika nanti menambahkan API AI lain
+## 5. Ganti penyedia AI
 
-Keenable saat ini mengambil isi halaman perekrut dan mencari tautan. API chat biasa belum tentu dapat membaca URL. Pertahankan pengambilan sumber di server dan pisahkan tahap pembuatan jawaban. Gunakan kontrak respons yang sama agar UI tidak perlu mengenali setiap penyedia.
-
-- Mulai dengan ringkasan saja di staging. Gunakan teks lowongan publik yang sudah divalidasi. Jangan menyertakan CV, identitas, catatan, cookie atau token.
-- Tentukan penyedia dan model di Worker, simpan kunci sebagai secret, tetapkan batas biaya harian, waktu tunggu, dan batas keluaran. Pisahkan cache per penyedia, model, tugas dan versi sumber.
-- Uji dengan contoh tetap, bandingkan fakta terhadap sumber dan ukur biaya. Jika gagal, tampilkan tautan asli tanpa mencoba penyedia berbayar lain secara otomatis. Pertahankan jalur manual dan opsi mematikan AI.
-
-Ini rencana pengembangan. Belum ada penyedia AI tambahan yang diaktifkan.
+Keenable tetap aktif secara bawaan. Ikuti [panduan penyedia AI](AI-PROVIDERS.md) untuk menguji model kompatibel OpenAI, mengatur jatah harian dan kembali ke Keenable. Jalankan `pnpm test:ai` tanpa kunci untuk memeriksa kontrak.

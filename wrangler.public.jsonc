@@ -16,6 +16,7 @@
     "EMAIL_FROM": "akun@auth.magangkuy.xyz",
     "ROUTING_ACCOUNT_ID": "7bb658f171c7aed9e6944dfae82dda0a",
     "ROUTING_ZONE_ID": "4e0bc054fb98ad421c4d41386e22519f",
+    "AI_PROVIDER": "keenable",
     "KEENABLE_MODE": "auto"
   },
   "ratelimits": [

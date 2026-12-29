@@ -9,6 +9,6 @@ export default {
       return new Response(null, { status: 404 });
     if (request.method === "GET" && url.pathname === "/api/v1/listings")
       return Response.json(catalog, { headers: { "Cache-Control": "no-store" } });
-    return worker.fetch(request, { ...env, KEENABLE_MODE: "off" }, ctx);
+    return worker.fetch(request, { ...env, AI_PROVIDER: "off", KEENABLE_MODE: "off" }, ctx);
   },
 };

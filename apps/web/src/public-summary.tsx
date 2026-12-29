@@ -11,7 +11,7 @@ const features = {
     "Bandingkan keterampilanmu dengan syarat tertulis. Pencocokan kata dilakukan di perangkat ini.",
     "Ambil keterampilan",
   ],
-  company: ["Perusahaan", "Baca profil singkat dari situs perusahaan.", "Lihat profil"],
+  company: ["Perusahaan", "Baca profil singkat dari sumber resmi perekrut.", "Lihat profil"],
   application: [
     "Lamaran",
     "Siapkan daftar periksa dan contoh poin CV. Gunakan pengalamanmu sendiri.",
@@ -108,7 +108,12 @@ export function PublicSummary({ id }: { id: string }) {
         signal: AbortSignal.any([controller.signal, AbortSignal.timeout(27000)]),
       });
       if (response.status === 429) {
-        setError("Batas sementara tercapai. Coba lagi satu menit lagi.");
+        const daily = (await response.json().catch(() => null))?.error?.code === "AI_DAILY_LIMIT";
+        setError(
+          daily
+            ? "Kuota AI hari ini habis. Kuota diperbarui pukul 07.00 WIB. Kamu tetap bisa membuka sumber asli."
+            : "Batas sementara tercapai. Coba lagi satu menit lagi.",
+        );
         return;
       }
       if (!response.ok) throw Error();
@@ -133,7 +138,7 @@ export function PublicSummary({ id }: { id: string }) {
       <div className="aiHeading">
         <strong>Asisten magang</strong>
         <a href="https://keenable.ai/" target="_blank" rel="noreferrer">
-          Powered by Keenable
+          Sponsor · Keenable
         </a>
       </div>
       <div className="aiChoices">
