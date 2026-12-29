@@ -107,6 +107,22 @@ export function schedule(
   };
   return [...rest, event];
 }
+// Both changes go through the same store commit, so failure leaves the original unread.
+export function remindAgain(
+  items: Reminder[],
+  target: Target,
+  id: string,
+  local: string,
+  now: number,
+) {
+  const original = items.find((r) => r.id === id && r.target === target.key);
+  if (!original?.firedAt || original.readAt)
+    throw Error("Notifikasi sudah berubah. Tutup dan periksa kotak masuk.");
+  return schedule(items, target, original.kind, local, now).map((r) =>
+    r === original ? { ...r, readAt: new Date(now).toISOString() } : r,
+  );
+}
+
 // One row per occurrence. Delivery and the inbox record are the same atomic write.
 export function reconcile(
   items: Reminder[],

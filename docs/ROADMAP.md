@@ -4,6 +4,10 @@
 
 [Produksi publik](PRODUCTION-READINESS.md) sudah terpisah dari lingkungan akun. Gunakan `pnpm build:public` dan `wrangler.public.jsonc`. Domain magangkuy.xyz sudah melayani katalog. Prioritas berikutnya adalah menuntaskan koneksi Google OAuth di Clerk Production, penerusan email dan rotasi kunci Keenable sesuai [panduan setup](SETUP.md). Lanjutkan [pengujian rilis](QA.md) setiap kali sumber atau integrasi AI berubah.
 
+## F10 · Pengingat lanjutan dan kalender pribadi
+
+Notifikasi yang belum dibaca dapat dijadwalkan lagi dengan posisi dan jenis yang sama. Ekspor lokal pengingat terpilih tersedia di kode pada halaman Notifikasi. Lihat [uji kalender](QA.md#t10--ekspor-pengingat-ke-kalender). Verifikasi impor pada aplikasi kalender ponsel sebelum mengumumkan dukungan perangkat tertentu.
+
 ## M18 · Perjalanan mahasiswa (berjalan)
 
 **Target verifikasi akun** — Mahasiswa yang sesinya berakhir bisa kembali ke posisi yang sama, melihat simpanannya, lalu mencatat lamaran eksternal secara sengaja. Akun lain di perangkat yang sama harus tetap bersih.

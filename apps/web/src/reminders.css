@@ -125,18 +125,16 @@
   background: #ffefd8;
   color: #825100;
 }
-.remControls,
-.fresh > :where(button) + button {
+.remControls {
   margin-left: 56px;
 }
 .remControls button {
   padding: 0 10px;
 }
-.remControls svg,
-.fresh > :where(button) + :where(button) svg {
+.remControls svg {
   width: 16px;
 }
-.remControls button:where(:last-child) {
+.remControls:where(:not(.inboxActions)) button:where(:last-child) {
   color: var(--mk-danger);
 }
 .alertGrid section > h2 {
@@ -241,15 +239,50 @@
   .remLink strong {
     font-size: 0.93rem;
   }
-  .remControls,
-  .fresh > :where(button) + button {
-    margin-left: 36px;
-  }
   .remControls {
+    margin-left: 36px;
     gap: 2px;
   }
   .remControls button {
     padding-inline: 6px;
     font-size: 0.8rem;
   }
+}
+
+.calendarButton {
+  margin: 0 0 16px;
+  padding: 0 14px;
+  background: var(--tint);
+  color: var(--green);
+}
+.calendarButton svg {
+  width: 18px;
+}
+.calendarExport label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 10px 0;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+.calendarExport fieldset label {
+  border-bottom: 1px solid var(--line);
+}
+.calendarExport input {
+  flex: none;
+}
+.calendarExport label > span {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.calendarExport time {
+  color: var(--green);
+}
+.calendarExport p {
+  color: var(--muted);
+  font-size: 0.85rem;
 }

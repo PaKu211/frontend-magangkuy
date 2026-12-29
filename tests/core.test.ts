@@ -290,7 +290,13 @@ it("keeps bookmarks distinct from active and historical submissions, suppressing
   expect(archived.upcoming).toEqual([]);
 });
 
-import { reconcile, schedule, type Target, targets } from "../packages/contracts/reminders";
+import {
+  reconcile,
+  remindAgain,
+  schedule,
+  type Target,
+  targets,
+} from "../packages/contracts/reminders";
 
 const start = Date.parse("2026-12-21T01:00:00Z");
 const position: Target = {
@@ -477,4 +483,32 @@ it("issues only owner-scoped ready downloads and rechecks expiration and revocat
   ticket.expires += 60000;
   v.state = "purged";
   expect((await send(url, "A", "GET")).status).toBe(404);
+});
+
+it("marks the original read only when scheduling another valid reminder", () => {
+  const now = start + 600000;
+  const items = reconcile(
+    schedule([], position, "apply", "2026-12-21T08:05", start),
+    [position],
+    [],
+    true,
+    now,
+  );
+  const id = items[0]?.id ?? "";
+  const later = "2026-12-21T08:45";
+  expect(() => remindAgain(items, position, id, "2026-12-21T09:00", now)).toThrow();
+  expect(() => remindAgain(items, { ...position, inactive: true }, id, later, now)).toThrow();
+  const duplicate = schedule(items, position, "apply", later, now);
+  expect(() => remindAgain(duplicate, position, id, later, now)).toThrow();
+  expect(items[0]?.readAt).toBeNull();
+  const updated = remindAgain(items, position, id, later, now);
+  expect(updated).toHaveLength(2);
+  expect(updated[0]?.readAt).toBe(new Date(now).toISOString());
+  expect(updated[1]).toMatchObject({
+    target: position.key,
+    kind: "apply",
+    firedAt: null,
+    dueAt: "2026-12-21T01:45:00.000Z",
+  });
+  expect(() => remindAgain(updated, position, id, "2026-12-21T08:50", now)).toThrow();
 });

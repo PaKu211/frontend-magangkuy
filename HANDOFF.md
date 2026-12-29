@@ -1,5 +1,11 @@
 # Serah terima Magangkuy · M18.3, M18.4 dan kurasi Keenable
 
+## F10 · Notifikasi dan kalender
+
+Di /notifikasi, **Ingatkan lagi** menjadwalkan satu pengingat baru sekaligus menandai pesan lama dibaca dalam satu penyimpanan. **Ekspor ke kalender** membuat file iCalendar lokal dari jadwal mendatang yang dipilih. Nama posisi dan perusahaan bersifat opsional. Tidak ada sinkronisasi perubahan dengan kalender eksternal. Lihat [langkah pengguna](README.md#atur-pengingat-lanjutan) dan [uji](docs/QA.md#t10--ingatkan-lagi).
+
+Uji terarah core dan calendar 25/25, Chromium 18/18 pada 320, 768 dan 1440 px, typecheck, build publik, simulasi pengemasan Worker serta pemeriksaan dokumentasi lulus. Parser icalendar 7.3.3 membaca dua acara sintetis, alarm, karakter multibita dan waktu tengah malam WIB dengan benar. Belum diuji di aplikasi kalender ponsel asli. Tidak ada migrasi, deploy atau perubahan layanan login. Rollback dengan mengembalikan commit fitur.
+
 ## F01-P · Clerk Production aktif
 
 Worker publik versi `eeea5abe-0463-4fa6-8749-087fce599c08` menerima 100% trafik setelah penambahan binding CLERK_PUBLISHABLE_KEY. Versi sebelum perubahan adalah `a45ca85f-a4c9-4b62-b4aa-3a71857cd09a`. Tidak ada perubahan DNS atau migrasi data. Periksa akun yang hanya memakai Clerk sebelum mengembalikan versi lama.

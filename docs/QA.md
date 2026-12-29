@@ -238,6 +238,16 @@ Bangun dengan `VITE_PERSONAL_WORKSPACE_ENABLED=true pnpm build`, lalu jalankan `
 
 Untuk uji interaktif di mesin lokal yang memiliki perangkat PostgreSQL, gunakan `pnpm dev:clerk` dengan `VITE_CLERK_PUBLISHABLE_KEY` instance development dari lingkungan lokal. Skrip membuat klaster sementara di loopback, menerapkan migrasi dan fixture, lalu membuka Vite di `http://127.0.0.1:3000/masuk`. Tidak memakai URL basis data remote. Gunakan dua profil browser dan akun uji, jangan data mahasiswa. Buka ruang kerja, ubah profil A dan simpan lamaran fiktif. Periksa dashboard dan muat ulang; pastikan B tidak melihat data A, lalu kembali ke A. Login Clerk saja belum membuktikan akses API. Hentikan dengan Ctrl+C; data PostgreSQL sementara hilang, akun Clerk tidak dihapus.
 
+## T10 · Ingatkan lagi
+
+Di kotak masuk, buka **Ingatkan lagi** dengan Enter pada notifikasi yang belum dibaca. Batalkan dan periksa status pesan lama. Buka kembali, pilih satu jam lagi dan simpan. Pastikan posisi serta jenis tetap, pesan lama ditandai dibaca dan jadwal baru bertahan setelah muat ulang. Majukan waktu dan pastikan hanya ada satu pesan baru. Uji penolakan jadwal ganda, target nonaktif, pesan yang sudah dibaca dan waktu di luar tenggat di `tests/core.test.ts`.
+
+## T10 · Ekspor pengingat ke kalender
+
+Jalankan `pnpm exec vitest run tests/calendar.test.ts`, lalu `pnpm build` dan `pnpm exec playwright test tests/reminders.e2e.ts --project=320 --project=768 --project=1440`. Dengan data sintetis, pilih pengingat menggunakan Spasi. Saat tidak ada pilihan, tombol unduh harus nonaktif. Unduh satu jadwal tanpa detail lalu dua dengan detail menggunakan Enter. Pastikan isi file sesuai pilihan dan pengingat yang sudah masuk kotak masuk tidak ditawarkan lagi. Escape menutup dialog.
+
+Uji waktu 00.30 WIB yang jatuh pada hari sebelumnya dalam UTC. Periksa pemisah baris CRLF, lipatan hingga 75 byte dan karakter multibita. Untuk uji perangkat, impor file ke kalender kosong dan periksa waktu serta alarm. Hapus salinan setelah selesai.
+
 ## T10 · Pengingat akun
 
 `pnpm test:postgres` menjalankan dua koneksi pekerja bersamaan, mengulang pekerjaan, memeriksa satu notifikasi, penggantian ID, rollback saat target pengganti ditolak, isolasi pemilik, penandaan baca berulang dan pembatalan saat arsip. `tests/personal.test.ts` memeriksa isian lampau, pemilik tambahan, kanal dan target tidak sah. `tests/workspace-account.e2e.ts` menggunakan API sintetis, Enter, kontrol waktu WIB dan pemeriksaan lebar layar. Belum menyimulasikan crash proses di tengah transaksi atau mengukur N06 di staging.

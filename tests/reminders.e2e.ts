@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { expect, type Page, test } from "@playwright/test";
 import { externalEntry } from "../packages/contracts/tracker";
 
@@ -170,4 +171,74 @@ test("two local schedulers recover a lost acknowledgement without replay", async
   expect(await page.evaluate(() => sessionStorage.getItem("test:writes"))).toBe("1");
   await page.reload();
   await expect(page.locator(".fresh")).toHaveCount(1);
+});
+
+test("ekspor kalender dengan keyboard, pilihan jadwal dan privasi", async ({ page }, info) => {
+  await start(page);
+  await create(page, "test", "08:10");
+  await btn(page, "Tambah pengingat").click();
+  await create(page, "interview", "14:30");
+  const open = btn(page, "Ekspor ke kalender");
+  await open.press("Enter");
+  const dialog = page.getByRole("dialog");
+  const check = (name: RegExp) => dialog.getByRole("checkbox", { name });
+  await check(/^Tes/).press("Space");
+  await check(/^Wawancara/).press("Space");
+  await expect(btn(page, "Unduh .ics (0)")).toBeDisabled();
+  await check(/^Wawancara/).press("Space");
+  await widthOk(page);
+  expect(await dialog.evaluate((d) => d.scrollWidth <= d.clientWidth)).toBe(true);
+  await page.screenshot({ path: info.outputPath("calendar.png") });
+  async function download(count: number) {
+    const ready = page.waitForEvent("download");
+    await btn(page, `Unduh .ics (${count})`).press("Enter");
+    const file = await ready;
+    expect(file.suggestedFilename()).toBe("pengingat-magangkuy.ics");
+    await expect(dialog).toHaveCount(0);
+    return (await readFile(await file.path(), "utf8")).replaceAll("\r\n ", "");
+  }
+  const privateFile = await download(1);
+  expect(privateFile).toContain("DTSTART:20261221T073000Z");
+  expect(privateFile).not.toContain(entry.title);
+  expect(privateFile).not.toContain(entry.company);
+  expect(privateFile.match(/BEGIN:VEVENT/g)).toHaveLength(1);
+  await open.press("Enter");
+  await check(/Sertakan nama/).press("Space");
+  const all = await download(2);
+  expect(all).toContain("Tes · Product Design Intern · Studio Karsa");
+  expect(all.match(/BEGIN:VEVENT/g)).toHaveLength(2);
+  await page.clock.fastForward(11 * 60000);
+  await expect(page.locator(".fresh")).toHaveCount(1);
+  await open.press("Enter");
+  await expect(check(/^Tes/)).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+});
+
+test("ingatkan lagi mempertahankan posisi dan jenis, batal tidak menandai dibaca", async ({
+  page,
+}, info) => {
+  await start(page);
+  await create(page, "interview", "08:05");
+  await page.clock.fastForward(6 * 60000);
+  const again = btn(page, "Ingatkan lagi");
+  await again.press("Enter");
+  await expect(page.getByLabel("Jenis pengingat")).toHaveValue("interview");
+  await expect(page.getByLabel("Jenis pengingat")).toBeDisabled();
+  await btn(page, "Batal").click();
+  await expect(page.locator(".fresh")).toHaveCount(1);
+  await again.press("Enter");
+  await btn(page, "1 jam lagi").press("Enter");
+  await page.screenshot({ path: info.outputPath("remind-again.png") });
+  await widthOk(page);
+  await btn(page, "Simpan pengingat").press("Enter");
+  await expect(page.locator(".fresh")).toHaveCount(0);
+  const scheduled = page.getByRole("region", { name: "Terjadwal" });
+  await expect(scheduled).toContainText("Wawancara");
+  await expect(scheduled).toContainText(entry.title);
+  await page.reload();
+  await page.clock.fastForward(62 * 60000);
+  await expect(page.locator(".fresh")).toHaveCount(1);
+  await expect(btn(page, "Semua (2)")).toBeVisible();
+  await expect(scheduled).toContainText("Belum ada jadwal");
 });

@@ -3,21 +3,25 @@ import {
   type Kind,
   kinds,
   type Reminder,
+  remindAgain,
   schedule,
   type Target,
 } from "@mk/contracts/reminders";
 import {
   Bell,
   BellPlus,
+  BellRing,
   CalendarClock,
   CheckCheck,
   ChevronRight,
   Clock3,
+  Download,
   Inbox,
   Pencil,
   Trash2,
 } from "lucide-react";
 import { useState } from "react";
+import { type CalendarItem, calendar, upcoming } from "./calendar";
 import { Modal } from "./panels";
 import type { Center } from "./reminder-store";
 import "./reminders.css";
@@ -36,7 +40,10 @@ export function stamp(iso: string) {
 function local(ms: number) {
   return new Date(ms + 7 * 3600000).toISOString().slice(0, 16);
 }
-type Form = { target: string; edit?: Reminder };
+type Form = { target: string; edit?: Reminder; repeat?: Reminder };
+function afterMinutes(minutes: number) {
+  return local((Math.ceil(Date.now() / 60000) + minutes) * 60000);
+}
 function Editor({
   form,
   options,
@@ -52,13 +59,18 @@ function Editor({
 }) {
   const [key, setKey] = useState(form.target);
   const target = options.find((t) => t.key === key);
-  const [choice, choose] = useState<Kind | undefined>(form.edit?.kind);
+  const [choice, choose] = useState<Kind | undefined>(form.repeat?.kind ?? form.edit?.kind);
   const kind = choice ?? (target && allowed(target, "apply", Date.now()) ? "apply" : "follow");
-  const [value, change] = useState(form.edit ? local(Date.parse(form.edit.dueAt)) : "");
+  const [value, change] = useState(() =>
+    form.repeat ? afterMinutes(15) : form.edit ? local(Date.parse(form.edit.dueAt)) : "",
+  );
   const [error, fail] = useState("");
   const now = Date.now();
   return (
-    <Modal title={form.edit ? "Ubah pengingat" : "Tambah pengingat"} close={close}>
+    <Modal
+      title={form.repeat ? "Ingatkan lagi" : form.edit ? "Ubah pengingat" : "Tambah pengingat"}
+      close={close}
+    >
       <form
         className="panelbody reminderForm"
         noValidate
@@ -72,7 +84,9 @@ function Editor({
           try {
             if (
               center.commit((rows) =>
-                schedule(rows, target, kind, value, Date.now(), form.edit?.id),
+                form.repeat
+                  ? remindAgain(rows, target, form.repeat.id, value, Date.now())
+                  : schedule(rows, target, kind, value, Date.now(), form.edit?.id),
               )
             )
               done();
@@ -86,6 +100,7 @@ function Editor({
         <label>
           Posisi
           <select
+            disabled={!!form.repeat}
             value={key}
             onChange={(e) => {
               const v = e.target.value;
@@ -105,7 +120,7 @@ function Editor({
         <label>
           Jenis pengingat
           <select
-            disabled={!target}
+            disabled={!target || !!form.repeat}
             value={kind}
             onChange={(e) => {
               choose(e.target.value as Kind);
@@ -150,7 +165,7 @@ function Editor({
               type="button"
               key={label}
               onClick={() => {
-                change(local(Math.ceil(Date.now() / 60000) * 60000 + Number(minutes) * 60000));
+                change(afterMinutes(Number(minutes)));
                 fail("");
               }}
             >
@@ -164,6 +179,12 @@ function Editor({
             : "Pilih waktu notifikasi dalam zona Jakarta."}
         </p>
         {error && <p role="alert">{error}</p>}
+        {form.repeat && (
+          <small>
+            Setelah disimpan, notifikasi ini ditandai dibaca. Pengingat baru akan muncul pada waktu
+            yang kamu pilih.
+          </small>
+        )}
         <div className="confirm">
           <button type="button" onClick={close}>
             Batal
@@ -176,6 +197,81 @@ function Editor({
     </Modal>
   );
 }
+function CalendarExport({ items, close }: { items: CalendarItem[]; close: () => void }) {
+  const [selected, select] = useState(() => new Set(items.map(({ reminder }) => reminder.id)));
+  const [details, showDetails] = useState(false);
+  const [error, setError] = useState("");
+  const chosen = items.filter(({ reminder }) => selected.has(reminder.id));
+  function download() {
+    const now = new Date();
+    if (chosen.some(({ reminder }) => Date.parse(reminder.dueAt) <= now.getTime())) {
+      setError("Jadwal sudah berubah. Tutup dan pilih ulang pengingat.");
+      return;
+    }
+    const file = new Blob([calendar(chosen, details, now)], {
+      type: "text/calendar;charset=utf-8",
+    });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(file);
+    link.download = "pengingat-magangkuy.ics";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+    close();
+  }
+  return (
+    <Modal title="Ekspor ke kalender" close={close}>
+      <div className="panelbody calendarExport">
+        <fieldset>
+          <legend>Pilih pengingat</legend>
+          {items.map(({ reminder: r, target: t }) => (
+            <label key={r.id}>
+              <input
+                type="checkbox"
+                checked={selected.has(r.id)}
+                onChange={(e) => {
+                  const next = new Set(selected);
+                  if (e.target.checked) next.add(r.id);
+                  else next.delete(r.id);
+                  select(next);
+                }}
+              />
+              <span>
+                <strong>
+                  {kinds[r.kind]} · {t.title}
+                </strong>
+                <span>{t.company}</span>
+                <time dateTime={r.dueAt}>{stamp(r.dueAt)}</time>
+              </span>
+            </label>
+          ))}
+          {!items.length && <p>Tidak ada pengingat mendatang.</p>}
+        </fieldset>
+        <label>
+          <input
+            type="checkbox"
+            checked={details}
+            onChange={(e) => showDetails(e.target.checked)}
+          />
+          Sertakan nama posisi dan perusahaan
+        </label>
+        <p>
+          Buka file .ics di aplikasi kalender. Jika jadwal berubah, perbarui juga di kalender.
+          Catatan pribadi tidak disertakan.
+        </p>
+        {error && <p role="alert">{error}</p>}
+      </div>
+      <div className="actions">
+        <button type="button" onClick={close}>
+          Batal
+        </button>
+        <button className="primary" type="button" onClick={download} disabled={!chosen.length}>
+          <Download /> Unduh .ics ({chosen.length})
+        </button>
+      </div>
+    </Modal>
+  );
+}
+
 export default function Notifications({
   center,
   go,
@@ -192,6 +288,8 @@ export default function Notifications({
   const { pending, inbox, unread, list, commit } = center;
   const [form, setForm] = useState<Form | null>(initial ? { target: initial } : null);
   const [remove, setRemove] = useState<Reminder>();
+  const [exporting, setExporting] = useState(false);
+  const calendarItems = upcoming(pending, list, Date.now());
   const [filter, setFilter] = useState(false);
   const [message, say] = useState("");
   const options = list.filter(
@@ -247,10 +345,17 @@ export default function Notifications({
           </div>
         ) : (
           fresh && (
-            <button type="button" onClick={() => mark(r.id)}>
-              <CheckCheck />
-              Tandai dibaca
-            </button>
+            <div className="remControls inboxActions">
+              {allowed(t, r.kind, Date.now()) && (
+                <button type="button" onClick={() => setForm({ target: r.target, repeat: r })}>
+                  <BellRing /> Ingatkan lagi
+                </button>
+              )}
+              <button type="button" onClick={() => mark(r.id)}>
+                <CheckCheck />
+                Tandai dibaca
+              </button>
+            </div>
           )
         )}
       </div>
@@ -341,6 +446,11 @@ export default function Notifications({
             <CalendarClock />
             Terjadwal ({pending.length})
           </h2>
+          {calendarItems.length > 0 && (
+            <button type="button" className="calendarButton" onClick={() => setExporting(true)}>
+              <Download /> Ekspor ke kalender
+            </button>
+          )}
           {pending.map(card)}
           {!pending.length && (
             <div className="remEmpty">
@@ -355,6 +465,7 @@ export default function Notifications({
           )}
         </section>
       </div>
+      {exporting && <CalendarExport items={calendarItems} close={() => setExporting(false)} />}
       {form &&
         (options.length ? (
           <Editor

@@ -14,6 +14,18 @@ Pilih bidang, perusahaan, atau kota. Bandingkan hingga tiga posisi, baca sumber 
 
 Baca [panduan setup dan status layanan](docs/SETUP.md) untuk memilih lingkungan, menyiapkan database lokal dan memahami hasil pengujian. Jalankan `pnpm check:services` untuk melihat layanan online yang merespons.
 
+## Atur pengingat lanjutan
+
+[Contoh Ingatkan lagi](docs/screens/remind-again-320.png) · [Contoh ekspor kalender](docs/screens/calendar-export-320.png)
+
+Jika belum sempat menindaklanjuti notifikasi, pilih **Ingatkan lagi** pada pesan yang belum dibaca. Posisi dan jenis pengingat tetap sama. Pilih 15 menit lagi, 1 jam lagi, besok atau isi waktu lain dalam WIB. Setelah jadwal baru tersimpan, pesan lama ditandai dibaca. Jika dibatalkan, pesan tetap belum dibaca.
+
+## Bawa jadwal ke kalender
+
+Di **Notifikasi → Terjadwal**, pilih **Ekspor ke kalender**. Centang satu atau beberapa pengingat mendatang, lalu pilih **Unduh .ics**. Buka atau impor file di aplikasi kalender. Waktu mengikuti jadwal yang kamu masukkan dalam WIB dan ditampilkan sesuai zona waktu kalender.
+
+Nama posisi dan perusahaan hanya disertakan jika kamu mencentang opsinya. Catatan pribadi tetap di Magangkuy. File ini berisi salinan jadwal. Jika kamu mengubah atau membatalkan pengingat, sesuaikan juga acara di kalender. Periksa pengaturan alarm setelah impor karena dukungannya berbeda antar aplikasi.
+
 ## Asisten magang
 
 **Didukung oleh [Keenable](https://keenable.ai/), sponsor teknologi pencarian dan AI Magangkuy.** Dukungan yang dilaporkan tim bernilai **US$400**, setara dengan **100.000 kredit per bulan**. Saldo, tarif, masa berlaku, dan penggunaan aktual mengikuti [dasbor organisasi](https://app.keenable.ai/console/billing). Nilai sponsor dan tanggal berakhir tidak ditanam di aplikasi.
