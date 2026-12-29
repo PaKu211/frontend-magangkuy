@@ -1,5 +1,7 @@
 # Peran Clerk dan penerbitan kampus
 
+Untuk masalah `invalid_redirect_uri` saat menghubungkan Clerk MCP, baca [serah terima Relay](RELAY-HANDOFF.md). Ini registrasi klien OAuth agen, bukan konfigurasi peran pengguna Magangkuy.
+
 ## Konfigurasi yang digunakan
 
 Peran aplikasi disimpan di **public metadata pengguna yang hanya dapat ditulis server/operator**, pada `magangkuy_role`. Jangan memakai `unsafeMetadata` atau menerima role dari formulir profil.
@@ -24,7 +26,7 @@ Pintu masuk lintas peran adalah `/portal`. Endpoint `/me/access` memakai identit
 4. Admin dan perekrut mendaftarkan MFA melalui menu profil, masuk kembali lalu membuka [portal organisasi](https://magangkuy-accounts.mlar.workers.dev/portal). Jika MFA kedaluwarsa, verifikasi ulang faktor kedua di portal. Role atau membership yang belum disetujui tidak menampilkan formulir.
 5. Uji akun siswa, perusahaan, admin kampus lain, tanpa MFA, MFA kedaluwarsa dan membership dicabut sebelum membuka akses. Pencabutan membership database berlaku pada permintaan berikut meskipun token lama belum kedaluwarsa.
 
-Untuk lingkungan uji, satu akun Clerk development sudah menerima klaim `campus_admin` dan memiliki membership aktif pada organisasi sintetis `Kampus Contoh` atas permintaan eksplisit untuk uji. `approved_by` tetap NULL; ini bukan persetujuan institusi atau mandat ITTS. MFA pada akun masih nonaktif. Jangan mengaktifkan membership sebelum approver institusi independen memverifikasi kewenangan serta mencatat persetujuan. Nama Kampus Contoh adalah tenant sintetis, bukan institusi resmi.
+Untuk lingkungan uji, satu akun Clerk development sudah menerima klaim `campus_admin` dan memiliki membership aktif pada organisasi sintetis `Kampus Contoh` atas permintaan eksplisit untuk uji. `approved_by` tetap NULL; ini bukan persetujuan institusi atau mandat ITTS. MFA pada akun masih nonaktif. Jangan mengaktifkan membership institusi sebelum approver institusi independen memverifikasi kewenangan serta mencatat persetujuan. Nama Kampus Contoh adalah tenant sintetis, bukan institusi resmi.
 
 ## Aktivasi aplikasi
 
@@ -36,4 +38,4 @@ Admin dapat mengoreksi atau menarik pengumuman dengan alasan audit. Penutupan da
 
 ## Batas produksi
 
-Clerk yang tersambung hanya instance development. Worker akun uji menggunakan Supabase demo sampai migrasi 019. Belum ada akun Clerk yang ditugaskan sebagai admin atau perekrut untuk uji MFA positif di edge. Instans production memerlukan domain yang ditentukan pemilik dan konfigurasi terpisah. Lulus tes sintetis tidak berarti layanan sudah live atau siap menerima data mahasiswa.
+Clerk yang tersambung hanya instance development. Worker akun uji menggunakan Supabase demo sampai migrasi 019. Penetapan admin sintetis di atas belum membuktikan keberhasilan akses dengan MFA di edge. Lihat [status per lingkungan](PRODUCTION-READINESS.md). Instans production memerlukan domain yang ditentukan pemilik dan konfigurasi terpisah. Lulus tes sintetis tidak berarti layanan sudah live atau siap menerima data mahasiswa.

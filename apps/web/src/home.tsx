@@ -185,6 +185,16 @@ export default function Home({
               <ArrowRight aria-hidden="true" />
             </button>
           </div>
+          <a className="homeRelayCTA" href="/relay">
+            <span className="homeRelayMark" aria-hidden="true">
+              R
+            </span>
+            <span className="homeRelayCopy">
+              <strong>Coba Relay</strong>
+              <small>Bandingkan durasi lowongan contoh dengan targetmu</small>
+            </span>
+            <ArrowRight aria-hidden="true" />
+          </a>
         </div>
         <div className="homeHeroMedia" aria-hidden="true">
           <img src="/hero-campus.jpg" alt="" referrerPolicy="no-referrer" />

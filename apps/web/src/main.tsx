@@ -49,7 +49,9 @@ import {
 } from "./panels";
 import "./style.css";
 import "./tracker.css";
+import "./catalog-relay.css";
 
+const Relay = lazy(() => import("./relay"));
 const Account = lazy(() => import("./account"));
 const Campus = lazy(() => import("./campus"));
 const Publishing = lazy(() => import("./publishing"));
@@ -582,6 +584,19 @@ function App() {
               </button>
             )}
           </div>
+          {!collection && (
+            <aside className="catalogRelay" aria-label="Magangkuy Relay">
+              <div>
+                <strong>Target durasi magangmu sudah jelas?</strong>
+                <p>
+                  Cek selisih durasi dan siapkan pertanyaan untuk perekrut dengan lowongan contoh.
+                </p>
+              </div>
+              <a href="/relay">
+                Buka Relay <ArrowRight aria-hidden="true" />
+              </a>
+            </aside>
+          )}
           <div className="heading">
             <h2 aria-live="polite">
               {status === "ready"
@@ -766,7 +781,11 @@ function App() {
                   <button
                     type="button"
                     onClick={() =>
-                      q || filters.length ? params(new URLSearchParams()) : go("/jelajah")
+                      q
+                        ? change("q", "")
+                        : filters.length
+                          ? params(new URLSearchParams())
+                          : go("/jelajah")
                     }
                   >
                     {q ? "Hapus pencarian" : filters.length ? "Hapus filter" : "Jelajahi lowongan"}
@@ -868,6 +887,13 @@ function App() {
                     : "Kelola simpanan akun"}
                 </a>
               )}
+              <div className="tabActionsNote">
+                <p id="tab-bookmark">
+                  <strong>Simpan</strong> menandai lowongan di tab ini. Simpanan tidak masuk ke
+                  akun.
+                </p>
+                <p id="tab-tracker">Catatan lamaran di tab ini tidak dikirim ke perusahaan.</p>
+              </div>
               {saveError && <p role="alert">{saveError}</p>}
               <div className="actions">
                 <button type="button" onClick={close}>
@@ -876,6 +902,7 @@ function App() {
                 <button
                   type="button"
                   className="primary"
+                  aria-describedby="tab-tracker"
                   onClick={() => {
                     try {
                       track(detail);
@@ -894,6 +921,7 @@ function App() {
                 </button>
                 <Save
                   j={detail}
+                  describedBy="tab-bookmark"
                   active={saved.includes(detail.id)}
                   toggle={() => save(detail.id)}
                 />
@@ -933,7 +961,7 @@ if (sendUiEvent) {
     if (remaining-- > 0) void sendUiEvent("ui_rejection");
   });
 }
-if (import.meta.env.MODE === "demo") {
+if (import.meta.env.MODE === "demo" && !["/relay", "/relay/"].includes(location.pathname)) {
   const banner = document.createElement("aside");
   banner.className = "demoBanner";
   banner.textContent = "Demo akademik · Gunakan data fiktif. ";
@@ -959,6 +987,10 @@ if (root) {
         }
       >
         <LoginPage />
+      </Suspense>
+    ) : ["/relay", "/relay/"].includes(location.pathname) ? (
+      <Suspense fallback={<p role="status">Memuat Relay…</p>}>
+        <Relay />
       </Suspense>
     ) : location.pathname === "/portal" ? (
       <Suspense fallback={<p role="status">Memuat portal akun…</p>}>

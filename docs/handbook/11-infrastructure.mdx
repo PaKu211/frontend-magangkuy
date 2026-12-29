@@ -1,6 +1,6 @@
 # Menjalankan demo dan merencanakan perpindahan
 
-Untuk pengelola baru, mulai dari [kesiapan layanan kampus](../PRODUCTION-READINESS.md) dan [database dalam bahasa sederhana](../DATABASE-GUIDE.md). Audit 24 Desember 2026 membuktikan katalog demo melalui HTTPS; konektor Clerk masih memerlukan autentikasi ulang. Sentry sudah menerima kejadian, tetapi penghilangan IP, retensi dan kuota perlu diverifikasi sebelum data nyata. Bukti baru ini melengkapi, bukan mengubah menjadi produksi, latihan historis di bawah.
+Untuk pengelola baru, mulai dari [kesiapan layanan kampus](../PRODUCTION-READINESS.md) dan [database dalam bahasa sederhana](../DATABASE-GUIDE.md). Audit 24 Desember 2026 membuktikan katalog demo melalui HTTPS; catatan konektor administratif pada tanggal itu tidak menunjukkan status login aplikasi. Sentry sudah menerima kejadian, tetapi penghilangan IP, retensi dan kuota perlu diverifikasi sebelum data nyata. Bukti baru ini melengkapi, bukan mengubah menjadi produksi, latihan historis di bawah.
 
 ## Apa yang perlu dibuktikan di depan kampus?
 
@@ -10,7 +10,7 @@ Mulai dengan satu skenario. Pilih posisi, tunjukkan proses persetujuan, lalu cab
 
 Frontend React dan API Hono disiapkan untuk Cloudflare Workers. Supabase menyediakan PostgreSQL dan bucket privat pada satu proyek demo. Kami menunda R2 karena kendala metode pembayaran dan mempertahankan implementasinya agar pilihan itu tetap terbuka. Appwrite Free adalah alternatif yang perlu diuji jika batas atau biaya Supabase berubah. Menggandakan setiap PDF ke beberapa penyedia saat demo akan menambah biaya, permukaan akses dan beban penghapusan.
 
-Baca [konfigurasi staging](../../wrangler.staging.jsonc) dan [runbook](../OPERATIONS.md). Cari nama rahasia yang tidak ada di Git. DATABASE_URL dipakai backend untuk koneksi berhak minimum. SUPABASE_STORAGE_SECRET hanya boleh di server dan memiliki kewenangan tinggi. Pengguna tidak memerlukan login kedua di Supabase. Clerk tetap pilihan identitas utama, dengan integrasi ditunda. Sesi palsu hanya digunakan oleh tes. Ketiadaan pemindai harus membuat jalur dokumen berhenti.
+Baca [konfigurasi staging](../../wrangler.staging.jsonc) dan [runbook](../OPERATIONS.md). Cari nama rahasia yang tidak ada di Git. DATABASE_URL dipakai backend untuk koneksi berhak minimum. SUPABASE_STORAGE_SECRET hanya boleh di server dan memiliki kewenangan tinggi. Pengguna tidak memerlukan login kedua di Supabase. Clerk development digunakan untuk uji, bukan produksi. Sesi palsu hanya digunakan oleh tes. Ketiadaan pemindai harus membuat jalur dokumen berhenti.
 
 ## Latihan data
 

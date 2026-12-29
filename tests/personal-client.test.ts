@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { listingRoute } from "../apps/web/src/listing-route";
 import {
   accountApplications,
   addPrivateNote,
@@ -14,6 +15,17 @@ import {
   trackExternal,
   uploadPrivatePdf,
 } from "../apps/web/src/personal-client";
+
+it("retains only a listing UUID between login and the workspace", () => {
+  const id = "00000000-0000-4000-8000-000000000011";
+  const uppercase = "ABCDEFAB-ABCD-4ABC-8ABC-ABCDEFABCDEF";
+  expect(listingRoute("/masuk", uppercase)).toBe(`/masuk?lowongan=${uppercase}`);
+  for (const path of ["/masuk", "/ruang-kerja"] as const) {
+    expect(listingRoute(path, id)).toBe(`${path}?lowongan=${id}`);
+    for (const value of [undefined, null, "", "-".repeat(36), `${id}&q=test`, `${id}#private`])
+      expect(listingRoute(path, value)).toBe(path);
+  }
+});
 
 const first = {
   data: {

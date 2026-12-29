@@ -1,0 +1,41 @@
+{
+  "brand": "Magangkuy Relay",
+  "networks": [
+    {
+      "name": "magangkuy_planner",
+      "front_man": "relay_guide",
+      "hocon": "./relay.network.json",
+      "description": "Personal internship planning and employer evidence coaching; not academic rules.",
+      "sample_queries": [
+        "Compare personal 12 and 16 week targets",
+        "What evidence should I ask an employer to provide?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": ["http://127.0.0.1:3000"],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": []
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "theme": {
+    "primary": "#055884"
+  },
+  "actions": {
+    "version": 1,
+    "module": "./relay-actions.js",
+    "agentTools": ["read_comparison"]
+  }
+}

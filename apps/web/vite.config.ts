@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { type Connect, defineConfig, loadEnv } from "vite";
 import api from "../api/src/index";
+import staging from "../api/src/staging";
 import { requestLimit, responseBytes } from "./api-bridge";
 
 const env = loadEnv("development", import.meta.dirname, [
@@ -16,7 +17,17 @@ const env = loadEnv("development", import.meta.dirname, [
   "DATABASE_URL",
   "VITE_PERSONAL_WORKSPACE_ENABLED",
 ]);
+const relayMetadata = new Set(["/agent-manifest.json", "/relay.network.json", "/links.json"]);
+for (const dir of ["planning-12", "planning-16", "employer-evidence"]) {
+  relayMetadata.add(`/relay-peers/${dir}/agent-manifest.json`);
+  relayMetadata.add(`/relay-peers/${dir}/${dir.replace("-", "_")}.network.json`);
+}
 const bridge: Connect.NextHandleFunction = async (req, res, next) => {
+  const path = req.url?.split("?")[0] ?? "";
+  if (relayMetadata.has(path)) {
+    res.setHeader("Access-Control-Allow-Origin", "*");
+    res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
+  }
   if (!req.url?.startsWith("/api/")) return next();
   try {
     const headers = new Headers();
@@ -45,10 +56,11 @@ const bridge: Connect.NextHandleFunction = async (req, res, next) => {
       }
       chunks.push(chunk);
     }
-    const response = await api.request(
+    const relay = req.url.startsWith("/api/v1/relay/listings");
+    const response = await (relay ? staging : api).request(
       req.url,
       { method: req.method ?? "GET", headers, ...(size ? { body: Buffer.concat(chunks) } : {}) },
-      env,
+      relay ? { DEMO_SOURCE: "fixture", CATALOG_ENABLED: "false" } : env,
     );
     res.writeHead(response.status, Object.fromEntries(response.headers));
     res.end(await responseBytes(response));
@@ -59,6 +71,7 @@ const bridge: Connect.NextHandleFunction = async (req, res, next) => {
 const assetHeaders = Object.fromEntries(
   readFileSync(new URL("./public/_headers", import.meta.url), "utf8")
     .trim()
+    .replace(/\r?\n\r?\n[\s\S]*$/, "")
     .split("\n")
     .slice(1)
     .map((line) => {

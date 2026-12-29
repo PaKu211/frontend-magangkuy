@@ -1,0 +1,29 @@
+{
+  "metadata": {
+    "description": "Compare a personal 16-week duration preference against a paid role, without claiming academic rules.",
+    "sample_queries": ["Does this role fit my personal 16-week target?"]
+  },
+  "llm_config": {
+    "model_name": "alibaba/qwen3.8-flash"
+  },
+  "max_steps": 3,
+  "tools": [
+    {
+      "name": "planning_16",
+      "function": {
+        "description": "Compare a personal 16-week duration preference against a paid role, without claiming academic rules.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "request": {
+              "type": "string"
+            }
+          },
+          "required": ["request"]
+        }
+      },
+      "instructions": "Use only supplied facts. Compare the available duration with this visitor's personal 16-week preference. This is not an academic requirement. If unavailable, say so.",
+      "tools": []
+    }
+  ]
+}

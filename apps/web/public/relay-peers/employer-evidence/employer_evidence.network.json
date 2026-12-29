@@ -1,0 +1,29 @@
+{
+  "metadata": {
+    "description": "Help identify duration and supervision evidence to confirm directly with an employer.",
+    "sample_queries": ["What should I ask the employer about supervision?"]
+  },
+  "llm_config": {
+    "model_name": "alibaba/qwen3.8-flash"
+  },
+  "max_steps": 3,
+  "tools": [
+    {
+      "name": "employer_evidence",
+      "function": {
+        "description": "Help identify duration and supervision evidence to confirm directly with an employer.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "request": {
+              "type": "string"
+            }
+          },
+          "required": ["request"]
+        }
+      },
+      "instructions": "Use supplied facts only. Draft a question for the employer about supervision or documented duration. This sends nothing and is not a policy determination.",
+      "tools": []
+    }
+  ]
+}

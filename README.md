@@ -1,5 +1,11 @@
 # Magangkuy · v1.0.0 Academic Edition
 
+[Status demo, akun uji dan batas produksi](docs/PRODUCTION-READINESS.md)
+
+**[English walkthrough with screenshots](docs/RELAY-DEMO.md)** · **[Coba Relay dengan target 16 minggu](https://magangkuy-staging.mlar.workers.dev/relay?weeks=16)** · [Panduan demo, pengujian dan status rilis](docs/RELAY-HANDOFF.md).
+
+**Magangkuy Relay** · `pnpm dev` → `/relay?lang=en` atau `/relay`. [Panduan jaringan dan uji](tools/relay-README.md). Demo memakai contoh tetap, tanpa login, tanpa keputusan kampus, tanpa pengiriman lamaran.
+
 [Portal perusahaan dan admin kampus](https://magangkuy-accounts.mlar.workers.dev/portal) · [Syarat akses dan MFA](docs/CLERK-ROLES.md). Hanya untuk akun uji yang ditugaskan, bukan pendaftaran admin mandiri.
 
 [Masuk ke ruang kerja](https://magangkuy-accounts.mlar.workers.dev/ruang-kerja) · [Daftar akun uji](https://magangkuy-accounts.mlar.workers.dev/daftar)

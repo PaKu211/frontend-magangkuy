@@ -181,7 +181,7 @@ test("simpanan akun terpisah dari tracker, tahap bertahan setelah muat ulang", a
     application.version++;
     return route.fulfill({ json: { data: application, version: 2 } });
   });
-  await page.goto(`/ruang-kerja?lowongan=${id}`);
+  await page.goto(`/ruang-kerja?lowongan=${id}&catatan=contoh#privat`);
   const save = page.getByRole("button", { name: "Simpan Analis ke akun" });
   await save.press("Enter");
   await expect(page.getByText(/Perubahan belum terkonfirmasi/)).toBeVisible();
@@ -205,6 +205,10 @@ test("simpanan akun terpisah dari tracker, tahap bertahan setelah muat ulang", a
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.evaluate(() => window.dispatchEvent(new Event("magangkuy:session-changed")));
   await expect(page.getByText("Penguji", { exact: true })).not.toBeVisible();
+  const login = page.getByRole("link", { name: "Masuk ke akun" });
+  await expect(login).toHaveAttribute("href", `/masuk?lowongan=${id}`);
+  await login.press("Enter");
+  await expect(page).toHaveURL(`${new URL(page.url()).origin}/masuk?lowongan=${id}`);
 });
 
 test("riwayat, catatan privat dan arsip tidak mengubah status resmi", async ({ page }) => {

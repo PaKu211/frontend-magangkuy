@@ -3,7 +3,7 @@
 import { health, healthPath } from "@mk/contracts";
 import { monitor } from "@mk/contracts/monitor";
 import { Hono } from "hono";
-import { catalog, createCatalog } from "./catalog";
+import { catalog, createCatalog, jobs } from "./catalog";
 import { asJob } from "./catalog-store";
 import { apiSecurity } from "./security";
 import { authenticate, type Config } from "./session";
@@ -107,6 +107,8 @@ demo.get("/api/v1/session", async (c) => {
     return c.body(null, 401);
   }
 });
+// A separate teaching snapshot: never fall back from a failed Supabase request.
+demo.route("/api/v1/relay/listings", createCatalog(jobs));
 demo.get(healthPath, (c) => c.json(health.parse({ status: "ok" })));
 demo.on("GET", ["/api/v1/listings", "/api/v1/listings/:id"], async (c, next) => {
   if (c.env.DEMO_SOURCE !== "supabase_https") return next();

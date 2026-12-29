@@ -1,5 +1,13 @@
 # Matriks penerimaan dan verifikasi
 
+## M18.1 · Batas penyimpanan di detail
+
+Di `/jelajah`, buka Frontend Developer dengan Enter. Periksa deskripsi tombol Simpan dan Catat lamaran dengan pembaca layar. Tekan Spasi pada Simpan: tombol berubah menjadi terpilih, tetapi belum ada lamaran. Tekan Enter pada Catat lamaran: tahap Persiapan tetap terlihat setelah memuat ulang tab. Uji otomatis `tests/tracker.e2e.ts` memeriksa deskripsi aksesibel dan navigasi keyboard, bukan suara pembaca layar atau sesi akun nyata.
+
+Pada 28 Desember 2026, staging `fd61daa` lulus `node tools/check-demo.mjs` (12 permintaan). Pada [contoh Desainer Produk](https://magangkuy-staging.mlar.workers.dev/lowongan/19ff8409-4047-4562-b852-b14055e0970b), Spasi mengubah status Simpan. Siapkan lamaran membuka tahap Persiapan untuk ID yang sama dan tahap itu tetap terlihat setelah muat ulang. Enter juga membuka Persiapan pada posisi kedua. Tautan Kelola simpanan akun memuat ID posisi pertama. Pemeriksaan berhenti sebelum login, tanpa pengiriman ke perusahaan.
+
+## Skenario penerimaan
+
 Ini rencana uji. Semua pengujian aplikasi berstatus belum dijalankan sampai ada bukti CI atau pengujian manual pada commit tertentu. Gunakan fixture [database](DATABASE.md) dan jam yang dapat dikendalikan. Setiap baris mencakup jalur berhasil dan batas yang harus diperiksa.
 
 | Tes | Hasil | SRS | Skenario dan pemeriksaan |
@@ -139,6 +147,12 @@ Jalankan pnpm test, pnpm test:postgres dan pnpm test:e2e. Bandingkan katalog Pos
 Uji pnpm test mencakup lebih dari 1.000 hasil, penanda usang, aktivasi ulang kemitraan, simulasi REST penyimpanan privat dan bentuk envelope Sentry. pnpm test:postgres menguji PostgreSQL TLS sementara dengan identitas sintetis lintas permintaan untuk administrator, mahasiswa dan mitra. pnpm test:e2e menguji pemuatan bertahap, kegagalan halaman kedua, fokus keyboard, penugasan serta hilangnya kandidat ketika akses dicabut. Rute akun diuji dengan intersepsi respons dan sesi sintetis di Playwright saja. Periksa tampilan 320, 390, 768 dan 1440 piksel.
 
 Uji staging terpisah harus mencakup Worker ke database melalui role terbatas, autentikasi, tiket privat dan pemindai asli, pemulihan, aksesibilitas perangkat fisik, 10.000 posisi dengan 50 klien selama 15 menit dan kuota layanan. Uji lokal tidak memenuhi syarat pilot tersebut.
+
+## M18.2 · Pertahankan lowongan setelah sesi berakhir
+
+Implementasi membangun ulang tautan masuk hanya dari UUID lowongan yang valid: `/ruang-kerja?lowongan=<uuid>` → `/masuk?lowongan=<uuid>` → fallback Clerk kembali ke `/ruang-kerja?lowongan=<uuid>`. Parameter lain dan fragmen sengaja tidak diteruskan. Uji mengirim URL dengan catatan/fragmen sintetis, memicu pergantian sesi, lalu mengaktifkan tautan dengan Enter dan memastikan hanya UUID publik yang bertahan.
+
+Bukti lokal 28 Desember 2026: `VITE_PERSONAL_WORKSPACE_ENABLED=true npm run build` lulus; `MK_WORKSPACE_E2E=1 node_modules/.bin/playwright test tests/workspace-account.e2e.ts --project=320 --project=768` lulus 10/10; `npm test` lulus 88, 1 dilewati; uji utilitas terarah 1/1 (termasuk UUID huruf besar). Review independen tidak menemukan blocker. Implementasi `8d6afe4`, dokumentasi handoff `761fbe6`; branch remote `feat/open-agentic-web` cocok dengan `761fbe6`, PR #24 OPEN. Checks Prelint tercatat `skipping`; bukan bukti green. Belum dideploy atau diuji dengan login Clerk nyata: aplikasi yang diperiksa hanya memiliki instance development, dan Worker akun tidak diuji/deploy. Tanpa klaim callback Clerk eksternal sudah bekerja end-to-end.
 
 ## M14.12 · T19 ruang kerja mahasiswa
 

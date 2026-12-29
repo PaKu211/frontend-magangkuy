@@ -6,6 +6,25 @@ const confirm = (page: Page, name: string) =>
   page.getByRole("dialog").getByRole("button", { name, exact: true }).click();
 const noOverflow = async (page: Page) =>
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+test("Detail distinguishes tab bookmarks from preparation before acting", async ({ page }) => {
+  await page.goto("/jelajah");
+  await page.getByRole("link", { name: "Frontend Developer" }).press("Enter");
+  const dialog = page.getByRole("dialog");
+  const save = dialog.getByRole("button", { name: "Simpan Frontend Developer" });
+  const track = dialog.getByRole("button", { name: "Catat lamaran" });
+  await expect(track).toHaveAccessibleDescription(/tab ini.*tidak dikirim ke perusahaan/i, {
+    timeout: 2000,
+  });
+  await expect(save).toHaveAccessibleDescription(/tidak masuk ke akun/i);
+  await save.press("Space");
+  await expect(save).toHaveAttribute("aria-pressed", "true");
+  await expect(track).toBeVisible();
+  await noOverflow(page);
+  await track.press("Enter");
+  await expect(page.locator(".record .stage")).toHaveText("Persiapan");
+  await page.reload();
+  await expect(page.locator(".record .stage")).toHaveText("Persiapan");
+});
 test("track a position without submitting, change stage and keep notes", async ({ page }, info) => {
   await page.goto("/jelajah");
   await page.getByRole("link", { name: "Frontend Developer" }).click();
