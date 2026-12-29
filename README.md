@@ -53,6 +53,8 @@ Pilih **Masuk → Lupa kata sandi?**, lalu masukkan email terverifikasi. Tautan 
 
 Resend mengirim email akun lokal dari `akun@auth.magangkuy.xyz`. Worker menggunakan Cloudflare Email Sending bila secret Resend tidak dipasang. Cloudflare hanya menerima tujuan yang sudah disetujui pada konfigurasi saat ini. Kegagalan Resend tidak memicu pengiriman ganda.
 
+[Rancangan email lamaran mahasiswa](docs/STUDENT-EMAIL.md) membahas alamat pribadi untuk korespondensi dengan perekrut. Fitur ini belum aktif.
+
 ### Konfigurasi Google
 
 Login Google melalui Clerk masih menunggu instance produksi. Formulir development telah diuji secara terpisah. Saat aktif, pengguna lama perlu masuk seperti biasa dan memilih **Hubungkan Clerk** dalam lima menit agar data tetap terhubung. Kesamaan email tidak menggabungkan dua akun. Clerk menangani autentikasi identitas barunya. Magangkuy mengelola sesi aplikasi dan data pribadi di D1. [Langkah aktivasi dan uji](docs/PUBLIC-OPERATIONS.md#clerk-dan-google).

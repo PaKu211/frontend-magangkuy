@@ -1,5 +1,7 @@
 # Serah terima Magangkuy · M18.3, M18.4 dan kurasi Keenable
 
+Tambahan F01-P. Gunakan `pnpm check:clerk` dan [langkah Google](docs/PUBLIC-OPERATIONS.md#clerk-dan-google). CNAME Clerk belum ada, wildcard aktif. Alamat mahasiswa masih berupa [usulan](docs/STUDENT-EMAIL.md).
+
 **Rilis publik aktif** di [magangkuy.xyz](https://magangkuy.xyz/jelajah). Baca [panduan operasi](docs/PUBLIC-OPERATIONS.md), [versi dan rollback](docs/PRODUCTION-READINESS.md) serta [QA](docs/QA.md). Aplikasi publik memakai D1 sampai migrasi 0005, Wrangler 4.177.0 dan Keenable auto dengan secret organisasi. Dukungan sponsor dijelaskan di [README](README.md#asisten-magang). Jaga pemisahan dari staging dan PostgreSQL akademik.
 
 F01-P memakai nama pengguna atau email dengan sandi serta opsi passkey. Uji Resend produksi dengan simulator berhasil untuk verifikasi, reset, dan ringkasan atas permintaan. Kunci pengiriman pertama dicabut setelah rotasi. Kunci Keenable yang sebelumnya berada di vars telah dipindahkan ke secret. Jadwalkan rotasi kunci tersebut di organisasi penyedia.

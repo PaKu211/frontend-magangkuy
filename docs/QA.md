@@ -1,5 +1,7 @@
 # Matriks penerimaan dan verifikasi
 
+Uji kesiapan F01-P dengan `node --test tests/clerk-readiness.test.mjs` dan `pnpm check:clerk`. Kunci test, domain salah, Google mati, pengalihan dan koneksi gagal harus menghasilkan pemeriksaan gagal. Uji OAuth nyata tetap diperlukan.
+
 ## Pemeriksaan rilis publik · 29 Desember 2026
 
 - Uji produksi dengan tiga konteks Chromium (320, 1440 dan 768 px) memeriksa pendaftaran, masuk dengan email atau nama pengguna, penolakan kata sandi salah, sinkronisasi UUID simpanan di D1 dan pencabutan sesi setelah akun dihapus. Katalog diisolasi. Permintaan verifikasi kembali menghasilkan 200 setelah kunci Resend pertama dicabut.
