@@ -1,5 +1,9 @@
 # Serah terima Magangkuy · Asisten magang
 
+## N07 · OpenRouter gratis
+
+[Mode openrouter-free](docs/AI-PROVIDERS.md#openrouter-gratis) tersedia untuk enam tugas teks dengan harga maksimum nol dan batas 20 panggilan per hari UTC. 23 pemeriksaan AI lulus tanpa kunci nyata. Suite aplikasi lulus 18 tes Node dan 116 Vitest dengan satu dilewati. Panel simulasi lulus di Chromium pada lebar 320, 768 dan 1440 px. Lint, build, simulasi Worker dan migrasi lokal lulus. Konfigurasi rilis tetap Keenable. Sebelum aktivasi, pastikan secret khusus tersedia, terapkan 0007 pada D1 target dan verifikasi kualitas serta biaya di Activity. Tidak ada perubahan produksi. Kembalikan AI_PROVIDER ke keenable untuk rollback.
+
 ## N07 · Pilihan penyedia AI
 
 [Petunjuk konfigurasi dan rollback](docs/AI-PROVIDERS.md) mencakup enam tugas teks lewat Keenable atau Chat Completions. Pencarian tetap memakai Keenable. Jalankan `pnpm check:ai` untuk konfigurasi lokal dan `pnpm test:ai` untuk [uji integrasi](docs/QA.md#n07--adapter-ai). Worker membutuhkan redirect manual pada tanggal kompatibilitas ini. Jangan mengikuti pengalihan endpoint.

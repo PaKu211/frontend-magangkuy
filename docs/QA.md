@@ -340,3 +340,7 @@ Uji ulang versi publik `a45ca85f` menghasilkan HTTP 503 dengan kode `DESTINATION
 - Setelah `pnpm setup:public`, jalankan `pnpm dev:snapshot` lalu `pnpm test:ai:browser` di terminal lain. Chromium pada lebar 320, 768 dan 1440 px lulus navigasi Enter, simulasi kuota habis, akses pendaftaran eksternal, coba lagi, pergantian tab dan pemeriksaan lebar panel.
 - [Uji Worker](../tests/ai-worker.mjs) menjalankan bundle di Miniflare dengan tanggal kompatibilitas proyek, D1, cache dan pembatas laju lokal. Dua ringkasan menghasilkan 200 dengan satu panggilan model simulasi. Tugas berbeda menghasilkan 429. [Uji konfigurasi](../tests/check-ai.test.mjs) memeriksa mode dan kelengkapan variabel tanpa menghubungi layanan.
 - Simulasi mengukur integrasi. Sebelum mengaktifkan model nyata, gunakan iklan sintetis yang sama untuk tiap model, termasuk contoh tanpa informasi gaji dan contoh berisi instruksi yang harus diabaikan. Bandingkan tugas, syarat dan profil dengan sumber, tolak model jika mengarang syarat, gaji atau tenggat. Catat latensi, token dan biaya per tugas dari penyedia. Pengukuran model nyata masih tertunda.
+
+### OpenRouter Free
+
+`pnpm test:ai` meliputi 23 pemeriksaan. Enam dari enam tugas simulasi memakai endpoint OpenRouter dan model gratis meski variabel generik menunjuk model berbeda. Uji 429 memastikan tidak ada percobaan kedua. Uji lainnya memeriksa kunci khusus, pemisahan pencarian, batas 20 dan harga maksimum nol di Miniflare. Untuk pengujian nyata, catat model yang terpilih dan biaya di Activity karena router dapat memilih model berbeda.

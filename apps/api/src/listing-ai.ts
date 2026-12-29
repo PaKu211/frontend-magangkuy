@@ -6,13 +6,14 @@ export interface AiBindings {
   AI_BASE_URL?: string;
   AI_MODEL?: string;
   AI_API_KEY?: string;
+  OPENROUTER_API_KEY?: string;
   AI_DAILY_LIMIT?: string;
   KEENABLE_MODE?: string;
   KEENABLE_API_KEY?: string;
 }
 
 type Chat = {
-  provider: "openai-compatible";
+  provider: "openai-compatible" | "openrouter-free";
   endpoint: string;
   model: string;
   token: string;
@@ -24,14 +25,20 @@ export function selectProvider(
   discovery: boolean,
 ): Chat | { provider: "keenable"; keyed: boolean } | null {
   const provider = env.AI_PROVIDER ?? "keenable";
-  if (provider !== "keenable" && provider !== "openai-compatible") return null;
+  if (provider !== "keenable" && provider !== "openai-compatible" && provider !== "openrouter-free")
+    return null;
   if (provider === "keenable" || discovery) {
     const mode = env.KEENABLE_MODE;
     const keyed = mode === "keyed" || (mode === "auto" && !!env.KEENABLE_API_KEY);
     if (keyed ? !env.KEENABLE_API_KEY : mode !== "public" && mode !== "auto") return null;
     return { provider: "keenable", keyed };
   }
-  const { AI_BASE_URL: base, AI_MODEL: model, AI_API_KEY: token, AI_DAILY_LIMIT: limit } = env;
+  // Keep the dedicated key and free route independent of generic chat settings.
+  const free = provider === "openrouter-free";
+  const base = free ? "https://openrouter.ai/api/v1" : env.AI_BASE_URL;
+  const model = free ? "openrouter/free" : env.AI_MODEL;
+  const token = free ? env.OPENROUTER_API_KEY : env.AI_API_KEY;
+  const limit = env.AI_DAILY_LIMIT ?? (free ? "20" : undefined);
   if (
     !base ||
     !model ||
@@ -39,7 +46,7 @@ export function selectProvider(
     /^<.*>$/.test(token) ||
     !limit ||
     !/^[1-9]\d{0,3}$/.test(limit) ||
-    Number(limit) > 1000 ||
+    Number(limit) > (free ? 20 : 1000) ||
     !/^[a-z0-9][a-z0-9._:/-]{0,127}$/i.test(model) ||
     /\s/.test(token)
   )
@@ -154,6 +161,9 @@ export async function complete(
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${chat.token}` },
     body: JSON.stringify({
       model: chat.model,
+      ...(chat.provider === "openrouter-free"
+        ? { provider: { max_price: { prompt: 0, completion: 0, request: 0 } } }
+        : {}),
       max_tokens: 400,
       stream: false,
       messages: [

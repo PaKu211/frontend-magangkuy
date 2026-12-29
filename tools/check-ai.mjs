@@ -8,6 +8,13 @@ export function checkAi(env) {
   const chat = selectProvider(env, false);
   const search = selectProvider(env, true);
   if (!chat) {
+    if (env.AI_PROVIDER === "openrouter-free")
+      return {
+        ok: false,
+        message: !env.OPENROUTER_API_KEY
+          ? "Lengkapi OPENROUTER_API_KEY di .dev.vars untuk uji lokal."
+          : "Periksa format OPENROUTER_API_KEY dan AI_DAILY_LIMIT (1–20).",
+      };
     const missing =
       env.AI_PROVIDER === "openai-compatible"
         ? ["AI_BASE_URL", "AI_MODEL", "AI_API_KEY", "AI_DAILY_LIMIT"].filter(
@@ -26,7 +33,7 @@ export function checkAi(env) {
   const text =
     chat.provider === "keenable"
       ? "Teks memakai Keenable."
-      : `Teks memakai Chat Completions dengan batas ${chat.dailyLimit} panggilan per hari.`;
+      : `Teks memakai ${chat.provider === "openrouter-free" ? "openrouter/free" : "Chat Completions"} dengan batas ${chat.dailyLimit} panggilan per hari.`;
   return {
     ok: true,
     message: `${text} Pencarian ${search ? (search.keyed ? "berkunci" : "publik") : "mati"}.`,

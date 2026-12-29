@@ -48,6 +48,8 @@ Buka detail lowongan, pilih tugas di **Asisten magang**, lalu tekan tombol tinda
 
 ### Ringkasan AI dan biaya
 
+**[Coba OpenRouter gratis](docs/AI-PROVIDERS.md#openrouter-gratis)** dengan batas 20 panggilan per hari dan harga maksimum nol.
+
 **[Ganti penyedia AI](docs/AI-PROVIDERS.md)** lewat konfigurasi Worker. Tabel di atas menjelaskan mode bawaan Keenable. Enam fitur teks juga mendukung Chat Completions langsung atau lewat LiteLLM. Pencarian posisi serupa tetap memakai Keenable. Gunakan `AI_PROVIDER=off` untuk menonaktifkan seluruh asisten.
 
 [Antarmuka](apps/web/src/public-summary.tsx) memanggil [Worker](apps/api/src/public.ts) hanya ketika diminta. Hasil dapat digunakan kembali selama enam jam per tugas dan posisi. Pada mode Keenable saat cache kosong, berlaku pembatasan 10 permintaan per menit per IP dan 10 secara gabungan per lokasi edge. Katalog dan pencatatan manual tetap dapat digunakan saat AI gagal.

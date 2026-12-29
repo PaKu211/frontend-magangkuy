@@ -220,3 +220,37 @@ it("keeps discovery on Keenable and never forwards the chat key to search", asyn
   expect((await run({ KEENABLE_MODE: "off" }, "discover")).status).toBe(503);
   expect(calls).toHaveLength(1);
 });
+
+it("pins OpenRouter Free across all six tasks even with generic paid settings present", async () => {
+  const free = { AI_PROVIDER: "openrouter-free", OPENROUTER_API_KEY: "synthetic-free" };
+  for (const task of ["summary", "skills", "interview", "application", "check", "company"]) {
+    expect((await run(free, task)).status).toBe(200);
+    const call = calls.at(-1);
+    expect(call?.url).toBe("https://openrouter.ai/api/v1/chat/completions");
+    expect(call?.init.headers).toMatchObject({ Authorization: "Bearer synthetic-free" });
+    const payload = JSON.parse(String(call?.init.body));
+    expect(payload.model).toBe("openrouter/free");
+    expect(payload.provider.max_price).toEqual({ prompt: 0, completion: 0, request: 0 });
+    expect(payload.models).toBeUndefined();
+    expect(JSON.stringify(call)).not.toMatch(/synthetic-provider|synthetic-search/);
+  }
+  answer = () => new Response(null, { status: 429 });
+  expect((await run(free)).status).toBe(503);
+  expect(calls).toHaveLength(7);
+  answer = () => Response.json({ results: [] });
+  expect((await run(free, "discover")).status).toBe(200);
+  expect(calls.at(-1)?.url).toBe("https://api.keenable.ai/v1/search");
+  expect(JSON.stringify(calls.at(-1))).not.toContain("synthetic-free");
+});
+
+it("never borrows another key or exceeds the OpenRouter Free cap", async () => {
+  const free = { AI_PROVIDER: "openrouter-free" };
+  expect((await run(free)).status).toBe(503);
+  const valid = { ...free, OPENROUTER_API_KEY: "synthetic-free" };
+  expect((await run({ ...valid, AI_DAILY_LIMIT: "21" })).status).toBe(503);
+  expect(fetch).not.toHaveBeenCalled();
+  db.exec("INSERT INTO ai_daily_usage VALUES (date('now'),20)");
+  delete env.AI_DAILY_LIMIT;
+  expect((await run(valid)).status).toBe(429);
+  expect(calls).toHaveLength(0);
+});

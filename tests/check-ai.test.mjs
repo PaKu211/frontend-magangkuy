@@ -19,3 +19,12 @@ test("offline AI check reports missing settings without printing keys or endpoin
   assert.equal(checkAi({ ...valid, KEENABLE_MODE: "keyed" }).ok, false);
   assert.equal(checkAi({ AI_PROVIDER: "off" }).ok, true);
 });
+
+test("OpenRouter Free needs its own key, defaults to 20 and cannot raise that cap", () => {
+  const env = { AI_PROVIDER: "openrouter-free", KEENABLE_MODE: "auto" };
+  assert.equal(checkAi({ ...env, AI_API_KEY: "generic" }).ok, false);
+  const ready = { ...env, OPENROUTER_API_KEY: "synthetic-free" };
+  assert.match(checkAi(ready).message, /openrouter\/free.*20/);
+  assert.equal(checkAi({ ...ready, AI_DAILY_LIMIT: "21" }).ok, false);
+  assert.doesNotMatch(checkAi(ready).message, /synthetic-free/);
+});

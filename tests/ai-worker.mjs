@@ -38,16 +38,17 @@ test("Worker uses D1 once for a cache hit and rejects another task at quota", as
       d1Databases: ["PERSONAL_DB"],
       ratelimits: { AI_LIMIT: { namespace_id, simple } },
       bindings: {
-        AI_PROVIDER: "openai-compatible",
-        AI_BASE_URL: "https://first.example/v1",
-        AI_MODEL: "test",
-        AI_API_KEY: "synthetic",
+        AI_PROVIDER: "openrouter-free",
+        OPENROUTER_API_KEY: "synthetic",
         AI_DAILY_LIMIT: "1",
       },
       async outboundService(req) {
         if (req.url.includes("/postings?")) return Response.json({ content: [job] });
         if (req.url.endsWith("/postings/12345678")) return Response.json(job);
-        assert.equal(req.url, "https://first.example/v1/chat/completions");
+        assert.equal(req.url, "https://openrouter.ai/api/v1/chat/completions");
+        const body = await req.json();
+        assert.equal(body.model, "openrouter/free");
+        assert.deepEqual(body.provider.max_price, { prompt: 0, completion: 0, request: 0 });
         count++;
         return Response.json({
           choices: [{ finish_reason: "stop", message: { content: "Contoh." } }],

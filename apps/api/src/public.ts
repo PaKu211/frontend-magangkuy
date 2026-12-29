@@ -233,7 +233,7 @@ async function summary(request: Request, env: Bindings, id: string, task: keyof 
         task === "company" ? { summary: content, source: target } : { summary: content },
       );
     }
-    if (provider.provider === "openai-compatible") {
+    if (provider.provider !== "keenable") {
       const source = await listingSource(job, task === "company");
       if (!source) return unavailable();
       key += `/${await cacheId(provider, prompt, source)}`;

@@ -63,8 +63,8 @@ require(public['assets'] == {'directory': 'apps/web/dist-public', 'binding': 'AS
 require(not public['workers_dev'] and not public['preview_urls'], 'Public domain only')
 require(public['vars'].get('KEENABLE_MODE') in ('public', 'off', 'keyed', 'auto')
         and 'KEENABLE_API_KEY' not in public['vars'], 'Keep the provider key in Worker secrets')
-require(public['vars'].get('AI_PROVIDER') in ('keenable', 'openai-compatible', 'off')
-        and 'AI_API_KEY' not in public['vars'], 'Keep the chat API key in Worker secrets')
+require(public['vars'].get('AI_PROVIDER') in ('keenable', 'openai-compatible', 'openrouter-free', 'off')
+        and not {'AI_API_KEY','OPENROUTER_API_KEY'}.intersection(public['vars']), 'Keep the chat API key in Worker secrets')
 require(public['ratelimits'][0]['name'] == 'AI_LIMIT', 'Missing AI rate limiter')
 require(not {'hyperdrive', 'r2_buckets', 'services'}.intersection(public),
         'Public Worker cannot access institutional bindings')
