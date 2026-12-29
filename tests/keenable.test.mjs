@@ -67,3 +67,15 @@ test("provider errors consume a slot without retry", async (t) => {
   await assert.rejects(discover("Data", env, fail, now));
   assert.equal(calls, 1);
 });
+
+test("uses provider allowance without a local cap, ledger or fixed expiry", async () => {
+  const env = { KEENABLE_ENABLED: "true", KEENABLE_API_KEY: "synthetic" };
+  let calls = 0;
+  const send = async () => {
+    calls++;
+    return Response.json({ results: [] });
+  };
+  await discover("Data", env, send, now);
+  await discover("Data", env, send, now);
+  assert.equal(calls, 2);
+});

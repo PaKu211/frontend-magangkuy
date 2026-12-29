@@ -1,5 +1,15 @@
 # Kontrak HTTP v1
 
+## Worker publik Magangkuy
+
+Kontrak khusus domain publik tanpa sesi. Rute akun dan simulasi mengembalikan 404. Operasi tulis lain ditolak. Kontrak akun dan staging di bawah berlaku pada lingkungan masing-masing.
+
+- `GET /api/v1/health` mengembalikan `{"status":"ok"}`. Periksa katalog terpisah untuk memastikan data tersedia.
+- `GET /api/v1/listings` mengembalikan `{persistent:true,items:Job[],nextCursor:null}`. Filter dan pengurutan di browser. Cache sumber 15 menit, cadangan metadata yang sudah divalidasi hingga enam jam per perusahaan jika sumber gagal. Sumber sukses yang kosong menggantikan cadangan lama. Jika semua sumber gagal dan cadangan kosong, respons 503. Tidak ada fallback sintetis.
+- `POST /api/v1/listings/{uuid}/summary` menerima permintaan tanpa body atau query, Origin yang sama dan header `X-Magangkuy-Action: summary`. Respons 200 berupa `{summary:string}`. Cache ringkasan publik hingga enam jam. Pada cache miss, pembatas Cloudflare berlaku per IP dan gabungan per lokasi edge, masing-masing 10 per menit. Tidak ada retry otomatis. Status 403 untuk permintaan tidak sesuai, 404 untuk posisi tidak ditemukan, 429 untuk pembatas lokal dan 503 untuk penyedia gagal, mode nonaktif atau keluaran tidak valid.
+
+## Lingkungan staging dan akun
+
 Pada staging saja, `GET /api/v1/relay/listings` dan `GET /api/v1/relay/listings/:id` memakai kontrak katalog untuk data contoh tetap, `persistent: false`, tanpa akses akun. Batas query seperti katalog (422 bila tidak valid), tulis ditolak (405). Bukan cadangan saat Supabase gagal.
 
 Prefix /api/v1. JSON UTF-8, UUID, RFC 3339 dengan offset. Kecuali GET publik, kirim Authorization Bearer sesi Clerk. Server menetapkan aktor. Reject field asing. Cursor opaque, limit default 20 maksimum 50. Daftar mengembalikan items dan nextCursor nullable. Detail mengembalikan data dan version. Gunakan ETag versi kuat pada resource berversi. PATCH dan transisi mensyaratkan If-Match. POST pembentuk resource mensyaratkan Idempotency-Key acak unik per aksi. Replay identik mengembalikan hasil semula setelah cek ulang izin. Isi berbeda pada key sama menghasilkan 409.

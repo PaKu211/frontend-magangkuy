@@ -20,3 +20,4 @@ auth.json
 credentials.json
 storage-state*.json
 playwright/.auth/
+apps/web/dist-public/

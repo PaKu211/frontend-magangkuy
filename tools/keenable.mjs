@@ -21,22 +21,22 @@ function reserve(file, month, limit) {
 
 export async function discover(topic, env, send = fetch, now = new Date()) {
   const { KEENABLE_API_KEY: key, KEENABLE_UNTIL: end, KEENABLE_LEDGER: file } = env;
-  const limit = Number(env.KEENABLE_MONTHLY_REQUESTS);
+  if (env.KEENABLE_ENABLED !== "true" || !key?.trim()) throw Error("Keenable nonaktif.");
   if (
-    env.KEENABLE_ENABLED !== "true" ||
-    !key?.trim() ||
-    !file ||
-    !isAbsolute(file) ||
-    !Number.isSafeInteger(limit) ||
-    limit <= 0 ||
-    !/^\d{4}-\d\d-\d\d$/.test(end ?? "") ||
-    !(Date.parse(end) > now.getTime()) ||
-    new Date(end).toISOString().slice(0, 10) !== end
+    end !== undefined &&
+    (!/^\d{4}-\d\d-\d\d$/.test(end) ||
+      !(Date.parse(end) > now.getTime()) ||
+      new Date(end).toISOString().slice(0, 10) !== end)
   )
-    throw Error("Keenable nonaktif, konfigurasi tidak lengkap atau masa kredit berakhir.");
+    throw Error("Tanggal Keenable tidak valid atau sudah lewat.");
   if (!/^[\p{L}][\p{L} -]{1,69}$/u.test(topic ?? ""))
     throw Error("Gunakan bidang dan lokasi publik saja.");
-  reserve(file, now.toISOString().slice(0, 7), limit);
+  if (env.KEENABLE_MONTHLY_REQUESTS !== undefined) {
+    const limit = Number(env.KEENABLE_MONTHLY_REQUESTS);
+    if (!Number.isSafeInteger(limit) || limit <= 0 || !file || !isAbsolute(file))
+      throw Error("Batas lokal membutuhkan jumlah positif dan path ledger absolut.");
+    reserve(file, now.toISOString().slice(0, 7), limit);
+  }
   const response = await send("https://api.keenable.ai/v1/search", {
     method: "POST",
     redirect: "error",

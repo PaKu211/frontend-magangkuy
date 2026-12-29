@@ -206,7 +206,7 @@ export function ExternalForm({
       </button>
       <h1>{row ? "Edit lowongan eksternal" : "Tambah lamaran eksternal"}</h1>
       <p>Catat posisi dari situs karier, media sosial, atau rekomendasi teman.</p>
-      {!row && (
+      {import.meta.env.MODE !== "public" && !row && (
         <ImportStart
           draft={d}
           apply={(next) => {
@@ -368,7 +368,7 @@ export function ExternalForm({
           </div>
           <p>
             <LockKeyhole />
-            Gunakan data contoh.{" "}
+            {import.meta.env.MODE !== "public" && "Gunakan data contoh. "}
             {temporary() ? "Data hilang saat dimuat ulang." : "Data hanya tersimpan di tab ini."}{" "}
             Tidak ada lamaran yang dikirim atau dipublikasikan.
           </p>

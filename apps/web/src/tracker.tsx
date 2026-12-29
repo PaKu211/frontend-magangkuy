@@ -147,7 +147,9 @@ function Timeline({
           )}
         </button>
       </div>
-      <Attachments key={row.id} row={row} save={attach} manage={manage} />
+      {import.meta.env.MODE !== "public" && (
+        <Attachments key={row.id} row={row} save={attach} manage={manage} />
+      )}
       <section className="history">
         <h3>
           <History />
@@ -408,7 +410,7 @@ export function Tracker({
         <div className="trackHead">
           <div>
             <h1>Lamaran saya</h1>
-            <p>Catatan simulasi · Tidak ada data yang dikirim ke perusahaan.</p>
+            <p>Catatan pribadi · Tidak ada data yang dikirim ke perusahaan.</p>
           </div>
           <div>
             <button type="button" className="outline" onClick={() => open({ kind: "export" })}>
@@ -445,7 +447,7 @@ export function Tracker({
         {temporary()
           ? "Penyimpanan tab tidak tersedia. Data hilang saat halaman dimuat ulang."
           : "Data hanya di tab ini. Ekspor sebelum menutupnya."}{" "}
-        Gunakan data contoh.
+        {import.meta.env.MODE !== "public" && "Gunakan data contoh."}
       </p>
       {message && (
         <p role="status" className="notice">
@@ -463,13 +465,15 @@ export function Tracker({
           <button type="button" className="primary" onClick={() => go("/jelajah")}>
             Jelajahi lowongan <ArrowRight />
           </button>
-          <button
-            type="button"
-            disabled={!jobs.length}
-            onClick={() => replace(sample(jobs, Date.now()))}
-          >
-            Coba 5 contoh lamaran
-          </button>
+          {import.meta.env.MODE !== "public" && (
+            <button
+              type="button"
+              disabled={!jobs.length}
+              onClick={() => replace(sample(jobs, Date.now()))}
+            >
+              Coba 5 contoh lamaran
+            </button>
+          )}
         </section>
       ) : (
         <>

@@ -1,5 +1,9 @@
 # Urutan implementasi dan batas rilis
 
+## Katalog publik aktif
+
+[Produksi publik](PRODUCTION-READINESS.md) sudah terpisah dari lingkungan akun. Gunakan `pnpm build:public` dan `wrangler.public.jsonc`. Rencana perpindahan ke magangkuy.xyz menunggu kesiapan domain. Lanjutkan [pengujian rilis](QA.md) setiap kali sumber atau integrasi AI berubah.
+
 ## M18 · Perjalanan mahasiswa (berjalan)
 
 **Target verifikasi akun** — Mahasiswa yang sesinya berakhir bisa kembali ke posisi yang sama, melihat simpanannya, lalu mencatat lamaran eksternal secara sengaja. Akun lain di perangkat yang sama harus tetap bersih.

@@ -3,6 +3,7 @@
     "includes": [
       "**",
       "!!**/dist",
+      "!!apps/web/dist-public",
       "!!apps/web/public/relay-runtime",
       "!!**/test-results",
       "!!**/node_modules",

@@ -1,13 +1,15 @@
 # Serah terima Magangkuy · M18.3, M18.4 dan kurasi Keenable
 
+**Rilis publik aktif** di [magangkuy.luthfiagr.xyz](https://magangkuy.luthfiagr.xyz). Worker `magangkuy-public` memakai build publik terpisah, tiga feed SmartRecruiters dan ringkasan Keenable mode publik. Tidak ada data simulasi, login atau penyimpanan akun di domain ini. Lihat [versi, rollback dan rencana perpindahan domain](docs/PRODUCTION-READINESS.md). Belum ada perubahan DNS untuk magangkuy.xyz. Jangan arahkan domain publik ke Worker uji.
+
 Basis `work` dan `origin/main` lokal di `0c51665` (merge PR #24). [Roadmap](docs/ROADMAP.md) dan [kesiapan produksi](docs/PRODUCTION-READINESS.md) memisahkan pekerjaan lokal dari verifikasi layanan.
 
 - F01/F04 · Jalur masuk dan daftar mempertahankan UUID publik. Batal masuk menuju detail pada origin katalog. Tautan eksternal dan formulir internal menutup saat melewati tenggat.
 - F05/F06 · Daftar simpanan unik, posisi gulir saat kembali, pengujian klik ganda, 503, koneksi putus saat melepas, hitungan dan riwayat.
-- F14/F18 · [Keenable](README.md#kurasi-lowongan-dengan-keenable) hanya melalui proses operator dengan batas lokal bulanan dan tanggal akhir UTC. Admin meninjau JSON sebelum publikasi. Uji endpoint publik tanpa kunci mengembalikan lima hasil HTTPS. Kunci organisasi, saldo dan masa aktif belum terverifikasi. Tidak ada pengiriman data mahasiswa.
-- [Uji lokal](docs/QA.md) memakai Chromium sistem 320 dan 768 px. Enam kasus mode akun dengan Clerk tiruan dan 36 kasus katalog, publikasi serta ruang akun lulus. Vitest 88 lulus dan satu dilewati. Tiga tes Keenable, lima tes Python biaya dan konfigurasi privat, typecheck, pemeriksaan dokumen dan keamanan lulus. Lint 26 peringatan dan 7 info. Audit dependensi tidak menemukan kerentanan yang diketahui. Build standar dan tiga dry-run Worker lulus. Bundle standar tidak memuat formulir Clerk tiruan maupun kunci Keenable.
+- F14/F18 · [Keenable](README.md#kurasi-lowongan-dengan-keenable) untuk kurasi melalui proses operator dengan batas lokal bulanan dan tanggal akhir UTC opsional. Admin meninjau JSON sebelum publikasi. Uji endpoint publik tanpa kunci mengembalikan lima hasil HTTPS. Kunci organisasi, saldo dan masa aktif belum terverifikasi. Tidak ada pengiriman data mahasiswa.
+- [Uji lokal](docs/QA.md) memakai Chromium sistem 320 dan 768 px. Enam kasus mode akun dengan Clerk tiruan dan 36 kasus katalog, publikasi serta ruang akun lulus. Vitest 93 lulus dan satu dilewati. Empat tes Keenable, lima tes Python biaya dan konfigurasi privat, typecheck, pemeriksaan dokumen dan keamanan lulus. Lint 26 peringatan dan 7 info. Audit dependensi tidak menemukan kerentanan yang diketahui. Build standar dan tiga dry-run Worker lulus. Bundle standar tidak memuat formulir Clerk tiruan maupun kunci Keenable.
 
-Lanjutan prioritas adalah uji A–B–A dengan Clerk development yang disetujui, lalu MFA dan verifikasi institusi. Belum ada migrasi, aktivasi kredit, deploy atau persetujuan produksi. Uji terarah belum mencakup browser lain atau PostgreSQL eksternal.
+Lanjutan prioritas adalah uji A–B–A dengan Clerk development yang disetujui, lalu MFA dan verifikasi institusi. Belum ada migrasi, aktivasi kredit organisasi, deployment akun baru atau persetujuan penggunaan data mahasiswa. Uji terarah belum mencakup browser lain atau PostgreSQL eksternal.
 
 ## Riwayat 28 Desember 2026 sebelum merge
 

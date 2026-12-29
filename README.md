@@ -1,4 +1,27 @@
-# Magangkuy · v1.0.0 Academic Edition
+# Magangkuy · Cari dan pantau magang
+
+**[Buka Magangkuy](https://magangkuy.luthfiagr.xyz/jelajah)** · [Lamaran saya](https://magangkuy.luthfiagr.xyz/lamaran) · [Simpanan](https://magangkuy.luthfiagr.xyz/tersimpan)
+
+Cari magang di Indonesia berdasarkan posisi, perusahaan atau kota. Bandingkan hingga tiga posisi, simpan pilihan dan catat lamaran. Gunakan **Ringkas lowongan** untuk membaca tugas dan kualifikasi dalam bahasa Indonesia dengan bantuan **Keenable AI**. Selalu periksa halaman sumber sebelum mendaftar.
+
+- Katalog publik mengambil hingga 100 entri pertama per perusahaan dari [Grab](https://api.smartrecruiters.com/v1/companies/Grab/postings?country=id&limit=100), [Bosch Group](https://api.smartrecruiters.com/v1/companies/BoschGroup/postings?country=id&limit=100) dan [Carousell Group](https://api.smartrecruiters.com/v1/companies/CarousellGroup/postings?country=id&limit=100) melalui SmartRecruiters. Hanya entri magang Indonesia yang lolos validasi ditampilkan. Perusahaan ini merupakan sumber eksternal. Ketersediaan dapat berubah.
+- Catatan lamaran, simpanan dan pengingat publik tersimpan di tab browser. Ekspor sebelum menutup tab. Fitur ini tidak mengirim lamaran atau membuka akun kampus. Pendaftaran dilanjutkan di situs perekrut.
+- Worker publik terpisah dari akun uji dan staging. Tidak ada login simulasi, data akademik contoh, unggahan CV server atau akses basis data mahasiswa di domain publik.
+
+## Ringkasan AI dan biaya
+
+Saat tombol ditekan, Worker mencari UUID di katalog dan mengirim satu URL resmi beserta instruksi tetap ke [Keenable Fetch](https://docs.keenable.ai/api-reference/fetch-post). Pengguna tidak dapat menentukan URL atau instruksi. Riwayat, catatan, CV dan teks pencarian tidak ikut dikirim. Hasil ditampilkan sebagai teks dan diberi label AI. Periksa sumber bila ringkasan kurang lengkap. Jika layanan gagal, pengguna tetap dapat mendaftar melalui tautan asli.
+
+`KEENABLE_MODE=public` memakai endpoint publik tanpa kunci. Kuota organisasi tidak terpakai. Untuk memakai kuota organisasi, simpan `KEENABLE_API_KEY` dengan `pnpm exec wrangler secret put KEENABLE_API_KEY --config wrangler.public.jsonc` dari terminal terautentikasi, lalu ubah mode menjadi `keyed` dan rilis ulang. Mode `off` menghentikan permintaan AI. Ketiadaan kunci dalam mode `keyed` menutup akses AI. Jangan menaruh rahasia di variabel `VITE_` atau Git. [Kontrak, batas dan kegagalan](docs/API.md) · [Kuota dan kurasi](#kurasi-lowongan-dengan-keenable).
+
+## Rilis publik Cloudflare
+
+Gunakan Node.js 24 dan dependensi terkunci. `pnpm build:public` menghasilkan `apps/web/dist-public`. Validasi dengan `pnpm exec wrangler deploy --dry-run --config wrangler.public.jsonc`. Untuk rilis yang disetujui, jalankan perintah yang sama tanpa `--dry-run`. Periksa kesehatan, jumlah hasil, ringkasan, pemulihan catatan dan penolakan rute akun. Lihat [status rilis dan pemindahan domain](docs/PRODUCTION-READINESS.md).
+
+[Katalog desktop](docs/screens/public-catalog-1440.png) · [Ringkasan Keenable pada ponsel](docs/screens/public-summary-320.png)
+
+## Edisi akademik dan akun pengujian terpisah
+
 
 [Status demo, akun uji dan batas produksi](docs/PRODUCTION-READINESS.md)
 
@@ -20,11 +43,11 @@ Untuk demonstrasi kelas, gunakan satu tab dan data fiktif. Buka Lamaran saat kos
 
 [Pratinjau desktop](docs/screens/live-catalog-1440.png) · [Pratinjau ponsel](docs/screens/live-catalog-390.png)
 
-Magangkuy membantu mahasiswa menemukan peluang, menyiapkan berkas dan mengikuti perjalanan lamaran. **Status saat ini: evaluasi demo, belum produksi untuk data mahasiswa nyata.** Branch utama adalah `main`.
+Magangkuy membantu mahasiswa menemukan peluang, menyiapkan berkas dan mengikuti perjalanan lamaran. **Akun institusi belum disetujui untuk data mahasiswa nyata.** Branch utama adalah `main`.
 
 ## Kurasi lowongan dengan Keenable
 
-Dukungan kredit **US$400** dari [Keenable](https://keenable.ai/) ditujukan untuk penemuan sumber lowongan publik. Nilai ini berdasarkan informasi pemilik proyek. Perkiraan masa pakai 3–6 bulan masih perlu dikonfirmasi di dasbor penyedia. Aplikasi tidak mengasumsikan saldo atau tanggal kedaluwarsa tertentu.
+[Keenable](https://keenable.ai/) mendukung pencarian sumber lowongan publik. [Kuota standar organisasi](https://docs.keenable.ai/credits) diperbarui setiap bulan sebesar **100.000 permintaan**, senilai **US$400** pada tarif standar. Kuota dipakai bersama oleh seluruh tim. Setelah habis, layanan dapat menggunakan saldo prabayar. Periksa penggunaan aktual di [dasbor Keenable](https://app.keenable.ai/console/billing). Magangkuy tidak menetapkan batas bulanan atau tanggal akhir secara bawaan.
 
 Operator menjalankan pencarian secara manual di mesin tepercaya dengan Node.js 24. Admin dapat meninjau hasil di **/publikasi → Lowongan magang → Impor kandidat Keenable**. Hanya judul dan tautan HTTPS yang dapat disalin ke kolom kosong. Periksa domain, izin mitra, isi dan tenggat sebelum menerbitkan. Impor tidak membuat publikasi, bookmark atau lamaran. Katalog dan pengisian manual tetap berfungsi tanpa Keenable.
 
@@ -32,9 +55,9 @@ Operator menjalankan pencarian secara manual di mesin tepercaya dengan Node.js 2
 |---|---|
 | `KEENABLE_ENABLED` | Hanya `true` mengaktifkan pencarian. Matikan dengan `false`. |
 | `KEENABLE_API_KEY` | Injeksikan dari secret manager hanya ke proses operator. Jangan gunakan awalan `VITE_`, simpan di Git, atau tempel di chat. |
-| `KEENABLE_UNTIL` | Tanggal penghentian eksklusif `YYYY-MM-DD` pukul 00.00 UTC. Pilih tanggal paling lambat saat kredit berakhir. |
-| `KEENABLE_MONTHLY_REQUESTS` | Batas jumlah percobaan per bulan UTC, bilangan bulat positif. Sesuaikan dengan [harga dan saldo aktual](https://docs.keenable.ai/credits.md). |
-| `KEENABLE_LEDGER` | Path absolut berkas SQLite pada volume persisten satu mesin operator. Gunakan berkas yang sama setiap kali. |
+| `KEENABLE_UNTIL` | Opsional. Tanggal penghentian eksklusif `YYYY-MM-DD` pukul 00.00 UTC. Pilih tanggal paling lambat saat kredit berakhir. |
+| `KEENABLE_MONTHLY_REQUESTS` | Opsional. Batas jumlah percobaan per bulan UTC, bilangan bulat positif. Sesuaikan dengan [harga dan saldo aktual](https://docs.keenable.ai/credits.md). |
+| `KEENABLE_LEDGER` | Hanya jika batas lokal diatur. Path absolut berkas SQLite pada volume persisten satu mesin operator. Gunakan berkas yang sama setiap kali. |
 
 Setelah variabel tersedia, jalankan dari root proyek. Gunakan bidang dan lokasi umum. Jangan masukkan nama mahasiswa, catatan, CV atau informasi privat.
 
@@ -42,7 +65,7 @@ Setelah variabel tersedia, jalankan dari root proyek. Gunakan bidang dan lokasi 
 pnpm --silent discover "Teknologi Bandung" > /tmp/kandidat-magangkuy.json
 ~~~
 
-Satu eksekusi meminta hingga lima hasil dari [Search API](https://docs.keenable.ai/api-reference/search.md). Berkas di atas ditimpa oleh shell, termasuk saat pencarian gagal. Gunakan berkas baru untuk menyimpan hasil sebelumnya. Tidak ada pengulangan otomatis. Setiap percobaan menghabiskan satu slot lokal sebelum permintaan, termasuk saat gagal. Penghitung hanya menyimpan bulan dan jumlah. Batas ini tidak mencakup pemakaian lain di organisasi atau mesin dengan berkas berbeda. Pantau tagihan penyedia dan cabut kunci setelah program berakhir. Jalankan `node --test tests/keenable.test.mjs` untuk menguji tanpa biaya.
+Satu eksekusi meminta hingga lima hasil dari [Search API](https://docs.keenable.ai/api-reference/search.md). Berkas di atas ditimpa oleh shell, termasuk saat pencarian gagal. Gunakan berkas baru untuk menyimpan hasil sebelumnya. Tidak ada pengulangan otomatis. Jika batas lokal diaktifkan, setiap percobaan menghabiskan satu slot lokal sebelum permintaan, termasuk saat gagal. Penghitung hanya menyimpan bulan dan jumlah. Batas ini tidak mencakup pemakaian lain di organisasi atau mesin dengan berkas berbeda. Pantau tagihan penyedia dan cabut kunci setelah program berakhir. Jalankan `node --test tests/keenable.test.mjs` untuk menguji tanpa biaya.
 
 ## Pengujian alur mahasiswa M18.3 dan M18.4
 

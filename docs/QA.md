@@ -1,5 +1,11 @@
 # Matriks penerimaan dan verifikasi
 
+## Pemeriksaan rilis publik · 29 Desember 2026
+
+- [Katalog](screens/public-catalog-1440.png) memuat 10 posisi magang dari Grab, Bosch Group dan Carousell Group saat diperiksa. Pencarian, detail, Enter, simpan dan lacak sesudah reload diuji di Chromium 320 dan 768 px. Pada 1440 px, cek persistensi simpanan setelah reload, perbandingan dua posisi dan formulir eksternal. Rute `/relay` serta `/api/v1/me` memberi 404. Tidak ada lamaran yang dikirim.
+- [Ringkasan Keenable](screens/public-summary-320.png) memberi HTTP 200 pada 320 dan 768 px. Bandingkan keluaran Workshop Intern (Balikpapan) dengan [sumber Bosch](https://jobs.smartrecruiters.com/BoschGroup/744000169079849). Keenam tugas tercakup, termasuk pemeriksaan BOQ dan pemantauan lembar pemeliharaan. Syarat Teknik Mesin, aplikasi Office dan bahasa sesuai sumber. Satu sampel ini tidak mengukur akurasi seluruh katalog. Mode publik tanpa kunci tidak mengonsumsi kredit organisasi. Pembatasan per menit dan cache dijelaskan di [API](API.md).
+- `tests/public.test.ts` menguji validasi sumber, isolasi rute, origin asing, kuota, kunci hilang, gangguan sumber, penarikan lowongan, payload AI dan penolakan HTML. Verifikasi ulang setelah perubahan domain. Pengumpulan data tetap terbatas pada kanal publik.
+
 ## M18.3 dan M18.4 · Regresi perjalanan mahasiswa
 
 - F01/F04 · T01/T04. Jalankan `pnpm test:account` pada Chromium 320 dan 768 px. Alias Clerk hanya ada di build sementara `tools/test-account.mjs`. Uji tautan pembatalan ke detail katalog, navigasi dua arah masuk/daftar, kedua tujuan setelah autentikasi, UUID rusak, parameter asing dan penutupan internal. Di `tests/web.e2e.ts`, jam browser melewati tenggat saat detail eksternal masih terbuka. Pastikan tautan pendaftaran hilang.

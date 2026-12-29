@@ -1,10 +1,16 @@
 # Kesiapan layanan kampus
 
-## Setelah M18.3 dan M18.4 · Persiapan rilis
+## Katalog publik · 29 Desember 2026
 
-Kode lokal menambahkan pengembalian ke detail, pemeriksaan tenggat, pemulihan simpanan dan [kurasi Keenable](../README.md#kurasi-lowongan-dengan-keenable). Tidak ada perubahan kontrak HTTP Magangkuy, migrasi atau aktivasi layanan. Keenable tetap opsional dan terpisah dari jalur mahasiswa. Untuk menonaktifkannya, matikan `KEENABLE_ENABLED` dan cabut kunci operator. Untuk membatalkan perubahan web, bangun ulang versi sebelumnya dengan konfigurasi lingkungan yang sama.
+[Magangkuy](https://magangkuy.luthfiagr.xyz) aktif pada Worker terpisah `magangkuy-public`. Versi `fc1b8387-1e6a-47f6-83ea-573b0367d475` menerima 100% trafik saat diperiksa. Versi sebelumnya yang berhasil memuat katalog adalah `6f52ecf0-8a47-45f7-94a0-1d250d2d53d9`. Untuk pemulihan, periksa versi aktif dan kembalikan versi sebelumnya hanya pada Worker ini. Periksa kembali health, listings, UI dan ringkasan. Jangan kembali ke versi pertama yang gagal mengambil feed.
 
-Sebelum trafik produksi, tetapkan domain katalog dan akun, origin tujuan, instance Clerk production, basis data institusi beserta peran terbatas dan kebijakan retensi. `tools/release_accounts.py` mengunci instance pengembangan. Jangan gunakan skrip itu untuk produksi. Jalankan [A–B–A](ROADMAP.md#skenario-penerimaan-m18), MFA positif dan negatif, pemulihan data, uji penerimaan serta verifikasi privasi telemetri. Perlu persetujuan institusi. Catat versi aktif dan versi pemulihan sebelum perubahan trafik.
+Pindah ke `magangkuy.xyz` setelah zona aktif dan penggunaan domain dikonfirmasi. Periksa konflik DNS, tambahkan custom domain kedua di `wrangler.public.jsonc` sambil mempertahankan domain lama, validasi TLS, katalog, POST same-origin dan tautan detail. Umumkan ekspor catatan dahulu karena penyimpanan tab tidak berpindah origin. Sesudah transisi, ubah tautan publik, lalu alihkan domain lama bila disetujui. Tidak ada perubahan pada zona baru dalam rilis ini.
+
+## Setelah M18.3 dan M18.4 · Persiapan rilis akun
+
+Kode lokal menambahkan pengembalian ke detail, pemeriksaan tenggat, pemulihan simpanan dan [kurasi Keenable](../README.md#kurasi-lowongan-dengan-keenable). Kontrak akun dan basis data tidak berubah. Kurasi operator terpisah dari ringkasan publik. Untuk menonaktifkannya, matikan `KEENABLE_ENABLED` dan cabut kunci operator. Untuk membatalkan perubahan web, bangun ulang versi sebelumnya dengan konfigurasi lingkungan yang sama.
+
+Sebelum trafik produksi akun, tetapkan domain katalog dan akun, origin tujuan, instance Clerk production, basis data institusi beserta peran terbatas dan kebijakan retensi. `tools/release_accounts.py` mengunci instance pengembangan. Jangan gunakan skrip itu untuk produksi. Jalankan [A–B–A](ROADMAP.md#skenario-penerimaan-m18), MFA positif dan negatif, pemulihan data, uji penerimaan serta verifikasi privasi telemetri. Perlu persetujuan institusi. Catat versi aktif dan versi pemulihan sebelum perubahan trafik.
 
 ## Status per lingkungan · 28 Desember 2026
 

@@ -55,3 +55,15 @@ for path in tracked:
                  or name in (b'credentials.json', b'auth.json', b'mcp-auth.json')),
             'Sensitive file tracked; remove from index and review exposure')
 print('OK: Worker targets, demo isolation, sensitive filenames')
+
+public = json.loads((root / 'wrangler.public.jsonc').read_text(), object_pairs_hook=unique_keys)
+require(public['name'] == 'magangkuy-public' and public['main'] == 'apps/api/src/public.ts',
+        'Unexpected public Worker')
+require(public['assets'] == {'directory': 'apps/web/dist-public', 'binding': 'ASSETS',
+                              'run_worker_first': True}, 'Public build must be isolated')
+require(not public['workers_dev'] and not public['preview_urls'], 'Public domain only')
+require(public['vars'].get('KEENABLE_MODE') in ('public', 'off', 'keyed')
+        and 'KEENABLE_API_KEY' not in public['vars'], 'Keep the provider key in Worker secrets')
+require(public['ratelimits'][0]['name'] == 'AI_LIMIT', 'Missing AI rate limiter')
+require(not {'hyperdrive', 'd1_databases', 'r2_buckets', 'services'}.intersection(public),
+        'Public catalog must not access private data')

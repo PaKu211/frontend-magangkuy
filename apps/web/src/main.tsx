@@ -52,22 +52,23 @@ import "./style.css";
 import "./tracker.css";
 import "./catalog-relay.css";
 
-const Relay = lazy(() => import("./relay"));
-const Account = lazy(() => import("./account"));
-const Campus = lazy(() => import("./campus"));
-const Publishing = lazy(() => import("./publishing"));
-const RolePortal = lazy(() => import("./role-portal"));
-const Announcements = lazy(() =>
-  import("./publishing").then((m) => ({ default: m.Announcements })),
-);
-const Partner = lazy(() => import("./partner"));
-const Documents = lazy(() => import("./documents"));
+const publicSite = import.meta.env.MODE === "public";
+const Relay = publicSite ? () => null : lazy(() => import("./relay"));
+const Account = publicSite ? () => null : lazy(() => import("./account"));
+const Campus = publicSite ? () => null : lazy(() => import("./campus"));
+const Publishing = publicSite ? () => null : lazy(() => import("./publishing"));
+const RolePortal = publicSite ? () => null : lazy(() => import("./role-portal"));
+const Announcements = publicSite
+  ? () => null
+  : lazy(() => import("./publishing").then((m) => ({ default: m.Announcements })));
+const Partner = publicSite ? () => null : lazy(() => import("./partner"));
+const Documents = publicSite ? () => null : lazy(() => import("./documents"));
 const Notifications = lazy(() => import("./reminders"));
-const Home = lazy(() => import("./home"));
-const Workspace = lazy(() => import("./workspace"));
-const Guide = lazy(() => import("./guide"));
-const Auth = lazy(() => import("./auth"));
-const LoginPage = lazy(() => import("./login-page"));
+const Home = publicSite ? () => null : lazy(() => import("./home"));
+const Workspace = publicSite ? () => null : lazy(() => import("./workspace"));
+const Guide = publicSite ? () => null : lazy(() => import("./guide"));
+const Auth = publicSite ? () => null : lazy(() => import("./auth"));
+const LoginPage = publicSite ? () => null : lazy(() => import("./login-page"));
 const Tracker = lazy(() => import("./tracker").then((m) => ({ default: m.Tracker })));
 const storeKey = "mk:example:saved:v1";
 const loadingSlots = Array.from({ length: 12 }, (_, index) => `catalog-skeleton-${index}`);
@@ -91,13 +92,18 @@ type Page = {
   facets?: Record<string, string[]>;
 };
 async function readPage(params: URLSearchParams, signal: AbortSignal): Promise<Page> {
-  const r = await fetch(`/api/v1/listings?${params}`, { signal, cache: "no-store" });
+  const r = await fetch(publicSite ? "/api/v1/listings" : `/api/v1/listings?${params}`, {
+    signal,
+    cache: "no-store",
+  });
   if (!r.ok) {
     if (r.status >= 500)
       void report?.("catalog_failure", r.headers.get("x-request-id") ?? undefined);
     throw Error();
   }
-  return r.json();
+  const result = await r.json();
+  if (publicSite && result.persistent !== true) throw Error("Public catalog unavailable");
+  return result;
 }
 function searchParams(query: string) {
   const p = new URLSearchParams(query);
@@ -121,7 +127,9 @@ function App() {
   const focusAfterLoad = useRef<string | undefined>(undefined);
   const request = useRef<AbortController | null>(null);
   const query =
-    live && (["/", "/jelajah"].includes(url.pathname) || url.pathname.startsWith("/lowongan/"))
+    !publicSite &&
+    live &&
+    (["/", "/jelajah"].includes(url.pathname) || url.pathname.startsWith("/lowongan/"))
       ? url.search
       : "";
   const initialDetail = useRef(
@@ -231,11 +239,12 @@ function App() {
   }, [jobs, status, live]);
   const p = url.searchParams;
   const center = useReminders(jobs, saved, status === "ready");
-  const docs = url.pathname === "/dokumen";
+  const docs = !publicSite && url.pathname === "/dokumen";
   const alerts = url.pathname === "/notifikasi";
-  const home = url.pathname === "/beranda";
-  const workspace = import.meta.env.MODE === "account" || url.pathname === "/ruang-kerja";
-  const guide = url.pathname === "/panduan";
+  const home = !publicSite && url.pathname === "/beranda";
+  const workspace =
+    !publicSite && (import.meta.env.MODE === "account" || url.pathname === "/ruang-kerja");
+  const guide = !publicSite && url.pathname === "/panduan";
   const tracking = url.pathname === "/lamaran" || url.pathname.startsWith("/lamaran/");
   const [saveError, setSaveError] = useState("");
   const collection = url.pathname === "/tersimpan";
@@ -338,17 +347,19 @@ function App() {
       >
         Lewati ke konten utama
       </button>
-      <div className="campusIdentity">
-        <div className="wrap">
-          <span className="campusIdentityName">
-            <b>ITTS</b>
-            <span>Institut Teknologi Tangerang Selatan</span>
-          </span>
-          <a href="/panduan">
-            Panduan magang <ArrowRight aria-hidden="true" />
-          </a>
+      {!publicSite && (
+        <div className="campusIdentity">
+          <div className="wrap">
+            <span className="campusIdentityName">
+              <b>ITTS</b>
+              <span>Institut Teknologi Tangerang Selatan</span>
+            </span>
+            <a href="/panduan">
+              Panduan magang <ArrowRight aria-hidden="true" />
+            </a>
+          </div>
         </div>
-      </div>
+      )}
       <header>
         <div className="wrap bar">
           <a className="brand" href="/jelajah">
@@ -356,14 +367,18 @@ function App() {
             magangkuy
           </a>
           <nav aria-label="Navigasi utama">
-            <button type="button" aria-pressed={home} onClick={() => go("/beranda")}>
-              <House />
-              Beranda
-            </button>
-            <button type="button" aria-pressed={workspace} onClick={() => go("/ruang-kerja")}>
-              <UserRound />
-              Ruang kerja
-            </button>
+            {!publicSite && (
+              <>
+                <button type="button" aria-pressed={home} onClick={() => go("/beranda")}>
+                  <House />
+                  Beranda
+                </button>
+                <button type="button" aria-pressed={workspace} onClick={() => go("/ruang-kerja")}>
+                  <UserRound />
+                  Ruang kerja
+                </button>
+              </>
+            )}
             <button
               type="button"
               aria-pressed={
@@ -388,22 +403,26 @@ function App() {
               <BriefcaseBusiness />
               Lamaran
             </button>
-            <button type="button" aria-pressed={docs} onClick={() => go("/dokumen")}>
-              <Files />
-              Dokumen
-            </button>
+            {!publicSite && (
+              <button type="button" aria-pressed={docs} onClick={() => go("/dokumen")}>
+                <Files />
+                Dokumen
+              </button>
+            )}
           </nav>
           <div className="topActions">
-            <a
-              href={
-                import.meta.env.MODE === "demo" && import.meta.env.VITE_CLERK_PUBLISHABLE_KEY
-                  ? "https://magangkuy-accounts.mlar.workers.dev/masuk"
-                  : "/masuk"
-              }
-              className="loginNavBtn"
-            >
-              Masuk
-            </a>
+            {!publicSite && (
+              <a
+                href={
+                  import.meta.env.MODE === "demo" && import.meta.env.VITE_CLERK_PUBLISHABLE_KEY
+                    ? "https://magangkuy-accounts.mlar.workers.dev/masuk"
+                    : "/masuk"
+                }
+                className="loginNavBtn"
+              >
+                Masuk
+              </a>
+            )}
             <button
               type="button"
               className="bell"
@@ -487,7 +506,9 @@ function App() {
               <p>
                 {collection
                   ? "Pilihanmu tersimpan selama tab ini terbuka. Tandai atau siapkan lamaran kapan saja."
-                  : "Bandingkan uang saku, sistem kerja, dan tenggat pendaftaran dalam satu katalog terstruktur."}
+                  : publicSite
+                    ? "Cari posisi di Indonesia, bandingkan pilihan, lalu daftar langsung melalui situs perusahaan."
+                    : "Bandingkan uang saku, sistem kerja, dan tenggat pendaftaran dalam satu katalog terstruktur."}
               </p>
               <div className="search">
                 <Search aria-hidden="true" />
@@ -495,7 +516,9 @@ function App() {
                   maxLength={160}
                   type="search"
                   aria-label="Cari lowongan"
-                  placeholder="Posisi, keahlian, atau kota"
+                  placeholder={
+                    publicSite ? "Posisi, perusahaan, atau kota" : "Posisi, keahlian, atau kota"
+                  }
                   value={q}
                   onChange={(e) => change("q", e.target.value)}
                 />
@@ -523,7 +546,7 @@ function App() {
                 {m}
               </button>
             ))}
-            {!collection && (
+            {!publicSite && !collection && (
               <>
                 <button
                   type="button"
@@ -590,7 +613,7 @@ function App() {
               </button>
             )}
           </div>
-          {!collection && (
+          {!publicSite && !collection && (
             <aside className="catalogRelay" aria-label="Magangkuy Relay">
               <div>
                 <strong>Target durasi magangmu sudah jelas?</strong>
@@ -628,7 +651,9 @@ function App() {
           </div>
           {live ? (
             <div className="catalogSource">
-              <span>Katalog mitra · WIB</span>
+              <span>
+                {publicSite ? "Lowongan eksternal · SmartRecruiters" : "Katalog mitra · WIB"}
+              </span>
               <button
                 type="button"
                 disabled={status === "loading"}
@@ -638,6 +663,7 @@ function App() {
               </button>
             </div>
           ) : (
+            !publicSite &&
             status === "ready" && (
               <p className="demo">Data contoh · Simulasi {date(exampleDate)} WIB</p>
             )
@@ -803,17 +829,19 @@ function App() {
           )}
           <footer>
             Magangkuy · Pilihan tersimpan di tab ini saja.
-            <div className="roleLinks">
-              <a href="/panduan">Panduan mahasiswa</a>
-              <a href="/ruang-kerja">Status akun</a>
-              {import.meta.env.MODE !== "demo" && (
-                <>
-                  <a href="/portal">Portal akun</a>
-                  <a href="/pengumuman">Pengumuman kampus</a>
-                  <a href="/publikasi">Penerbitan kampus</a>
-                </>
-              )}
-            </div>
+            {!publicSite && (
+              <div className="roleLinks">
+                <a href="/panduan">Panduan mahasiswa</a>
+                <a href="/ruang-kerja">Status akun</a>
+                {import.meta.env.MODE !== "demo" && (
+                  <>
+                    <a href="/portal">Portal akun</a>
+                    <a href="/pengumuman">Pengumuman kampus</a>
+                    <a href="/publikasi">Penerbitan kampus</a>
+                  </>
+                )}
+              </div>
+            )}
             {import.meta.env.MODE === "demo" && (
               <div className="roleLinks">
                 <a href="/mitra">Portal mitra</a>
@@ -882,21 +910,25 @@ function App() {
                     Kelola simpanan akun
                   </a>
                 )}
-              {live && import.meta.env.VITE_PERSONAL_WORKSPACE_ENABLED === "true" && (
-                <a
-                  className="workspaceGuide"
-                  href={`/ruang-kerja?lowongan=${encodeURIComponent(detail.id)}`}
-                >
-                  {import.meta.env.VITE_INTERNAL_DEMO_ENABLED === "true" &&
-                  detail.live?.channel === "internal"
-                    ? "Tinjau lamaran internal"
-                    : "Kelola simpanan akun"}
-                </a>
-              )}
+              {!publicSite &&
+                live &&
+                import.meta.env.VITE_PERSONAL_WORKSPACE_ENABLED === "true" && (
+                  <a
+                    className="workspaceGuide"
+                    href={`/ruang-kerja?lowongan=${encodeURIComponent(detail.id)}`}
+                  >
+                    {import.meta.env.VITE_INTERNAL_DEMO_ENABLED === "true" &&
+                    detail.live?.channel === "internal"
+                      ? "Tinjau lamaran internal"
+                      : "Kelola simpanan akun"}
+                  </a>
+                )}
               <div className="tabActionsNote">
                 <p id="tab-bookmark">
-                  <strong>Simpan</strong> menandai lowongan di tab ini. Simpanan tidak masuk ke
-                  akun.
+                  <strong>Simpan</strong> menandai lowongan di tab ini.{" "}
+                  {publicSite
+                    ? "Ekspor catatan lamaran sebelum menutup tab."
+                    : "Simpanan tidak masuk ke akun."}
                 </p>
                 <p id="tab-tracker">Catatan lamaran di tab ini tidak dikirim ke perusahaan.</p>
               </div>
@@ -941,12 +973,14 @@ function App() {
     </>
   );
 }
-const report = monitor({
-  SENTRY_DSN: import.meta.env.VITE_SENTRY_DSN,
-  SENTRY_RELEASE: import.meta.env.VITE_SENTRY_RELEASE,
-  SENTRY_ENVIRONMENT: import.meta.env.VITE_SENTRY_ENVIRONMENT,
-  SENTRY_SAMPLE_RATE: import.meta.env.VITE_SENTRY_SAMPLE_RATE,
-});
+const report = publicSite
+  ? undefined
+  : monitor({
+      SENTRY_DSN: import.meta.env.VITE_SENTRY_DSN,
+      SENTRY_RELEASE: import.meta.env.VITE_SENTRY_RELEASE,
+      SENTRY_ENVIRONMENT: import.meta.env.VITE_SENTRY_ENVIRONMENT,
+      SENTRY_SAMPLE_RATE: import.meta.env.VITE_SENTRY_SAMPLE_RATE,
+    });
 const sendUiEvent =
   import.meta.env.MODE === "demo" && import.meta.env.VITE_CLERK_PUBLISHABLE_KEY
     ? (kind: "ui_exception" | "ui_rejection") =>
@@ -979,50 +1013,52 @@ if (import.meta.env.MODE === "demo" && !["/relay", "/relay/"].includes(location.
 }
 const root = document.getElementById("root");
 if (root) {
-  const application =
-    import.meta.env.MODE === "account" &&
+  const application = publicSite ? (
+    <App />
+  ) : import.meta.env.MODE === "account" &&
     !["/portal", "/publikasi", "/pengumuman"].includes(location.pathname) &&
     !/^\/akun\/(?:mitra(?:\/[a-f0-9-]{36})?|kampus\/[a-f0-9-]{36})$/.test(location.pathname) ? (
-      <App />
-    ) : location.pathname === "/masuk" && !import.meta.env.VITE_CLERK_PUBLISHABLE_KEY ? (
-      <Suspense
-        fallback={
-          <p className="wrap" role="status">
-            Memuat halaman masuk…
-          </p>
-        }
-      >
-        <LoginPage />
-      </Suspense>
-    ) : ["/relay", "/relay/"].includes(location.pathname) ? (
-      <Suspense fallback={<p role="status">Memuat Relay…</p>}>
-        <Relay />
-      </Suspense>
-    ) : location.pathname === "/portal" ? (
-      <Suspense fallback={<p role="status">Memuat portal akun…</p>}>
-        <RolePortal />
-      </Suspense>
-    ) : ["/publikasi", "/pengumuman"].includes(location.pathname) ? (
-      <Suspense fallback={<p role="status">Memuat publikasi…</p>}>
-        {location.pathname === "/publikasi" ? <Publishing /> : <Announcements />}
-      </Suspense>
-    ) : location.pathname.startsWith("/akun/") ? (
-      <Suspense fallback={<p role="status">Memuat ruang akun…</p>}>
-        <Account />
-      </Suspense>
-    ) : ["/kampus", "/mitra", "/simulasi-internal"].includes(location.pathname) ? (
-      <Suspense fallback={<p role="status">Memuat ruang simulasi…</p>}>
-        {location.pathname === "/kampus" ? (
-          <Campus />
-        ) : (
-          <Partner student={location.pathname === "/simulasi-internal"} />
-        )}
-      </Suspense>
-    ) : (
-      <App />
-    );
+    <App />
+  ) : location.pathname === "/masuk" && !import.meta.env.VITE_CLERK_PUBLISHABLE_KEY ? (
+    <Suspense
+      fallback={
+        <p className="wrap" role="status">
+          Memuat halaman masuk…
+        </p>
+      }
+    >
+      <LoginPage />
+    </Suspense>
+  ) : ["/relay", "/relay/"].includes(location.pathname) ? (
+    <Suspense fallback={<p role="status">Memuat Relay…</p>}>
+      <Relay />
+    </Suspense>
+  ) : location.pathname === "/portal" ? (
+    <Suspense fallback={<p role="status">Memuat portal akun…</p>}>
+      <RolePortal />
+    </Suspense>
+  ) : ["/publikasi", "/pengumuman"].includes(location.pathname) ? (
+    <Suspense fallback={<p role="status">Memuat publikasi…</p>}>
+      {location.pathname === "/publikasi" ? <Publishing /> : <Announcements />}
+    </Suspense>
+  ) : location.pathname.startsWith("/akun/") ? (
+    <Suspense fallback={<p role="status">Memuat ruang akun…</p>}>
+      <Account />
+    </Suspense>
+  ) : ["/kampus", "/mitra", "/simulasi-internal"].includes(location.pathname) ? (
+    <Suspense fallback={<p role="status">Memuat ruang simulasi…</p>}>
+      {location.pathname === "/kampus" ? (
+        <Campus />
+      ) : (
+        <Partner student={location.pathname === "/simulasi-internal"} />
+      )}
+    </Suspense>
+  ) : (
+    <App />
+  );
   createRoot(root).render(
-    import.meta.env.VITE_CLERK_PUBLISHABLE_KEY &&
+    !publicSite &&
+      import.meta.env.VITE_CLERK_PUBLISHABLE_KEY &&
       (import.meta.env.MODE !== "demo" || location.pathname === "/masuk") ? (
       <Suspense
         fallback={

@@ -1,0 +1,13 @@
+{
+  "name": "magangkuy-public",
+  "main": "apps/api/src/public.ts",
+  "compatibility_date": "2026-01-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "magangkuy.luthfiagr.xyz", "custom_domain": true }],
+  "vars": { "KEENABLE_MODE": "public" },
+  "ratelimits": [
+    { "name": "AI_LIMIT", "namespace_id": "141706", "simple": { "limit": 10, "period": 60 } }
+  ],
+  "assets": { "directory": "apps/web/dist-public", "binding": "ASSETS", "run_worker_first": true }
+}

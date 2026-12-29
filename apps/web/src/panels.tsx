@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { JobCover } from "./job-cover";
+import { PublicSummary } from "./public-summary";
 import { closed, useListingClosed } from "./use-listing-closed";
 
 const icons = [Orbit, Layers, Boxes, Sprout, Sun, ShieldCheck];
@@ -229,17 +230,27 @@ export function Details({ j }: { j: Job }) {
           </div>
         ))}
       </dl>
-      <h4>Tanggung jawab</h4>
-      <p>{j.task}</p>
-      <h4>Persyaratan</h4>
-      <p>{j.requirement}</p>
-      <div className="tags">
-        {j.skills.map((s) => (
-          <span key={s}>{s}</span>
-        ))}
-      </div>
-      <h4>Fasilitas</h4>
-      <p>{j.benefits}</p>
+      {import.meta.env.MODE === "public" ? (
+        <p>
+          Periksa tugas, syarat, fasilitas dan ketersediaan posisi terbaru di halaman resmi
+          perekrut.
+        </p>
+      ) : (
+        <>
+          <h4>Tanggung jawab</h4>
+          <p>{j.task}</p>
+          <h4>Persyaratan</h4>
+          <p>{j.requirement}</p>
+          <div className="tags">
+            {j.skills.map((s) => (
+              <span key={s}>{s}</span>
+            ))}
+          </div>
+          <h4>Fasilitas</h4>
+          <p>{j.benefits}</p>
+        </>
+      )}
+      {import.meta.env.MODE === "public" && !expired && <PublicSummary key={j.id} id={j.id} />}
       <h4>Sumber dan pendaftaran</h4>
       {j.live ? (
         <div className="liveSource">
@@ -271,7 +282,7 @@ export function Details({ j }: { j: Job }) {
             <p>Tautan pendaftaran tidak tersedia.</p>
           )}
         </div>
-      ) : (
+      ) : import.meta.env.MODE === "public" ? null : (
         <p>
           Data simulasi Magangkuy · Diperiksa {date(j.published)}.{" "}
           {days(j) !== null && Number(days(j)) < 0
@@ -312,7 +323,9 @@ export function Compare({
     <div className="panelbody">
       {selected.length >= 2 ? (
         <table>
-          <caption>Perbandingan {selected.length} lowongan contoh</caption>
+          <caption>
+            Perbandingan {selected.length} lowongan{import.meta.env.MODE !== "public" && " contoh"}
+          </caption>
           <thead>
             <tr>
               {selected.map((j) => (

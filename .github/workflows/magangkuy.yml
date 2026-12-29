@@ -31,6 +31,7 @@ jobs:
       - name: Test concurrent PostgreSQL submissions
         run: PATH="$(pg_config --bindir):$PATH" pnpm test:postgres
       - run: pnpm worker:check
+      - run: pnpm build:public && pnpm exec wrangler deploy --dry-run --config wrangler.public.jsonc
       - name: Build private workspace for synthetic browser tests
         run: pnpm build
         env:
