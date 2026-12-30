@@ -252,12 +252,21 @@ function App() {
   const tracking = url.pathname === "/lamaran" || url.pathname.startsWith("/lamaran/");
   const [saveError, setSaveError] = useState("");
   const collection = url.pathname === "/tersimpan";
-  const base = collection ? jobs.filter((j) => saved.includes(j.id)) : jobs;
+  const entries = new Map(readEntries().map((row) => [row.id, row]));
+  const progress = collection ? p.get("progress") : null;
+  const group = progress === "tracked" || progress === "untracked" ? progress : "";
+  const bookmarksInCatalog = collection ? jobs.filter((j) => saved.includes(j.id)) : [];
+  const missing = collection ? saved.length - bookmarksInCatalog.length : 0;
+  const trackedCount = bookmarksInCatalog.filter((j) => entries.has(j.id)).length;
+  const base = !collection
+    ? jobs
+    : group
+      ? bookmarksInCatalog.filter((j) => entries.has(j.id) === (group === "tracked"))
+      : bookmarksInCatalog;
   const remote = live && !collection && !!page?.facets;
   const results = remote ? page.items : filterJobs(base, p);
   const detailId = url.pathname.startsWith("/lowongan/") ? url.pathname.slice(10) : null;
   const detail = jobs.find((j) => j.id === detailId);
-  const entries = new Map(readEntries().map((row) => [row.id, row]));
   const section = guide
     ? "Panduan"
     : workspace
@@ -301,6 +310,44 @@ function App() {
     else next.delete(k);
     params(next);
   }
+  function emptyResults() {
+    if (q)
+      return {
+        message: "Tidak ada yang cocok.",
+        label: "Hapus pencarian",
+        action: () => change("q", ""),
+      };
+    if (filters.length)
+      return {
+        message: "Tidak ada yang cocok.",
+        label: "Hapus filter",
+        action: () => {
+          const next = new URLSearchParams(p);
+          for (const key of keys) next.delete(key);
+          params(next);
+        },
+      };
+    if (group && bookmarksInCatalog.length)
+      return {
+        message:
+          group === "tracked"
+            ? "Belum ada simpanan yang dicatat di Lamaran."
+            : "Semua simpanan yang tersedia sudah dicatat di Lamaran.",
+        label: "Lihat semua simpanan",
+        action: () => change("progress", ""),
+      };
+    return {
+      message:
+        missing > 0
+          ? "Belum ada simpanan yang bisa ditampilkan."
+          : collection
+            ? "Belum ada lowongan tersimpan."
+            : "Belum ada lowongan.",
+      label: "Jelajahi lowongan",
+      action: () => go("/jelajah"),
+    };
+  }
+  const empty = results.length ? null : emptyResults();
   function close() {
     if (detailId !== null) {
       if (history.state?.fromList) history.back();
@@ -560,6 +607,45 @@ function App() {
               </div>
             )}
           </section>
+          {collection && status === "ready" && (
+            <>
+              <fieldset className="savedProgress">
+                <legend>Catatan di Lamaran</legend>
+                <div>
+                  {(
+                    [
+                      ["", "Semua", bookmarksInCatalog.length],
+                      ["untracked", "Belum dicatat", bookmarksInCatalog.length - trackedCount],
+                      ["tracked", "Sudah dicatat", trackedCount],
+                    ] as const
+                  ).map(([value, label, count]) => (
+                    <button
+                      key={value}
+                      className="savedGroup"
+                      type="button"
+                      aria-pressed={group === value}
+                      onClick={() => change("progress", value)}
+                    >
+                      {label} <strong>{count}</strong>
+                    </button>
+                  ))}
+                </div>
+                <p>
+                  Jumlah dihitung sebelum pencarian dan filter. Catatan termasuk tahap persiapan.
+                </p>
+              </fieldset>
+              {missing > 0 && (
+                <div className="savedMissing" role="status">
+                  <span>
+                    {missing} simpanan belum ditemukan di katalog saat ini. Simpananmu tetap ada.
+                  </span>
+                  <button type="button" onClick={() => retry((n) => n + 1)}>
+                    Periksa lagi
+                  </button>
+                </div>
+              )}
+            </>
+          )}
           <div className="quick" aria-busy={!collection && status === "loading"}>
             {publicSite && (
               <button
@@ -648,7 +734,7 @@ function App() {
                   <X />
                 </button>
               ))}
-            {!!(filters.length || q) && (
+            {!!(filters.length || q || group) && (
               <button type="button" className="reset" onClick={() => params(new URLSearchParams())}>
                 Reset semua
               </button>
@@ -763,7 +849,7 @@ function App() {
                                 onClick={(e) => {
                                   if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
                                   e.preventDefault();
-                                  go(href + (live ? url.search : ""), false, true);
+                                  go(href + (live && !collection ? url.search : ""), false, true);
                                 }}
                               >
                                 {j.title}
@@ -863,26 +949,11 @@ function App() {
                   )}
                 </div>
               )}
-              {!results.length && (
+              {empty && (
                 <div className="empty">
-                  <p>
-                    {q || filters.length
-                      ? "Tidak ada yang cocok."
-                      : collection
-                        ? "Belum ada lowongan tersimpan."
-                        : "Belum ada lowongan."}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      q
-                        ? change("q", "")
-                        : filters.length
-                          ? params(new URLSearchParams())
-                          : go("/jelajah")
-                    }
-                  >
-                    {q ? "Hapus pencarian" : filters.length ? "Hapus filter" : "Jelajahi lowongan"}
+                  <p>{empty.message}</p>
+                  <button type="button" onClick={empty.action}>
+                    {empty.label}
                     <ArrowRight />
                   </button>
                 </div>

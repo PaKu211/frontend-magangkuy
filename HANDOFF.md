@@ -1,4 +1,10 @@
-# Serah terima Magangkuy · Asisten magang
+# Serah terima Magangkuy · Tersimpan
+
+## F05 · Pilah simpanan
+
+[Halaman Tersimpan](README.md#pilah-simpanan-sebelum-melamar) memisahkan lowongan berdasarkan keberadaan catatan Lamaran, termasuk tahap persiapan dan arsip. Parameter progress mempertahankan kelompok setelah kembali dari detail. Simpanan yang tidak termuat dihitung terpisah dan dapat diperiksa lagi tanpa mengubah catatan.
+
+[Uji T05](docs/QA.md#t05--pilah-simpanan) dan regresi kombinasi filter lulus 12 kasus Chromium pada 320, 390, 768 dan 1440 px. Node 18 lulus, Vitest 116 lulus dan satu dilewati. Typecheck, build, lint tanpa error, pengemasan publik lokal dan pemeriksaan dokumen serta keamanan lulus. Belum diuji dengan akun produksi atau peramban lain. Tidak ada perubahan API, skema, aktivasi AI atau deploy. Rollback dengan mengembalikan commit antarmuka.
 
 ## N07 · OpenRouter gratis
 

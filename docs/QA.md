@@ -344,3 +344,7 @@ Uji ulang versi publik `a45ca85f` menghasilkan HTTP 503 dengan kode `DESTINATION
 ### OpenRouter Free
 
 `pnpm test:ai` meliputi 23 pemeriksaan. Enam dari enam tugas simulasi memakai endpoint OpenRouter dan model gratis meski variabel generik menunjuk model berbeda. Uji 429 memastikan tidak ada percobaan kedua. Uji lainnya memeriksa kunci khusus, pemisahan pencarian, batas 20 dan harga maksimum nol di Miniflare. Untuk pengujian nyata, catat model yang terpilih dan biaya di Activity karena router dapat memilih model berbeda.
+
+## T05 · Pilah simpanan
+
+Setelah `pnpm build`, jalankan `pnpm test:e2e tests/saved.e2e.ts` dengan Chromium. [Skenario](../tests/saved.e2e.ts) memakai dua simpanan sintetis dan satu catatan persiapan. Pilih kelompok dengan Enter dan Spasi, hapus pencarian kosong, buka dan tutup detail, muat ulang dan lepas bookmark. Pastikan catatan lamaran tetap sama. Simulasikan katalog kosong sesaat lalu pilih **Periksa lagi**. Posisi harus muncul kembali tanpa perlu disimpan ulang. Periksa lebar 320, 390, 768 dan 1440 px.

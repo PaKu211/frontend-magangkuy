@@ -14,6 +14,12 @@ Pilih bidang, perusahaan, atau kota. Bandingkan hingga tiga posisi, baca sumber 
 
 Baca [panduan setup dan status layanan](docs/SETUP.md) untuk memilih lingkungan, menyiapkan database lokal dan memahami hasil pengujian. Jalankan `pnpm check:services` untuk melihat layanan online yang merespons.
 
+## Pilah simpanan sebelum melamar
+
+Di [Tersimpan](https://magangkuy.xyz/tersimpan), pilih **Belum dicatat** untuk melihat posisi yang belum punya catatan di Lamaran. **Sudah dicatat** mencakup tahap Persiapan sampai tahap akhir, termasuk catatan yang diarsipkan. Mencatat persiapan tidak mengirim lamaran ke perusahaan.
+
+Angka tiap kelompok menghitung simpanan yang tersedia di katalog sebelum pencarian dan filter lainnya. Buka detail lalu kembali untuk melanjutkan dari kelompok yang sama. **Reset semua** menghapus filter. Jika ada simpanan yang belum ditemukan, pilih **Periksa lagi** untuk memuat ulang katalog. Simpanan itu tetap tercatat.
+
 ## Atur pengingat lanjutan
 
 [Contoh Ingatkan lagi](docs/screens/remind-again-320.png) · [Contoh ekspor kalender](docs/screens/calendar-export-320.png)

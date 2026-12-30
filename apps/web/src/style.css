@@ -1180,3 +1180,61 @@ th .logo {
       linear-gradient(to bottom, transparent 26px, var(--tint) 57px), url(/journey.svg);
   }
 }
+
+.savedProgress {
+  margin: 22px 0 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.savedProgress legend {
+  padding: 0;
+  font-weight: 700;
+}
+.savedProgress > div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 10px 0 8px;
+}
+.savedGroup {
+  background: white;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  padding: 8px;
+}
+.savedGroup:hover {
+  border-color: var(--green);
+}
+.savedGroup[aria-pressed="true"] {
+  background: var(--green);
+  color: white;
+  border-color: var(--green);
+}
+.savedProgress strong {
+  font-size: 1.1rem;
+  font-variant-numeric: tabular-nums;
+}
+.savedProgress p,
+.savedMissing {
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+.savedMissing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: 12px;
+  background: var(--tint);
+  margin-top: 12px;
+  padding: 8px 14px;
+}
+@media (max-width: 580px) {
+  .savedGroup {
+    flex-direction: column-reverse;
+    gap: 2px;
+    padding: 8px 3px;
+    font-size: 0.8rem;
+  }
+}
